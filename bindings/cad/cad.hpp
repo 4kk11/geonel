@@ -15,7 +15,7 @@ namespace cad {
 struct Usage : std::runtime_error { using std::runtime_error::runtime_error; };  // a wrong argument: the caller's mistake, not an answer
 
 // kinds: n a number, i a whole number, b yes or no, e one of some words, p a point, P points, S shapes, s one shape,
-// C curves (shapes, or the points of a new one), c one curve (a shape, or points), f a face, F faces, E edges, T places
+// C curves (shapes, or the points of a new one), c one curve (a shape, or points), f a face, F faces, E edges (or curves), t a place on a curve, T places
 struct Param {
   const char* name; char kind; const char* from;  // from: where app/commands.js has it (app/test.mjs translates by it)
   double def = 0; const char* words = "";         // words of a choice: "name=value of app/commands.js|..."; def: which of them
@@ -80,24 +80,33 @@ struct Ctx {
     if (by) { const Json& f = j.at("face"); if (f.type != Json::Num || f.n != std::floor(f.n) || f.n < 0 || f.n >= (double)a.s.f.size()) throw Usage(what + ": no such face"); r.k = (int)f.n; }
     else { double best = 1e300; for (int g = 0; g < (int)a.s.f.size(); ++g) { const double d = farFrom(faceSheet(a.s, g), q); if (d < best) { best = d; r.k = g; } } if (r.k < 0) throw Usage(what + ": no face there"); }
     const Face& F = a.s.f[(size_t)r.k]; P3 e[5];
-    if (near) { r.p = q; const UV u = F.s.nearest(q); const P3 on = F.s.eval(u.u, u.v, e); if (dist(on, q) > 1e-7 * boxOf(a.s).size()) r.p = on; }  // (a place off the face: the nearest on it)
+    if (near) r.p = q;  // (as a place pressed on the page)
     else { UV u; const Solid one = faceSheet(a.s, r.k); if (!faceDomain(one, 0).inside(u, r.p)) r.p = ftidy::along(one.e.at(0), 0.47); }
     const UV u = F.s.nearest(r.p); F.s.eval(u.u, u.v, e); r.n = unit(cross(e[0], e[1])) * (F.flip ? -1 : 1); if (j.find("normal")) r.n = toPoint(j.at("normal"), what);  // (of an open sheet: which side is out, where its own is not meant)
     return r; }
   Ref face(const char* name) const { return face(arg(name), name); }
   Ref edge(const Json& j, const std::string& what) const {
+    if (j.type == Json::Num) { Ref r; r.id = toShape(j, what); return r; }  // (a curve)
     if (j.type != Json::Obj) throw Usage(what + ": {shape, edge} or {shape, near} is expected");
-    Ref r; r.id = toShape(j.at("shape"), what); const Item& a = g_items[r.id]; if (a.wire || a.dot || a.poly) throw Usage(what + ": a solid or a sheet is expected");
+    Ref r; r.id = toShape(j.at("shape"), what); const Item& a = g_items[r.id];
     if (j.find("near")) { r.p = toPoint(j.at("near"), what); r.near = true; }
-    if (j.find("edge")) { const Json& e = j.at("edge"); if (e.type != Json::Num || e.n != std::floor(e.n) || e.n < 0 || e.n >= (double)a.s.e.size()) throw Usage(what + ": no such edge"); r.k = (int)e.n; }
+    if (a.wire || a.dot || a.poly) r.k = -1;
+    else if (j.find("edge")) { const Json& e = j.at("edge"); if (e.type != Json::Num || e.n != std::floor(e.n) || e.n < 0 || e.n >= (double)a.s.e.size()) throw Usage(what + ": no such edge"); r.k = (int)e.n; }
     else { if (!r.near) throw Usage(what + ": edge or near is needed"); double best = 1e300; for (size_t i = 0; i < a.s.e.size(); ++i) { double d; closestOnCurve(a.s.e[i].c, a.s.e[i].t0, a.s.e[i].t1, r.p, &d); if (d < best) { best = d; r.k = (int)i; } } }
     if (j.find("radius")) { const Json& v = j.at("radius"); if (v.type != Json::Num || !(v.n > 0)) throw Usage(what + ": radius has to be positive"); r.value = v.n; r.valued = true; }
     return r; }
+  // a place on a curve (or on an edge): {shape, near}, with edge (its number) where the shape is not a curve
+  Ref place(const Json& j, const std::string& what) const {
+    if (j.type != Json::Obj) throw Usage(what + ": {shape, near} is expected"); Ref q; q.id = toShape(j.at("shape"), what); q.p = toPoint(j.at("near"), what); q.near = true;
+    const Item& a = g_items[q.id]; if (j.find("edge")) { const Json& e = j.at("edge"); if (e.type != Json::Num || e.n != std::floor(e.n) || e.n < -1 || e.n > 1e9) throw Usage(what + ": no such edge"); q.k = (int)e.n; }
+    else if (!a.wire && !a.dot && !a.poly && !a.s.e.empty()) q.k = edge(j, what).k;
+    if (j.find("value")) { const Json& v = j.at("value"); if (v.type != Json::Num) throw Usage(what + ": value has to be a number"); q.value = v.n; q.valued = true; }
+    q.back = j.at("reverse").type == Json::Bool && j.at("reverse").b; return q; }
+  Ref place(const char* name) const { return place(arg(name), name); }
   std::vector<Json> list(const char* name) const { const Json& j = arg(name); if (j.type != Json::Arr) return {j}; if (j.a.empty()) throw Usage(std::string(name) + ": nothing is given"); return j.a; }
   std::vector<Ref> faces(const char* name) const { std::vector<Ref> r; for (const Json& j : list(name)) r.push_back(face(j, name)); return r; }
   std::vector<Ref> edges(const char* name) const { std::vector<Ref> r; for (const Json& j : list(name)) r.push_back(edge(j, name)); return r; }
-  std::vector<Ref> places(const char* name) const {  // {shape, near, value?, reverse?}
-    std::vector<Ref> r; if (!has(name)) return r; for (const Json& j : list(name)) { Ref q; if (j.type != Json::Obj) throw Usage(std::string(name) + ": {shape, near} is expected"); q.id = toShape(j.at("shape"), name); q.p = toPoint(j.at("near"), name); if (j.find("value")) { q.value = j.at("value").n; q.valued = true; } q.back = j.at("reverse").type == Json::Bool && j.at("reverse").b; r.push_back(q); } return r; }
+  std::vector<Ref> places(const char* name) const { std::vector<Ref> r; if (!has(name)) return r; for (const Json& j : list(name)) r.push_back(place(j, name)); return r; }
 
   Box box(const std::vector<int>& ids) const { Box b; for (int id : ids) { const Box q = seen(g_items[id]); b.add(q.lo); b.add(q.hi); } return b; }
   bool wire(int id) const { return g_items[id].wire; }

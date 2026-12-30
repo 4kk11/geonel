@@ -11,18 +11,20 @@ export function comparer(m, COMMANDS, ok) {
 
   // the arguments that say what c (app/test.mjs run) says; null: the table has no argument for something in it
   function translate(cmd, C, c, q) {
-    const args = {}, v = q.v, given = c.v ?? {}, used = new Set(["till", "at", "own", "sys"]);
+    const args = {}, v = q.v, given = c.v ?? {}, used = new Set(["till", "at", "own", "sys", "two", "drop"]);
     const curve = (w, pts) => (w?.length ? w[0] : pts);
     const corner = () => { const [p, r] = q.pts; return [r && r[0] < p[0] ? p[0] - v.w : p[0], r && r[1] < p[1] ? p[1] - v.d : p[1], p[2]]; };
-    const place = (s) => ({ shape: s.id, near: s.p, ...(s.v === undefined ? {} : { value: s.v }) }), face = (f) => ({ shape: f.id, face: f.f, ...(f.p ? { near: f.p } : {}) });
+    const place = (s) => ({ shape: s.id, near: s.p, ...(s.e === undefined || s.e === null ? {} : { edge: s.e }), ...(s.v === undefined ? {} : { value: s.v }) }), face = (f) => ({ shape: f.id, face: f.f, ...(f.p ? { near: f.p } : {}) });
     for (const p of cmd.params) {
       const [kind, key] = p.from.split(":"), set = (x) => { if (x !== undefined) args[p.name] = x; };
-      if (kind === "v") { used.add(key); if (!(key in given) || ((key === "z" || key === "m") && cmd.name === "FilletEdge" && !v.vary)) continue;
+      if (/^pts:\d-\d$/.test(p.from)) set(q.pts.slice(+p.from[4], +p.from[6]));
+      else if (kind === "v") { used.add(key); if (!(key in given) || ((key === "z" || key === "m") && cmd.name === "FilletEdge" && !v.vary)) continue;
         if (p.kind === "e") { const i = p.cad.indexOf(String(Number.isNaN(+given[key]) ? given[key] : +given[key])); if (i < 0) return null; set(p.words[i]); } else set(p.kind === "b" ? !!given[key] : given[key]); }
       else if (kind === "pts") { if (key === undefined) set(q.pts); else if (!(/Revolve/.test(cmd.name) && p.name === "axisEnd" && !q.w1.length)) set(q.pts[+key]); }
       else if (kind === "corner") set(corner());
       else if (kind === "toPoint") used.add("h"), set([q.pts[0][0], q.pts[0][1], q.pts[0][2] + v.h]);
       else if (kind === "axisStart") set(q.pts[0]);
+      else if (/^spot[01]$/.test(kind)) { const s = q.spots[+kind[4]]; if (s) set(p.kind === "t" ? { ...place(s), edge: s.e } : s.p); }
       else if (kind === "a" || kind === "b") set(q[kind]);
       else if (kind === "c") set(p.kind === "s" ? q.c[0] : q.c);
       else if (kind === "sections") set(q.c.length ? q.c : q.sec ? [q.sec] : undefined);
@@ -31,13 +33,12 @@ export function comparer(m, COMMANDS, ok) {
       else if (kind === "profile") set(p.kind === "C" ? (q.w1.length ? q.w1 : q.pts.slice(1)) : curve(q.w1, q.pts.slice(1)));
       else if (kind === "face") set(face(q.face));
       else if (kind === "faces") set(q.faces.map(face));
-      else if (kind === "edges") set(q.edges.filter((e) => cmd.name !== "Length" || e[1] >= 0).map(([id, e, r]) => ({ shape: id, edge: e, ...(v.own && r ? { radius: r } : {}) })));
-      else if (kind === "curves") set(q.edges.filter((e) => e[1] < 0).map((e) => e[0]));
+      else if (kind === "edges") set(q.edges.map(([id, e, r]) => ({ shape: id, edge: e, ...(v.own && r ? { radius: r } : {}) })));
       else if (kind === "spot") set(v.till ? q.spots[0].id : undefined);
       else if (kind === "spots") { let l = q.spots;
         // (on the page a second press at a seam turns that curve back)
         if (p.name === "seams") { const at = new Map(); for (const s of q.spots) { const o = at.get(s.id); if (o && Math.hypot(...s.p.map((x, i) => x - o.p[i])) < 0.03 * (q.size ?? 100)) o.back = !o.back; else at.set(s.id, { id: s.id, p: s.p, back: o?.back ?? false }); } l = [...at.values()]; }
-        set((p.name === "seams" ? v.seam : v.at) && l.length ? l.map((s) => ({ ...place(s), ...(s.back ? { reverse: true } : {}) })) : undefined); }
+        set((p.name !== "seams" || v.seam) && (p.name !== "radiiAt" || v.at) && l.length ? l.map((s) => ({ ...place(s), ...(s.back ? { reverse: true } : {}) })) : undefined); }
       else if (kind === "frame") set(+v.sys ? q.pts.slice(0, 3) : undefined);
       else throw new Error(`compare.mjs does not know '${p.from}' of ${cmd.name}`);
       if (args[p.name] !== undefined && Array.isArray(args[p.name]) && !args[p.name].length) delete args[p.name];
@@ -47,18 +48,23 @@ export function comparer(m, COMMANDS, ok) {
     return args;
   }
 
-  const key = (a) => `${a.op} ${a.args.join()}`, ordered = (name, l) => (name === "Length" ? [...l].sort((a, b) => key(a).localeCompare(key(b))) : l);  // (the engine is asked in another order for Length)
+  const v = (c, C) => ({ ...Object.fromEntries((C.vals ?? []).map(([k, , x]) => [k, x])), ...c.v });
   const same = (x, y) => x.length === y.length && x.every((a, i) => a.op === y[i].op && (a.temp ?? -1) === (y[i].temp ?? -1) && a.args.length === y[i].args.length && a.args.every((n, j) => Math.abs(n - y[i].args[j]) <= 1e-12 * Math.max(1, Math.abs(n))));
   return {
     check(name, c, q, calls) {
       const cmd = table.get(name); if (!cmd || calls.some((x) => x.op === undefined)) return;
       const args = translate(cmd, COMMANDS[name], c, q); if (!args) return;
-      let r = hand(name, JSON.stringify(args)); seen.add(name);
+      if (name === "Angle") for (const k of v(c, COMMANDS[name]).two ? ["start1", "end1", "start2", "end2"] : ["first", "second"]) delete args[k];
+      if (name === "WireCut" && !c.v?.drop) delete args.remove;
+      let r = hand(name, JSON.stringify(args));
+      // (a test that asks for what is not there: the engine refuses it on the page, the table says so before)
+      if (!r.ok && /a shape that is there|no such (edge|face)/.test(r.why)) return;
+      seen.add(name);
       // (a test may tell another side of a sheet than its own: then the side is an argument too)
-      if (args.face && r.ok && !same(ordered(name, calls), ordered(name, r.calls))) { args.face.normal = q.face.n; r = hand(name, JSON.stringify(args)); ++sided; }
+      if (args.face && r.ok && !same(calls, r.calls)) { args.face.normal = q.face.n; r = hand(name, JSON.stringify(args)); ++sided; }
       // (a question with a number that is none is refused by the engine: nothing to hold against)
       if (calls.some((x) => x.args.some((n) => !Number.isFinite(n)))) return;
-      ok(r.ok && same(ordered(name, calls), ordered(name, r.calls)), `the table asks another question for ${name} ${JSON.stringify(args).slice(0, 200)}: ${JSON.stringify(r).slice(0, 300)} in the place of ${JSON.stringify(calls).slice(0, 300)}`);
+      ok(r.ok && same(calls, r.calls), `the table asks another question for ${name} ${JSON.stringify(args).slice(0, 200)}: ${JSON.stringify(r).slice(0, 300)} in the place of ${JSON.stringify(calls).slice(0, 300)}`);
     },
     // every command of the table that a test runs has been held against it; which of the CAD are not in the table yet
     report() {
