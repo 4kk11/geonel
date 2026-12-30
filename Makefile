@@ -16,7 +16,7 @@ endif
 SUITES := tests tests_curved tests_mixed tests_cone tests_generic tests_ops tests_boxes tests_heal tests_step tests_nurbs tests_nurbs_chart tests_nurbs_solid tests_nurbs_cut tests_nurbs_cut2 tests_nurbs_cut3 tests_nurbs_mesh tests_nurbs_point tests_nurbs_sphere tests_nurbs_cylinder tests_nurbs_vertex tests_nurbs_foreign tests_nurbs_section tests_nurbs_brep tests_nurbs_ops tests_nurbs_bool tests_nurbs_ssi tests_nurbs_boolean tests_nurbs_csg tests_patch tests_trimmed tests_cells tests_welded tests_tb tests_tb_boolean tests_tb_step tests_tb_tangent tests_tb_any tests_tb_out tests_scale tests_selfx
 BIN := build
 
-.PHONY: npm-pack npm-test npm-publish npm-version tree geonel test-geonel verify-quick verify-full verify-check verify-table realcorpus realcorpus-clean parity parity-clean stepcheck all test test-par test-fast sanitize status scale gallery gallery-tb gallery-nurbs gallery-freeform gallery-patch fuzz-nurbs fuzz bench clean
+.PHONY: cli-pack cli-test cli-publish cli-version npm-pack npm-test npm-publish npm-version tree geonel test-geonel verify-quick verify-full verify-check verify-table realcorpus realcorpus-clean parity parity-clean stepcheck all test test-par test-fast sanitize status scale gallery gallery-tb gallery-nurbs gallery-freeform gallery-patch fuzz-nurbs fuzz bench clean
 all: $(SUITES:%=$(BIN)/%)
 
 # (tests_patch.cpp includes its part on solids of revolution)
@@ -230,6 +230,19 @@ npm-publish: npm-test
 npm-version:
 	@test -n "$(V)" || { echo "make npm-version V=x.y.z"; exit 2; }
 	cd npm && npm version $(V) --no-git-tag-version
+
+# the command `geonel` as a download (tools/cli/release.py; GitHub Releases, .github/workflows/cli.yml). To release:
+#   make cli-version V=0.1.1   (commit and push it)
+#   make cli-publish           (GitHub builds for all systems and makes a DRAFT release; publish it on GitHub)
+cli-pack:
+	$(PYTHON) tools/cli/release.py pack
+cli-test:
+	$(PYTHON) tools/cli/release.py test
+cli-publish:
+	gh workflow run cli.yml -f release=true
+cli-version:
+	@test -n "$(V)" || { echo "make cli-version V=x.y.z"; exit 2; }
+	$(PYTHON) tools/cli/release.py version $(V)
 
 clean:
 	rm -rf build

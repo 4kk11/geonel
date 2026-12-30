@@ -98,6 +98,8 @@ Solid sheet = fastSweep2(railA, railB, section);                                
 
 `SweepOptions` で許容差・ねじり・上向きの固定（`up`）・高さの固定（`keepHeight`）を選べる。`geonel` のコマンドにはまだ無い。
 
+**配るための `geonel`**: `make cli-test` で、今の環境の分を `build/cli/` に固めて確かめる。5 環境の分は `make cli-publish`（GitHub Actions。下書きの Release になる）。手順はスキル `release-package`。
+
 ### 1.2 両方のエンジン（Windows。Rhino のスクリプトが使うのはこちら）
 
 llvm-mingw の clang++（scoop の `mingw-mstorsjo-llvm-ucrt`）と make。Git Bash で:

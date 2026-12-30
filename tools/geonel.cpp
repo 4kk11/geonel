@@ -184,8 +184,10 @@ static bool parseArgs(const std::vector<std::string>& a, size_t from, Args& A, s
   }
   return true;
 }
+#define GEONEL_VERSION "0.1.0"  // of the command as it is released (`make cli-version V=x.y.z` writes it)
 static const char* usageText() {
   return "usage:\n"
+         "  geonel --version\n"
          "  geonel <a.step> <b.step> <union|intersection|difference> <out.step>\n"
          "          [--solid-a N] [--solid-b N] [--timeout seconds] [--json] [--check] [--force] [--placed] [--max-mb N]\n"
          "          [--engine auto|fast|exact] [--merge none|planes|all] [--contacts]\n"
@@ -581,6 +583,7 @@ static Result chamfer(const Args& A) {
 }
 // what is printed. `json`: whether the JSON line is what is printed. (tests/tests_geonel.cpp calls this.)
 static Result run(const std::vector<std::string>& a, bool* json = nullptr, double* timeout = nullptr) {
+  if (a.size() == 1 && a[0] == "--version") { if (json) *json = false; Result r; r.code = 0; r.human = "geonel " GEONEL_VERSION "\n"; r.json = "{\"status\": \"version\", \"version\": \"" GEONEL_VERSION "\", \"exit\": 0}"; return r; }
   Args A; std::string err; const bool isInfo = !a.empty() && a[0] == "info", isMany = !a.empty() && a[0] == "many", isSplit = !a.empty() && a[0] == "split", isFillet = !a.empty() && a[0] == "fillet", isEdges = !a.empty() && a[0] == "edges", isChamfer = !a.empty() && a[0] == "chamfer";
   if (!parseArgs(a, isInfo || isMany || isSplit || isFillet || isEdges || isChamfer ? 1 : 0, A, err)) { if (json) *json = A.json; return usageError(err); }
   if (json) *json = A.json; if (timeout) *timeout = A.timeout;

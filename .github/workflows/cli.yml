@@ -1,0 +1,66 @@
+name: cli
+# Started by hand only (as ci.yml: runs cost minutes while the repository is private).
+# `make cli-publish`, or Actions > cli > Run workflow. With `release`, a DRAFT release cli-v<version> is made: publish it by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: make a draft release
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15, macos-15-intel, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        if: runner.os != 'Windows'
+        run: command -v ninja || { if [ "$RUNNER_OS" = Linux ]; then sudo apt-get install -y ninja-build; else brew install ninja; fi; }
+      - name: llvm-mingw (one fixed version)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $name = "llvm-mingw-20261215-ucrt-x86_64"
+          Invoke-WebRequest "https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/$name.zip" -OutFile "$env:RUNNER_TEMP\$name.zip"
+          if ((Get-FileHash "$env:RUNNER_TEMP\$name.zip").Hash -ne "3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797") { throw "the hash differs" }
+          Expand-Archive "$env:RUNNER_TEMP\$name.zip" $env:RUNNER_TEMP
+          "$env:RUNNER_TEMP\$name\bin" >> $env:GITHUB_PATH
+      - name: Build, pack and run what was packed
+        shell: bash
+        run: |
+          py=python3; [ "$RUNNER_OS" = Windows ] && py=python
+          $py tools/cli/release.py test
+        env:
+          PYTHONUTF8: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cli-${{ matrix.os }}
+          path: |
+            build/cli/*.tar.gz
+            build/cli/*.zip
+  release:
+    if: inputs.release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n 's/^#define GEONEL_VERSION "\([^"]*\)".*/\1/p' tools/geonel.cpp)
+          (cd out && sha256sum geonel-* > SHA256SUMS)
+          gh release create "cli-v$v" out/* --draft --target "$GITHUB_SHA" --title "geonel CLI $v" --notes "The command geonel (fast engine). See README.md in each archive."
