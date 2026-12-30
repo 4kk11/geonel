@@ -1,309 +1,117 @@
-// tests_nurbs.cpp — NURBS surfaces with rational data and their exact decomposition into rational Bezier patches
-// (nurbs.hpp; docs/M5_NURBS.md, N0). Every comparison here is exact (rationals).
-#include "nurbs.hpp"
+// tests_fast_nurbs — knots and degrees of B-spline curves and surfaces (include/ek/fast/fb_nurbs.hpp).
+//   FBN_N=n   random ones of each kind (default 400)   FBN_SEED=s
+// The referee evaluates by the definition of the basis functions (recursion, long double), which nothing in the header uses, and by differences
+// of it for smoothness. Every shape is compared at many places before and after.
+#include "fast/fb_nurbs.hpp"
+#include "fast/fb_sweep.hpp"
 #include <cstdio>
+#include <cstdlib>
 #include <random>
-using namespace ek;
+using namespace fb;
+static int g_n = 0, g_bad = 0;
+static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
+static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
+template <class F> static void refused(const std::string& w, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == "input", w + ": refused as " + e.kind); } }
+static std::mt19937 g;
+static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
+static int I(int a, int b) { return a + (int)(g() % (unsigned)(b - a + 1)); }
 
-static int g_fail = 0, g_checks = 0;
-#define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
-static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
-static std::vector<Q> qs(std::initializer_list<long long> v) { std::vector<Q> r; for (long long x : v) r.push_back(q(x)); return r; }
-static bool same(const V3& a, const V3& b) { return a[0] == b[0] && a[1] == b[1] && a[2] == b[2]; }
-static bool sameH(const H4& a, const H4& b) { return a[0] == b[0] && a[1] == b[1] && a[2] == b[2] && a[3] == b[3]; }
+// ---- the referee
+typedef long double L;
+static L basis(const std::vector<double>& t, int i, int p, L u, bool last) {  // last: u is the end of the range, taken from the left
+  if (p == 0) return last ? (t[(size_t)i] < u && u <= t[(size_t)i + 1]) : (t[(size_t)i] <= u && u < t[(size_t)i + 1]);
+  L r = 0; const L a = (L)t[(size_t)(i + p)] - t[(size_t)i], b = (L)t[(size_t)(i + p + 1)] - t[(size_t)i + 1]; if (a > 0) r += (u - t[(size_t)i]) / a * basis(t, i, p - 1, u, last); if (b > 0) r += (t[(size_t)(i + p + 1)] - u) / b * basis(t, i + 1, p - 1, u, last); return r; }
+static P3 at(const Curve& c, double u) { const bool last = u >= c.k.hi(); L x = 0, y = 0, z = 0, w = 0; for (int i = 0; i < c.k.count(); ++i) { if (c.k.t[(size_t)i] > u || c.k.t[(size_t)(i + c.k.deg + 1)] < u) continue; const L b = basis(c.k.t, i, c.k.deg, u, last) * (c.w.empty() ? 1 : c.w[(size_t)i]); x += b * c.cp[(size_t)i].x; y += b * c.cp[(size_t)i].y; z += b * c.cp[(size_t)i].z; w += b; } return {(double)(x / w), (double)(y / w), (double)(z / w)}; }
+static P3 at(const Surf& s, double u, double v) { const bool lu = u >= s.ku.hi(), lv = v >= s.kv.hi(); const int nv = s.kv.count(); std::vector<L> B((size_t)nv, 0); for (int j = 0; j < nv; ++j) if (s.kv.t[(size_t)j] <= v && v <= s.kv.t[(size_t)(j + s.kv.deg + 1)]) B[(size_t)j] = basis(s.kv.t, j, s.kv.deg, v, lv); L x = 0, y = 0, z = 0, w = 0; for (int i = 0; i < s.ku.count(); ++i) { if (s.ku.t[(size_t)i] > u || s.ku.t[(size_t)(i + s.ku.deg + 1)] < u) continue; const L a = basis(s.ku.t, i, s.ku.deg, u, lu); for (int j = 0; j < nv; ++j) { const size_t q = (size_t)(i * nv + j); const L b = a * B[(size_t)j] * (s.w.empty() ? 1 : s.w[q]); x += b * s.cp[q].x; y += b * s.cp[q].y; z += b * s.cp[q].z; w += b; } } return {(double)(x / w), (double)(y / w), (double)(z / w)}; }
 
-// ---- polynomials in (s, t) as coefficient tables, for identities that must hold for every parameter
-using P2 = std::vector<std::vector<Q>>;
-static P2 mul(const P2& a, const P2& b) {
-  P2 r(a.size() + b.size() - 1, std::vector<Q>(a[0].size() + b[0].size() - 1));
-  for (size_t i = 0; i < a.size(); ++i) for (size_t j = 0; j < a[0].size(); ++j) for (size_t k = 0; k < b.size(); ++k) for (size_t l = 0; l < b[0].size(); ++l) r[i + k][j + l] = r[i + k][j + l] + a[i][j] * b[k][l];
-  return r;
-}
-static P2 add(const P2& a, const P2& b, const Q& fb = Q(1)) {
-  P2 r(std::max(a.size(), b.size()), std::vector<Q>(std::max(a[0].size(), b[0].size())));
-  for (size_t i = 0; i < a.size(); ++i) for (size_t j = 0; j < a[0].size(); ++j) r[i][j] = r[i][j] + a[i][j];
-  for (size_t i = 0; i < b.size(); ++i) for (size_t j = 0; j < b[0].size(); ++j) r[i][j] = r[i][j] + b[i][j] * fb;
-  return r;
-}
-static bool zero(const P2& a) { for (auto& r : a) for (auto& c : r) if (c.sign() != 0) return false; return true; }
-static Q evalP(const P2& a, const Q& s, const Q& t) { Q r; for (size_t i = a.size(); i-- > 0;) { Q row; for (size_t j = a[0].size(); j-- > 0;) row = row * t + a[i][j]; r = r * s + row; } return r; }
+// ---- random ones. size: of the points; far: how far from the origin they lie; uneven: knots of very different distances
+struct Made { double size, far; };
+static Knots knots(int deg, int spans, bool round, bool uneven, double lo, double len) {
+  std::vector<double> t{0}; std::vector<int> m; for (int i = 0; i < spans; ++i) t.push_back(t.back() + (uneven ? std::pow(10.0, U(-4, 0)) : 1)); for (double& x : t) x = lo + len * (x / t.back()); nurbs::Space s; s.deg = deg; s.round = round; s.t = t; s.m.assign(t.size(), 1); for (size_t i = 1; i + 1 < t.size(); ++i) if (g() % 4 == 0) s.m[i] = I(1, deg); return nurbs::knotsOf(s); }
+static Knots pick(int most, bool round) { const int deg = I(1, most); return knots(deg, round ? I(deg + 1, deg + 5) : I(1, 6), round, g() % 3 == 0, g() % 2 ? 0 : U(-50, 50), g() % 2 ? 1 : std::pow(10.0, U(-3, 4))); }
+static P3 point(const Made& m) { const double x = U(-1, 1), y = U(-1, 1), z = U(-1, 1); return P3{x, y, z} * m.size + P3{m.far, -0.7 * m.far, 0.3 * m.far}; }
+static Curve curve(const Made& m, bool round, bool rat, int most = 6) { Curve c; c.kind = Curve::BSpline; c.k = pick(most, round); const int n = c.k.count(), N = round ? n - c.k.deg : n; for (int i = 0; i < n; ++i) { if (i >= N) { c.cp.push_back(c.cp[(size_t)(i - N)]); if (rat) c.w.push_back(c.w[(size_t)(i - N)]); } else { c.cp.push_back(point(m)); if (rat) c.w.push_back(U(0.3, 3)); } } return c; }
+static Surf surface(const Made& m, bool roundU, bool roundV, bool rat) { Surf s; s.kind = Surf::BSpline; s.ku = pick(4, roundU); s.kv = pick(4, roundV); s.closedU = roundU; s.closedV = roundV; const int nu = s.ku.count(), nv = s.kv.count(), Nu = roundU ? nu - s.ku.deg : nu, Nv = roundV ? nv - s.kv.deg : nv; s.cp.resize((size_t)(nu * nv)); if (rat) s.w.resize(s.cp.size()); for (int i = 0; i < nu; ++i) for (int j = 0; j < nv; ++j) { const size_t q = (size_t)(i * nv + j), f = (size_t)((i % Nu) * nv + j % Nv); if (q == f) { s.cp[q] = point(m); if (rat) s.w[q] = U(0.3, 3); } else { s.cp[q] = s.cp[f]; if (rat) s.w[q] = s.w[f]; } } return s; }
+static Made made(int i) { static const double S[] = {1, 1, 1, 1e-3, 1e4, 1}; static const double F[] = {0, 0, 10, 0, 0, 1e5}; return {S[i % 6], F[i % 6]}; }
+// how far a point runs when its parameter is off by the last digits (a narrow piece far from 0 is run through in no time): where parameters are carried over
+static double slip(const Curve& c) { double v = 0, w = 1; for (double x : c.w) w = std::max({w, x, 1 / x}); for (int i = 0; i + 1 < c.k.count(); ++i) { const double h = c.k.t[(size_t)(i + c.k.deg + 1)] - c.k.t[(size_t)i + 1]; if (h > 0) v = std::max(v, c.k.deg * dist(c.cp[(size_t)i], c.cp[(size_t)i + 1]) / h); } return 1e-15 * w * w * v * (std::fabs(c.k.lo()) + std::fabs(c.k.hi())); }
+static double fine(const Made& m) { return 3e-13 * m.size + 3e-15 * m.far; }
+// where to look: places inside, the knots and just beside them
+static std::vector<double> places(const Knots& k, double a, double b) { std::vector<double> v{a, b}; for (int i = 0; i < 12; ++i) v.push_back(U(a, b)); for (double t : k.t) for (double e : {-1e-9, 0.0, 1e-9}) { const double x = t + e * (b - a); if (x > a && x < b) v.push_back(x); } return v; }
+template <class F, class G> static double apart(const std::vector<double>& v, F f, G h) { double e = 0; for (double t : v) e = std::max(e, dist(f(t), h(t))); return e; }
 
-// ---- exact circles: the quarter circle with rational weights (1, 1, 2), and the full circle as four of them.
-// The homogeneous points of each quarter are scaled by 2 against the one before, so that shared points have one weight.
-struct Circle { std::vector<Q> knots; std::vector<std::array<Q, 2>> p; std::vector<Q> w; };
-static Circle fullCircle(const Q& r) {
-  Circle c; c.knots = qs({0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4});
-  const long long X[9] = {1, 1, 0, -1, -1, -1, 0, 1, 1}, Y[9] = {0, 1, 1, 1, 0, -1, -1, -1, 0}, W[9] = {1, 1, 2, 2, 4, 4, 8, 8, 16};
-  for (int i = 0; i < 9; ++i) { c.p.push_back({r * q(X[i]), r * q(Y[i])}); c.w.push_back(q(W[i])); }
-  return c;
-}
-static Circle halfCircle(const Q& r) {  // from (0, -r) over (r, 0) to (0, r): the profile of a sphere about the y axis of the plane
-  Circle c; c.knots = qs({0, 0, 0, 1, 1, 2, 2, 2});
-  const long long X[5] = {0, 1, 1, 1, 0}, Y[5] = {-1, -1, 0, 1, 1}, W[5] = {1, 1, 2, 2, 4};
-  for (int i = 0; i < 5; ++i) { c.p.push_back({r * q(X[i]), r * q(Y[i])}); c.w.push_back(q(W[i])); }
-  return c;
-}
-// profile (rho, z) revolved about the z axis: control point (rho x_j, rho y_j, z), weight w_profile * w_circle
-static NurbsSurface revolve(const Circle& prof, const Q& shift) {
-  Circle c = fullCircle(q(1));
-  std::vector<V3> pts; std::vector<Q> w;
-  for (size_t i = 0; i < prof.p.size(); ++i) for (size_t j = 0; j < c.p.size(); ++j) {
-    const Q rho = prof.p[i][0] + shift;
-    pts.push_back(V3(rho * c.p[j][0], rho * c.p[j][1], prof.p[i][1])); w.push_back(prof.w[i] * c.w[j]);
-  }
-  return NurbsSurface::make(2, 2, prof.knots, c.knots, pts, w);
-}
-// NOTE: revolving a weighted profile point (rho, z; w) needs rho itself, not w rho, in every circle point; the product of
-// the weights is right because the homogeneous point is w_p w_c (rho x, rho y, z).
+static void curves(int N) {
+  for (int i = 0; i < N; ++i) {
+    const Made m = made(i); const bool round = i % 3 == 1, rat = i % 2 != 0; const Curve c = curve(m, round, rat); const double lo = c.k.lo(), hi = c.k.hi(), T = hi - lo, e = fine(m); const std::string w = "curve " + std::to_string(i) + " (deg " + std::to_string(c.k.deg) + (round ? ", round" : "") + (rat ? ", weights" : "") + ")"; const std::vector<double> v = places(c.k, lo, hi); auto was = [&](double t) { return at(c, t); }; auto same = [&](const std::string& what, const Curve& q, double k = 1) { const double d = apart(v, was, [&](double t) { return at(q, t); }); ok(d <= k * e, w + ", " + what + ": off by " + num(d) + " of " + num(e)); };
+    ok(nurbs::periodic(c) == round && nurbs::closed(c) == round, w + ": goes round or not");
+    { const double t = U(lo, hi); const int k = I(1, c.k.deg); const Curve q = nurbs::insertKnot(c, t, k); same("a knot put in", q); ok(q.k.count() == c.k.count() + k && std::count(q.k.t.begin(), q.k.t.end(), t) == k, w + ": as many points more"); ok(nurbs::periodic(q) == round, w + ": and still periodic");
+      double off = -1; const Curve b = nurbs::removeKnot(q, t, k, &off); same("and taken out again", b, 100); ok(b.k.count() == c.k.count() && off <= 300 * e, w + ": it may go without a move: " + num(off)); }
+    if (round) { const double z = U(lo, lo + 0.3 * (c.k.t[(size_t)c.k.deg + 1] - lo)); same("a knot near the seam of a round one", nurbs::insertKnot(c, z)); if (c.k.deg > 1) { const Curve q = nurbs::insertKnot(c, lo); same("a knot at the seam", q); ok(nurbs::periodic(q), w + ": still periodic with two at the seam"); } same("clamped", nurbs::clamped(c)); ok(!nurbs::periodic(nurbs::clamped(c)) && nurbs::closed(nurbs::clamped(c)), w + ": clamped, it is closed"); }
+    { const int d = c.k.deg + I(1, 3); const Curve q = nurbs::raise(c, d); same("raised", q, 3); ok(q.k.deg == d && nurbs::periodic(q) == round, w + ": of the degree asked for"); double off = -1; const Curve b = nurbs::lower(q, c.k.deg, &off); same("and lowered again", b, 300); ok(off <= 3000 * e, w + ": without a move: " + num(off)); }
+    { const Curve q = nurbs::reversed(c); const double d = apart(v, was, [&](double t) { return at(q, lo + hi - t); }); ok(d <= e + slip(c), w + ", reversed: " + num(d)); }
+    { double a = U(lo, hi), b = U(lo, hi); if (a > b) std::swap(a, b); if (i % 5 == 0) a = lo; if (i % 5 == 1) a = c.k.t[c.k.t.size() / 2] < b ? c.k.t[c.k.t.size() / 2] : a; const Curve q = nurbs::part(c, a, b); const double d = apart(places(q.k, a, b), was, [&](double t) { return at(q, t); }); ok(d <= e, w + ", a piece: " + num(d)); ok(q.k.lo() == a && q.k.hi() == b && dist(q.cp.front(), at(c, a)) <= e && dist(q.cp.back(), at(c, b)) <= e, w + ": its ends are its outer points");
+      if (round || i % 7 == 0) { const Curve z = round ? c : Curve(); if (round) { const double x = U(lo, hi), y = x + U(0.05, 1) * T; const Curve o = nurbs::part(z, x, y); double d2 = 0; for (double t : places(o.k, x, y)) d2 = std::max(d2, dist(at(o, t), at(c, t > hi ? t - T : t))); ok(d2 <= 3 * e + slip(c), w + ", a piece over the seam: " + num(d2)); } } }
+    if (round) for (const Curve& z : {c, nurbs::clamped(c)}) { const double t = U(lo, hi); const Curve q = nurbs::seamAt(z, t); double d = 0; for (double x : v) { const double y = x < t ? x + T : x; if (std::fabs(x - t) > 1e-8 * T) d = std::max(d, dist(at(q, y), at(c, x))); } ok(d <= 30 * e + 20 * slip(c), w + ", begun elsewhere: " + num(d) + ", slip " + num(slip(c))); ok(std::fabs(q.k.lo() - t) <= 1e-12 * T && nurbs::closed(q), w + ": it begins there"); if (z.k.t[0] != z.k.lo()) ok(nurbs::periodic(q), w + ": and is periodic"); }
+    { const Curve q = nurbs::onRange(c, 2, 5); const double d = apart(v, was, [&](double t) { return at(q, std::min(5.0, std::max(2.0, 2 + 3 * (t - lo) / T))); }); ok(q.k.lo() == 2 && q.k.hi() == 5 && d <= 10 * slip(q) + 10 * slip(c) + e, w + ", on another range: " + num(d)); }
+    // on past the ends: the same polynomials, by the values inside alone (Lagrange through deg + 1 places of the end piece, and only without weights)
+    if (!round && !rat) { const double h = c.k.t[(size_t)c.k.deg + 1] - lo, a = lo - 0.2 * h; const Curve q = nurbs::extend(c, a, hi); ok(apart(v, was, [&](double t) { return at(q, t); }) <= 30 * e, w + ", extended: the old part stays"); const int p = c.k.deg; for (double t : {a, lo - 0.1 * h}) { L x = 0, y = 0, z = 0; for (int j = 0; j <= p; ++j) { const L s = lo + h * (L)j / p * 0.999L; L f = 1; for (int o = 0; o <= p; ++o) if (o != j) { const L r = lo + h * (L)o / p * 0.999L; f *= (t - r) / (s - r); } const P3 b = at(c, (double)s); x += f * b.x; y += f * b.y; z += f * b.z; } const double d = dist(at(q, t), {(double)x, (double)y, (double)z}); ok(d <= 1e-7 * m.size + 1e-11 * m.far, w + ", extended: the same polynomial: " + num(d)); } } } }
 
-static void testKnown() {
-  std::printf("[known surfaces]\n");
-  {  // a bilinear patch is its own Bezier patch
-    std::vector<V3> pts = {V3(q(0), q(0), q(0)), V3(q(0), q(1), q(1)), V3(q(1), q(0), q(2)), V3(q(1), q(1), q(5))};
-    NurbsSurface s = NurbsSurface::make(1, 1, qs({0, 0, 1, 1}), qs({0, 0, 1, 1}), pts);
-    auto ps = s.patches();
-    CHECK(ps.size() == 1 && ps[0].h.size() == 4);
-    bool ok = ps.size() == 1; for (int i = 0; ok && i < 4; ++i) ok = sameH(ps[0].h[i], s.h[i]);
-    CHECK(ok);
-    CHECK(same(s.eval(q(1, 2), q(1, 2)), V3(q(1, 2), q(1, 2), q(2))));
-  }
-  {  // cylinder of radius 3/2: the full circle times a segment. 4 patches; each satisfies x^2 + y^2 = r^2 w^2 identically
-    const Q r = q(3, 2); Circle c = fullCircle(r);
-    std::vector<V3> pts; std::vector<Q> w;
-    for (int i = 0; i < 9; ++i) for (int j = 0; j < 2; ++j) { pts.push_back(V3(c.p[i][0], c.p[i][1], q(j ? 5 : -1))); w.push_back(c.w[i]); }
-    NurbsSurface s = NurbsSurface::make(2, 1, c.knots, qs({0, 0, 1, 1}), pts, w);
-    auto ps = s.patches();
-    CHECK(ps.size() == 4);
-    bool ident = true;
-    for (auto& p : ps) { auto pw = p.power(); ident = ident && zero(add(add(mul(pw[0], pw[0]), mul(pw[1], pw[1])), mul(pw[3], pw[3]), -(r * r))); }
-    CHECK(ident);
-    CHECK(same(s.eval(q(0), q(0)), V3(r, q(0), q(-1))) && same(s.eval(q(1), q(1)), V3(q(0), r, q(5))) && same(s.eval(q(4), q(1, 2)), V3(r, q(0), q(2))));
-    CHECK(same(s.eval(q(1, 2), q(0)), V3(r * q(3, 5), r * q(4, 5), q(-1))));  // t = 1/2 on the first quarter: the point (3/5, 4/5)
-  }
-  {  // sphere of radius 2 (half circle revolved; both poles are edges collapsed to a point): 2 x 4 patches
-    const Q r = q(2); NurbsSurface s = revolve(halfCircle(r), q(0));
-    auto ps = s.patches();
-    CHECK(ps.size() == 8);
-    bool ident = true;
-    for (auto& p : ps) { auto pw = p.power(); ident = ident && zero(add(add(add(mul(pw[0], pw[0]), mul(pw[1], pw[1])), mul(pw[2], pw[2])), mul(pw[3], pw[3]), -(r * r))); }
-    CHECK(ident);
-    bool pole = true; for (int k = 0; k <= 8; ++k) pole = pole && same(s.eval(q(0), q(k, 2)), V3(q(0), q(0), -r)) && same(s.eval(q(2), q(k, 2)), V3(q(0), q(0), r));
-    CHECK(pole);
-  }
-  {  // torus R = 2, r = 1/2: 4 x 4 patches; each satisfies (|X|^2 + (R^2 - r^2) w^2)^2 = 4 R^2 (x^2 + y^2) w^2 identically
-    const Q R = q(2), r = q(1, 2); NurbsSurface s = revolve(fullCircle(r), R);
-    auto ps = s.patches();
-    CHECK(ps.size() == 16);
-    bool ident = true;
-    for (auto& p : ps) {
-      auto pw = p.power();
-      P2 xy = add(mul(pw[0], pw[0]), mul(pw[1], pw[1])), ww = mul(pw[3], pw[3]);
-      P2 a = add(add(xy, mul(pw[2], pw[2])), ww, R * R - r * r);
-      ident = ident && zero(add(mul(a, a), mul(xy, ww), -(q(4) * R * R)));
-    }
-    CHECK(ident);
-    CHECK(same(s.eval(q(0), q(0)), V3(R + r, q(0), q(0))) && same(s.eval(q(2), q(1)), V3(q(0), R - r, q(0))) && same(s.eval(q(1), q(0)), V3(R, q(0), r)));
-  }
-  {  // control points given as doubles are exact rationals: 0.1 is not 1/10, and the surface goes through the double exactly
-    std::vector<V3> pts; const double xs[3] = {0.1, 0.7, 1.3};
-    for (int i = 0; i < 3; ++i) for (int j = 0; j < 2; ++j) pts.push_back(V3(Q::fromDouble(xs[i]), Q::fromDouble(0.3 * j), Q::fromDouble(xs[i] * xs[i])));
-    NurbsSurface s = NurbsSurface::make(2, 1, qs({0, 0, 0, 1, 1, 1}), qs({0, 0, 1, 1}), pts);
-    CHECK(s.eval(q(0), q(0))[0] == Q::fromDouble(0.1) && s.eval(q(0), q(0))[0] != q(1, 10) && s.eval(q(1), q(1))[1] == Q::fromDouble(0.3));
-    CHECK(s.patches().size() == 1);
-  }
-}
+static void surfaces(int N) {
+  for (int i = 0; i < N; ++i) {
+    const Made m = made(i); const bool ru = i % 4 == 1, rv = i % 5 == 2, rat = i % 2 != 0; const Surf s = surface(m, ru, rv, rat); const double e = 3 * fine(m), u0 = s.ku.lo(), u1 = s.ku.hi(), v0 = s.kv.lo(), v1 = s.kv.hi(); const std::string w = "surface " + std::to_string(i); std::vector<std::pair<double, double>> q; for (int k = 0; k < 25; ++k) q.push_back({k % 5 ? U(u0, u1) : u0, k % 6 ? U(v0, v1) : v1});
+    auto same = [&](const std::string& what, const Surf& r, double k = 1) { double d = 0; for (const auto& x : q) d = std::max(d, dist(at(r, x.first, x.second), at(s, x.first, x.second))); ok(d <= k * e, w + ", " + what + ": off by " + num(d) + " of " + num(e)); ok(r.closedU == ru && r.closedV == rv, w + ", " + what + ": closed as before"); };
+    const int dir = i % 2; const Knots& k = dir ? s.kv : s.ku; const double t = U(k.lo(), k.hi()); const Surf a = nurbs::insertKnot(s, dir, t, I(1, k.deg)); same("a knot put in", a); same("taken out", nurbs::removeKnot(a, dir, t, (int)std::count((dir ? a.kv : a.ku).t.begin(), (dir ? a.kv : a.ku).t.end(), t)), 100); const Surf b = nurbs::raise(s, s.ku.deg + 1, s.kv.deg + i % 3); same("raised", b, 3); same("lowered", nurbs::lower(b, s.ku.deg, s.kv.deg), 300); same("clamped", nurbs::clamped(s));
+    { const Surf r = nurbs::swapped(s); double d = 0; for (const auto& x : q) d = std::max(d, dist(at(r, x.second, x.first), at(s, x.first, x.second))); ok(d <= e && r.closedU == rv && r.closedV == ru, w + ", u and v exchanged"); }
+    { double a0 = U(u0, u1), a1 = U(u0, u1), b0 = U(v0, v1), b1 = U(v0, v1); if (a0 > a1) std::swap(a0, a1); if (b0 > b1) std::swap(b0, b1); const Surf r = nurbs::part(s, a0, a1, b0, b1); double d = 0; for (int j = 0; j < 20; ++j) { const double u = j % 4 ? U(a0, a1) : a0, v = j % 5 ? U(b0, b1) : b1; d = std::max({d, dist(at(r, u, v), at(s, u, v)), dist(r.eval(u, v), at(s, u, v))}); } ok(d <= e && !r.closedU && !r.closedV, w + ", a piece: " + num(d)); ok(dist(r.cp.front(), at(s, a0, b0)) <= e && dist(r.cp.back(), at(s, a1, b1)) <= e, w + ": its corners are its outer points"); }
+    if (ru) { const double z = U(u0, u1), T = u1 - u0; const Surf r = nurbs::seamAt(s, 0, z); double d = 0; for (const auto& x : q) { const double u = x.first < z ? x.first + T : x.first; d = std::max({d, dist(at(r, u, x.second), at(s, x.first, x.second)), dist(r.eval(x.first, x.second), at(s, x.first, x.second))}); } double sl = 0; { const int nv = s.kv.count(); for (int j = 0; j < nv; ++j) { Curve c; c.kind = Curve::BSpline; c.k = s.ku; for (int i = 0; i < s.ku.count(); ++i) { c.cp.push_back(s.cp[(size_t)(i * nv + j)]); if (rat) c.w.push_back(s.w[(size_t)(i * nv + j)]); } sl = std::max(sl, slip(c)); } } ok(d <= 30 * e + 20 * sl && r.closedU, w + ", begun elsewhere: " + num(d)); } } }
 
-static void testDegenerate() {
-  std::printf("[degenerate and invalid input]\n");
-  auto grid = [](int nu, int nv) { std::vector<V3> p; for (int i = 0; i < nu; ++i) for (int j = 0; j < nv; ++j) p.push_back(V3(q(i), q(j), q(i * i - j))); return p; };
-  auto refuses = [&](int du, int dv, std::vector<Q> ku, std::vector<Q> kv, int nu, int nv, std::vector<Q> w = {}) {
-    try { NurbsSurface::make(du, dv, ku, kv, grid(nu, nv), w); } catch (const BoolError& e) { return e.stage == "input"; }
-    return false;
-  };
-  CHECK(refuses(2, 1, qs({0, 0, 0, 1, 1}), qs({0, 0, 1, 1}), 3, 2));               // too few knots
-  CHECK(refuses(2, 1, qs({0, 0, 0, 2, 1, 3, 3, 3}), qs({0, 0, 1, 1}), 5, 2));      // decreasing knots
-  CHECK(refuses(2, 1, qs({0, 0, 0, 1, 1, 1, 2, 2, 2}), qs({0, 0, 1, 1}), 6, 2));   // inner knot of multiplicity 3 at degree 2: two separate surfaces
-  CHECK(refuses(1, 1, qs({0, 0, 0, 0}), qs({0, 0, 1, 1}), 2, 2));                  // empty domain
-  CHECK(refuses(1, 1, qs({0, 0, 1, 1}), qs({0, 0, 1, 1}), 2, 2, qs({1, 1, 0, 1})));   // weight zero
-  CHECK(refuses(1, 1, qs({0, 0, 1, 1}), qs({0, 0, 1, 1}), 2, 2, qs({1, 1, -2, 1})));  // negative weight
-  CHECK(refuses(0, 1, qs({0, 1, 2}), qs({0, 0, 1, 1}), 2, 2));                     // degree 0
-  {  // an inner knot that already has full multiplicity: nothing to insert, and the control points come back unchanged
-    NurbsSurface s = NurbsSurface::make(2, 1, qs({0, 0, 0, 1, 1, 3, 3, 3}), qs({0, 0, 1, 1}), grid(5, 2));
-    auto ps = s.patches();
-    CHECK(ps.size() == 2 && ps[0].u1 == q(1) && ps[1].u0 == q(1) && ps[1].u1 == q(3));
-    bool ok = ps.size() == 2;
-    for (int i = 0; ok && i < 3; ++i) for (int j = 0; j < 2; ++j) ok = ok && sameH(ps[0].at(i, j), s.at(i, j)) && sameH(ps[1].at(i, j), s.at(i + 2, j));
-    CHECK(ok);
-  }
-  {  // knots that are not clamped (uniform): the domain is the middle part, the patches cover exactly that
-    NurbsSurface s = NurbsSurface::make(3, 2, qs({0, 1, 2, 3, 4, 5, 6, 7, 8, 9}), qs({-2, -1, 0, 1, 2, 3, 4}), grid(6, 4));
-    CHECK(s.uMin() == q(3) && s.uMax() == q(6) && s.vMin() == q(0) && s.vMax() == q(2));
-    auto ps = s.patches();
-    CHECK(ps.size() == 6 && ps.front().u0 == q(3) && ps.front().v0 == q(0) && ps.back().u1 == q(6) && ps.back().v1 == q(2));
-    bool ok = true;
-    for (auto& p : ps) for (int a = 0; a <= 3; ++a) for (int b = 0; b <= 3; ++b) {
-      Q sl = q(a, 3), tl = q(b, 3);
-      ok = ok && sameH(p.evalH(sl, tl), s.evalH(p.u0 + sl * (p.u1 - p.u0), p.v0 + tl * (p.v1 - p.v0)));
-    }
-    CHECK(ok);
-    bool out = false; try { s.eval(q(5, 2), q(1)); } catch (const std::domain_error&) { out = true; }
-    CHECK(out);  // outside the domain, though inside the knot range
-  }
-}
+static void taken(int N) {
+  // what does not go away without a move: the bound that is told holds, the ends stay, and it is as good as the best (nothing near is nearer to the points of the old net)
+  for (int i = 0; i < N; ++i) { const Made m{1, 0}; const bool round = i % 4 == 1; const Curve c = curve(m, round, i % 2 != 0, 5); nurbs::Net n = nurbs::netOf(c); const nurbs::Space s = nurbs::spaceOf(n); if (s.t.size() < 3 || (round && s.t.size() < (size_t)s.deg + 3)) continue; const size_t k = (size_t)I(1, (int)s.t.size() - 2); double off = 0; const std::string w = "taken away " + std::to_string(i); Curve q; try { q = nurbs::removeKnot(c, s.t[k], 1, &off); } catch (const FastError&) { continue; } double d = 0; for (double t : places(c.k, c.k.lo(), c.k.hi())) d = std::max(d, dist(at(c, t), at(q, t))); ok(d <= off * (1 + 1e-9) + 1e-12, w + ": no point moves more than told: " + num(d) + ", " + num(off)); if (!round) ok(dist(q.cp.front(), c.cp.front()) < 1e-13 && dist(q.cp.back(), c.cp.back()) < 1e-13, w + ": the ends stay"); ok(nurbs::periodic(q) == round, w + ": round or not as before");
+    if (s.deg > 1) { Curve l; try { l = nurbs::lower(c, s.deg - 1, &off); } catch (const FastError&) { continue; } d = 0; for (double t : places(c.k, c.k.lo(), c.k.hi())) d = std::max(d, dist(at(c, t), at(l, t))); ok(d <= off * (1 + 1e-9) + 1e-12 && l.k.deg == s.deg - 1, w + ": lowered, no point moves more than told: " + num(d) + ", " + num(off)); } }
+  // a smooth curve written with many knots needs few
+  for (int i = 0; i < 12; ++i) { std::vector<P3> p; for (int k = 0; k <= 60; ++k) { const double a = 0.05 * k; p.push_back({10 * std::cos(a), 10 * std::sin(a), 0.3 * i * a}); } const Curve c = splinePath(p)[0].c; double off = 0; const double tol = i % 2 ? 1e-3 : 1e-5; const Curve q = nurbs::fewer(c, tol, &off); double d = 0; for (double t : places(c.k, c.k.lo(), c.k.hi())) d = std::max(d, dist(at(c, t), at(q, t))); ok(d <= off + 1e-12 && off <= tol && q.k.count() < (i % 2 ? 20 : 40), "fewer knots " + std::to_string(i) + ": " + std::to_string(q.k.count()) + " points of 61, off by " + num(d)); } }
 
-// Random surfaces, three evaluators that share no code path beyond the rationals: de Boor on the surface as given,
-// de Casteljau on the patch, and the patch's polynomials. Neighbouring patches must share their boundary control points.
-static void testRandom() {
-  std::printf("[random surfaces: de Boor against the Bezier patches]\n");
-  std::mt19937 rng(20261129);
-  auto rq = [&](int lo, int hi, int den) { return q((long long)(rng() % (unsigned)((hi - lo) * den + 1)) + (long long)lo * den, den); };
-  // deg + 1 knots on the left (equal when clamped, increasing otherwise), n - deg - 1 inner knots in runs of at most deg
-  // equal ones, deg + 1 knots on the right
-  auto knots = [&](int deg, int n, bool clamped) {
-    std::vector<Q> k; Q x = q(0);
-    for (int i = 0; i <= deg; ++i) { k.push_back(x); if (!clamped && i < deg) x = x + rq(0, 1, 3) + q(1, 7); }
-    for (int left = n - deg - 1; left > 0;) {
-      x = x + rq(0, 2, 4) + q(1, 5);
-      int run = 1 + (int)(rng() % (unsigned)deg); if (run > left) run = left;
-      for (int i = 0; i < run; ++i) k.push_back(x);
-      left -= run;
-    }
-    x = x + rq(0, 1, 2) + q(1, 3);
-    for (int i = 0; i <= deg; ++i) { k.push_back(x); if (!clamped) x = x + rq(0, 1, 3) + q(1, 9); }
-    return k;
-  };
-  int surfaces = 0, patches = 0, points = 0, bad = 0, joins = 0, unclamped = 0, repeated = 0;
-  for (int it = 0; it < 60; ++it) {
-    const int du = 1 + it % 3, dv = 1 + (it / 3) % 3, nu = du + 1 + (int)(rng() % 4), nv = dv + 1 + (int)(rng() % 4);
-    const bool cu = rng() % 3 != 0, cv = rng() % 3 != 0;
-    std::vector<Q> ku = knots(du, nu, cu), kv = knots(dv, nv, cv);
-    std::vector<V3> pts; std::vector<Q> w;
-    for (int i = 0; i < nu * nv; ++i) { pts.push_back(V3(rq(-5, 5, 4), rq(-5, 5, 4), rq(-5, 5, 4))); w.push_back(it % 4 == 0 ? q(1) : rq(0, 3, 4) + q(1, 4)); }
-    NurbsSurface s;
-    try { s = NurbsSurface::make(du, dv, ku, kv, pts, w); } catch (const BoolError&) { ++bad; continue; }
-    ++surfaces; unclamped += !cu || !cv;
-    for (int i = du + 1; i + 1 < nu; ++i) if (ku[i] == ku[i + 1]) { ++repeated; break; }
-    auto ps = s.patches();
-    patches += (int)ps.size();
-    // the patches tile the domain
-    Q area; for (auto& p : ps) area = area + (p.u1 - p.u0) * (p.v1 - p.v0);
-    if (area != (s.uMax() - s.uMin()) * (s.vMax() - s.vMin())) ++bad;
-    for (auto& p : ps) {
-      auto pw = p.power();
-      for (int k = 0; k < 6; ++k) {
-        const Q sl = k == 0 ? q(0) : k == 1 ? q(1) : rq(0, 1, 16), tl = k == 0 ? q(1) : k == 1 ? q(0) : rq(0, 1, 16);
-        const H4 a = s.evalH(p.u0 + sl * (p.u1 - p.u0), p.v0 + tl * (p.v1 - p.v0)), b = p.evalH(sl, tl);
-        H4 c; for (int x = 0; x < 4; ++x) c[x] = evalP(pw[x], sl, tl);
-        ++points; if (!sameH(a, b) || !sameH(a, c)) ++bad;
-      }
-    }
-    // neighbours share their boundary control points exactly (what a closed solid will need)
-    for (auto& p : ps) for (auto& o : ps) {
-      if (p.u1 == o.u0 && p.v0 == o.v0) { ++joins; for (int j = 0; j <= dv; ++j) if (!sameH(p.at(du, j), o.at(0, j))) ++bad; }
-      if (p.v1 == o.v0 && p.u0 == o.u0) { ++joins; for (int i = 0; i <= du; ++i) if (!sameH(p.at(i, dv), o.at(i, 0))) ++bad; }
-    }
-  }
-  std::printf("  %d surfaces (%d with knots not clamped, %d with repeated inner knots), %d patches, %d points by three evaluators, %d shared edges, %d wrong\n",
-              surfaces, unclamped, repeated, patches, points, joins, bad);
-  CHECK(bad == 0 && surfaces == 60 && patches > 200 && points > 1000 && joins > 100 && unclamped > 10 && repeated > 5);
-}
+static void together(int N) {
+  for (int i = 0; i < N; ++i) { const Made m = made(i); const int n = I(2, 5); std::vector<Curve> c; for (int k = 0; k < n; ++k) c.push_back(curve(m, g() % 4 == 0, i % 2 && g() % 2, 5)); const std::vector<Curve> r = nurbs::alike(c); const std::string w = "alike " + std::to_string(i); bool one = true; double d = 0; for (size_t k = 0; k < r.size(); ++k) { one = one && r[k].k.t == r[0].k.t && r[k].k.deg == r[0].k.deg && r[k].w.size() == r[0].w.size(); const Knots& o = c[k].k; for (int j = 0; j <= 20; ++j) { const double x = j / 20.0; d = std::max(d, dist(at(r[k], x), at(c[k], j == 20 ? o.hi() : o.lo() + x * (o.hi() - o.lo())))); } } ok(one, w + ": the same knots"); ok(d <= 1e-8 * m.size + 10 * fine(m), w + ": the shapes stay: " + num(d)); }
+  std::vector<Curve> l{lineCurve({0, 0, 0}, {1, 0, 0})}; refused("a line is no B-spline", [&] { nurbs::alike(l); }); }
 
-// ---- curves, extrusion, revolution
-static NurbsCurve circleCurve(const Q& cx, const Q& cz, const Q& r) {  // a full circle in the plane y = 0, about (cx, 0, cz)
-  Circle c = fullCircle(r); std::vector<V3> pts;
-  for (auto& p : c.p) pts.push_back(V3(cx + p[0], q(0), cz + p[1]));
-  return NurbsCurve::make(2, c.knots, pts, c.w);
-}
-static Q dist2ToAxis(const V3& X, const V3& c, const V3& a) { const V3 w = X - c; return dot(w, w) - dot(w, a) * dot(w, a) / dot(a, a); }
-static void testCurves() {
-  std::printf("[curves, extrusion, revolution]\n");
-  const V3 O(q(0), q(0), q(0)), EZ(q(0), q(0), q(1));
-  {  // a curve: pieces against de Boor; the circle is a circle
-    NurbsCurve c = circleCurve(q(3), q(1), q(1, 2));
-    auto ps = c.pieces(); CHECK(ps.size() == 4);
-    bool ok = true;
-    for (auto& b : ps) for (int i = 0; i <= 6; ++i) {
-      const Q sl = q(i, 6); const V3 X = b.eval(sl), Y = c.eval(b.u0 + sl * (b.u1 - b.u0));
-      ok = ok && X[0] == Y[0] && X[1] == Y[1] && X[2] == Y[2] && (X[0] - q(3)) * (X[0] - q(3)) + (X[2] - q(1)) * (X[2] - q(1)) == q(1, 4) && X[1].sign() == 0;
-    }
-    CHECK(ok);
-  }
-  {  // extrusion: S(u, v) = C(u) + v d, exactly; the extruded circle is a cylinder
-    NurbsCurve c = circleCurve(q(0), q(0), q(2)); const V3 d(q(1), q(5), q(-1, 2));
-    NurbsSurface s = extrude(c, d);
-    CHECK(s.du == 2 && s.dv == 1 && s.patches().size() == 4);
-    bool ok = true;
-    for (int i = 0; i <= 16; ++i) for (int j = 0; j <= 4; ++j) { const Q u = q(i, 4), v = q(j, 4); const V3 X = s.eval(u, v), Y = c.eval(u) + d * v; ok = ok && X[0] == Y[0] && X[1] == Y[1] && X[2] == Y[2]; }
-    CHECK(ok);
-    bool thrown = false; try { extrude(c, O); } catch (const BoolError& e) { thrown = e.stage == "input"; }
-    CHECK(thrown);
-  }
-  {  // revolution of known profiles about the z axis: every patch satisfies the equation of the surface identically
-    // a segment parallel to the axis: cylinder of radius 3/2
-    NurbsCurve seg = NurbsCurve::make(1, qs({0, 0, 1, 1}), {V3(q(3, 2), q(0), q(-1)), V3(q(3, 2), q(0), q(2))});
-    bool ident = true; auto ps = revolve(seg, O, EZ).patches(); CHECK(ps.size() == 4);
-    for (auto& p : ps) { auto pw = p.power(); ident = ident && zero(add(add(mul(pw[0], pw[0]), mul(pw[1], pw[1])), mul(pw[3], pw[3]), q(-9, 4))); }
-    CHECK(ident);
-    // a slanted segment through the axis point (0, 0, 1): the cone x^2 + y^2 = (z - 1)^2 / 4, with the apex as a pole
-    NurbsCurve sl = NurbsCurve::make(1, qs({0, 0, 1, 1}), {V3(q(0), q(0), q(1)), V3(q(1), q(0), q(3))});
-    ident = true; ps = revolve(sl, O, EZ).patches();
-    for (auto& p : ps) { auto pw = p.power(); P2 zw = add(pw[2], pw[3], q(-1)); ident = ident && zero(add(add(mul(pw[0], pw[0]), mul(pw[1], pw[1])), mul(zw, zw), q(-1, 4))); }
-    CHECK(ident);
-    // a circle off the axis: the torus R = 3, r = 1/2 about (0, 0, 1)
-    const Q R = q(3), r = q(1, 2);
-    ident = true; ps = revolve(circleCurve(R, q(1), r), O, EZ).patches(); CHECK(ps.size() == 16);
-    for (auto& p : ps) {
-      auto pw = p.power(); P2 zw = add(pw[2], pw[3], q(-1));
-      P2 xy = add(mul(pw[0], pw[0]), mul(pw[1], pw[1])), ww = mul(pw[3], pw[3]);
-      P2 a = add(add(xy, mul(zw, zw)), ww, R * R - r * r);
-      ident = ident && zero(add(mul(a, a), mul(xy, ww), -(q(4) * R * R)));
-    }
-    CHECK(ident);
-  }
-  {  // axes: a slanted one of rational length is accepted, (1, 1, 1) is refused (its length is irrational), zero is invalid
-    NurbsCurve seg = NurbsCurve::make(1, qs({0, 0, 1, 1}), {V3(q(1), q(2), q(3)), V3(q(2), q(0), q(5))});
-    auto stage = [&](const V3& a) { try { revolve(seg, O, a); } catch (const BoolError& e) { return e.stage; } return std::string("ok"); };
-    CHECK(stage(V3(q(3), q(4), q(0))) == "ok" && stage(V3(q(2), q(3), q(6))) == "ok" && stage(V3(q(1, 3), q(0), q(0))) == "ok");
-    CHECK(stage(V3(q(1), q(1), q(1))) == "unsupported" && stage(V3(q(1), q(1), q(0))) == "unsupported" && stage(O) == "input");
-  }
-  // random profiles (degree 1 to 3, weights, any rational axis of rational length): every point of the surface has the
-  // distance from the axis and the height along it of the profile point with the same u; a quarter turn maps the profile
-  // to the next quarter (the surface at v = 1 is the profile turned by 90 degrees: |X|, height and X.profile = 0 about the axis)
-  std::mt19937 rng(77);
-  auto rq = [&](int lo, int hi, int den) { return q((long long)(rng() % (unsigned)((hi - lo) * den + 1)) + (long long)lo * den, den); };
-  const long long AX[5][3] = {{0, 0, 1}, {3, 4, 0}, {2, 3, 6}, {1, 4, 8}, {-2, 1, 2}};
-  int pts = 0, bad = 0;
-  for (int it = 0; it < 40; ++it) {
-    const int deg = 1 + it % 3, n = deg + 1 + (int)(rng() % 3);
-    std::vector<Q> k; for (int i = 0; i <= deg; ++i) k.push_back(q(0)); for (int i = 1; i < n - deg; ++i) k.push_back(q(i)); for (int i = 0; i <= deg; ++i) k.push_back(q(n - deg));
-    std::vector<V3> cp; std::vector<Q> w; for (int i = 0; i < n; ++i) { cp.push_back(V3(rq(-3, 3, 4), rq(-3, 3, 4), rq(-3, 3, 4))); w.push_back(it % 2 ? rq(0, 2, 3) + q(1, 3) : q(1)); }
-    NurbsCurve c = NurbsCurve::make(deg, k, cp, w);
-    const V3 a(q(AX[it % 5][0]), q(AX[it % 5][1]), q(AX[it % 5][2])), ctr(rq(-1, 1, 2), rq(-1, 1, 2), rq(-1, 1, 2));
-    NurbsSurface s = revolve(c, ctr, a);
-    if (s.patches().size() != 4 * c.pieces().size()) ++bad;
-    for (int j = 0; j < 12; ++j) {
-      const Q u = c.uMin() + (c.uMax() - c.uMin()) * rq(0, 1, 16), v = j <= 4 ? q(j) : rq(0, 4, 16);
-      const V3 P = c.eval(u), X = s.eval(u, v);
-      ++pts;
-      if (dist2ToAxis(X, ctr, a) != dist2ToAxis(P, ctr, a) || dot(X - ctr, a) != dot(P - ctr, a)) ++bad;
-      if (j == 0 || j == 4) { if (!(X[0] == P[0] && X[1] == P[1] && X[2] == P[2])) ++bad; }  // v = 0 and v = 4: the profile itself
-      if (j == 1) {  // a quarter turn: perpendicular to the profile point, seen from the axis
-        const V3 rp = (P - ctr) - a * (dot(P - ctr, a) / dot(a, a)), rx = (X - ctr) - a * (dot(X - ctr, a) / dot(a, a));
-        if (dot(rp, rx).sign() != 0) ++bad;
-      }
-      if (j == 2) {  // a half turn: opposite
-        const V3 rp = (P - ctr) - a * (dot(P - ctr, a) / dot(a, a)), rx = (X - ctr) - a * (dot(X - ctr, a) / dot(a, a));
-        if (!isZero(rp + rx)) ++bad;
-      }
-    }
-  }
-  std::printf("  40 random profiles turned round 5 axes: %d points, %d wrong\n", pts, bad);
-  CHECK(bad == 0 && pts == 480);
-}
+static void known() {
+  // a quarter of a circle: raised, cut and with more knots every point keeps its distance
+  Curve q; q.kind = Curve::BSpline; q.k.deg = 2; q.k.t = {0, 0, 0, 1, 1, 1}; q.cp = {{1, 0, 0}, {1, 1, 0}, {0, 1, 0}}; q.w = {1, std::sqrt(0.5), 1}; double e = 0; for (const Curve& c : {nurbs::raise(q, 5), nurbs::part(q, 0.2, 0.7), nurbs::insertKnot(q, 0.4, 2), nurbs::reversed(q)}) for (int i = 0; i <= 50; ++i) e = std::max(e, std::fabs(norm(at(c, c.k.lo() + (c.k.hi() - c.k.lo()) * i / 50)) - 1)); ok(e < 4e-16 * 4, "a circle stays one: " + num(e));
+  { const Curve z = nurbs::extend(q, -0.1, 1.1); e = 0; for (int i = 0; i <= 50; ++i) e = std::max(e, std::fabs(norm(at(z, -0.1 + 1.2 * i / 50)) - 1)); ok(e < 1e-14, "and goes on as one: " + num(e)); }
+  // raised by hand: (P0, P1, P2) of degree 2 are (P0, (P0 + 2 P1) / 3, (2 P1 + P2) / 3, P2) of degree 3
+  { Curve p = q; p.w.clear(); const Curve r = nurbs::raise(p, 3); ok(r.cp.size() == 4 && dist(r.cp[1], {1, 2.0 / 3, 0}) < 1e-15 && dist(r.cp[2], {2.0 / 3, 1, 0}) < 1e-15 && r.k.t == std::vector<double>({0, 0, 0, 0, 1, 1, 1, 1}), "raised by hand"); const Curve s = nurbs::insertKnot(p, 0.5); ok(s.cp.size() == 4 && dist(s.cp[1], {1, 0.5, 0}) < 1e-15 && dist(s.cp[2], {0.5, 1, 0}) < 1e-15, "a knot put in by hand"); }
+  // a closed smooth curve, clamped with a full knot where it was cut: begun elsewhere it is one smooth piece again
+  { const Curve c = nurbs::clamped(splinePath({{0, 0, 0}, {4, 0, 1}, {5, 3, 0}, {2, 5, 2}, {-1, 3, 0}}, 3, true)[0].c), r = nurbs::seamAt(c, 1.5); int most = 0; for (double t : r.k.t) if (t > r.k.lo() && t < r.k.hi()) most = std::max(most, (int)std::count(r.k.t.begin(), r.k.t.end(), t)); ok(most == 1, "no trace of the old seam: " + std::to_string(most)); }
+  // the highest degree, and many knots at once
+  { Curve c; c.kind = Curve::BSpline; c.k.deg = 20; c.k.t.assign(21, 0); for (double t : {0.3, 0.3, 0.8}) c.k.t.push_back(t); c.k.t.insert(c.k.t.end(), 21, 1); for (int i = 0; i < c.k.count(); ++i) c.cp.push_back({0.1 * i, std::sin(i), std::cos(2 * i)}); const Curve r = nurbs::raise(c, 24), s = nurbs::part(c, 0.1, 0.9); e = 0; for (int i = 0; i <= 40; ++i) { const double t = i / 40.0; e = std::max(e, dist(r.eval(t), c.eval(t))); if (t >= 0.1 && t <= 0.9) e = std::max(e, dist(s.eval(t), c.eval(t))); } ok(r.k.deg == 24 && e < 1e-12, "degree 20 raised to 24: " + num(e)); refused("degree 25", [&] { nurbs::raise(c, 25); }); }
+  { std::vector<P3> p; for (int i = 0; i < 3000; ++i) p.push_back({0.01 * i, std::sin(0.01 * i), 0}); const Curve c = splinePath(p)[0].c, r = nurbs::raise(nurbs::insertKnot(c, 1234.5), 4); ok(dist(r.eval(1000.2), c.eval(1000.2)) < 1e-12 && r.k.count() == 5997 + 2 + 0 * r.k.deg, "three thousand points: " + std::to_string(r.k.count())); }
+  refused("a circle is no B-spline", [&] { nurbs::insertKnot(circleCurve(Frame(), 1), 0.5); }); refused("a knot outside", [&] { nurbs::insertKnot(q, 1.5); }); refused("a knot too often", [&] { nurbs::insertKnot(q, 0.5, 3); }); refused("a knot at a full end", [&] { nurbs::insertKnot(q, 0); }); refused("a piece outside", [&] { nurbs::part(q, 0.5, 1.5); }); refused("a piece of nothing", [&] { nurbs::part(q, 0.5, 0.5); }); refused("a lower degree by raise", [&] { nurbs::raise(q, 1); }); refused("no such knot", [&] { nurbs::removeKnot(q, 0.5); }); refused("a seam of an open one", [&] { nurbs::seamAt(q, 0.5); }); refused("degree 0", [&] { nurbs::lower(q, 0); });
+  { Curve b = q; b.w[1] = -1; refused("a negative weight", [&] { nurbs::raise(b, 3); }); b = q; b.cp.pop_back(); refused("too few points", [&] { nurbs::raise(b, 3); }); b = q; b.k.t[1] = 2; refused("knots that fall", [&] { nurbs::raise(b, 3); }); b = q; b.k.t[2] = NAN; refused("a knot that is no number", [&] { nurbs::raise(b, 3); }); } }
 
-int main() {
-  try { testKnown(); testDegenerate(); testRandom(); testCurves(); }
-  catch (const std::exception& e) { std::printf("EXCEPTION: %s\n", e.what()); return 2; }
-  std::printf("\n%d checks, %d failed\n", g_checks, g_fail);
-  return g_fail ? 1 : 0;
+// (2026-12-25) a round cubic of size 1e4 with narrow pieces (0.18, 0.45) beside wide ones (820), begun at a place inside a wide one: the new points were asked of
+// the old net far outside its narrow pieces, and were off by 1e-6 (g++ on Linux, seed 1, curve 154). Its own surface too, along u
+static void narrowSeam() {
+  Curve c; c.kind = Curve::BSpline; c.k.deg = 3; c.k.t = {-95.429354316503691, -89.212479851933836, -83.676690430370286, -18.64778227172792, 8.6492526426772791, 9.2687576912227705, 9.7187011107670536, 9.8985833285674651, 829.71416426845133, 835.93103873302118, 841.46682815458473, 906.4957363132271, 933.79277122763233, 934.41227627617775, 934.86221969572205};
+  c.cp = {{5685.8962820842862, 467.34207775443792, -9476.512037217617}, {-6434.0552734211087, -7098.1735689565539, 4368.8171403482556}, {3703.1773431226611, 811.53023056685925, -9098.0852674692869}, {-5718.124145641923, -8829.2036252096295, -1638.763714581728}, {54.449723102152348, 3615.2303777635098, -3034.2857399955392}, {9875.2303514629602, 7701.5100559219718, 968.75664778053761}, {2066.5765553712845, 5878.4007048234344, 1536.3538172096014}, {-3388.4365763515234, -5605.3453171625733, 231.22079204767942}};
+  for (int i = 0; i < 3; ++i) c.cp.push_back(c.cp[(size_t)i]);
+  const double lo = c.k.lo(), hi = c.k.hi(), T = hi - lo, e = fine({1e4, 0}); ok(nurbs::periodic(c), "the narrow round one is periodic");
+  for (double t : {315.59058149525265, 9.5, 600.0, 830.5}) { const Curve q = nurbs::seamAt(c, t); double d = 0; for (int i = 0; i <= 4000; ++i) { const double x = lo + T * i / 4000; if (std::fabs(x - t) <= 1e-8 * T) continue; d = std::max(d, dist(at(q, x < t ? x + T : x), at(c, x))); }
+    ok(d <= 30 * e + 20 * slip(c), "narrow pieces, begun at " + num(t) + ": " + num(d) + ", slip " + num(slip(c)));
+    Surf s; s.kind = Surf::BSpline; s.ku = c.k; s.kv.deg = 1; s.kv.t = {0, 0, 1, 1}; s.closedU = true; for (const P3& p : c.cp) { s.cp.push_back(p); s.cp.push_back(p + P3{0, 0, 100}); }
+    const Surf r = nurbs::seamAt(s, 0, t); double ds = 0; for (int i = 0; i <= 1000; ++i) { const double x = lo + T * i / 1000; if (std::fabs(x - t) <= 1e-8 * T) continue; for (double v : {0.0, 0.3, 1.0}) ds = std::max(ds, dist(at(r, x < t ? x + T : x, v), at(s, x, v))); }
+    ok(ds <= 30 * e + 20 * slip(c), "the surface, begun at " + num(t) + ": " + num(ds)); }
 }
+// fewerNet keeps the rows and the first steps of the solving that stay the same from one try to the next: each try against the whole matrix made and solved anew, to the last bit
+static void keeps(int N) {
+  int tries = 0, held = 0, over = 0; for (int i = 0; i < N; ++i) { const bool round = g() % 2, rat = g() % 3 == 0; const Made m = made(i); nurbs::Net n = nurbs::netOf(curve(m, round, rat, 5)); nurbs::Space s = nurbs::spaceOf(n); if (s.round != round) continue;
+    for (size_t k = 1; k + 1 < s.t.size(); ++k) s.m[k] = I(s.m[k], s.deg); if (nurbs::knotsOf(s).t != n.k.t) n = nurbs::onto(n, s); s = nurbs::spaceOf(n); const Knots was = nurbs::knotsOf(s); if (was.t != n.k.t) continue; nurbs::Fewer F(n, was, s.round);
+    for (int turn = 0; turn < 25; ++turn) { if (s.t.size() < 3) break; nurbs::Space z = s; const int go = I(1, 3); for (int q = 0; q < go; ++q) { const size_t at = (size_t)I(s.round ? 0 : 1, (int)z.t.size() - 2); if (z.m[at] < 1 || (at == 0 && z.m[0] < 2)) continue; --z.m[at]; if (at == 0) z.m.back() = z.m[0]; }
+      nurbs::Space y; y.deg = z.deg; y.round = z.round; for (size_t q = 0; q < z.t.size(); ++q) if (z.m[q] > 0) { y.t.push_back(z.t[q]); y.m.push_back(z.m[q]); } if (y.t.size() < 2 || (s.round && y.t.size() <= (size_t)s.deg + 1)) break; const Knots k = nurbs::knotsOf(y); if (k.t == was.t) continue;
+      double a = -1, b = -1; nurbs::Net A, B; bool fa = false, fb_ = false; try { B = nurbs::least(s.round ? nurbs::betweenRound(k, was) : nurbs::between(k, was), n, k, s.round, &b); } catch (const FastError&) { fb_ = true; } const double enough = g() % 2 ? 1e300 : b * U(0.3, 2); try { A = F.best(n, k, &a, enough); } catch (const FastError&) { fa = true; }
+      ++tries; ok(fa == fb_, "kept rows: refused alike"); if (fa || fb_) continue; bool same = A.k.t == B.k.t && A.c == B.c; ok(same, "kept rows: the same points, " + num((double)i) + " turn " + num((double)turn)); if (b <= enough) ok(a == b, "kept rows: as far off " + num(a) + " " + num(b)); else { ++over; ok(a > enough, "kept rows: too far is told"); }
+      if (g() % 2) { F.take(); s = y; ++held; } } }
+  ok(tries > 4 * N && held > N && over > N / 4, "kept rows: tried " + std::to_string(tries) + ", gone on " + std::to_string(held) + ", too far " + std::to_string(over)); std::printf("  kept rows: %d tries, %d gone on from, %d too far\n", tries, held, over); }
+
+int main() { const char *n = std::getenv("FBN_N"), *s = std::getenv("FBN_SEED"); const int N = n ? std::atoi(n) : 400; g.seed(s ? (unsigned)std::atoi(s) : 1); known(); narrowSeam(); curves(N); surfaces(N); taken(N); together(N / 2); keeps(N); std::printf("tests_fast_nurbs: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
