@@ -470,7 +470,7 @@ static void testProcess() {
 }
 
 int main(int argc, char** argv) {
-  const fs::path self = fs::absolute(fs::path(argv[0])).parent_path();
+  const fs::path self = fs::absolute(fs::path(argv[0])).lexically_normal().parent_path();
   g_dir = self / "geonel_test"; { std::error_code ec; fs::remove_all(g_dir, ec); } fs::create_directories(g_dir);
 #ifdef _WIN32
   g_exe = u8(self / "geonel.exe");
