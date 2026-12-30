@@ -1,5 +1,5 @@
 // ek_label.hpp - the kinds of refusal of the entrance and one line of text for each (ek_entry.hpp has the rules that choose
-// the kind). Without any other header of the kernel: tools/geonel.cpp built with EK_FAST_ONLY takes only this.
+// the kind). Without any other header of the kernel: cli/geonel.cpp built with EK_FAST_ONLY takes only this.
 #pragma once
 #include <string>
 namespace ek {

@@ -3,12 +3,12 @@
 
   release.py pack            builds it (cmake; CMAKE_ARGS adds to the configuring) and packs build/cli/geonel-<v>-<os>-<cpu>.tar.gz (.zip)
   release.py test            packs, unpacks elsewhere and runs what was unpacked
-  release.py version X.Y.Z   writes the version into tools/geonel.cpp
+  release.py version X.Y.Z   writes the version into cli/geonel.cpp
 """
 import os, pathlib, platform, re, shlex, shutil, subprocess, sys, tarfile, tempfile, zipfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "tools" / "geonel.cpp"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "cli" / "geonel.cpp"
 LINE = re.compile(r'(#define GEONEL_VERSION ")([^"]*)(")')
 OS = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}[platform.system()]
 PRESET = {"macos": "mac", "linux": "linux", "windows": "win"}[OS]
@@ -35,7 +35,7 @@ def pack():
     stage.mkdir(parents=True)
     shutil.copy2(ROOT / "build" / PRESET / EXE, stage / EXE)
     shutil.copy2(ROOT / "LICENSE", stage / "LICENSE")
-    shutil.copy2(ROOT / "tools" / "cli" / "README.md", stage / "README.md")
+    shutil.copy2(ROOT / "cli" / "README.md", stage / "README.md")
     if OS == "windows":  # (the runtime of the compiler is linked in: its notices go along)
         top = pathlib.Path(shutil.which("clang++")).resolve().parents[1]
         found = sorted(p for p in top.rglob("*") if p.is_file() and re.match(r"(?i)(license|copying)", p.name))

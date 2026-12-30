@@ -65,7 +65,7 @@
 // it, "<out.step>.ek-tmp-…") is written.
 //
 // build (Windows, llvm-mingw; `make geonel`):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/geonel.cpp -o build/geonel.exe -static -Wl,--stack,8388608
+//   clang++ -std=c++17 -O2 -Iinclude/ek cli/geonel.cpp -o build/geonel.exe -static -Wl,--stack,8388608
 //
 // EK_FAST_ONLY: without the exact engine (no header of it is taken in; CMakeLists.txt, all platforms). auto is then the
 // same as fast, --engine exact and classify are errors of usage; the options, the JSON and the exit codes stay.

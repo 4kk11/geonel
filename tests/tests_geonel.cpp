@@ -1,4 +1,4 @@
-// tests_geonel.cpp — the entrance for a user: tools/geonel.cpp (geonel) and include/ek/ek_entry.hpp.
+// tests_geonel.cpp — the entrance for a user: cli/geonel.cpp (geonel) and include/ek/ek_entry.hpp.
 //
 // The tool's text is taken in whole (its main() left out): ekbool::run is the whole of a call but the process. What
 // only a process shows - the exit code as the system sees it, the limit of time, arguments with other letters than
@@ -48,7 +48,7 @@ namespace tooltext {
 #undef main
 }
 #define GEONEL_NO_MAIN
-#include "../tools/geonel.cpp"
+#include "../cli/geonel.cpp"
 #pragma GCC diagnostic pop
 
 using namespace ek;

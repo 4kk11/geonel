@@ -36,10 +36,10 @@ $(BIN)/%: tests/%.cpp include/ek/*.hpp
 # it, and the 40 suites of SUITES are what tools/verify.py counts and has recorded times for. Run it with
 # `make test-geonel` (39 s on 2026-12-22, Windows).
 geonel: $(BIN)/geonel
-$(BIN)/geonel: tools/geonel.cpp include/ek/*.hpp include/ek/fast/*.hpp
+$(BIN)/geonel: cli/geonel.cpp include/ek/*.hpp include/ek/fast/*.hpp
 	@mkdir -p $(BIN)
 	$(CXX) $(CXXFLAGS) $(THREADS) $(TOOL_LDFLAGS) -o $@ $<
-$(BIN)/tests_geonel: include/ek/fast/*.hpp tools/geonel.cpp tools/tb_tool_step.cpp tools/tb_pair_out.cpp tools/tb_bool_step.cpp
+$(BIN)/tests_geonel: include/ek/fast/*.hpp cli/geonel.cpp tools/tb_tool_step.cpp tools/tb_pair_out.cpp tools/tb_bool_step.cpp
 test-geonel: $(BIN)/geonel $(BIN)/tests_geonel
 	cd $(BIN) && ./tests_geonel
 
@@ -231,18 +231,18 @@ npm-version:
 	@test -n "$(V)" || { echo "make npm-version V=x.y.z"; exit 2; }
 	cd npm && npm version $(V) --no-git-tag-version
 
-# the command `geonel` as a download (tools/cli/release.py; GitHub Releases, .github/workflows/cli.yml). To release:
+# the command `geonel` as a download (cli/release.py; GitHub Releases, .github/workflows/cli.yml). To release:
 #   make cli-version V=0.1.1   (commit and push it)
 #   make cli-publish           (GitHub builds for all systems and makes a DRAFT release; publish it on GitHub)
 cli-pack:
-	$(PYTHON) tools/cli/release.py pack
+	$(PYTHON) cli/release.py pack
 cli-test:
-	$(PYTHON) tools/cli/release.py test
+	$(PYTHON) cli/release.py test
 cli-publish:
 	gh workflow run cli.yml -f release=true
 cli-version:
 	@test -n "$(V)" || { echo "make cli-version V=x.y.z"; exit 2; }
-	$(PYTHON) tools/cli/release.py version $(V)
+	$(PYTHON) cli/release.py version $(V)
 
 clean:
 	rm -rf build

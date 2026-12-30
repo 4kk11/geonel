@@ -4,9 +4,9 @@
 
 | 場所 | 中身 |
 |---|---|
-| `tools/geonel.cpp` | コマンド本体。版の番号は `GEONEL_VERSION` だけ |
-| `tools/cli/release.py` | ビルドして固める・展開して動かす・番号を書き換える |
-| `tools/cli/README.md` | 配る物に入る説明 |
+| `cli/geonel.cpp` | コマンド本体。版の番号は `GEONEL_VERSION` だけ |
+| `cli/release.py` | ビルドして固める・展開して動かす・番号を書き換える |
+| `cli/README.md` | 配る物に入る説明 |
 | `.github/workflows/cli.yml` | 5 環境（Linux x64/arm64、macOS arm64/x64、Windows x64）で作り、下書きの Release にする。手で起動したときだけ走る |
 
 ## コマンド

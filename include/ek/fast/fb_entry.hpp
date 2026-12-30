@@ -1,5 +1,5 @@
 // fast/fb_entry.hpp — two STEP texts in, the STEP text of the Boolean out: the fast engine as an entrance uses it
-// (tools/geonel.cpp asks this first and the exact engine only where it does not answer).
+// (cli/geonel.cpp asks this first and the exact engine only where it does not answer).
 //
 // An answer counts only when all of this holds (each costs about as much as the Boolean itself: milliseconds):
 //   fastCheck   (inside fastBoolean) the result is a closed solid on its surfaces

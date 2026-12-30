@@ -110,7 +110,7 @@ make geonel            # → build/geonel.exe（静的リンク。この 1 個�
 make test-geonel       # geonel のテスト（2026-12-22 の実測で 37〜40 秒。初回は 2 つのコンパイルに 4 分ほど）
 ```
 
-make が無ければ: `clang++ -std=c++17 -O2 -Iinclude/ek tools/geonel.cpp -o build/geonel.exe -static -Wl,--stack,8388608`
+make が無ければ: `clang++ -std=c++17 -O2 -Iinclude/ek cli/geonel.cpp -o build/geonel.exe -static -Wl,--stack,8388608`
 
 ## 2. `geonel` の使い方
 

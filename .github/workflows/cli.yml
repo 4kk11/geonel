@@ -36,7 +36,7 @@ jobs:
         shell: bash
         run: |
           py=python3; [ "$RUNNER_OS" = Windows ] && py=python
-          $py tools/cli/release.py test
+          $py cli/release.py test
         env:
           PYTHONUTF8: "1"
       - uses: actions/upload-artifact@v4
@@ -61,6 +61,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v=$(sed -n 's/^#define GEONEL_VERSION "\([^"]*\)".*/\1/p' tools/geonel.cpp)
+          v=$(sed -n 's/^#define GEONEL_VERSION "\([^"]*\)".*/\1/p' cli/geonel.cpp)
           (cd out && sha256sum geonel-* > SHA256SUMS)
           gh release create "cli-v$v" out/* --draft --target "$GITHUB_SHA" --title "geonel CLI $v" --notes "The command geonel (fast engine). See README.md in each archive."
