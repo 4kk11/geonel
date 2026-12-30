@@ -1,4 +1,4 @@
-// fast/fb_mesh.hpp — triangles of a solid of the fast B-rep, for the eye (the browser demo: demo/README.md).
+// fast/fb_mesh.hpp — triangles of a solid of the fast B-rep, for the eye (the browser CAD: app/README.md).
 //
 //   SolidMesh meshSolid(S, options)     triangles with the normals of the surfaces, face by face, and a polyline an edge
 //

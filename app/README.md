@@ -8,8 +8,6 @@ cmake --preset wasm                               # Mac では先に export SDKR
 cmake --build --preset wasm --target app          # → build/wasm/geonel-app.html（2.4 MB。ダブルクリックで開く）
 ```
 
-`demo/` は 2 つの立体の演算とスイープだけを見せる前からのデモで、そのまま残しています。
-
 ## できること
 
 - 下の帯に、部品ツリー（`dashboard/tree/tree.json`）のツール（いま 53）が全部出る。**使えるものだけ濃く、まだのものは灰色**。灰色を押すと、足りない部品が出る。「探す」（⌘K、または文字を打つ）で全部のコマンド（いま 322）を引ける。並びは Grasshopper のタブに近い 7 つ（Curve / Surface / Solid / Intersect / Mesh / Transform / Analysis。`icons.js` の `GROUPS`）

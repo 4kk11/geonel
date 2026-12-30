@@ -241,7 +241,7 @@
 | 環境 | 確かめたこと | 確かめていないこと |
 |---|---|---|
 | Windows x64（llvm-mingw の clang++） | 試験が全部通る。これが基準 | MSVC（ビルドの設定が断る） |
-| WebAssembly（Emscripten 7.0.5、Node 24・26） | 試験 6 スイートと窓口の試験が、1 スレッド版でも並列版でも全部通る。実部品の答えが Windows と合う（下） | Chrome 系以外のブラウザ（Chrome では 2026-12-24 にデモが動いた。`demo/README.md`）。全件の測定。4 GB を超える記憶。Emscripten を Linux に入れる手順（macOS では入り、試験 5 / 5 が通った） |
+| WebAssembly（Emscripten 7.0.5、Node 24・26） | 試験 6 スイートと窓口の試験が、1 スレッド版でも並列版でも全部通る。実部品の答えが Windows と合う（下） | Chrome 系以外のブラウザ（Chrome では 2026-12-24 に前からのデモが動いた。そのデモは消した）。全件の測定。4 GB を超える記憶。Emscripten を Linux に入れる手順（macOS では入り、試験 5 / 5 が通った） |
 | Linux x64（WSL 2 の Ubuntu 24.04、g++ 13.3 と clang++ 18.1） | 試験が両方のコンパイラで全部通る。実部品の答えが Windows と合う（下） | WSL でない Linux、ほかの版、ARM。全件の測定 |
 | macOS 27.3（Apple M5 Pro、Xcode 26.6 の Apple clang 21.0.0） | 試験が全部通る（8 / 8）。実部品の答えが Windows の記録と合い、Wasm とも合う（下。48 回目の版） | Intel の Mac、ほかの版の macOS と Xcode。まとめた演算の全件、辺の丸め、結果の STEP を Rhino で読むこと |
 | macOS（Apple M1 Max、Apple clang 21。2026-12-26、`docs/mac-notes.md`） | ctest 93 / 93（6389a585 と 2d11b2ff）。実部品 193 個の道具との演算 2,328 と切断 970 の答えが、1・2・8 スレッドで同じ（6389a585）。ASan + UBSan を速いエンジンの 89 本、ThreadSanitizer を 4 本で回し、検出は面をずらす計算の読み越し 1 種類だけ（6389a585。`docs/mac-notes.md` の「最初に読む」） | 上の行と同じ。漏れの検査。`geonel` の入口のサニタイザ |

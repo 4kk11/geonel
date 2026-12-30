@@ -39,7 +39,7 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 - いまの順番は [STATUS](STATUS.md)、いま断る・遅い・確かめていないものは [LIMITS](LIMITS.md)、Rhino・OCCT との比べ方は [COMPARE](COMPARE.md)、実部品での測り方は [REALCORPUS](REALCORPUS.md)
 - 設計は [DESIGN](DESIGN.md)、判断の記録は [DECISIONS](DECISIONS.md)、道のりは [ROADMAP](ROADMAP.md)（初期の計画。いまの順番は STATUS）、進め方は [WORKFLOW](WORKFLOW.md)
 - Rhino の線・サーフェス・ソリッドの操作にどこまで届いたかと、次に作れる部品: `dashboard/tree/graph.html`（部品の依存グラフ）と `dashboard/tree/commands.html`（コマンドの一覧）。ブラウザで開く
-- ブラウザの CAD: [app/](../app/README.md)。2 つの立体だけの前からのデモ: [demo/](../demo/README.md)
+- ブラウザの CAD: [app/](../app/README.md)
 - 立体の体積の審判（カーネルのヘッダを使わない）: `tools/flux_judge.hpp` `flux_judge.cpp`（面ごとの積分）、`flux_dump.hpp`（立体を審判に渡す字にする）、`fb_volume_ref.cpp`（2 次元の積分との突き合わせ）。使い方と結果は [hardening/flux](hardening/flux.md)
 - 肉抜き・面の移動・オフセットを、面ごとの深さの式と点で比べる広い探索: `tools/fb_shell_wide.cpp`（使い方は先頭、結果は `docs/hardening/shell3.md`）
 - README の絵: 図は `tools/readme_figs.py`、CAD で作った形の写真は `tools/readme_gallery.mjs`、アニメーションは [tools/readme_film/](../tools/readme_film/README.md)

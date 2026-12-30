@@ -116,13 +116,6 @@ if(EMSCRIPTEN)
   set_target_properties(ek_fast_module_mt PROPERTIES OUTPUT_NAME ek_fast_mt SUFFIX .mjs)
   target_link_options(ek_fast_module_mt PRIVATE --no-entry -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=worker,node -sFILESYSTEM=0
     -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8,wasmMemory,PThread)
-  # the demo for a browser (demo/README.md): the module alone; `cmake --build --preset wasm --target demo` puts it into one page
-  add_executable(ek_demo demo/ek_demo.cpp)
-  target_link_libraries(ek_demo PRIVATE ek_program)
-  target_link_options(ek_demo PRIVATE --no-entry -sMODULARIZE=1 -sEXPORT_NAME=EkDemo -sENVIRONMENT=web,worker,node -sFILESYSTEM=0 -sSINGLE_FILE=1
-    -sSINGLE_FILE_BINARY_ENCODE=0 -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8)
-  add_custom_target(demo COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/demo/build.mjs $<TARGET_FILE:ek_demo> ${CMAKE_BINARY_DIR}/geonel-demo.html DEPENDS ek_demo VERBATIM)
-  add_test(NAME wasm_demo COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/demo/test.mjs $<TARGET_FILE:ek_demo>)
   # the CAD for a browser (app/README.md): the module alone; `cmake --build --preset wasm --target app` puts it into one page
   add_executable(ek_app app/ek_app.cpp)
   target_link_libraries(ek_app PRIVATE ek_program)

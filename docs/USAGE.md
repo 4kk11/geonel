@@ -84,8 +84,6 @@ node tools/cad.mjs
 - ダブルクリックで開いたときは、記録はページの中にあり、閉じると消える。「おかしい」の欄の「ファイルに保存」で残し、`node tools/reports.mjs add <ファイル>` で上の場所に入れる。
 - 記録をもう一度試す・試験にする方法は `tests/reports/README.md`。
 
-**ブラウザで触る（前からのデモ）**: `cmake --preset wasm` のあと `cmake --build --preset wasm --target demo` で `build/wasm/geonel-demo.html` ができる。ダブルクリックで開く（サーバーも通信も要らない。ヘッダーを付けられないので 1 スレッド）。中身は `demo/README.md`。
-
 **スイープ（C++ から）**: `include/ek/fast/fb_sweep.hpp`。断面をレール 1 本、または 2 本に沿って動かす。閉じた断面は立体、開いた断面は面（`fastSplit` にそのまま渡せる）になる。
 
 ```cpp
