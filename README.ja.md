@@ -68,6 +68,10 @@
 
 **公開版の CAD を触る。** [4kk11.github.io/geonel](https://4kk11.github.io/geonel/) を開きます。最初に約 4.5 MB を読み込みます。その後の計算は全部ブラウザの中で行い、開いたファイルは外へ送りません。公開版は、このリポジトリより古いことがあります。
 
+**コマンドをダウンロードする。** [Releases](https://github.com/4kk11/geonel/releases) に、Linux と macOS（x64・arm64）、Windows（x64）の `geonel` があります。macOS 版は署名していないので、展開したあと `xattr -d com.apple.quarantine geonel` を実行してください。
+
+**JavaScript・TypeScript から使う。** `npm install geonel`（[npm](https://www.npmjs.com/package/geonel)）。
+
 **手元で CAD を動かす。** このリポジトリの版を組み立てて開きます。画面は英語か日本語です。初めはブラウザの言語に合わせ、右下の丸の「表示」→「言語」で切り替えられます。
 
 ```sh

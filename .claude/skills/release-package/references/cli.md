@@ -34,4 +34,4 @@ make cli-publish            # GitHub で 5 環境を作り、下書きの Releas
 
 ## 確かめた範囲
 
-macOS（arm64）の `make cli-test` だけ。ほかの 4 環境とワークフローは、まだ一度も走らせていない。
+0.1.0: ワークフローの 5 環境すべてで `release.py test` が通った。公開後に、ログインなしで macOS arm64 版を取得して `--version` が出ることも確かめた。ほかの 4 環境の実行は、ランナーの上だけ。

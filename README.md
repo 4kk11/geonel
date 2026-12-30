@@ -68,6 +68,10 @@ All six were made in the included CAD app, which runs 320 of the 322 Rhino comma
 
 **Try the CAD app online.** Open [4kk11.github.io/geonel](https://4kk11.github.io/geonel/). The page downloads about 4.5 MB once. After that, everything is computed in your browser, and the files you open are not uploaded. The online version can be older than this repository.
 
+**Download the command.** [Releases](https://github.com/4kk11/geonel/releases) has `geonel` for Linux and macOS (x64, arm64) and Windows (x64). The macOS build is not signed: after unpacking, run `xattr -d com.apple.quarantine geonel`.
+
+**Use it from JavaScript or TypeScript.** `npm install geonel` ([npm](https://www.npmjs.com/package/geonel)).
+
 **Run the CAD app yourself.** This builds the version in this repository. The interface is in English or Japanese: it follows your browser, and the round button at the bottom right switches it (Display, Language).
 
 ```sh
