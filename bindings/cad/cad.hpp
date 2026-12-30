@@ -15,7 +15,8 @@ namespace cad {
 struct Usage : std::runtime_error { using std::runtime_error::runtime_error; };  // a wrong argument: the caller's mistake, not an answer
 
 // kinds: n a number, i a whole number, b yes or no, e one of some words, p a point, P points, S shapes, s one shape,
-// C curves (shapes, or the points of a new one), c one curve (a shape, or points), f a face, F faces, E edges (or curves), t a place on a curve, T places
+// C curves (shapes, or the points of a new one), c one curve (a shape, or points), f a face, F faces, E edges (or curves), t a place on a curve, T places,
+// B the bytes of a file (handed to geonel_font, not part of the JSON), x a text
 struct Param {
   const char* name; char kind; const char* from;  // from: where app/commands.js has it (app/test.mjs translates by it)
   double def = 0; const char* words = "";         // words of a choice: "name=value of app/commands.js|..."; def: which of them

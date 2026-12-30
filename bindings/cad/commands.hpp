@@ -38,9 +38,10 @@ inline Json triple(const Json& l, size_t from) { Json p = Json::array(); for (si
 #include "commands_make.hpp"
 #include "commands_edit.hpp"
 #include "commands_lines.hpp"
+#include "commands_surfaces.hpp"
 
 namespace cad {
 inline std::vector<Command>& table() {
-  static std::vector<Command> t = [] { std::vector<Command> l; makeCommands(l); editCommands(l); lineCommands(l); return l; }();
+  static std::vector<Command> t = [] { std::vector<Command> l; makeCommands(l); editCommands(l); lineCommands(l); surfaceCommands(l); return l; }();
   return t; }
 }  // namespace cad
