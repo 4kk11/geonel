@@ -121,6 +121,12 @@ if(EMSCRIPTEN)
   target_link_libraries(geonel_app PRIVATE geonel_program)
   target_link_options(geonel_app PRIVATE --no-entry -sMODULARIZE=1 -sEXPORT_NAME=GeonelApp -sENVIRONMENT=web,worker,node -sFILESYSTEM=0 -sSINGLE_FILE=1
     -sSINGLE_FILE_BINARY_ENCODE=0 -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8)
+  # the same with the commands by name on top (bindings/cad): app/test.mjs holds the two tables of commands against each other
+  add_executable(geonel_cad_test bindings/cad/geonel_cad.cpp)
+  target_link_libraries(geonel_cad_test PRIVATE geonel_program)
+  target_link_options(geonel_cad_test PRIVATE --no-entry -sMODULARIZE=1 -sEXPORT_NAME=GeonelApp -sENVIRONMENT=web,worker,node -sFILESYSTEM=0 -sSINGLE_FILE=1
+    -sSINGLE_FILE_BINARY_ENCODE=0 -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8)
+  add_test(NAME wasm_cad COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/app/test.mjs $<TARGET_FILE:geonel_cad_test>)
   add_custom_target(app COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/app/build.mjs $<TARGET_FILE:geonel_app> ${CMAKE_BINARY_DIR}/geonel-app.html DEPENDS geonel_app VERBATIM)
   add_test(NAME wasm_app COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/app/test.mjs $<TARGET_FILE:geonel_app>)
   add_test(NAME wasm_chain COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tools/app/app_chain.mjs $<TARGET_FILE:geonel_app> --light)  # commands one after the other, drawn by lot

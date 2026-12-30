@@ -91,7 +91,11 @@
 #include "geonel/flat.hpp"
 #include "geonel/text.hpp"
 #include <chrono>
+#ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
+#else
+#define EMSCRIPTEN_KEEPALIVE  // (on a machine of its own: the command line, geonel_cad.cpp)
+#endif
 #include <functional>
 #include <map>
 #include <set>
