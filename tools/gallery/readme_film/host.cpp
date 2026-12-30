@@ -1,5 +1,5 @@
-// the window of the app (app/geonel_app.cpp) as a program of this machine: questions on stdin, answers on stdout. Frames: 4 bytes length, then the bytes
-#include "../../../app/geonel_app.cpp"
+// the window of the app (bindings/cad/geonel_app.cpp) as a program of this machine: questions on stdin, answers on stdout. Frames: 4 bytes length, then the bytes
+#include "../../../bindings/cad/geonel_app.cpp"
 #include <cstdio>
 static bool rd(void* p, size_t n) { return std::fread(p, 1, n, stdin) == n; }
 static void wr(const void* p, size_t n) { unsigned k = (unsigned)n; std::fwrite(&k, 4, 1, stdout); if (n) std::fwrite(p, 1, n, stdout); }

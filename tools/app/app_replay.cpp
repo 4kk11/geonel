@@ -3,7 +3,7 @@
 // app_replay.cpp - a chain that tools/app/app_chain.mjs wrote down, without the browser's machine: for a debugger, a profiler, the sanitizers.
 //   node -e '...' or build/chain/steps.sh file.json > steps.txt (one question a line: op, the first number of its step, how many numbers, the numbers)
 //   clang++ -std=c++17 -O2 -g -Iinclude -Iapp -Ibuild/stub -o build/app_replay tools/app/app_replay.cpp && build/app_replay steps.txt
-#include "../../app/geonel_app.cpp"
+#include "../../bindings/cad/geonel_app.cpp"
 #include <algorithm>
 #include <chrono>
 #include <fstream>

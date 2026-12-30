@@ -21,7 +21,7 @@ function trial(calls, quiet = false) { engine.held = null; const key = quiet ? n
 function restart() { engine.wait.clear(); engine.held = null; engine.mending = 0; engine.worker.terminate(); working(false); STORE.there.clear(); start(); post({ pieces: STORE.next }, () => {}); }
 // (told: the first in the row was the one at work. Not told where that has been answered already)
 function stop(why, told = true) { const waiting = [...engine.wait.values()]; if (told && waiting.length) REPORT.settled(waiting[0], { ok: false, ...why }); restart(); for (const q of waiting) { clearTimeout(q.timer); q.done({ ok: false, ...why }); } }
-// ---- what the steps of the history are made of. Everything that is made comes with its bytes (app/geonel_app_pack.hpp): a frame and pieces, and a piece that several steps share is there once. So the
+// ---- what the steps of the history are made of. Everything that is made comes with its bytes (bindings/cad/geonel_app_pack.hpp): a frame and pieces, and a piece that several steps share is there once. So the
 // engine and the graphics card hold only what is on the screen and the steps just beside it; the rest is brought back when it is asked for. Beyond LIMIT the oldest steps lose their bytes, too: what is
 // needed of them is worked out again from the questions it was made by (engine.kept), and it is told if that comes out otherwise
 const STORE = { LIMIT: 500e6, NEAR: 3, there: new Set(), packs: new Map(), rows: [], next: 1, anew: 0, short: 0, old: new Set(), stale: false,  // old: without their bytes; stale: some pieces may be of no use any more

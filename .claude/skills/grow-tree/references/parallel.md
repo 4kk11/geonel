@@ -53,14 +53,14 @@ NIST のファイルはクラウドへ送らない。前後の成績は、連絡
 持ち主でない人は、誤りの直しのほかは変えない。直すときは先に持ち主（クラウドは連絡係）へ知らせる。速くする変更は、許す幅・検査・断る条件をゆるめず、`fb_samples` と NIST の部品で答えが 1 行も変わらないことを示し、この Mac で前後を交互に測る。
 
 - 辺の丸め（`vball`、`include/geonel/fb_fillet*.hpp`）は、2026-12-25 に別の PC から手元に引き取った。持ち主は NURBS の担当。`flat` は Claude Code のクラウド（枝 `lane/cloud-flat`、窓口の番号 240 - 259）で試しているので、ほかの担当は取らない。`reedge`・`deform` と「制御点で形を変える」は NURBS の担当。
-- 窓口の番号は `app/geonel_app.cpp` の `run()` の `case`、道の種類は同じファイルの `path()`。範囲の外は使わない。
+- 窓口の番号は `bindings/cad/geonel_app.cpp` の `run()` の `case`、道の種類は同じファイルの `path()`。範囲の外は使わない。
 
 ## 共有のファイル
 
 - `app/main.js` の断りの文（`WHY`）は、1 行 1 項目で ABC 順。足すときは自分の行だけを入れる（別々の行が並んでぶつかったら、試験官が両方残す）。
 
-- `app/geonel_app.cpp`・`app/commands.js`・`app/test.mjs`・`app/try.mjs` は、**自分の見出しの下にだけ足す**。前からある行はとても長いので、整形したり並べ替えたりしない。直すのは要る所だけにして、その 1 か所を小さなコミットにする。
-- 補助の関数は、自分の場所に置く。長くなるなら自分のファイル（例 `app/geonel_app_curves.hpp`）に分け、1 行で取り込む。
+- `bindings/cad/geonel_app.cpp`・`app/commands.js`・`app/test.mjs`・`app/try.mjs` は、**自分の見出しの下にだけ足す**。前からある行はとても長いので、整形したり並べ替えたりしない。直すのは要る所だけにして、その 1 か所を小さなコミットにする。
+- 補助の関数は、自分の場所に置く。長くなるなら自分のファイル（例 `bindings/cad/geonel_app_curves.hpp`）に分け、1 行で取り込む。
 - `app/main.js` に聞き方（`flow` の種類）や物の種類を足すときは、作る前に `send_to_session` で全担当に名前と意味を知らせ、できたら先に単独で合流する。ほかの担当も使うため。
 - `tree.json` は自分の部品とコマンドの行だけ。先頭の `base` は統合役が直す。
 - `docs/STATUS.md`・`docs/LIMITS.md`・`docs/DECISIONS.md`・`app/README.md` は、自分の項目を足す。コマンドの総数・試験の総数・`README.md` の数・`dashboard/now.json`・公開ページは、統合役がまとめて直す。

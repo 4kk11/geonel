@@ -117,7 +117,7 @@ if(EMSCRIPTEN)
   target_link_options(geonel_module_mt PRIVATE --no-entry -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=worker,node -sFILESYSTEM=0
     -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8,wasmMemory,PThread)
   # the CAD for a browser (app/README.md): the module alone; `cmake --build --preset wasm --target app` puts it into one page
-  add_executable(geonel_app app/geonel_app.cpp)
+  add_executable(geonel_app bindings/cad/geonel_app.cpp)
   target_link_libraries(geonel_app PRIVATE geonel_program)
   target_link_options(geonel_app PRIVATE --no-entry -sMODULARIZE=1 -sEXPORT_NAME=GeonelApp -sENVIRONMENT=web,worker,node -sFILESYSTEM=0 -sSINGLE_FILE=1
     -sSINGLE_FILE_BINARY_ENCODE=0 -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8)

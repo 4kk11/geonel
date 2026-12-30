@@ -79,13 +79,13 @@ cmake --build --preset wasm --target app          # → build/wasm/geonel-app.ht
 
 | ファイル | 役目 |
 |---|---|
-| `geonel_app.cpp` | wasm の窓口。立体・開いた面・線を番号でいくつも持つ。どれも変えず、演算のたびに新しいものを作る |
-| `geonel_app_curves.hpp` | 窓口のうち、点と線の分（100 〜 119） |
-| `geonel_app_onsurf.hpp` | 窓口のうち、面の上の線と測る分（160 〜 179） |
-| `geonel_app_sheets.hpp` `geonel_app_wire_edit.hpp` | 窓口のうち、線で切る・並べる・メッシュ（223 〜 229）と、線の点の編集（221・222） |
-| `geonel_app_flat.hpp` | 窓口のうち、面を平らに広げる分（240 〜 259） |
-| `geonel_app_text.hpp` | 窓口のうち、文字の分（287）。フォントのバイト列は、その問い 1 つの間だけ `geonel_font` で渡す |
-| `geonel_app_pack.hpp` | 物を、部品を共有するバイト列にする・戻す（履歴の控え） |
+| `../bindings/cad/geonel_app.cpp` | wasm の窓口。立体・開いた面・線を番号でいくつも持つ。どれも変えず、演算のたびに新しいものを作る |
+| `../bindings/cad/geonel_app_curves.hpp` | 窓口のうち、点と線の分（100 〜 119） |
+| `../bindings/cad/geonel_app_onsurf.hpp` | 窓口のうち、面の上の線と測る分（160 〜 179） |
+| `../bindings/cad/geonel_app_sheets.hpp` `geonel_app_wire_edit.hpp` | 窓口のうち、線で切る・並べる・メッシュ（223 〜 229）と、線の点の編集（221・222） |
+| `../bindings/cad/geonel_app_flat.hpp` | 窓口のうち、面を平らに広げる分（240 〜 259） |
+| `../bindings/cad/geonel_app_text.hpp` | 窓口のうち、文字の分（287）。フォントのバイト列は、その問い 1 つの間だけ `geonel_font` で渡す |
+| `../bindings/cad/geonel_app_pack.hpp` | 物を、部品を共有するバイト列にする・戻す（履歴の控え） |
 | `kernel.js` | 計算を別のスレッドで動かす |
 | `commands.js` | **コマンドの一覧。** 1 件に、名前・聞く順番（`flow`）・値・窓口への頼み方を書く。画面のことは書かない |
 | `icons.js` | ツールの絵と組 |
@@ -146,7 +146,7 @@ cmake --build --preset wasm --target app          # → build/wasm/geonel-app.ht
 
 ## 作業平面（コマンドを足す人へ）
 
-コマンドは、平面のことを何も知らなくてよい。画面の点・大きさ・メッシュは全部、いまの平面の座標で持ち（`main.js` の `PLANE`、`view.js` の `lie`）、窓口が、立体を平面へ移してから演算に渡し、結果を戻す（`geonel_app.cpp` の `geonel_plane`・`here`・`backInRoom`）。だから z が「上」のままでよい。守ることは 2 つ。
+コマンドは、平面のことを何も知らなくてよい。画面の点・大きさ・メッシュは全部、いまの平面の座標で持ち（`main.js` の `PLANE`、`view.js` の `lie`）、窓口が、立体を平面へ移してから演算に渡し、結果を戻す（`bindings/cad/geonel_app.cpp` の `geonel_plane`・`here`・`backInRoom`）。だから z が「上」のままでよい。守ることは 2 つ。
 
 - C++ では、物を `in.item()`・`in.body()`・`in.wire()`・`in.any()` から取り、`keep` 系で返す。`g_items` を直に読むと、平面に移っていない物が来る。
 - 場所・向き・高さをどれも聞かない演算は、`asIs` に番号を足すと、移さずに計算する。
@@ -156,7 +156,7 @@ cmake --build --preset wasm --target app          # → build/wasm/geonel-app.ht
 ## 計算を繰り返さない仕組み（コマンドを足す人へ）
 
 - **見た答えをそのまま使う**: 決定した計算が、いま見せている形と同じ問いなら、番号を付け替えて引き取る（`main.js` の `trial` と `make`、窓口の `take`）。だから `calls(c)` は、同じ `c` にいつも同じ答えを返すこと（時刻や乱数を混ぜない）。
-- **変わらない面は計算し直さない**: 体積（`fvol::Memo`）と三角形（`geonel_app.cpp` の `drawn`）は、面の中身が同じなら前の答えを使う。動かしただけの物は、元の三角形を動かして描く（`lookOf`）。立体の三角形が要るときは、`meshSolid` ではなく `lookOf(a)` を使う（画面の点の順番と合う）。`drawn` は `mesh.hpp` の `meshSolid` と同じ手順で、答えが同じことを `wasm_app` が確かめる（窓口 282）。`meshSolid` を変えたら `drawn` も合わせる。
+- **変わらない面は計算し直さない**: 体積（`fvol::Memo`）と三角形（`bindings/cad/geonel_app.cpp` の `drawn`）は、面の中身が同じなら前の答えを使う。動かしただけの物は、元の三角形を動かして描く（`lookOf`）。立体の三角形が要るときは、`meshSolid` ではなく `lookOf(a)` を使う（画面の点の順番と合う）。`drawn` は `mesh.hpp` の `meshSolid` と同じ手順で、答えが同じことを `wasm_app` が確かめる（窓口 282）。`meshSolid` を変えたら `drawn` も合わせる。
 
 ## 履歴の持ち方（窓口を足す人へ）
 
@@ -164,7 +164,7 @@ cmake --build --preset wasm --target app          # → build/wasm/geonel-app.ht
 
 - 合わせて 500 MB（`STORE.LIMIT`）を超えると、古い手順からバイト列を捨てる。要るときは、作ったときの問い（`engine.kept`）で計算し直し、体積・長さ・面の数が前と違えば知らせる。
 - 計算の側が落ちたり、止めたり、記憶が足りなくなったりしたら、作り直して、要る物だけを送り返す。記憶が足りないときは、同じ問いをもう一度だけ聞く。
-- `Item` に項目を足したら、`geonel_app_pack.hpp` の `putItem` と `item` にも足す。番号ごとに別の控えを持つ窓口（平らに広げた図の `g_flats`）は、バイト列にせず計算し直す（`geonel_pack` の `plain`）。番号を付け替える `geonel_take` にも足す。
+- `Item` に項目を足したら、`bindings/cad/geonel_app_pack.hpp` の `putItem` と `item` にも足す。番号ごとに別の控えを持つ窓口（平らに広げた図の `g_flats`）は、バイト列にせず計算し直す（`geonel_pack` の `plain`）。番号を付け替える `geonel_take` にも足す。
 
 ## 記録の中身（`report.js`）
 

@@ -80,7 +80,7 @@
   const smooth = ["smooth", "なめらかに", false, { bool: true }], closed = (on) => ["closed", "閉じる", on, { bool: true }];
 
   const ids = (l) => [...new Set(l.map((q) => q.id))], perId = (l) => ids(l).map((id) => [id, l.filter((q) => q.id === id).map((q) => q.f)]), onEdges = (c, how) => ids(c.edges.map(([id]) => ({ id }))).map((id) => { const l = c.edges.filter((e) => e[0] === id); return { op: 138, args: [id, how, l.length, ...l.map((e) => e[1])] }; });
-  // a curve taken at a place: what (221 of app/geonel_app_wire_edit.hpp), its options; the points it can be taken by are shown
+  // a curve taken at a place: what (221 of bindings/cad/geonel_app_wire_edit.hpp), its options; the points it can be taken by are shown
   const taken = (label, what, vals, more, flow = [["spot", "線の、動かす所を押す"], ["to"]]) => ({ label, flow, vals: [...vals, REMAIN], gone: (c) => (c.v.keep ? [] : [c.spots[0].id]), hair: (c) => c.told[0].hair, calls: (c) => [{ op: 221, args: [what, c.spots[0].id, ...c.spots[0].p, ...more(c)] }] }), by = (c) => sub(c.pts[1], c.pts[0]);
   const REMAIN = ["keep", "元の線を残す", false, { bool: true }], stays = (c) => (c.v.keep ? [] : c.c), changed = (what) => (c) => c.told.map((t) => tr`${t.before} → ${t.after} ${tr(what)}、ずれ ${num(t.off)}`).join(tr("、"));
   const laidAnew = (c) => tr`元の面からのずれ ${num(c.told[0].off)}、足した節点 ${c.told[0].added}`;
@@ -115,7 +115,7 @@
   const wide = (k) => (Math.abs(k) > 1e-9 ? num(1 / Math.abs(k)) : "∞"), sideways = (k) => (Math.abs(k) > 1e-9 ? tr`半径 ${num(1 / Math.abs(k))}（${k > 0 ? tr("へこみ") : tr("出っぱり")}）` : tr("まっすぐ|形")), place = (p) => p.map((x) => num(Math.abs(x) < 1e-9 ? 0 : x)).join(", ");
   const moments = (t, u) => [tr("慣性モーメント"), [...["x", "y", "z"].map((a, i) => [tr`重心を通る ${a} 軸`, num(t.aboutc[i])]), ...["xy", "yz", "zx"].map((a, i) => [tr`重心での積 ${a}`, num(Math.abs(t.aboutc[3 + i]) < 1e-9 * t.main[2] ? 0 : t.aboutc[3 + i])]), ...["x", "y", "z"].map((a, i) => [tr`原点を通る ${a} 軸`, num(t.about0[i])]), ...[tr("小"), tr("中"), tr("大")].map((a, i) => [tr`主軸（${tr(a)}）${place(t.axes[i].map((x) => +x.toFixed(4)))}`, num(t.main[i])])], u];
   const KIND_CONTROL = (id) => ({ op: 158, args: [5, id] }), onKnobs = (c, f) => { if (!c.knobs?.length) throw new Error("no point is chosen"); return c.a.map((id) => { const q = c.knobs.find((x) => x.id === id); return q ? f(q) : move(id, [0, 0, 0]); }); };
-  // maps of space (mapOf in geonel_app_nurbs.hpp) on chosen things
+  // maps of space (mapOf in bindings/cad/geonel_app_nurbs.hpp) on chosen things
   const warp = (c, kind, ...l) => [{ op: 158, args: [3, c.v.rigid ? 2 : c.v.points ? 1 : 0, kind, ...l.flat(), c.a.length, ...c.a] }], byPoints = ["points", "点だけ動かす（1 枚の面と線）", false, { bool: true, when: (v) => !v.rigid }], RIGID = ["rigid", "形を変えずに場所だけ", false, { bool: true }], COPY = ["copy", "元を残す", false, { bool: true }], shaped = [byPoints, RIGID, COPY], moved = (c) => (c.v.copy ? [] : c.a), spine = (what) => ["a", ["at", `${what}の始まりを押す`], ["at", `${what}の終わりを押す（Enter で真上）`, { up: true }]];
 
   const COMMANDS = {
