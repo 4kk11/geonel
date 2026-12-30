@@ -11,7 +11,7 @@ export function comparer(m, COMMANDS, ok) {
 
   // the arguments that say what c (app/test.mjs run) says; null: the table has no argument for something in it
   function translate(cmd, C, c, q) {
-    const args = {}, v = q.v, given = c.v ?? {}, used = new Set(["till", "at", "own", "sys", "two", "drop", "eye", "n", "h3", "h4", "h5", "h6", "h7", "h8"]);
+    const args = {}, v = q.v, given = c.v ?? {}, used = new Set(["till", "at", "own", "sys", "two", "drop", "eye", "h3", "h4", "h5", "h6", "h7", "h8", "pic", "from", "rule", "face", "nu", "nv", "n"].filter((k) => !cmd.params.some((p) => p.from === `v:${k}`)));
     const curve = (w, pts) => (w?.length ? w[0] : pts);
     const corner = () => { const [p, r] = q.pts; return [r && r[0] < p[0] ? p[0] - v.w : p[0], r && r[1] < p[1] ? p[1] - v.d : p[1], p[2]]; };
     const place = (s) => ({ shape: s.id, near: s.p, ...(s.e === undefined || s.e === null ? {} : { edge: s.e }), ...(s.v === undefined ? {} : { value: s.v }) }), face = (f) => ({ shape: f.id, face: f.f, ...(f.p ? { near: f.p } : {}) });
@@ -33,7 +33,7 @@ export function comparer(m, COMMANDS, ok) {
       else if (kind === "profile") set(p.kind === "C" ? (q.w1.length ? q.w1 : q.pts.slice(1)) : curve(q.w1, q.pts.slice(1)));
       else if (kind === "face") set(face(q.face));
       else if (kind === "faces") set(q.faces.map(face));
-      else if (kind === "edges") set(q.edges.map(([id, e, r]) => ({ shape: id, edge: e, ...(v.own && r ? { radius: r } : {}) })));
+      else if (kind === "edges") set(q.edges.map((e) => { const [id, k, r] = e, p = e.p ?? (Array.isArray(r) ? r : undefined); return { shape: id, edge: k, ...(v.own && typeof r === "number" ? { radius: r } : {}), ...(p ? { near: p } : {}) }; }));
       else if (kind === "spot") set(v.till ? q.spots[0].id : undefined);
       else if (kind === "spots") { let l = q.spots;
         // (on the page a second press at a seam turns that curve back)
@@ -44,8 +44,19 @@ export function comparer(m, COMMANDS, ok) {
       else if (kind === "finspots") set(q.spots.length && v.n ? q.spots.slice(0, v.n).map((s, i) => ({ shape: s.id, near: s.p, value: v[`h${i + 3}`] })) : undefined);
       else if (kind === "isoface") set(v.iso && q.spots[0] ? { shape: q.spots[0].id, face: q.spots[0].f, near: q.spots[0].p } : undefined);
       else if (kind === "atspot") set(v.at && q.spots[0] ? place(q.spots[0]) : undefined);
+      else if (kind === "seam") set(!v.auto && q.spots[0] ? place(q.spots[0]) : undefined);
+      else if (kind === "kinks") set(!v.face && q.spots.length ? q.spots.map(place) : undefined);
+      else if (kind === "kinkface") set(v.face && q.spots[0] ? { shape: q.spots[0].id, near: q.spots[0].p, ...(q.spots[0].f >= 0 ? { face: q.spots[0].f } : {}) } : undefined);
+      else if (kind === "part0") set({ shape: q.spots[0].id, near: q.spots[0].p, ...(q.spots[0].f >= 0 ? { face: q.spots[0].f } : {}) });
+      else if (kind === "anchors") set(q.pts.filter((_, i) => i % 2 === 0));
+      else if (kind === "handles") set(q.pts.filter((_, i) => i % 2 === 0).map((p, i) => q.pts[2 * i + 1] ?? p));
+      else if (kind === "turns") set((q.turns ?? []).flatMap((t, i) => (t ? [i] : [])));
+      else if (kind === "rulings") set(v.rule && q.spots.length ? q.spots.map(place) : undefined);
+      else if (kind === "startface") set(v.from && q.face ? face(q.face) : undefined);
+      else if (kind === "picture") set(v.pic ? { w: v.pic.w, h: v.pic.h, z: Array.from(v.pic.z) } : undefined);
       else if (kind === "frame") set(+v.sys ? q.pts.slice(0, 3) : undefined);
       else throw new Error(`compare.mjs does not know '${p.from}' of ${cmd.name}`);
+      if (p.kind !== "E" && c.beside) { const edge = (id) => (c.beside[id] ? { shape: c.beside[id][0], edge: c.beside[id][1] } : id); if (Array.isArray(args[p.name]) && args[p.name].every((x) => typeof x === "number")) args[p.name] = args[p.name].map(edge); else if (typeof args[p.name] === "number") args[p.name] = edge(args[p.name]); }
       if (args[p.name] !== undefined && Array.isArray(args[p.name]) && !args[p.name].length) delete args[p.name];
     }
     const odd = Object.keys(given).filter((k) => !used.has(k) && given[k] !== (C.vals ?? []).find((x) => x[0] === k)?.[2]);
@@ -54,6 +65,8 @@ export function comparer(m, COMMANDS, ok) {
   }
 
   const v = (c, C) => ({ ...Object.fromEntries((C.vals ?? []).map(([k, , x]) => [k, x])), ...c.v });
+  // the helpers that the table makes of edges are the curves that the page has already
+  const unmade = (args, l) => { const to = new Map(); return l.flatMap((x) => { if (x.op === 32 && x.temp >= 10 && x.temp < 90) { const id = Object.entries(args.beside).find(([, b]) => b[0] === x.args[0] && b[1] === x.args[2])?.[0]; if (id) { to.set(900 + x.temp, +id); return []; } } return [{ ...x, args: x.args.map((n) => to.get(n) ?? n) }]; }); };
   const same = (x, y) => x.length === y.length && x.every((a, i) => a.op === y[i].op && (a.temp ?? -1) === (y[i].temp ?? -1) && a.args.length === y[i].args.length && a.args.every((n, j) => Math.abs(n - y[i].args[j]) <= 1e-12 * Math.max(1, Math.abs(n))));
   return {
     check(name, c, q, calls) {
@@ -63,7 +76,7 @@ export function comparer(m, COMMANDS, ok) {
       if (name === "WireCut" && !c.v?.drop) delete args.remove;
       // (a font is handed to the module beside the question, not in it)
       let font = 0; if (cmd.params.some((p) => p.kind === "B") && c.v?.font) { const b = new Uint8Array(c.v.font.bytes); font = m._malloc(b.length) >>> 0; m.HEAPU8.set(b, font); m._geonel_font(font, b.length); }
-      let r = hand(name, JSON.stringify(args)); if (font) { m._geonel_font(0, 0); m._free(font); }
+      let r = hand(name, JSON.stringify(args)); if (r.ok && c.beside) r.calls = unmade(c, r.calls); if (font) { m._geonel_font(0, 0); m._free(font); }
       // (a test that asks for what is not there: the engine refuses it on the page, the table says so before)
       if (!r.ok && /a shape that is there|no such (edge|face)/.test(r.why)) return;
       seen.add(name);

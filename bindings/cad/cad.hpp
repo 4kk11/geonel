@@ -51,10 +51,22 @@ inline bool isPoint(const Json& j) { return j.type == Json::Arr && j.a.size() ==
 inline P3 toPoint(const Json& j, const std::string& what) { if (!isPoint(j)) throw Usage(what + ": a point [x, y, z] is expected"); return {j.a[0].n, j.a[1].n, j.a[2].n}; }
 inline std::vector<P3> toPoints(const Json& j, const std::string& what) { if (j.type != Json::Arr) throw Usage(what + ": points are expected"); std::vector<P3> r; for (const Json& q : j.a) r.push_back(toPoint(q, what)); return r; }
 inline int toShape(const Json& j, const std::string& what) { if (j.type != Json::Num || j.n != std::floor(j.n) || j.n < 0 || j.n > 2e9 || !g_items.count((int)j.n)) throw Usage(what + ": a shape that is there is expected"); return (int)j.n; }
-inline std::vector<int> toShapes(const Json& j, const std::string& what) { std::vector<int> r; if (j.type != Json::Arr) r.push_back(toShape(j, what)); else for (const Json& q : j.a) r.push_back(toShape(q, what)); return r; }
 
 struct Ctx {
-  const Command& cmd; const Json& args; std::vector<Call> calls; std::vector<int> mine;  // mine: the helpers that stand for points given as a curve
+  const Command& cmd; const Json& args; std::vector<Call> calls;
+  std::map<int, std::pair<int, int>> beside;  // a curve that stands for an edge (900 + k): of which shape, which edge
+  // a curve: a shape that is one, or an edge of a solid or a sheet, {shape, edge} - then a helper is made of it, and what is
+  // made of it may run on into the face beside (met)
+  int curveOf(const Json& j, const std::string& what) {
+    if (j.type != Json::Obj) return toShape(j, what);
+    const Ref e = edge(j, what); if (e.k < 0) return e.id;
+    for (const auto& b : beside) if (b.second.first == e.id && b.second.second == e.k) return b.first;
+    const int k = 10 + (int)beside.size(); if (k > 89) throw Usage(what + ": too many edges"); calls.push_back({32, {(double)e.id, 1, (double)e.k}, k}); beside[900 + k] = {e.id, e.k}; return 900 + k; }
+  std::vector<int> curvesOf(const Json& j, const std::string& what) { std::vector<int> r; if (j.type != Json::Arr) r.push_back(curveOf(j, what)); else for (const Json& q : j.a) r.push_back(curveOf(q, what)); return r; }
+  // the surface made last made to run on into the faces beside the edges that `of` were: k 1 without a corner, 2 with the same bend; free: its other sides may move
+  void met(int k, const std::vector<int>& of, bool free) {
+    std::vector<double> l; for (int id : of) { const auto i = beside.find(id); if (i != beside.end()) { l.push_back(i->second.first); l.push_back(i->second.second); } }
+    if (!k || l.empty() || calls.empty()) return; calls.back().temp = 99; std::vector<double> d{(double)k, free ? 1.0 : 0.0, 999, (double)(l.size() / 2)}; d.insert(d.end(), l.begin(), l.end()); calls.push_back({230, std::move(d), -1}); }
   const Param& param(const char* name) const { for (const Param& p : cmd.params) if (std::string(p.name) == name) return p; throw Error("internal", std::string("no argument ") + name); }
   bool has(const char* name) const { param(name); const Json* j = args.find(name); return j && j->type != Json::Null; }
   const Json& arg(const char* name) const { if (!has(name)) throw Usage(std::string(name) + " is needed"); return args.at(name); }
@@ -65,11 +77,11 @@ struct Ctx {
   int choice(const char* name) const { const Param& p = param(name); if (!has(name)) return (int)p.def; const Json& j = args.at(name); const auto w = words(p); for (size_t i = 0; i < w.size(); ++i) if (j.type == Json::Str && j.s == w[i]) return (int)i; std::string all; for (const auto& x : w) all += (all.empty() ? "" : ", ") + x; throw Usage(std::string(name) + ": one of " + all + " is expected"); }
   P3 point(const char* name) const { if (!has(name)) { if (param(name).required) throw Usage(std::string(name) + " is needed"); return {}; } return toPoint(args.at(name), name); }
   std::vector<P3> points(const char* name) const { return toPoints(arg(name), name); }
-  std::vector<int> shapes(const char* name) const { if (!has(name)) { if (param(name).required) throw Usage(std::string(name) + " is needed"); return {}; } std::vector<int> r = toShapes(args.at(name), name); if (r.empty() && param(name).required) throw Usage(std::string(name) + ": at least one shape is needed"); return r; }
-  int shape(const char* name) const { return toShape(arg(name), name); }
-  Line line(const char* name) const {
+  std::vector<int> shapes(const char* name) { if (!has(name)) { if (param(name).required) throw Usage(std::string(name) + " is needed"); return {}; } std::vector<int> r = curvesOf(args.at(name), name); if (r.empty() && param(name).required) throw Usage(std::string(name) + ": at least one shape is needed"); return r; }
+  int shape(const char* name) { return curveOf(arg(name), name); }
+  Line line(const char* name) {
     Line l; if (!has(name)) { if (param(name).required) throw Usage(std::string(name) + " is needed"); return l; }
-    const Json& j = args.at(name); if (j.type == Json::Arr && !j.a.empty() && j.a[0].type == Json::Arr) l.pts = toPoints(j, name); else l.ids = toShapes(j, name);
+    const Json& j = args.at(name); if (j.type == Json::Arr && !j.a.empty() && j.a[0].type == Json::Arr) l.pts = toPoints(j, name); else l.ids = curvesOf(j, name);
     if (l.ids.empty() && l.pts.empty()) throw Usage(std::string(name) + ": a curve or points are needed"); return l; }
 
   // a face, an edge, a place
@@ -110,7 +122,13 @@ struct Ctx {
   std::vector<Ref> places(const char* name) const { std::vector<Ref> r; if (!has(name)) return r; for (const Json& j : list(name)) r.push_back(place(j, name)); return r; }
 
   Box box(const std::vector<int>& ids) const { Box b; for (int id : ids) { const Box q = seen(g_items[id]); b.add(q.lo); b.add(q.hi); } return b; }
-  bool wire(int id) const { return g_items[id].wire; }
+  bool wire(int id) const { return beside.count(id) || g_items[id].wire; }
+  // a place on a face or on a curve: {shape, near, face?}; k: the face (-1: a curve)
+  Ref part(const Json& j, const std::string& what) const {
+    if (j.type != Json::Obj) throw Usage(what + ": {shape, near} is expected"); Ref q; q.id = toShape(j.at("shape"), what); const Item& a = g_items[q.id];
+    if (a.wire || a.dot || a.poly) { q.p = toPoint(j.at("near"), what); q.k = -1; return q; }
+    if (!j.find("near")) return face(j, what); const Ref f = face(j, what); q.p = f.p; q.n = f.n; q.k = f.k; return q; }
+  Ref part(const char* name) const { return part(arg(name), name); }
   void call(int op, std::vector<double> d) { calls.push_back({op, std::move(d), -1}); }
   int temp(int k, int op, std::vector<double> d) { calls.push_back({op, std::move(d), k}); return 900 + k; }
 };
