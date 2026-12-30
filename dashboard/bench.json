@@ -1,0 +1,21 @@
+{"rows": [
+  {"id": "grid16", "name": "穴 15 個の板に 16 個目の四角い穴（66 面 → 70 面）", "engine": "自動", "ms": 10.2, "faces": 70, "volume": 190.647977, "ok": true},
+  {"id": "grid16_special", "name": "同じ（専用の経路だけで）", "engine": "専用", "ms": 1559.4, "faces": 70, "volume": 190.647977, "ok": true},
+  {"id": "cross8", "name": "交わる穴 7 組の板に、8 組目の 2 本目の穴（4 次曲線。27 面 → 30 面）", "engine": "自動", "ms": 39.3, "faces": 30, "volume": 227.909468, "ok": true},
+  {"id": "grid256", "name": "穴 255 個の板に 256 個目の四角い穴（1026 面 → 1030 面）", "engine": "自動", "ms": 107.5, "faces": 1030, "volume": 2960.427135, "ok": true},
+  {"id": "grid49", "name": "穴 48 個の板に 49 個目の四角い穴（198 面 → 202 面）", "engine": "自動", "ms": 22.5, "faces": 202, "volume": 579.653570, "ok": true},
+  {"id": "box_box", "name": "箱 − ずらした箱", "engine": "専用", "ms": 7.0, "faces": 9, "volume": 7.000000, "ok": true},
+  {"id": "box_box_generic", "name": "箱 − ずらした箱（汎用エンジンで）", "engine": "汎用", "ms": 4.5, "faces": 9, "volume": 7.000000, "ok": true},
+  {"id": "hole", "name": "箱に丸穴", "engine": "専用", "ms": 4.9, "faces": 7, "volume": 6.429204, "ok": true},
+  {"id": "hole_generic", "name": "箱に丸穴（汎用エンジンで）", "engine": "汎用", "ms": 5.4, "faces": 7, "volume": 6.429204, "ok": true},
+  {"id": "cross_hole", "name": "十字穴（同じ径の2本目の穴）", "engine": "専用", "ms": 10.6, "faces": 10, "volume": 5.525074, "ok": true},
+  {"id": "cross_hole_small", "name": "径の違う2本目の穴（4次曲線）", "engine": "専用", "ms": 14.2, "faces": 9, "volume": 6.226510, "ok": true},
+  {"id": "ball_hole", "name": "球に穴（中心を通る）", "engine": "専用", "ms": 9.9, "faces": 2, "volume": 2.720699, "ok": true},
+  {"id": "countersink", "name": "皿穴（板 − 円錐）", "engine": "専用", "ms": 15.1, "faces": 7, "volume": 12.596608, "ok": true},
+  {"id": "cone_apex_ball", "name": "円錐 ∩ 頂点を通る球", "engine": "汎用", "ms": 14.9, "faces": 2, "volume": 0.158309, "ok": true},
+  {"id": "torus_block", "name": "トーラス ∩ 箱", "engine": "汎用", "ms": 241.9, "faces": 6, "volume": 1.650108, "ok": true},
+  {"id": "torus_drill", "name": "トーラスに穴（8次の曲線）", "engine": "汎用", "ms": 222.3, "faces": 5, "volume": 9.679197, "ok": true},
+  {"id": "torus_groove", "name": "板にトーラスの溝", "engine": "汎用", "ms": 29.2, "faces": 12, "volume": 11.989433, "ok": true},
+  {"id": "groove_drill", "name": "溝つきの板に穴（結果の再入力）", "engine": "汎用", "ms": 368.7, "faces": 16, "volume": 11.983972, "ok": true},
+  {"id": "groove_ball", "name": "溝つきの板 − 球（結果の再入力）", "engine": "汎用", "ms": 634.5, "faces": 14, "volume": 11.987230, "ok": true}
+]}

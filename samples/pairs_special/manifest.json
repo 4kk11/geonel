@@ -1,0 +1,16 @@
+[
+ {"name": "flush_box_box", "volume_A": 8.000000000, "volume_B": 8.000000000, "union": 12.000000000, "intersection": 4.000000000, "difference": 4.000000000, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "box_in_corner", "volume_A": 8.000000000, "volume_B": 1.000000000, "union": 8.000000000, "intersection": 1.000000000, "difference": 7.000000000, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "cylinder_flush_top", "volume_A": 16.000000000, "volume_B": 3.141592654, "union": 16.000000000, "intersection": 3.141592654, "difference": 12.858407346, "shells": [1, 1, 1], "genus": [0, 0, 1]},
+ {"name": "cylinder_tangent_face", "volume_A": 16.000000000, "volume_B": 9.424777961, "union": 22.283185307, "intersection": 3.141592654, "difference": 12.858407346, "shells": [1, 1, 1], "genus": [0, 0, 1]},
+ {"name": "ball_tangent_inside", "volume_A": 8.000000000, "volume_B": 4.188790205, "union": 8.000000000, "intersection": 4.188790205, "difference": 3.811209795, "shells": [1, 1, 2], "genus": [0, 0, 0]},
+ {"name": "coaxial_same_radius", "volume_A": 37.699111843, "volume_B": 50.265482457, "union": 62.831853072, "intersection": 25.132741229, "difference": 12.566370614, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "cross_holes_equal", "volume_A": 18.849555922, "volume_B": 18.849555922, "union": 32.365778510, "intersection": 5.333333333, "difference": 13.516222588, "shells": [1, 1, 2], "genus": [0, 0, 0]},
+ {"name": "torus_box_inner_equator", "volume_A": 39.478417604, "volume_B": 15.000000000, "union": 47.949756588, "intersection": 6.528661016, "difference": 32.949756588, "shells": [1, 2, 1], "genus": [1, 0, 1]},
+ {"name": "torus_box_top_plane", "volume_A": 39.478417604, "volume_B": 64.000000000, "union": 103.478417604, "intersection": 0.000000000, "difference": 39.478417604, "shells": [2, 0, 1], "genus": [1, 0, 1]},
+ {"name": "nurbscyl_box_through_seam", "volume_A": 37.699111843, "volume_B": 27.000000000, "union": 64.699111843, "intersection": 0.000000000, "difference": 37.699111843, "shells": [2, 0, 1], "genus": [0, 0, 0]},
+ {"name": "flatpatchbox_nurbscyl_edge", "volume_A": 48.000000000, "volume_B": 34.557519189, "union": 76.274333882, "intersection": 6.283185307, "difference": 41.716814693, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "nurbscyl_nurbscyl_common_seam", "volume_A": 37.699111843, "volume_B": 34.557519189, "union": 69.371413571, "intersection": 2.885217461, "difference": 34.813894382, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "nurbstorus_nurbscyl_touching", "volume_A": 39.478417604, "volume_B": 8.639379797, "union": 48.117797402, "intersection": 0.000000000, "difference": 39.478417604, "shells": [2, 0, 1], "genus": [1, 0, 1]},
+ {"name": "vase_box_flush_top", "volume_A": 33.495361673, "volume_B": 16.000000000, "union": 48.047154463, "intersection": 1.448207210, "difference": 32.047154463, "shells": [1, 1, 1], "genus": [0, 0, 0]}
+]

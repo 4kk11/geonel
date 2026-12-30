@@ -1,0 +1,23 @@
+{
+ "format": 1,
+ "state": "fixed",
+ "what": "refused",
+ "command": "FilletEdge",
+ "label": "丸め",
+ "found": "2026-12-25",
+ "app": "caf34fbb531c",
+ "seen": {
+  "ok": false,
+  "kind": "radius",
+  "why": "the ball is too wide: it does not touch a face within the solid",
+  "cpu": 15
+ },
+ "expect": {
+  "refused": "radius",
+  "how": "a ball of 21 touching both faces of the edge touches them 21 from it, and the faces are 20 wide at most"
+ },
+ "steps": [
+  {"op":1,"args":[1,-10,-10,0,0,0,1,1,0,0,20,20,16]},
+  {"op":8,"args":[10000,1,9,21]}
+ ]
+}

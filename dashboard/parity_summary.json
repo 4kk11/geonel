@@ -1,0 +1,108 @@
+{
+ "rows": [
+  {
+   "cat": "all",
+   "order": 0,
+   "name": "全体",
+   "operations": 1002,
+   "passed": 934,
+   "pass_percent": 93.2,
+   "wrong_answers": 0,
+   "time_ratio_median": 36.28,
+   "time_ratio_p95": 363.84,
+   "timeouts": 6,
+   "refused": 0,
+   "kernel_solved_rhino_failed": 27
+  },
+  {
+   "cat": "aa",
+   "order": 1,
+   "name": "解析曲面どうし",
+   "operations": 201,
+   "passed": 194,
+   "pass_percent": 96.5,
+   "wrong_answers": 0,
+   "time_ratio_median": 4.92,
+   "time_ratio_p95": 442.82,
+   "timeouts": 0,
+   "refused": 0,
+   "kernel_solved_rhino_failed": 1
+  },
+  {
+   "cat": "af",
+   "order": 2,
+   "name": "解析 × 自由曲面",
+   "operations": 300,
+   "passed": 285,
+   "pass_percent": 95.0,
+   "wrong_answers": 0,
+   "time_ratio_median": 70.61,
+   "time_ratio_p95": 388.81,
+   "timeouts": 3,
+   "refused": 0,
+   "kernel_solved_rhino_failed": 0
+  },
+  {
+   "cat": "ff",
+   "order": 3,
+   "name": "自由曲面どうし",
+   "operations": 300,
+   "passed": 290,
+   "pass_percent": 96.7,
+   "wrong_answers": 0,
+   "time_ratio_median": 55.73,
+   "time_ratio_p95": 157.63,
+   "timeouts": 0,
+   "refused": 0,
+   "kernel_solved_rhino_failed": 0
+  },
+  {
+   "cat": "sp",
+   "order": 4,
+   "name": "特別な配置",
+   "operations": 201,
+   "passed": 165,
+   "pass_percent": 82.1,
+   "wrong_answers": 0,
+   "time_ratio_median": 1.7,
+   "time_ratio_p95": 115.1,
+   "timeouts": 3,
+   "refused": 0,
+   "kernel_solved_rhino_failed": 26
+  }
+ ],
+ "meta": [
+  {
+   "label": "古い",
+   "value": "2026-12-03 の測定のまま（Rhino 8、macOS。カーネルも当時の版）。その後の版では測り直していない"
+  },
+  {
+   "label": "測った日時",
+   "value": "2026-12-03 02:55"
+  },
+  {
+   "label": "コミット（集計時）",
+   "value": "d428cd8"
+  },
+  {
+   "label": "Rhino",
+   "value": "Rhino 8 (8.37.26307.15002), macOS"
+  },
+  {
+   "label": "定義",
+   "value": "{\n \"operation\": \"one of union, intersection, difference A - B on one pair of solids. Rhino reads the pair from the two STEP files the generator wrote (coordinates as 17-digit decimals); the kernel builds the same pair again from the seed (exact rationals).\",\n \"kernel solved / refused / timeout\": \"boolean() returned a solid / threw BoolError or another exception (stage and text recorded) / did not return within 60 s of processor time, or 240 s on the clock (the child process is killed by the timer). One child process per operation; only the boolean() call is timed, in processor seconds of that process (the kernel is single-threaded: on a quiet machine this is the time on the clock, and it does not grow when other jobs share the machine).\",\n \"rhino ok / empty / failed / invalid\": \"Brep.CreateBooleanUnion / Intersection / Difference at the tolerance of the document the STEP file was imported into (0.001 mm): returned Breps that are all valid and closed / returned an empty array / returned null / returned a Brep that is not valid or not closed. Only that call is timed.\",\n \"pass\": \"the kernel solved, its result is closed, Rhino is ok or empty, and |V_kernel - V_rhino| <= bound, where bound = tol * (area of Rhino's result) + (the volume error Rhino reports for its result) + 1e-6 * max(V_kernel, 1e-3 * (V_A + V_B)). Reason for the bound: Rhino promises its result surface within tol of the true one, which moves the volume by at most tol * area to first order; Rhino's volume integration reports its own error; the kernel's volume is double-precision quadrature, good to about 1e-6 on the free-form path. The actual differences of the passes are in summary.relative_volume_difference_of_passes. Rhino's empty array counts as volume 0.\",\n \"pass_rate\": \"pass / all operations of the corpus (also those the kernel refused or did not finish, and those where Rhino has no usable result).\",\n \"identities\": \"U + I = A + B and A - I = D, with each side's own volumes; they hold when the residual is at most 1e-5 * (V_A + V_B) (for Rhino plus tol * (area A + area B)).\",\n \"wrong answer\": \"the kernel returned a result whose volume is outside the bound AND the evidence points at the kernel: an identity this operation takes part in fails on the kernel's side while Rhino's hold, or (both sides consistent) the referee - random points classified against the two input solids with Rhino's Brep.IsPointInside, no Boolean involved - is within 4 sigma of Rhino and not of the kernel. A kernel result that is not closed also counts.\",\n \"disagreement, rhino wrong / undecided\": \"outside the bound, and the same evidence points at Rhino / does not decide. Every such operation is listed in 'disagreements' with both volumes and all residuals.\",\n \"rhino returned nothing\": \"Rhino's intersection and difference return an empty array whenever the two boundaries do not cross - also where the true result is not empty (A away from B, B inside A). Where the kernel's volume is not 0 this is not a pass (nothing to compare with directly); 'kernel agrees with rhino's union' means the kernel's volume equals V_A + V_B - U (intersection) or U - V_B (difference) with Rhino's own union.\",\n \"time ratio\": \"kernel seconds (processor time of the boolean() call) / Rhino seconds (Stopwatch around the Create... call), over the operations that pass (both solved and agree). The kernel ran 3 operations at a time, each in a fresh process; Rhino ran one at a time in a warm process (three Booleans before the first measurement), at the same time as the kernel run, on a machine that other test runs were using too (load average in meta.load_average). Rhino's time is on the clock, so the load can only have made Rhino look slower, not faster. One run each, no repetition.\"\n}",
+   "type": "code",
+   "lang": "json"
+  },
+  {
+   "label": "入っていないもの",
+   "value": "\"Shapes generated by this project, pairs only (no chains of operations), sizes 2 to 25 mm near the origin. No real models (a separate corpus that needs permission to download), no trimmed-surface inputs from other CAD systems, no fillets, no assemblies.\""
+  },
+  {
+   "label": "parity_summary.py",
+   "value": "#!/usr/bin/env python3\n\"\"\"Writes dashboard/parity_summary.json (one row per category, for the dashboard) from dashboard/parity.json.\"\"\"\nimport json, pathlib, subprocess\nROOT = pathlib.Path(__file__).resolve().parent.parent\nd = json.loads((ROOT / \"dashboard\" / \"parity.json\").read_text())\nNAMES = {\"all\": \"全体\", \"aa\": \"解析曲面どうし\", \"af\": \"解析 × 自由曲面\", \"ff\": \"自由曲面どうし\", \"sp\": \"特別な配置\"}\ndef row(key, order, s):\n    return {\"cat\": key, \"order\": order, \"name\": NAMES[key], \"operations\": s[\"operations\"], \"passed\": s[\"pass\"], \"pass_percent\": round(100 * s[\"pass_rate\"], 1),\n            \"wrong_answers\": s[\"wrong_answers\"], \"time_ratio_median\": s[\"time_ratio_median\"], \"time_ratio_p95\": s[\"time_ratio_p95\"],\n            \"timeouts\": s[\"kernel\"].get(\"timeout\", 0), \"refused\": s[\"kernel\"].get(\"refused\", 0), \"kernel_solved_rhino_failed\": s.get(\"kernel_solved_where_rhino_failed_or_invalid\", 0)}\nrows = [row(\"all\", 0, d[\"overall\"])] + [row(k, i + 1, d[\"categories\"][k]) for i, k in enumerate([\"aa\", \"af\", \"ff\", \"sp\"])]\ncommit = subprocess.run([\"git\", \"rev-parse\", \"--short\", \"HEAD\"], capture_output=True, text=True, cwd=ROOT).stdout.strip()\nmeta = [{\"label\": \"測った日時\", \"value\": str(d[\"meta\"].get(\"generated\", \"\"))}, {\"label\": \"コミット（集計時）\", \"value\": commit},\n        {\"label\": \"Rhino\", \"value\": str(d[\"meta\"].get(\"rhino\", \"\"))}, {\"label\": \"定義\", \"value\": json.dumps(d[\"meta\"].get(\"definitions\", {}), ensure_ascii=False, indent=1), \"type\": \"code\", \"lang\": \"json\"},\n        {\"label\": \"入っていないもの\", \"value\": json.dumps(d[\"meta\"].get(\"not covered\", \"\"), ensure_ascii=False)},\n        {\"label\": \"parity_summary.py\", \"value\": pathlib.Path(__file__).read_text(), \"type\": \"code\", \"lang\": \"python\"}]\n(ROOT / \"dashboard\" / \"parity_summary.json\").write_text(json.dumps({\"rows\": rows, \"meta\": meta}, ensure_ascii=False, indent=1))\nprint(json.dumps(rows, ensure_ascii=False, indent=1))\n",
+   "type": "code",
+   "lang": "python"
+  }
+ ]
+}

@@ -1,0 +1,1613 @@
+{
+ "rows": [
+  {
+   "cat": "tool_cut",
+   "source": "食い込む演算",
+   "name": "核が解けた（全体。1 演算 90 秒、38 回目のライブラリ）",
+   "operations": 2754,
+   "passed": 2320,
+   "pass_percent": 84.2,
+   "wrong_answers": 0,
+   "timeouts": 91,
+   "refused": 343,
+   "crashed": 0,
+   "rhino_ran": 2751,
+   "rhino_closed": 2746,
+   "rhino_percent": 99.8,
+   "both_solved": 2314,
+   "volumes_agree": 2313,
+   "time_ratio_median": 39.8,
+   "order": 0
+  },
+  {
+   "cat": "tool_cut_layer_le6",
+   "source": "食い込む演算",
+   "name": "核が解けた: 面の数 6 以下",
+   "operations": 534,
+   "passed": 519,
+   "pass_percent": 97.2,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 15,
+   "crashed": 0,
+   "rhino_ran": 534,
+   "rhino_closed": 534,
+   "rhino_percent": 100.0,
+   "both_solved": 519,
+   "volumes_agree": 519,
+   "order": 1
+  },
+  {
+   "cat": "tool_cut_layer_7_20",
+   "source": "食い込む演算",
+   "name": "核が解けた: 面の数 7〜20",
+   "operations": 567,
+   "passed": 530,
+   "pass_percent": 93.5,
+   "wrong_answers": 0,
+   "timeouts": 3,
+   "refused": 34,
+   "crashed": 0,
+   "rhino_ran": 564,
+   "rhino_closed": 564,
+   "rhino_percent": 100.0,
+   "both_solved": 527,
+   "volumes_agree": 527,
+   "order": 2
+  },
+  {
+   "cat": "tool_cut_layer_21_50",
+   "source": "食い込む演算",
+   "name": "核が解けた: 面の数 21〜50",
+   "operations": 555,
+   "passed": 456,
+   "pass_percent": 82.2,
+   "wrong_answers": 0,
+   "timeouts": 7,
+   "refused": 92,
+   "crashed": 0,
+   "rhino_ran": 555,
+   "rhino_closed": 552,
+   "rhino_percent": 99.5,
+   "both_solved": 453,
+   "volumes_agree": 453,
+   "order": 3
+  },
+  {
+   "cat": "tool_cut_layer_51_100",
+   "source": "食い込む演算",
+   "name": "核が解けた: 面の数 51〜100",
+   "operations": 585,
+   "passed": 449,
+   "pass_percent": 76.8,
+   "wrong_answers": 0,
+   "timeouts": 27,
+   "refused": 109,
+   "crashed": 0,
+   "rhino_ran": 585,
+   "rhino_closed": 585,
+   "rhino_percent": 100.0,
+   "both_solved": 449,
+   "volumes_agree": 448,
+   "order": 4
+  },
+  {
+   "cat": "tool_cut_layer_101plus",
+   "source": "食い込む演算",
+   "name": "核が解けた: 面の数 101 以上",
+   "operations": 513,
+   "passed": 366,
+   "pass_percent": 71.3,
+   "wrong_answers": 0,
+   "timeouts": 54,
+   "refused": 93,
+   "crashed": 0,
+   "rhino_ran": 513,
+   "rhino_closed": 511,
+   "rhino_percent": 99.6,
+   "both_solved": 366,
+   "volumes_agree": 366,
+   "order": 5
+  },
+  {
+   "cat": "tool_cut_family_cylinder",
+   "source": "食い込む演算",
+   "name": "核が解けた: 道具: 円柱の穴（軸 3 方向）",
+   "operations": 546,
+   "passed": 513,
+   "pass_percent": 94.0,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 33,
+   "crashed": 0,
+   "rhino_ran": 546,
+   "rhino_closed": 546,
+   "rhino_percent": 100.0,
+   "both_solved": 513,
+   "volumes_agree": 513,
+   "order": 6
+  },
+  {
+   "cat": "tool_cut_family_cylinder_oblique",
+   "source": "食い込む演算",
+   "name": "核が解けた: 道具: 斜めの穴",
+   "operations": 180,
+   "passed": 112,
+   "pass_percent": 62.2,
+   "wrong_answers": 0,
+   "timeouts": 3,
+   "refused": 65,
+   "crashed": 0,
+   "rhino_ran": 180,
+   "rhino_closed": 177,
+   "rhino_percent": 98.3,
+   "both_solved": 109,
+   "volumes_agree": 109,
+   "order": 7
+  },
+  {
+   "cat": "tool_cut_family_box",
+   "source": "食い込む演算",
+   "name": "核が解けた: 道具: 箱（切り欠き・溝・ポケット）",
+   "operations": 561,
+   "passed": 522,
+   "pass_percent": 93.0,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 39,
+   "crashed": 0,
+   "rhino_ran": 561,
+   "rhino_closed": 561,
+   "rhino_percent": 100.0,
+   "both_solved": 522,
+   "volumes_agree": 522,
+   "order": 8
+  },
+  {
+   "cat": "tool_cut_family_box_turned",
+   "source": "食い込む演算",
+   "name": "核が解けた: 道具: 回した箱",
+   "operations": 159,
+   "passed": 157,
+   "pass_percent": 98.7,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 2,
+   "crashed": 0,
+   "rhino_ran": 159,
+   "rhino_closed": 159,
+   "rhino_percent": 100.0,
+   "both_solved": 157,
+   "volumes_agree": 157,
+   "order": 9
+  },
+  {
+   "cat": "tool_cut_family_ball",
+   "source": "食い込む演算",
+   "name": "核が解けた: 道具: 球",
+   "operations": 627,
+   "passed": 603,
+   "pass_percent": 96.2,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 24,
+   "crashed": 0,
+   "rhino_ran": 627,
+   "rhino_closed": 627,
+   "rhino_percent": 100.0,
+   "both_solved": 603,
+   "volumes_agree": 602,
+   "order": 10
+  },
+  {
+   "cat": "tool_cut_family_moved_copy",
+   "source": "食い込む演算",
+   "name": "核が解けた: 道具: 自分の写し（平行移動）",
+   "operations": 333,
+   "passed": 225,
+   "pass_percent": 67.6,
+   "wrong_answers": 0,
+   "timeouts": 42,
+   "refused": 66,
+   "crashed": 0,
+   "rhino_ran": 333,
+   "rhino_closed": 333,
+   "rhino_percent": 100.0,
+   "both_solved": 225,
+   "volumes_agree": 225,
+   "order": 11
+  },
+  {
+   "cat": "tool_cut_family_moved_copy_turned",
+   "source": "食い込む演算",
+   "name": "核が解けた: 道具: 自分の写し（回して移動）",
+   "operations": 348,
+   "passed": 188,
+   "pass_percent": 54.0,
+   "wrong_answers": 0,
+   "timeouts": 46,
+   "refused": 114,
+   "crashed": 0,
+   "rhino_ran": 345,
+   "rhino_closed": 343,
+   "rhino_percent": 99.4,
+   "both_solved": 185,
+   "volumes_agree": 185,
+   "order": 12
+  },
+  {
+   "cat": "tool_rhino",
+   "source": "食い込む演算",
+   "name": "Rhino 8 が閉じた立体を返した（同じ演算。正しさの確認ではない）",
+   "operations": 2751,
+   "passed": 2746,
+   "pass_percent": 99.8,
+   "wrong_answers": null,
+   "timeouts": null,
+   "refused": null,
+   "order": 13
+  },
+  {
+   "cat": "tool_agree",
+   "source": "食い込む演算",
+   "name": "両方が結果を出した演算で体積が合う（合わない 1 は Rhino の側の誤りと判断）",
+   "operations": 2314,
+   "passed": 2313,
+   "pass_percent": 100.0,
+   "wrong_answers": 0,
+   "timeouts": null,
+   "refused": null,
+   "order": 14
+  },
+  {
+   "cat": "tool_stepout",
+   "source": "食い込む演算",
+   "name": "核が書いた結果の STEP を Rhino が同じ閉じた立体として読む（誤り 1 = 別の立体になる書き出し。未修正）",
+   "operations": 2320,
+   "passed": 2282,
+   "pass_percent": 98.4,
+   "wrong_answers": 1,
+   "timeouts": null,
+   "refused": 1,
+   "not_the_same_closed_solid_in_rhino": 37,
+   "order": 15
+  },
+  {
+   "cat": "tool_flush",
+   "source": "食い込む演算",
+   "name": "面一の道具（別枠。食い込まない配置を含む）",
+   "operations": 345,
+   "passed": 284,
+   "pass_percent": 82.3,
+   "wrong_answers": 0,
+   "timeouts": 3,
+   "refused": 58,
+   "crashed": 0,
+   "rhino_ran": 345,
+   "rhino_closed": 280,
+   "rhino_percent": 81.2,
+   "both_solved": 229,
+   "volumes_agree": 229,
+   "order": 16
+  },
+  {
+   "cat": "all_read",
+   "order": 17,
+   "source": "全体",
+   "name": "1. 読める（ファイル単位。TB の読み手を含む）",
+   "operations": 538,
+   "passed": 329,
+   "pass_percent": 61.2,
+   "wrong_answers": 0,
+   "timeouts": 5,
+   "refused": 131,
+   "crashed": 0,
+   "partly": 73,
+   "compared_with_rhino": 272,
+   "agree_with_rhino": 272,
+   "passed_older_path": 281,
+   "pass_percent_older_path": 52.2,
+   "note": "compared_with_rhino / agree_with_rhino: 前からの経路で読めたファイルだけ（Rhino の記録は 2026-12-03 の測定のまま）"
+  },
+  {
+   "cat": "all_cut",
+   "order": 18,
+   "source": "全体",
+   "name": "2. 平面で切れる（演算単位。前からの経路。2026-12-09 の測定のまま）",
+   "operations": 1899,
+   "passed": 1881,
+   "pass_percent": 99.1,
+   "wrong_answers": 0,
+   "timeouts": 11,
+   "refused": 7,
+   "crashed": 0,
+   "partly": null,
+   "compared_with_rhino": null,
+   "agree_with_rhino": null
+  },
+  {
+   "cat": "all_bool",
+   "order": 19,
+   "source": "全体",
+   "name": "3. 箱との演算（演算単位。前からの経路。2026-12-09 の測定のまま）",
+   "operations": 1899,
+   "passed": 1893,
+   "pass_percent": 99.7,
+   "wrong_answers": 0,
+   "timeouts": 6,
+   "refused": 0,
+   "crashed": 0,
+   "partly": null,
+   "compared_with_rhino": null,
+   "agree_with_rhino": null
+  },
+  {
+   "cat": "abc_read",
+   "order": 20,
+   "source": "ABC",
+   "name": "1. 読める（ファイル単位。TB の読み手を含む）",
+   "operations": 500,
+   "passed": 316,
+   "pass_percent": 63.2,
+   "wrong_answers": 0,
+   "timeouts": 5,
+   "refused": 106,
+   "crashed": 0,
+   "partly": 73,
+   "compared_with_rhino": 260,
+   "agree_with_rhino": 260,
+   "passed_older_path": 268,
+   "pass_percent_older_path": 53.6,
+   "note": "compared_with_rhino / agree_with_rhino: 前からの経路で読めたファイルだけ（Rhino の記録は 2026-12-03 の測定のまま）"
+  },
+  {
+   "cat": "abc_cut",
+   "order": 21,
+   "source": "ABC",
+   "name": "2. 平面で切れる（演算単位。前からの経路。2026-12-09 の測定のまま）",
+   "operations": 1860,
+   "passed": 1842,
+   "pass_percent": 99.0,
+   "wrong_answers": 0,
+   "timeouts": 11,
+   "refused": 7,
+   "crashed": 0,
+   "partly": null,
+   "compared_with_rhino": null,
+   "agree_with_rhino": null
+  },
+  {
+   "cat": "abc_bool",
+   "order": 22,
+   "source": "ABC",
+   "name": "3. 箱との演算（演算単位。前からの経路。2026-12-09 の測定のまま）",
+   "operations": 1860,
+   "passed": 1854,
+   "pass_percent": 99.7,
+   "wrong_answers": 0,
+   "timeouts": 6,
+   "refused": 0,
+   "crashed": 0,
+   "partly": null,
+   "compared_with_rhino": null,
+   "agree_with_rhino": null
+  },
+  {
+   "cat": "nist_read",
+   "order": 23,
+   "source": "NIST（CAx-IF）",
+   "name": "1. 読める（ファイル単位。TB の読み手を含む）",
+   "operations": 38,
+   "passed": 13,
+   "pass_percent": 34.2,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 25,
+   "crashed": 0,
+   "partly": 0,
+   "compared_with_rhino": 12,
+   "agree_with_rhino": 12,
+   "passed_older_path": 13,
+   "pass_percent_older_path": 34.2,
+   "note": "compared_with_rhino / agree_with_rhino: 前からの経路で読めたファイルだけ（Rhino の記録は 2026-12-03 の測定のまま）"
+  },
+  {
+   "cat": "nist_cut",
+   "order": 24,
+   "source": "NIST（CAx-IF）",
+   "name": "2. 平面で切れる（演算単位。前からの経路。2026-12-09 の測定のまま）",
+   "operations": 39,
+   "passed": 39,
+   "pass_percent": 100.0,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 0,
+   "crashed": 0,
+   "partly": null,
+   "compared_with_rhino": null,
+   "agree_with_rhino": null
+  },
+  {
+   "cat": "nist_bool",
+   "order": 25,
+   "source": "NIST（CAx-IF）",
+   "name": "3. 箱との演算（演算単位。前からの経路。2026-12-09 の測定のまま）",
+   "operations": 39,
+   "passed": 39,
+   "pass_percent": 100.0,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 0,
+   "crashed": 0,
+   "partly": null,
+   "compared_with_rhino": null,
+   "agree_with_rhino": null
+  },
+  {
+   "cat": "all_pairs_tb",
+   "source": "全体",
+   "name": "4. 同じファイルの 2 立体どうしの演算（TB で読んだ立体、演算単位、1 演算 90 秒）",
+   "operations": 4431,
+   "passed": 3686,
+   "pass_percent": 83.2,
+   "wrong_answers": 0,
+   "timeouts": 33,
+   "refused": 712,
+   "crashed": 0,
+   "partly": null,
+   "compared_with_rhino": 3686,
+   "agree_with_rhino": 3686,
+   "order": 26
+  }
+ ],
+ "meta": [
+  {
+   "label": "測った日時",
+   "value": "2026-12-22 23:40"
+  },
+  {
+   "label": "コミット（集計時）",
+   "value": "0544826"
+  },
+  {
+   "label": "測った機械（核）",
+   "value": "Windows-11-10.0.26200-SP0, 24 cores（dashboard/realmodels.json の meta）"
+  },
+  {
+   "label": "Rhino（1 段目の読み込みの照合）",
+   "value": "Rhino 8 (8.37.26307.15002), macOS と道具の既定値が書く。記録（rhino.jsonl）には版も OS も入っていない。記録は 2026-12-05 にリポジトリに入れた 7 回目（2026-12-03）の測定のままで、Windows では測り直していない"
+  },
+  {
+   "label": "Rhino（2 立体・食い込む演算の照合）",
+   "value": "Rhino 8、Windows。食い込む演算は 8.36（docs/REALCORPUS.md の記述）。2 立体の照合の版は記録に無く、不明"
+  },
+  {
+   "label": "古いまま持ち越している数字",
+   "value": "「2. 平面で切れる」「3. 箱との演算」（前からの経路）は 2026-12-22 に直した読みで測り直した。1 段目の Rhino との照合は 2026-12-03 のまま。食い込む演算は 38 回目のライブラリで測り、39 回目では測り直していない"
+  },
+  {
+   "label": "食い込む演算の時間（演算だけ。同じ負荷での比較ではない）",
+   "value": "核（解けた 2320）: 中央値 0.79 秒・p90 13.2 秒・p95 23.3 秒・最大 73.4 秒。Rhino 8（閉じた 2746）: 中央値 0.028 秒・p95 0.27 秒。核 ÷ Rhino（両方が解けた 2314）: 中央値 39.8 倍・p90 300 倍・p95 453 倍"
+  },
+  {
+   "label": "食い込む演算の断りの上位（343 件のうち）",
+   "value": "[\n {\n  \"n\": 87,\n  \"why\": \"the points of a surface of one solid on an edge of the other ... the common points of three patches: the search ran out of its budget\"\n },\n {\n  \"n\": 43,\n  \"why\": \"the points where two edges of a face could cross ... the common points of three patches: the search ran out of its budget\"\n },\n {\n  \"n\": 36,\n  \"why\": \"an edge: no branch of the intersection of its two surfaces lies along its points (within the tolerance), from its first vertex to its second\"\n },\n {\n  \"n\": 30,\n  \"why\": \"a vertex ... the common points of three patches: the search ran out of its budget\"\n },\n {\n  \"n\": 27,\n  \"why\": \"the curve of a surface of one solid and a surface of the other ... the intersection of two patches: the search for its special points ran out of its budget\"\n },\n {\n  \"n\": 18,\n  \"why\": \"a point of an edge is not on the surfaces of its two faces (within the tolerance) (distances # and #, tolerance #)\"\n },\n {\n  \"n\": 15,\n  \"why\": \"a vertex where N surfaces meet: the surfaces do not pass through one point (the point of some three of them is not the point of some other three)\"\n },\n {\n  \"n\": 12,\n  \"why\": \"the curve of a surface of one solid and a surface of the other ... the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)\"\n },\n {\n  \"n\": 12,\n  \"why\": \"two points of the other solid's surfaces on one edge cannot be told apart (four surfaces through one point ... a point of four or more planes on a face of the result: whether the face holds the point is not decided\"\n },\n {\n  \"n\": 9,\n  \"why\": \"the points where two edges of a face could cross ... the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)\"\n }\n]",
+   "type": "code",
+   "lang": "json"
+  },
+  {
+   "label": "コーパス",
+   "value": "{\n \"manifest\": \"samples/realcorpus_v1_manifest.json\",\n \"rule\": \"ABC: the first 500 STEP files by path of the chunk that are at most 2000000 bytes; NIST: every .stp file of the two archives\",\n \"files\": 538,\n \"abc_files\": 500,\n \"nist_files\": 38,\n \"abc_skipped_by_size_limit\": 112,\n \"abc_size_limit_bytes\": 2000000,\n \"limit_seconds\": 60,\n \"read_tolerance\": 1e-05,\n \"solids_read_per_file_at_most\": 20,\n \"solids_cut_and_combined_per_file_at_most\": 3\n}",
+   "type": "code",
+   "lang": "json"
+  },
+  {
+   "label": "定義",
+   "value": "{\n \"stage 1, read\": \"per solid of the file (MANIFOLD_SOLID_BREP, BREP_WITH_VOIDS, FACETED_BREP; each once, where the part is defined - not placed by the assembly): healBrep at tolerance 1e-5, then wholeNurbsSolidOfBrep, then trimmedSolidOfBrep, as tools/stepcheck.cpp does. A file counts as read when every solid in it was taken in (and the solid is closed and has a volume); 'partly' when some were. One child process per solid, 60 s of processor time.\",\n \"stage 2, cut\": \"splitByPlane (ops.hpp) of a read solid by the plane through the middle of its bounding box, at a right angle to x, y, z: 3 operations per solid. Passed: it returned two parts, both closed, whose volumes add up to the solid's within 1e-5 of it.\",\n \"stage 3, boolean\": \"boolean() of a read solid with a box: the lower-x half of the solid's bounding box, moved by 0.0371, 0.0613, 0.0457 of the box's size in x, y, z. Union, intersection, difference solid - box: 3 operations per solid. Passed: it returned a closed result and the identities it takes part in hold (U + I = A + B, A - I = D, within 1e-5 of V_A + V_B; an identity with a missing term is not checked).\",\n \"refused / timeout / crashed / memory\": \"threw BoolError or another exception (stage and text recorded, numbers taken out for grouping) / did not end within 60 s of processor time (240 s on the clock) / the child died of another signal / the child grew beyond 8 GB and was stopped.\",\n \"wrong\": \"a solid taken in that is not closed; a volume of a read solid that differs from Rhino's beyond the bound; a cut whose parts do not add up; a Boolean whose identity fails or whose result is not closed. Every one is listed in 'wrong'.\",\n \"rhino\": \"the file imported into a headless document of Rhino 8 (its tolerance and units as the import sets them); every Brep or Extrusion: valid, closed, volume, area. Compared only when the kernel read every solid of the file, Rhino has a closed valid solid for every object and the numbers of solids are the same; solids matched by sorted volume. Rhino converts the file's unit to millimetres, the kernel keeps the numbers of the file: Rhino's volume, area and tolerance are converted back with the unit the file declares. Agree: |V_kernel - V_rhino| <= (tol_rhino + 1e-5 units of the file) * area + Rhino's reported volume error + 1e-6 * V. The bound is wide on purpose: the reader replaces every surface by the simplest exact one within its tolerance (1e-5 units of the file: 0.01 mm for a file in metres), which moves the volume by up to tolerance * area; the actual differences are in rhino.relative_difference_of_agreeing.\"\n}",
+   "type": "code",
+   "lang": "json"
+  },
+  {
+   "label": "入っていないもの",
+   "value": "No models from practice (Rhino models of real work: not available). Solids one at a time against a plane and against a box - not solid against solid of the same file. Only the first 20 solids of a file are read and the first 3 of them go through stages 2 and 3. ABC files over 2000000 bytes are left out. The cut and the Booleans have no independent judge here (only the kernel's own volume identities); Rhino judges stage 1 only."
+  }
+ ],
+ "rows_tb": [
+  {
+   "cat": "all_read_solids",
+   "order": 0,
+   "source": "全体",
+   "name": "1. 読める立体: 今までの道",
+   "operations": 1576,
+   "passed": 1193,
+   "pass_percent": 75.7
+  },
+  {
+   "cat": "all_read_solids_tb",
+   "order": 1,
+   "source": "全体",
+   "name": "1. 読める立体: TB を足すと",
+   "operations": 1576,
+   "passed": 1301,
+   "pass_percent": 82.6
+  },
+  {
+   "cat": "all_read_files",
+   "order": 2,
+   "source": "全体",
+   "name": "1. 全部読めるファイル: 今までの道",
+   "operations": 538,
+   "passed": 281,
+   "pass_percent": 52.2
+  },
+  {
+   "cat": "all_read_files_tb",
+   "order": 3,
+   "source": "全体",
+   "name": "1. 全部読めるファイル: TB を足すと",
+   "operations": 538,
+   "passed": 329,
+   "pass_percent": 61.2
+  },
+  {
+   "cat": "all_tbcut",
+   "order": 4,
+   "source": "全体",
+   "name": "2. TB で読んだ立体の切断（演算単位）",
+   "operations": 303,
+   "passed": 228,
+   "pass_percent": 75.2,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 74,
+   "crashed": 0,
+   "solved_not_verified_by_volume": 1
+  },
+  {
+   "cat": "all_tbbool",
+   "order": 5,
+   "source": "全体",
+   "name": "3. TB で読んだ立体と箱の演算（演算単位）",
+   "operations": 303,
+   "passed": 276,
+   "pass_percent": 91.1,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 27,
+   "crashed": 0,
+   "solved_not_verified_by_volume": 0
+  },
+  {
+   "cat": "abc_read_solids",
+   "order": 6,
+   "source": "ABC",
+   "name": "1. 読める立体: 今までの道",
+   "operations": 1539,
+   "passed": 1180,
+   "pass_percent": 76.7
+  },
+  {
+   "cat": "abc_read_solids_tb",
+   "order": 7,
+   "source": "ABC",
+   "name": "1. 読める立体: TB を足すと",
+   "operations": 1539,
+   "passed": 1288,
+   "pass_percent": 83.7
+  },
+  {
+   "cat": "abc_read_files",
+   "order": 8,
+   "source": "ABC",
+   "name": "1. 全部読めるファイル: 今までの道",
+   "operations": 500,
+   "passed": 268,
+   "pass_percent": 53.6
+  },
+  {
+   "cat": "abc_read_files_tb",
+   "order": 9,
+   "source": "ABC",
+   "name": "1. 全部読めるファイル: TB を足すと",
+   "operations": 500,
+   "passed": 316,
+   "pass_percent": 63.2
+  },
+  {
+   "cat": "abc_tbcut",
+   "order": 10,
+   "source": "ABC",
+   "name": "2. TB で読んだ立体の切断（演算単位）",
+   "operations": 303,
+   "passed": 228,
+   "pass_percent": 75.2,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 74,
+   "crashed": 0,
+   "solved_not_verified_by_volume": 1
+  },
+  {
+   "cat": "abc_tbbool",
+   "order": 11,
+   "source": "ABC",
+   "name": "3. TB で読んだ立体と箱の演算（演算単位）",
+   "operations": 303,
+   "passed": 276,
+   "pass_percent": 91.1,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 27,
+   "crashed": 0,
+   "solved_not_verified_by_volume": 0
+  },
+  {
+   "cat": "nist_read_solids",
+   "order": 12,
+   "source": "NIST（CAx-IF）",
+   "name": "1. 読める立体: 今までの道",
+   "operations": 37,
+   "passed": 13,
+   "pass_percent": 35.1
+  },
+  {
+   "cat": "nist_read_solids_tb",
+   "order": 13,
+   "source": "NIST（CAx-IF）",
+   "name": "1. 読める立体: TB を足すと",
+   "operations": 37,
+   "passed": 13,
+   "pass_percent": 35.1
+  },
+  {
+   "cat": "nist_read_files",
+   "order": 14,
+   "source": "NIST（CAx-IF）",
+   "name": "1. 全部読めるファイル: 今までの道",
+   "operations": 38,
+   "passed": 13,
+   "pass_percent": 34.2
+  },
+  {
+   "cat": "nist_read_files_tb",
+   "order": 15,
+   "source": "NIST（CAx-IF）",
+   "name": "1. 全部読めるファイル: TB を足すと",
+   "operations": 38,
+   "passed": 13,
+   "pass_percent": 34.2
+  },
+  {
+   "cat": "nist_tbcut",
+   "order": 16,
+   "source": "NIST（CAx-IF）",
+   "name": "2. TB で読んだ立体の切断（演算単位）",
+   "operations": 0,
+   "passed": 0,
+   "pass_percent": null,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 0,
+   "crashed": 0,
+   "solved_not_verified_by_volume": 0
+  },
+  {
+   "cat": "nist_tbbool",
+   "order": 17,
+   "source": "NIST（CAx-IF）",
+   "name": "3. TB で読んだ立体と箱の演算（演算単位）",
+   "operations": 0,
+   "passed": 0,
+   "pass_percent": null,
+   "wrong_answers": 0,
+   "timeouts": 0,
+   "refused": 0,
+   "crashed": 0,
+   "solved_not_verified_by_volume": 0
+  }
+ ],
+ "pairs_tb": {
+  "what": "every two solids of one file that were both read as B-reps of trimmed faces (tools/tb_bool_corpus.py --mode pairs: tbBoolean of tb_boolean.hpp; union, intersection, difference; 90 s on the clock an operation). The files are the ABC files of the corpus in which at least two solids are read that way.",
+  "records": "samples/realcorpus_v1_records/tb_pairs.jsonl",
+  "operations": 4431,
+  "pairs": 1477,
+  "files": 113,
+  "solved": 3686,
+  "refused": 712,
+  "timeout": 33,
+  "other": 0,
+  "by_outcome": {
+   "solved": 3686,
+   "refused": 712,
+   "timeout": 33
+  },
+  "pass_percent": 83.2,
+  "solved_with_an_empty_result": 1105,
+  "seconds_of_solved": {
+   "median": 0.131,
+   "p90": 3.569,
+   "max": 72.295
+  },
+  "refusals": [
+   {
+    "reason": "unsupported | trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: two of the three curves touch (no proof at the smallest box)",
+    "count": 204,
+    "example": "abc/00000028_ad34a3f60c4a4caa99646600_step_008 solids 1 and 2, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: two parts of the result touch along an edge (the result is not a solid there)",
+    "count": 113,
+    "example": "abc/00000017_e8e79d1385fd4c78be414f6c_step_000 solids 0 and 9, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: the search ran out of its budget",
+    "count": 63,
+    "example": "abc/00000101_5ed74bccca6f4e89829bcb5e_step_001 solids 0 and 1, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: two points on one curve cannot be told apart (four surfaces through one point that are not planes of both solids: an edge of one solid through an edge or a vertex of the other)",
+    "count": 51,
+    "example": "abc/00000073_767e4372b5f94a88a7a17d90_step_014 solids 0 and 1, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: one lies on an edge of a patch",
+    "count": 51,
+    "example": "abc/00000212_fcaeaf04911442ccabeb275d_step_000 solids 0 and 1, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: the curve of a surface of one solid and a surface of the other: patch arrangement: section outline (unsupported): the intersection of two patches: the surfaces touch, or the curve has a singular point (no proof at the smallest box)",
+    "count": 39,
+    "example": "abc/00000095_79c7c1db73274f22b599eef0_step_000 solids 0 and 1, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: two vertices on one edge cannot be told apart (four surfaces through one point: a plane through a vertex)",
+    "count": 39,
+    "example": "abc/00000299_52a153d2417747b5926ff9df_step_004 solids 0 and 1, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: flush faces: a tangent edge along a face or an edge of the other solid (not yet)",
+    "count": 24,
+    "example": "abc/00000016_b08aa818955948c690fd9b6d_step_001 solids 1 and 2, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: the end of a tangent edge at a point of four or more planes (not yet)",
+    "count": 21,
+    "example": "abc/00000150_a951550b8a1043a68423c541_step_000 solids 11 and 14, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: an edge that does not cross the other solid: inside it or outside is not decided: a point of it is closer to a surface of the other solid than can be told apart",
+    "count": 15,
+    "example": "abc/00000491_a7d0c851b5f24a97a7cac950_step_008 solids 3 and 4, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: a plane touches a cylinder along a line (one of each solid), and the result keeps a face on both (it would touch itself along that line or in a point of it, or is not proved not to: not a solid there)",
+    "count": 14,
+    "example": "abc/00000121_43c44d81ee2f44428314b518_step_000 solids 3 and 4, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: an edge in a surface of the other solid that does not cross its boundary: inside it or outside is not decided: no point to ask",
+    "count": 12,
+    "example": "abc/00000100_5ed74bccca6f4e89829bcb5e_step_000 solids 3 and 5, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: the curve of a surface of one solid and a surface of the other: patch arrangement: section outline (unsupported): the intersection of two patches: the search for its special points ran out of its budget",
+    "count": 9,
+    "example": "abc/00000051_666139e3bff64d4e8a6ce183_step_000 solids 0 and 4, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: an edge along the line in which a plane touches a cylinder (one of each solid; the edge lies in both: not yet)",
+    "count": 6,
+    "example": "abc/00000056_666139e3bff64d4e8a6ce183_step_005 solids 1 and 2, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: the points where two edges of a face could cross: patch arrangement: section outline (unsupported): the common points of three patches: two of the three curves touch (no proof at the smallest box) (flush faces: a solid built again ",
+    "count": 6,
+    "example": "abc/00000271_845fb06d7f2f4802a806a600_step_016 solids 0 and 1, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: flush faces: the auxiliary surface of a tangent edge is a surface that comes before the surface of its face (not yet) (flush faces: a solid built again on the planes of both)",
+    "count": 6,
+    "example": "abc/00000232_5e5904b362dd41179fc77b86_step_000 solids 9 and 10, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: two vertices on one edge cannot be told apart (four surfaces through one point: a plane through a vertex) / as points of four or more planes: unsupported: trimmed B-rep: two vertices on one edge cannot be told apart (four surfaces ",
+    "count": 6,
+    "example": "abc/00000253_e6f00e94f0d94212b8a856bc_step_000 solids 7 and 19, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: two points on the curve of two faces cannot be told apart (four surfaces through one point: an edge of one solid through an edge of the other, or through a plane that carries two faces of the other back to back) / as points of four",
+    "count": 3,
+    "example": "abc/00000233_9d5b83dd0a7d477f86f04710_step_000 solids 0 and 3, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: three planes through one line: an edge of one solid in the plane of a face of the other, or edges of the two solids on one line between different planes (not yet) / as lines of three or more planes: unsupported: trimmed B-rep: the ",
+    "count": 3,
+    "example": "abc/00000299_52a153d2417747b5926ff9df_step_004 solids 0 and 4, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: the curve of a surface of one solid and a surface of the other: patch arrangement: section outline (unsupported): the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)",
+    "count": 3,
+    "example": "abc/00000338_b2916fd7536b4348b7b22cf7_step_000 solids 1 and 3, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: an edge: no branch of the intersection of its two surfaces lies along its points (within the tolerance), from its first vertex to its second (flush faces: a solid built again on the planes of both)",
+    "count": 3,
+    "example": "abc/00000487_a7d0c851b5f24a97a7cac950_step_004 solids 1 and 8, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: a piece of a curve is inside a face at one end and outside at the other, or along its edge (the curve touches an edge of the face, or passes through a vertex of it between two of its edges)",
+    "count": 3,
+    "example": "abc/00000184_6c4172e8a17140f89d3b1c0a_step_001 solids 15 and 25, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: the curve of a surface of one solid and a surface of the other: patch arrangement: section outline (unsupported): the intersection of two patches: the curve passes a corner of a patch closer than can be told apart",
+    "count": 3,
+    "example": "abc/00000232_5e5904b362dd41179fc77b86_step_000 solids 2 and 8, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: an edge through the points of the other solid's surfaces on it: patch arrangement: section outline (unsupported): the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)",
+    "count": 3,
+    "example": "abc/00000253_e6f00e94f0d94212b8a856bc_step_000 solids 2 and 3, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: a piece of the curve of two faces runs along a side of a patch (the plane of a face in the plane of the circle in which the patches of a sphere or a torus meet, a face along the line between two patches of a cylinder), and is not p",
+    "count": 3,
+    "example": "abc/00000547_8685e455c90b40ea8325e940_step_000 solids 1 and 2, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: the curve of a surface of one solid and a surface of the other: patch arrangement: section outline (unsupported): an edge of a patch lies on the other patch, and the two surfaces touch along it (no proof that they cross)",
+    "count": 3,
+    "example": "abc/00000550_41a24c0b74a34217832f5af0_step_001 solids 0 and 1, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: three planes through one line: an edge of one solid in the plane of a face of the other, or edges of the two solids on one line between different planes (not yet) / as lines of three or more planes: unsupported: trimmed B-rep: two ",
+    "count": 3,
+    "example": "abc/00000557_41a24c0b74a34217832f5af0_step_008 solids 2 and 11, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: a point of four or more planes on a face of the result: whether the face holds the point is not decided",
+    "count": 2,
+    "example": "abc/00000557_41a24c0b74a34217832f5af0_step_008 solids 1 and 11, union"
+   },
+   {
+    "reason": "unsupported | trimmed B-rep: the points where two edges of a face could cross: patch arrangement: section outline (unsupported): the common points of three patches: two of the three curves touch (no proof at the smallest box)",
+    "count": 1,
+    "example": "abc/00000101_5ed74bccca6f4e89829bcb5e_step_001 solids 1 and 4, union"
+   }
+  ],
+  "rhino": {
+   "what": "the solved operations judged by Rhino 8 (tools/tb_pair_rhino.py; the two solids and the kernel's result written as STEP files): (a) the kernel's file read by Rhino - as many valid closed solids as written, the same volume; (b) Rhino's own Boolean of the two solids - the number of solids and the volume; (c) points - in the kernel's result exactly when Rhino's IsPointInside on the two solids says so. 'differ': one of the three contradicts the kernel's result. 'confirmed': none contradicts and at least one of (a), (b), (c) gave an answer.",
+   "records": "samples/realcorpus_v1_records/tb_pairs_rhino.jsonl",
+   "solved_operations": 3686,
+   "judged": 3686,
+   "not_sent_to_rhino": 0,
+   "confirmed": 3679,
+   "differ": 7,
+   "differ_and_found_to_be_rhinos_error": 7,
+   "differ_and_found_to_be_the_kernels_error": 0,
+   "differ_and_not_looked_at": 0,
+   "rhino_gave_no_answer_at_all": 0,
+   "a_the_kernels_file_in_rhino": {
+    "same": 2356,
+    "empty": 1105,
+    "within": 225
+   },
+   "b_rhinos_own_boolean": {
+    "same": 2433,
+    "Rhino: None, the kernel: empty": 851,
+    "Rhino: no intersection, the kernel: a": 249,
+    "within tol x area": 139,
+    "Rhino: no intersection, the kernel: the solid inside the other": 7,
+    "Rhino: open": 3,
+    "Rhino failed": 2,
+    "Rhino: nothing": 2
+   },
+   "c_points": {
+    "agree": 3681,
+    "DIFFER": 5
+   },
+   "points_asked": 8942492,
+   "points_that_differ": 16,
+   "differ_list": [
+    {
+     "file": "abc/00000047_1a67c6032bbd479492910b39_step_001",
+     "k": 1,
+     "k2": 9,
+     "op": "union",
+     "a": [
+      "same",
+      "1 solid(s), 36 faces, rel 3.4e-07"
+     ],
+     "b": [
+      "same",
+      "1 Brep(s), 36 faces, rel 5.0e-08"
+     ],
+     "c": [
+      "DIFFER",
+      "3454 agree, 2 differ, 0 unclear; in the result 742"
+     ],
+     "looked_at_by_hand": {
+      "whose": "rhino",
+      "finding": "(a) and (b) agree (one solid, the volume within 3.4e-7 and 5.0e-8); of 3456 points one differs: (-9.902640907599, -99.424980924869, -19.085959463195) mm, 0.02116 mm off a face of solid 9. Rhino's IsPointInside says it is in solid 9 at the tolerance 0.001 only - not at 0.0001, 0.00001, 0.01 -, and not in the kernel's result nor in Rhino's own union at any of the four. Half lines from the point in three directions cross solid 9 (and the result, and Rhino's union) 2, 0 and 0 times: the point is outside solid 9. One answer of IsPointInside is wrong; the result is not. (The kernel's own tbPointInSolid refuses this point for solid 9 and for the result: a search ran out of its budget.)"
+     }
+    },
+    {
+     "file": "abc/00000232_5e5904b362dd41179fc77b86_step_000",
+     "k": 7,
+     "k2": 8,
+     "op": "difference",
+     "a": [
+      "same",
+      "1 solid(s), 42 faces, rel 3.9e-14"
+     ],
+     "b": [
+      "same",
+      "1 Brep(s), 41 faces, rel 3.9e-14"
+     ],
+     "c": [
+      "DIFFER",
+      "2366 agree, 5 differ, 1 unclear; in the result 1767"
+     ],
+     "looked_at_by_hand": {
+      "whose": "rhino",
+      "finding": "(a) and (b) agree (one solid, the volume within 3.9e-14); of 2372 points 5 differ, all on one vertical line x = -7.78668, y = 3.94721 mm, 0.064 mm off a face of the result: Rhino's IsPointInside says not in solid 7, in solid 8, and in the result of 7 - 8 (which cannot be). The kernel: not in 7, in 8, not in the result. The kernel's exact tbPointInSolid (tools/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."
+     }
+    },
+    {
+     "file": "abc/00000232_5e5904b362dd41179fc77b86_step_000",
+     "k": 7,
+     "k2": 9,
+     "op": "difference",
+     "a": [
+      "same",
+      "1 solid(s), 48 faces, rel 5.3e-14"
+     ],
+     "b": [
+      "same",
+      "1 Brep(s), 47 faces, rel 5.2e-14"
+     ],
+     "c": [
+      "DIFFER",
+      "2476 agree, 7 differ, 1 unclear; in the result 1787"
+     ],
+     "looked_at_by_hand": {
+      "whose": "rhino",
+      "finding": "(a) and (b) agree (one solid, the volume within 5.3e-14); of 2484 points 7 differ, on two vertical lines 0.064 mm off faces of the result: Rhino's IsPointInside says in the result of 7 - 9 at points it says are not in 7 (4 points) or in 9 (3 points). The kernel: not in the result at the points tried (one of each line and a second of one). The kernel's exact tbPointInSolid (tools/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."
+     }
+    },
+    {
+     "file": "abc/00000232_5e5904b362dd41179fc77b86_step_000",
+     "k": 7,
+     "k2": 10,
+     "op": "difference",
+     "a": [
+      "same",
+      "a block of 2 shells (outer - voids), orientations ['Outward', 'Outward'], 27 faces, rel 5.7e-14"
+     ],
+     "b": [
+      "Rhino: nothing",
+      "an empty list; the kernel has a result"
+     ],
+     "c": [
+      "agree",
+      "2447 agree, 0 differ, 1 unclear; in the result 1773"
+     ],
+     "looked_at_by_hand": {
+      "whose": "rhino",
+      "finding": "Solid 10 lies inside solid 7: the kernel's result is solid 7 with a void (two shells), its volume |7| - |10| within 8.3e-15, and Rhino reads the kernel's file with the same volume (5.7e-14); the points agree (2447, none differs). Rhino's own BooleanDifference returns an empty list (the surfaces of the two do not meet): Rhino gave no result, not another result."
+     }
+    },
+    {
+     "file": "abc/00000232_5e5904b362dd41179fc77b86_step_000",
+     "k": 7,
+     "k2": 11,
+     "op": "difference",
+     "a": [
+      "same",
+      "a block of 2 shells (outer - voids), orientations ['Outward', 'Outward'], 12 faces, rel 6.7e-14"
+     ],
+     "b": [
+      "Rhino: nothing",
+      "an empty list; the kernel has a result"
+     ],
+     "c": [
+      "agree",
+      "2367 agree, 0 differ, 1 unclear; in the result 1737"
+     ],
+     "looked_at_by_hand": {
+      "whose": "rhino",
+      "finding": "Solid 11 lies inside solid 7: the kernel's result is solid 7 with a void (two shells), its volume |7| - |11| within 2.9e-15, and Rhino reads the kernel's file with the same volume (6.7e-14); the points agree (2367, none differs). Rhino's own BooleanDifference returns an empty list (the surfaces of the two do not meet): Rhino gave no result, not another result."
+     }
+    },
+    {
+     "file": "abc/00000232_5e5904b362dd41179fc77b86_step_000",
+     "k": 12,
+     "k2": 14,
+     "op": "union",
+     "a": [
+      "same",
+      "1 solid(s), 18 faces, rel 2.1e-11"
+     ],
+     "b": [
+      "same",
+      "1 Brep(s), 18 faces, rel 2.7e-12"
+     ],
+     "c": [
+      "DIFFER",
+      "2263 agree, 1 differ, 0 unclear; in the result 225"
+     ],
+     "looked_at_by_hand": {
+      "whose": "rhino",
+      "finding": "(a) and (b) agree (one solid, the volume within 2.1e-11 and 2.7e-12); of 2264 points one differs: (7.995026, 0.005372, -1.267505) mm. Rhino's IsPointInside says in solid 12 and not in the union of 12 and 14 (which cannot be). The kernel: in 12, not in 14, in the result. The kernel's exact tbPointInSolid (tools/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."
+     }
+    },
+    {
+     "file": "abc/00000487_a7d0c851b5f24a97a7cac950_step_004",
+     "k": 6,
+     "k2": 8,
+     "op": "union",
+     "a": [
+      "same",
+      "1 solid(s), 22 faces, rel 1.6e-08"
+     ],
+     "b": [
+      "same",
+      "1 Brep(s), 22 faces, rel 1.6e-08"
+     ],
+     "c": [
+      "DIFFER",
+      "2775 agree, 1 differ, 0 unclear; in the result 492"
+     ],
+     "looked_at_by_hand": {
+      "whose": "rhino",
+      "finding": "(a) and (b) agree (one solid, the volume within 1.6e-8); of 2776 points one differs: (3.964066, -125.091987, 47.465598) mm. Rhino's IsPointInside says in the union at a point it says is in neither solid (which cannot be). The kernel: in neither, not in the result. The kernel's exact tbPointInSolid (tools/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."
+     }
+    }
+   ]
+  }
+ },
+ "tools": {
+  "what": "a tool bites into a part: docs/REALCORPUS.md, 食い込む演算の物差し. Records: samples/realcorpus_v1_records/tb_tools.jsonl, summary: tb_tools_summary.json",
+  "library": "38 回目の公開版（ecac4ad）。39 回目のライブラリでは測り直していない",
+  "headline": {
+   "cut_ops": 2754,
+   "kernel_solved": 2320,
+   "unknown_ops": 15,
+   "kernel_solved_of_cut_and_unknown": [
+    2320,
+    2769
+   ],
+   "rhino_ran": 2751,
+   "rhino_closed": 2746,
+   "both": 2314,
+   "volumes_agree": 2313,
+   "to_look_at": 39,
+   "to_look_at_kinds": {
+    "the kernel's file is not the same closed solid in Rhino": 37,
+    "Rhino's points disagree; the kernel's file is not the same closed solid in Rhino": 1,
+    "Rhino's Boolean has another volume": 1
+   },
+   "kernel_boolean_errors": 0,
+   "time_ratio_median": 39.75
+  },
+  "by_layer": [
+   {
+    "layer": "<=6",
+    "name": "面の数 6 以下",
+    "ops": 534,
+    "solved": 519,
+    "refused": 15,
+    "timeout": 0,
+    "error": 0,
+    "rhino_ran": 534,
+    "rhino_closed": 534,
+    "both": 519,
+    "agree": 519,
+    "differ": 9
+   },
+   {
+    "layer": "7-20",
+    "name": "面の数 7〜20",
+    "ops": 567,
+    "solved": 530,
+    "refused": 34,
+    "timeout": 3,
+    "error": 0,
+    "rhino_ran": 564,
+    "rhino_closed": 564,
+    "both": 527,
+    "agree": 527,
+    "differ": 7
+   },
+   {
+    "layer": "21-50",
+    "name": "面の数 21〜50",
+    "ops": 555,
+    "solved": 456,
+    "refused": 92,
+    "timeout": 7,
+    "error": 0,
+    "rhino_ran": 555,
+    "rhino_closed": 552,
+    "both": 453,
+    "agree": 453,
+    "differ": 2
+   },
+   {
+    "layer": "51-100",
+    "name": "面の数 51〜100",
+    "ops": 585,
+    "solved": 449,
+    "refused": 109,
+    "timeout": 27,
+    "error": 0,
+    "rhino_ran": 585,
+    "rhino_closed": 585,
+    "both": 449,
+    "agree": 448,
+    "differ": 11
+   },
+   {
+    "layer": "101+",
+    "name": "面の数 101 以上",
+    "ops": 513,
+    "solved": 366,
+    "refused": 93,
+    "timeout": 54,
+    "error": 0,
+    "rhino_ran": 513,
+    "rhino_closed": 511,
+    "both": 366,
+    "agree": 366,
+    "differ": 10
+   }
+  ],
+  "by_tool": [
+   {
+    "tool": "cylinder",
+    "name": "道具: 円柱の穴（軸 3 方向）",
+    "ops": 546,
+    "solved": 513,
+    "refused": 33,
+    "timeout": 0,
+    "error": 0,
+    "rhino_ran": 546,
+    "rhino_closed": 546,
+    "both": 513,
+    "agree": 513,
+    "differ": 3
+   },
+   {
+    "tool": "cylinder (oblique)",
+    "name": "道具: 斜めの穴",
+    "ops": 180,
+    "solved": 112,
+    "refused": 65,
+    "timeout": 3,
+    "error": 0,
+    "rhino_ran": 180,
+    "rhino_closed": 177,
+    "both": 109,
+    "agree": 109,
+    "differ": 0
+   },
+   {
+    "tool": "box",
+    "name": "道具: 箱（切り欠き・溝・ポケット）",
+    "ops": 561,
+    "solved": 522,
+    "refused": 39,
+    "timeout": 0,
+    "error": 0,
+    "rhino_ran": 561,
+    "rhino_closed": 561,
+    "both": 522,
+    "agree": 522,
+    "differ": 0
+   },
+   {
+    "tool": "box (turned)",
+    "name": "道具: 回した箱",
+    "ops": 159,
+    "solved": 157,
+    "refused": 2,
+    "timeout": 0,
+    "error": 0,
+    "rhino_ran": 159,
+    "rhino_closed": 159,
+    "both": 157,
+    "agree": 157,
+    "differ": 1
+   },
+   {
+    "tool": "ball",
+    "name": "道具: 球",
+    "ops": 627,
+    "solved": 603,
+    "refused": 24,
+    "timeout": 0,
+    "error": 0,
+    "rhino_ran": 627,
+    "rhino_closed": 627,
+    "both": 603,
+    "agree": 602,
+    "differ": 34
+   },
+   {
+    "tool": "moved copy",
+    "name": "道具: 自分の写し（平行移動）",
+    "ops": 333,
+    "solved": 225,
+    "refused": 66,
+    "timeout": 42,
+    "error": 0,
+    "rhino_ran": 333,
+    "rhino_closed": 333,
+    "both": 225,
+    "agree": 225,
+    "differ": 0
+   },
+   {
+    "tool": "moved copy (turned)",
+    "name": "道具: 自分の写し（回して移動）",
+    "ops": 348,
+    "solved": 188,
+    "refused": 114,
+    "timeout": 46,
+    "error": 0,
+    "rhino_ran": 345,
+    "rhino_closed": 343,
+    "both": 185,
+    "agree": 185,
+    "differ": 1
+   }
+  ],
+  "by_operation": {
+   "union": {
+    "ops": 918,
+    "solved": 768,
+    "refused": 119,
+    "timeout": 31,
+    "error": 0,
+    "rhino_ran": 917,
+    "rhino_closed": 914,
+    "both": 766,
+    "agree": 766,
+    "differ": 15
+   },
+   "intersection": {
+    "ops": 918,
+    "solved": 783,
+    "refused": 105,
+    "timeout": 30,
+    "error": 0,
+    "rhino_ran": 917,
+    "rhino_closed": 916,
+    "both": 781,
+    "agree": 780,
+    "differ": 12
+   },
+   "difference": {
+    "ops": 918,
+    "solved": 769,
+    "refused": 119,
+    "timeout": 30,
+    "error": 0,
+    "rhino_ran": 917,
+    "rhino_closed": 916,
+    "both": 767,
+    "agree": 767,
+    "differ": 12
+   },
+   "all": {
+    "ops": 2754,
+    "solved": 2320,
+    "refused": 343,
+    "timeout": 91,
+    "error": 0,
+    "rhino_ran": 2751,
+    "rhino_closed": 2746,
+    "both": 2314,
+    "agree": 2313,
+    "differ": 39
+   }
+  },
+  "times_seconds": {
+   "kernel, solved": {
+    "n": 2320,
+    "median": 0.7905,
+    "p90": 13.191,
+    "p95": 23.342,
+    "max": 73.408
+   },
+   "Rhino, closed": {
+    "n": 2746,
+    "median": 0.028,
+    "p90": 0.171,
+    "p95": 0.274,
+    "max": 5.409
+   },
+   "ratio": {
+    "n": 2314,
+    "median": 39.75,
+    "p90": 299.83870967741933,
+    "p95": 453.00000000000006,
+    "kernel_sum": 10273.6,
+    "rhino_sum": 107.88
+   }
+  },
+  "refusals_top": [
+   {
+    "n": 87,
+    "why": "the points of a surface of one solid on an edge of the other ... the common points of three patches: the search ran out of its budget",
+    "example": [
+     "abc/00000380_239bbf0e92974a32bd214366_step_001",
+     2,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "51-100": 48,
+     "7-20": 9,
+     "101+": 18,
+     "21-50": 9,
+     "<=6": 3
+    },
+    "tools": {
+     "moved copy": 6,
+     "moved copy (turned)": 30,
+     "cylinder (oblique)": 48,
+     "ball": 3
+    }
+   },
+   {
+    "n": 43,
+    "why": "the points where two edges of a face could cross ... the common points of three patches: the search ran out of its budget",
+    "example": [
+     "abc/00000505_654cafbd215145f78dc2d5f9_step_002",
+     12,
+     "cx",
+     "union"
+    ],
+    "layers": {
+     "21-50": 37,
+     "51-100": 3,
+     "101+": 3
+    },
+    "tools": {
+     "cylinder": 15,
+     "box": 14,
+     "ball": 8,
+     "moved copy (turned)": 6
+    }
+   },
+   {
+    "n": 36,
+    "why": "an edge: no branch of the intersection of its two surfaces lies along its points (within the tolerance), from its first vertex to its second",
+    "example": [
+     "abc/00000505_654cafbd215145f78dc2d5f9_step_002",
+     12,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "21-50": 6,
+     "51-100": 21,
+     "101+": 9
+    },
+    "tools": {
+     "moved copy (turned)": 12,
+     "moved copy": 24
+    }
+   },
+   {
+    "n": 30,
+    "why": "a vertex ... the common points of three patches: the search ran out of its budget",
+    "example": [
+     "abc/00000517_3c4e14158ece451f8d1c7318_step_003",
+     0,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "101+": 27,
+     "21-50": 3
+    },
+    "tools": {
+     "moved copy (turned)": 30
+    }
+   },
+   {
+    "n": 27,
+    "why": "the curve of a surface of one solid and a surface of the other ... the intersection of two patches: the search for its special points ran out of its budget",
+    "example": [
+     "abc/00000571_5a4cef68211d4706b1ec8586_step_000",
+     5,
+     "s0",
+     "union"
+    ],
+    "layers": {
+     "101+": 12,
+     "<=6": 3,
+     "7-20": 12
+    },
+    "tools": {
+     "ball": 6,
+     "cylinder (oblique)": 15,
+     "moved copy (turned)": 3,
+     "cylinder": 3
+    }
+   },
+   {
+    "n": 18,
+    "why": "a point of an edge is not on the surfaces of its two faces (within the tolerance) (distances # and #, tolerance #)",
+    "example": [
+     "abc/00000264_845fb06d7f2f4802a806a600_step_009",
+     0,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "21-50": 9,
+     "7-20": 3,
+     "51-100": 3
+    },
+    "tools": {
+     "moved copy (turned)": 9,
+     "moved copy": 9
+    }
+   },
+   {
+    "n": 15,
+    "why": "a vertex where N surfaces meet: the surfaces do not pass through one point (the point of some three of them is not the point of some other three)",
+    "example": [
+     "abc/00000345_4185972a944744d8a7a0f2b4_step_001",
+     2,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "7-20": 3,
+     "21-50": 6,
+     "51-100": 6
+    },
+    "tools": {
+     "moved copy (turned)": 12,
+     "moved copy": 3
+    }
+   },
+   {
+    "n": 12,
+    "why": "the curve of a surface of one solid and a surface of the other ... the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)",
+    "example": [
+     "pmi/nist_ctc_03_asme1_ap242-e2",
+     0,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "<=6": 3,
+     "51-100": 3,
+     "21-50": 3
+    },
+    "tools": {
+     "moved copy": 6,
+     "cylinder": 3,
+     "moved copy (turned)": 3
+    }
+   },
+   {
+    "n": 12,
+    "why": "two points of the other solid's surfaces on one edge cannot be told apart (four surfaces through one point ... a point of four or more planes on a face of the result: whether the face holds the point is not decided",
+    "example": [
+     "abc/00000580_5a4cef68211d4706b1ec8586_step_009",
+     0,
+     "bc",
+     "union"
+    ],
+    "layers": {
+     "51-100": 12
+    },
+    "tools": {
+     "box": 12
+    }
+   },
+   {
+    "n": 9,
+    "why": "the points where two edges of a face could cross ... the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)",
+    "example": [
+     "abc/00000537_6a992988edfc4995b2ae3a9c_step_000",
+     15,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "51-100": 3,
+     "21-50": 6
+    },
+    "tools": {
+     "moved copy": 3,
+     "cylinder": 3,
+     "ball": 3
+    }
+   }
+  ],
+  "refusals": 343,
+  "step_files_in_rhino": {
+   "same": 1702,
+   "within": 580,
+   "NOT": 37,
+   "BEYOND": 1
+  },
+  "flush": {
+   "coaxial cylinder": {
+    "ops": 132,
+    "solved": 115,
+    "refused": 17,
+    "timeout": 0,
+    "error": 0,
+    "rhino_ran": 132,
+    "rhino_closed": 100,
+    "both": 87,
+    "agree": 87,
+    "differ": 0
+   },
+   "flush box": {
+    "ops": 213,
+    "solved": 169,
+    "refused": 41,
+    "timeout": 3,
+    "error": 0,
+    "rhino_ran": 213,
+    "rhino_closed": 180,
+    "both": 142,
+    "agree": 142,
+    "differ": 0
+   },
+   "all": {
+    "ops": 345,
+    "solved": 284,
+    "refused": 58,
+    "timeout": 3,
+    "error": 0,
+    "rhino_ran": 345,
+    "rhino_closed": 280,
+    "both": 229,
+    "agree": 229,
+    "differ": 0
+   }
+  },
+  "solids": {
+   "solids_probed": 243,
+   "not_read": 12,
+   "by_layer": {
+    "<=6": [
+     50,
+     0
+    ],
+    "7-20": [
+     50,
+     1
+    ],
+    "21-50": [
+     50,
+     3
+    ],
+    "51-100": [
+     50,
+     4
+    ],
+    "101+": [
+     43,
+     4
+    ]
+   },
+   "anchor": {
+    "table": 196,
+    "under a face": 47
+   }
+  }
+ }
+}

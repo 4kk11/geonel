@@ -1,0 +1,17 @@
+[
+ {"name": "box_box", "volume_A": 8.000000000, "volume_B": 4.389000000, "union": 10.959000000, "intersection": 1.430000000, "difference": 6.570000000, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "box_ball", "volume_A": 8.000000000, "volume_B": 4.188790205, "union": 11.135542032, "intersection": 1.053248173, "difference": 6.946751827, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "box_cylinder", "volume_A": 16.000000000, "volume_B": 9.424777961, "union": 22.283185307, "intersection": 3.141592654, "difference": 12.858407346, "shells": [1, 1, 1], "genus": [0, 0, 1]},
+ {"name": "cylinder_cylinder", "volume_A": 37.699111843, "volume_B": 10.178760198, "union": 43.442235790, "intersection": 4.435636251, "difference": 33.263475592, "shells": [1, 1, 1], "genus": [0, 0, 1]},
+ {"name": "ball_cone", "volume_A": 33.510321638, "volume_B": 32.463124087, "union": 45.156920930, "intersection": 20.816524796, "difference": 12.693796843, "shells": [1, 1, 1], "genus": [0, 0, 1]},
+ {"name": "torus_box", "volume_A": 39.478417604, "volume_B": 55.500000000, "union": 80.621990251, "intersection": 14.356427354, "difference": 25.121990251, "shells": [1, 1, 1], "genus": [1, 0, 1]},
+ {"name": "torus_ball", "volume_A": 39.478417604, "volume_B": 7.238229474, "union": 41.088140363, "intersection": 5.628506715, "difference": 33.849910889, "shells": [1, 1, 1], "genus": [1, 0, 1]},
+ {"name": "nurbstorus_box", "volume_A": 39.478417604, "volume_B": 55.500000000, "union": 80.621990252, "intersection": 14.356427353, "difference": 25.121990252, "shells": [1, 1, 1], "genus": [1, 0, 1]},
+ {"name": "nurbscyl_nurbscyl", "volume_A": 37.699111843, "volume_B": 10.178760198, "union": 44.464150034, "intersection": 3.413722007, "difference": 34.285389836, "shells": [1, 1, 1], "genus": [0, 0, 1]},
+ {"name": "freeform_box", "volume_A": 31.761111111, "volume_B": 62.500000000, "union": 82.880053613, "intersection": 11.381057499, "difference": 20.380053613, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "freeform_nurbscyl", "volume_A": 31.761111111, "volume_B": 10.178760198, "union": 37.876395304, "intersection": 4.063476005, "difference": 27.697635106, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "vase_box", "volume_A": 33.495361673, "volume_B": 106.560000000, "union": 133.126049691, "intersection": 6.929311982, "difference": 26.566049691, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "vase_pipe", "volume_A": 33.495361673, "volume_B": 10.178760198, "union": 39.975641862, "intersection": 3.698480009, "difference": 29.796881664, "shells": [1, 1, 1], "genus": [0, 0, 1]},
+ {"name": "vase_nurbsball", "volume_A": 33.495361673, "volume_B": 4.188790205, "union": 36.602543386, "intersection": 1.081608492, "difference": 32.413753181, "shells": [1, 1, 1], "genus": [0, 0, 0]},
+ {"name": "nurbstorus_nurbsball", "volume_A": 39.478417604, "volume_B": 7.238229474, "union": 41.088140364, "intersection": 5.628506715, "difference": 33.849910890, "shells": [1, 1, 1], "genus": [1, 0, 1]}
+]

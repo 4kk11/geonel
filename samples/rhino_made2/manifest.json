@@ -1,0 +1,346 @@
+[
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "box_filleted",
+  "faces": 10,
+  "surfaces": [
+   "NurbsSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 5917.2296080325605
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "ellipsoid",
+  "faces": 1,
+  "surfaces": [
+   "NurbsSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 3166.725394818131
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "ellipsoid_diff_box",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 2664.0229580859736
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "ellipsoid_diff_cyl",
+  "faces": 2,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 2844.9187037735182
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "extrusion",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4420.475702841213
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "extrusion_diff_cyl",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 3829.9816894578476
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "extrusion_diff_sphere",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4246.660344599431
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_and_box",
+  "faces": 5,
+  "surfaces": [
+   "NurbsSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 153.63822937490127
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_box",
+  "faces": 7,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4312.174443403064
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_box_shrunk",
+  "faces": 7,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4312.174442575354
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_cone",
+  "faces": 5,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 2291.1897935338293
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_cylx",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 3986.13386404087
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_cylz",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 3758.954396975717
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_sphere",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4307.422225685024
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_two",
+  "faces": 8,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 3998.0151780440874
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_out",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4465.812744033419
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "pipe",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 1254.2390706609287
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "pipe_diff_box",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 333.908693054141
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "pipe_or_sphere",
+  "faces": 5,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 1520.5356315639956
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "rev_and_box",
+  "faces": 7,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 2733.624298161311
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "rev_diff_box",
+  "faces": 8,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 30761.73634409804
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "rev_diff_sphere",
+  "faces": 4,
+  "surfaces": [
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 32606.84160093391
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "rev_diff_two",
+  "faces": 8,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 27506.093941496656
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "rev_or_box",
+  "faces": 8,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 36026.7366244343
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "torus_diff_box",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 6533.677452663354
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "torus_diff_sphere",
+  "faces": 2,
+  "surfaces": [
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 9349.341382844736
+ }
+]

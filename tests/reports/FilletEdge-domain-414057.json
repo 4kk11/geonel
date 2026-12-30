@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "state": "open",
+ "what": "refused",
+ "command": "FilletEdge",
+ "label": "丸め",
+ "found": "2026-12-26",
+ "app": "e593325213d5",
+ "seen": {
+  "ok": false,
+  "kind": "domain",
+  "why": "the ball does not roll on: a face ends, or bends more than the ball",
+  "cpu": 47
+ },
+ "steps": [
+  {"op":30,"args":[1,1,8,16.5,19,0,12,35.5,0,17,34.5,0,22,30,0,30,28,0,26.5,37,0,35,28,0,29,17.5,0]},
+  {"op":124,"args":[7.5,0,1,1,10000]},
+  {"op":8,"args":[20000,1,1,3]}
+ ]
+}

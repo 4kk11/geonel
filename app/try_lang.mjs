@@ -1,0 +1,26 @@
+// node app/try_lang.mjs <geonel-app.html> [folder for pictures] - the screen in both languages, in a real Chrome: the switch, what is kept, and no Japanese left anywhere when it is English.
+// By hand, as app/try.mjs (PLAYWRIGHT=<folder of playwright-core>; CHROME=<a browser of your own>, else the installed Chrome). That every word has its English is looked at by app/test.mjs (ctest: wasm_app); here it is what stands on the screen
+import { createRequire } from "node:module";
+import { pathToFileURL } from "node:url";
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright-core"), [file, shots] = process.argv.slice(2), url = pathToFileURL(file).href;
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: "chrome" });
+let n = 0, bad = 0; const ok = (c, what) => { ++n; if (!c) { ++bad; console.log("FAILED", what); } };
+const open = async (locale, width = 1440, height = 860, deviceScaleFactor = 2) => { const c = await browser.newContext({ locale, viewport: { width, height }, deviceScaleFactor }), page = await c.newPage(); page.setDefaultTimeout(8000); page.on("pageerror", (e) => ok(false, `${locale}: ${e.stack.slice(0, 300)}`)); await page.goto(url); await page.waitForFunction(() => globalThis.geonel?.state().objects?.length ?? globalThis.geonel?.state().volumes.length); return page; };
+// what can be read on the page, hidden or not, and what is told by a title or to a reader of the screen
+const left = (page) => page.evaluate(() => { const ja = /[\u3001-\u303f\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]/, l = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (x) => (["SCRIPT", "STYLE"].includes(x.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)); for (let x = w.nextNode(); x; x = w.nextNode()) { if (x.nodeType === 3) { if (ja.test(x.data) && x.data !== "日本語") l.push(x.data.trim()); } else for (const k of ["title", "aria-label", "placeholder", "alt"]) if (ja.test(x.getAttribute(k) ?? "")) l.push(`${k}: ${x.getAttribute(k)}`); } return [...new Set(l)]; });
+const english = async (page, where) => { const l = await left(page); ok(!l.length, `${where}: ${l.slice(0, 6).join(" | ")}`); }, shot = async (page, name) => shots && page.screenshot({ path: `${shots}/${name}.png` }), lang = (page) => page.evaluate(() => [document.documentElement.lang, geonel.state().lang].join());
+const speak = async (page, k) => { await page.click("#look"); await page.click(`#fly [data-k="lang"] [data-v="${k}"]`); };
+
+const ja = await open("ja-JP"), en = await open("en-US"), fr = await open("fr-FR");
+ok(await lang(ja) === "ja,ja", "a Japanese browser begins in Japanese"); ok(await lang(en) === "en,en", "an English one in English"); ok(await lang(fr) === "en,en", "any other in English"); ok((await left(ja)).length > 20, "Japanese is seen"); await shot(ja, "ja"); await shot(en, "en"); await english(en, "the first screen");
+
+// ---- the switch: names, the history and the hints follow; what was chosen is there again when the page is opened anew
+await speak(ja, "en"); ok(await lang(ja) === "en,en", "switched to English"); await english(ja, "after the switch"); await shot(ja, "en-look"); await ja.reload(); await ja.waitForFunction(() => globalThis.geonel?.state().volumes.length); ok(await lang(ja) === "en,en", "it is kept"); await english(ja, "opened again");
+await speak(ja, "ja"); ok(await lang(ja) === "ja,ja", "and back"); await shot(ja, "ja-look"); await speak(en, "ja"); await speak(en, "auto"); ok(await lang(en) === "en,en", "auto: that of the browser"); await english(en, "auto");
+
+// ---- every command, as it begins and in the search; in the middle of one the language is changed
+const give = async (page, name) => { await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await page.evaluate((k) => { const b = document.createElement("button"); b.dataset.cmd = k; document.body.append(b); b.click(); b.remove(); }, name); };
+const all = await en.evaluate(() => Object.keys(COMMANDS)); await fr.close(); await Promise.all([0, 1, 2].map(async (k) => { const page = await open("en-US", 700, 440, 0.5); for (const name of all.filter((_, i) => i % 3 === k)) { await give(page, name); await page.waitForTimeout(25); await english(page, name); } await page.close(); }));
+await give(en, "Box"); await speak(en, "ja"); ok((await en.evaluate(() => geonel.state().cmd?.name)) === "Box" && /[ぁ-ん]/.test(await en.textContent("#ask")), "a command goes on in the other language"); await speak(en, "en"); await english(en, "Box, switched twice"); await shot(en, "en-box"); await en.keyboard.press("Escape"); await en.keyboard.press("Escape");
+for (const [what, act] of [["open", () => en.click("#open")], ["save", () => en.keyboard.press("Meta+s")], ["search", () => en.keyboard.press("b")]]) { await act(); await en.waitForTimeout(100); await english(en, what); await shot(en, `en-${what}`); if (what === "search") for (const t of ["fillet", "丸め", "hole"]) { await en.fill("#find", t); ok(await en.locator("#found [data-cmd]").count() > 0, `"${t}" is found`); await english(en, `search for ${t}`); } await en.keyboard.press("Escape"); }
+console.log(`try_lang: ${n} checks, ${bad} failed`); await browser.close(); process.exit(bad ? 1 : 0);

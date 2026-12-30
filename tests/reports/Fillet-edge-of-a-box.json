@@ -1,0 +1,20 @@
+{
+ "format": 1,
+ "state": "fixed",
+ "what": "refused",
+ "command": "FilletEdge",
+ "label": "丸め",
+ "found": "2026-12-26",
+ "app": "caf34fbb531c",
+ "expect": {
+  "volume": "20*20*16 - (1 - pi/4)*2^2*16",
+  "tol": 1e-9,
+  "things": 1,
+  "faces": 7,
+  "how": "what a quarter of a cylinder of 2 leaves of a square of 2, along an edge of 16. Written by hand, as an example of a test that is mended"
+ },
+ "steps": [
+  {"op":1,"args":[1,-10,-10,0,0,0,1,1,0,0,20,20,16]},
+  {"op":8,"args":[10000,1,9,2]}
+ ]
+}

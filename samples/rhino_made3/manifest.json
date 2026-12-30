@@ -1,0 +1,118 @@
+[
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "box_under_wavy",
+  "faces": 6,
+  "surfaces": [
+   "NurbsSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4809.6069175325565
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "cylinder_under_wavy",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 3060.040496607551
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_and_ellipsoid",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 1348.1687958695493
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_cut_by_plane",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 2647.492026956721
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_ellipsoid",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 1425.2814424808257
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_extrusion",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 3341.1045260096157
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_or_ellipsoid",
+  "faces": 5,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 6284.369245735012
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_under_wavy",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 2506.388157947622
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "rev_diff_extrusion",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 31695.82852443591
+ }
+]

@@ -1,0 +1,19 @@
+name: ci
+# 手で起動したときだけ走る（2026-12-14、発注者の指示: push のたびに走ると GitHub の Actions の枠を使うので止める。
+# 検証はローカルで回す。もう一度 push で走らせるなら、下を `on: [push, pull_request]` に戻す）
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run all suites
+        run: make test
+      - name: Dashboard dataset from this run
+        run: python3 tools/make_status.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tests-json
+          path: dashboard/tests.json

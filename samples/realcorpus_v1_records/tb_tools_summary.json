@@ -1,0 +1,2715 @@
+{
+ "operations": 3252,
+ "left_out": {
+  "n": 63,
+  "tools": {
+   "fc2": 54,
+   "co": 3,
+   "bc": 3,
+   "s1": 3
+  }
+ },
+ "placement": {
+  "cut": 974,
+  "nested": 45,
+  "apart": 60,
+  "unknown": 5
+ },
+ "placement_from": {
+  "kernel n": 925,
+  "rhino n": 147,
+  "rhino u": 7,
+  "None": 5
+ },
+ "generic_by_placement": {
+  "cut": {
+   "ops": 2754,
+   "solved": 2320,
+   "refused": 343,
+   "timeout": 91,
+   "error": 0,
+   "rhino_ran": 2751,
+   "rhino_closed": 2746,
+   "both": 2314,
+   "agree": 2313,
+   "differ": 39
+  },
+  "nested": {
+   "ops": 99,
+   "solved": 97,
+   "refused": 2,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 99,
+   "rhino_closed": 33,
+   "both": 32,
+   "agree": 32,
+   "differ": 0
+  },
+  "apart": {
+   "ops": 39,
+   "solved": 30,
+   "refused": 6,
+   "timeout": 3,
+   "error": 0,
+   "rhino_ran": 39,
+   "rhino_closed": 13,
+   "both": 10,
+   "agree": 10,
+   "differ": 0
+  },
+  "unknown": {
+   "ops": 15,
+   "solved": 0,
+   "refused": 15,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 15,
+   "rhino_closed": 15,
+   "both": 0,
+   "agree": 0,
+   "differ": 0
+  },
+  "all": {
+   "ops": 2907,
+   "solved": 2447,
+   "refused": 366,
+   "timeout": 94,
+   "error": 0,
+   "rhino_ran": 2904,
+   "rhino_closed": 2807,
+   "both": 2356,
+   "agree": 2355,
+   "differ": 39
+  }
+ },
+ "cut_by_layer": {
+  "<=6": {
+   "ops": 534,
+   "solved": 519,
+   "refused": 15,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 534,
+   "rhino_closed": 534,
+   "both": 519,
+   "agree": 519,
+   "differ": 9
+  },
+  "7-20": {
+   "ops": 567,
+   "solved": 530,
+   "refused": 34,
+   "timeout": 3,
+   "error": 0,
+   "rhino_ran": 564,
+   "rhino_closed": 564,
+   "both": 527,
+   "agree": 527,
+   "differ": 7
+  },
+  "21-50": {
+   "ops": 555,
+   "solved": 456,
+   "refused": 92,
+   "timeout": 7,
+   "error": 0,
+   "rhino_ran": 555,
+   "rhino_closed": 552,
+   "both": 453,
+   "agree": 453,
+   "differ": 2
+  },
+  "51-100": {
+   "ops": 585,
+   "solved": 449,
+   "refused": 109,
+   "timeout": 27,
+   "error": 0,
+   "rhino_ran": 585,
+   "rhino_closed": 585,
+   "both": 449,
+   "agree": 448,
+   "differ": 11
+  },
+  "101+": {
+   "ops": 513,
+   "solved": 366,
+   "refused": 93,
+   "timeout": 54,
+   "error": 0,
+   "rhino_ran": 513,
+   "rhino_closed": 511,
+   "both": 366,
+   "agree": 366,
+   "differ": 10
+  },
+  "all": {
+   "ops": 2754,
+   "solved": 2320,
+   "refused": 343,
+   "timeout": 91,
+   "error": 0,
+   "rhino_ran": 2751,
+   "rhino_closed": 2746,
+   "both": 2314,
+   "agree": 2313,
+   "differ": 39
+  }
+ },
+ "cut_by_family": {
+  "ball": {
+   "ops": 627,
+   "solved": 603,
+   "refused": 24,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 627,
+   "rhino_closed": 627,
+   "both": 603,
+   "agree": 602,
+   "differ": 34
+  },
+  "box": {
+   "ops": 561,
+   "solved": 522,
+   "refused": 39,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 561,
+   "rhino_closed": 561,
+   "both": 522,
+   "agree": 522,
+   "differ": 0
+  },
+  "box (turned)": {
+   "ops": 159,
+   "solved": 157,
+   "refused": 2,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 159,
+   "rhino_closed": 159,
+   "both": 157,
+   "agree": 157,
+   "differ": 1
+  },
+  "cylinder": {
+   "ops": 546,
+   "solved": 513,
+   "refused": 33,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 546,
+   "rhino_closed": 546,
+   "both": 513,
+   "agree": 513,
+   "differ": 3
+  },
+  "cylinder (oblique)": {
+   "ops": 180,
+   "solved": 112,
+   "refused": 65,
+   "timeout": 3,
+   "error": 0,
+   "rhino_ran": 180,
+   "rhino_closed": 177,
+   "both": 109,
+   "agree": 109,
+   "differ": 0
+  },
+  "moved copy": {
+   "ops": 333,
+   "solved": 225,
+   "refused": 66,
+   "timeout": 42,
+   "error": 0,
+   "rhino_ran": 333,
+   "rhino_closed": 333,
+   "both": 225,
+   "agree": 225,
+   "differ": 0
+  },
+  "moved copy (turned)": {
+   "ops": 348,
+   "solved": 188,
+   "refused": 114,
+   "timeout": 46,
+   "error": 0,
+   "rhino_ran": 345,
+   "rhino_closed": 343,
+   "both": 185,
+   "agree": 185,
+   "differ": 1
+  },
+  "all": {
+   "ops": 2754,
+   "solved": 2320,
+   "refused": 343,
+   "timeout": 91,
+   "error": 0,
+   "rhino_ran": 2751,
+   "rhino_closed": 2746,
+   "both": 2314,
+   "agree": 2313,
+   "differ": 39
+  }
+ },
+ "cut_by_op": {
+  "union": {
+   "ops": 918,
+   "solved": 768,
+   "refused": 119,
+   "timeout": 31,
+   "error": 0,
+   "rhino_ran": 917,
+   "rhino_closed": 914,
+   "both": 766,
+   "agree": 766,
+   "differ": 15
+  },
+  "intersection": {
+   "ops": 918,
+   "solved": 783,
+   "refused": 105,
+   "timeout": 30,
+   "error": 0,
+   "rhino_ran": 917,
+   "rhino_closed": 916,
+   "both": 781,
+   "agree": 780,
+   "differ": 12
+  },
+  "difference": {
+   "ops": 918,
+   "solved": 769,
+   "refused": 119,
+   "timeout": 30,
+   "error": 0,
+   "rhino_ran": 917,
+   "rhino_closed": 916,
+   "both": 767,
+   "agree": 767,
+   "differ": 12
+  },
+  "all": {
+   "ops": 2754,
+   "solved": 2320,
+   "refused": 343,
+   "timeout": 91,
+   "error": 0,
+   "rhino_ran": 2751,
+   "rhino_closed": 2746,
+   "both": 2314,
+   "agree": 2313,
+   "differ": 39
+  }
+ },
+ "generic_by_layer": {
+  "<=6": {
+   "ops": 591,
+   "solved": 576,
+   "refused": 15,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 591,
+   "rhino_closed": 553,
+   "both": 538,
+   "agree": 538,
+   "differ": 9
+  },
+  "7-20": {
+   "ops": 600,
+   "solved": 557,
+   "refused": 40,
+   "timeout": 3,
+   "error": 0,
+   "rhino_ran": 597,
+   "rhino_closed": 579,
+   "both": 536,
+   "agree": 536,
+   "differ": 7
+  },
+  "21-50": {
+   "ops": 600,
+   "solved": 487,
+   "refused": 106,
+   "timeout": 7,
+   "error": 0,
+   "rhino_ran": 600,
+   "rhino_closed": 573,
+   "both": 463,
+   "agree": 463,
+   "differ": 2
+  },
+  "51-100": {
+   "ops": 600,
+   "solved": 458,
+   "refused": 112,
+   "timeout": 30,
+   "error": 0,
+   "rhino_ran": 600,
+   "rhino_closed": 590,
+   "both": 452,
+   "agree": 451,
+   "differ": 11
+  },
+  "101+": {
+   "ops": 516,
+   "solved": 369,
+   "refused": 93,
+   "timeout": 54,
+   "error": 0,
+   "rhino_ran": 516,
+   "rhino_closed": 512,
+   "both": 367,
+   "agree": 367,
+   "differ": 10
+  },
+  "all": {
+   "ops": 2907,
+   "solved": 2447,
+   "refused": 366,
+   "timeout": 94,
+   "error": 0,
+   "rhino_ran": 2904,
+   "rhino_closed": 2807,
+   "both": 2356,
+   "agree": 2355,
+   "differ": 39
+  }
+ },
+ "flush_by_family": {
+  "coaxial cylinder": {
+   "ops": 132,
+   "solved": 115,
+   "refused": 17,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 132,
+   "rhino_closed": 100,
+   "both": 87,
+   "agree": 87,
+   "differ": 0
+  },
+  "flush box": {
+   "ops": 213,
+   "solved": 169,
+   "refused": 41,
+   "timeout": 3,
+   "error": 0,
+   "rhino_ran": 213,
+   "rhino_closed": 180,
+   "both": 142,
+   "agree": 142,
+   "differ": 0
+  },
+  "all": {
+   "ops": 345,
+   "solved": 284,
+   "refused": 58,
+   "timeout": 3,
+   "error": 0,
+   "rhino_ran": 345,
+   "rhino_closed": 280,
+   "both": 229,
+   "agree": 229,
+   "differ": 0
+  }
+ },
+ "flush_by_placement": {
+  "cut": {
+   "ops": 168,
+   "solved": 133,
+   "refused": 32,
+   "timeout": 3,
+   "error": 0,
+   "rhino_ran": 168,
+   "rhino_closed": 168,
+   "both": 133,
+   "agree": 133,
+   "differ": 0
+  },
+  "nested": {
+   "ops": 36,
+   "solved": 36,
+   "refused": 0,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 36,
+   "rhino_closed": 32,
+   "both": 32,
+   "agree": 32,
+   "differ": 0
+  },
+  "apart": {
+   "ops": 141,
+   "solved": 115,
+   "refused": 26,
+   "timeout": 0,
+   "error": 0,
+   "rhino_ran": 141,
+   "rhino_closed": 80,
+   "both": 64,
+   "agree": 64,
+   "differ": 0
+  },
+  "all": {
+   "ops": 345,
+   "solved": 284,
+   "refused": 58,
+   "timeout": 3,
+   "error": 0,
+   "rhino_ran": 345,
+   "rhino_closed": 280,
+   "both": 229,
+   "agree": 229,
+   "differ": 0
+  }
+ },
+ "cut_layer_family": {
+  "<=6|ball": [
+   108,
+   108
+  ],
+  "<=6|box": [
+   111,
+   114
+  ],
+  "<=6|box (turned)": [
+   30,
+   30
+  ],
+  "<=6|cylinder": [
+   123,
+   123
+  ],
+  "<=6|cylinder (oblique)": [
+   18,
+   24
+  ],
+  "<=6|moved copy": [
+   69,
+   75
+  ],
+  "<=6|moved copy (turned)": [
+   60,
+   60
+  ],
+  "7-20|ball": [
+   133,
+   135
+  ],
+  "7-20|box": [
+   99,
+   102
+  ],
+  "7-20|box (turned)": [
+   45,
+   45
+  ],
+  "7-20|cylinder": [
+   96,
+   96
+  ],
+  "7-20|cylinder (oblique)": [
+   37,
+   54
+  ],
+  "7-20|moved copy": [
+   54,
+   54
+  ],
+  "7-20|moved copy (turned)": [
+   66,
+   81
+  ],
+  "21-50|ball": [
+   106,
+   117
+  ],
+  "21-50|box": [
+   105,
+   120
+  ],
+  "21-50|box (turned)": [
+   30,
+   30
+  ],
+  "21-50|cylinder": [
+   111,
+   129
+  ],
+  "21-50|cylinder (oblique)": [
+   18,
+   21
+  ],
+  "21-50|moved copy": [
+   48,
+   57
+  ],
+  "21-50|moved copy (turned)": [
+   38,
+   81
+  ],
+  "51-100|ball": [
+   136,
+   141
+  ],
+  "51-100|box": [
+   108,
+   123
+  ],
+  "51-100|box (turned)": [
+   25,
+   27
+  ],
+  "51-100|cylinder": [
+   99,
+   102
+  ],
+  "51-100|cylinder (oblique)": [
+   24,
+   48
+  ],
+  "51-100|moved copy": [
+   39,
+   81
+  ],
+  "51-100|moved copy (turned)": [
+   18,
+   63
+  ],
+  "101+|ball": [
+   120,
+   126
+  ],
+  "101+|box": [
+   99,
+   102
+  ],
+  "101+|box (turned)": [
+   27,
+   27
+  ],
+  "101+|cylinder": [
+   84,
+   96
+  ],
+  "101+|cylinder (oblique)": [
+   15,
+   33
+  ],
+  "101+|moved copy": [
+   15,
+   66
+  ],
+  "101+|moved copy (turned)": [
+   6,
+   63
+  ]
+ },
+ "cut_triples": {
+  "n": 918,
+  "kernel_all3": 768,
+  "rhino_ran": 917,
+  "rhino_all3": 914
+ },
+ "trivial": {
+  "a real cut": 2320,
+  "a": 42,
+  "b": 33,
+  "a with a hole in it": 30,
+  "a + b": 10,
+  "empty": 12
+ },
+ "refusals generic tools that cut": {
+  "n": 343,
+  "top": [
+   {
+    "n": 87,
+    "why": "the points of a surface of one solid on an edge of the other ... the common points of three patches: the search ran out of its budget",
+    "example": [
+     "abc/00000380_239bbf0e92974a32bd214366_step_001",
+     2,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "51-100": 48,
+     "7-20": 9,
+     "101+": 18,
+     "21-50": 9,
+     "<=6": 3
+    },
+    "tools": {
+     "moved copy": 6,
+     "moved copy (turned)": 30,
+     "cylinder (oblique)": 48,
+     "ball": 3
+    }
+   },
+   {
+    "n": 43,
+    "why": "the points where two edges of a face could cross ... the common points of three patches: the search ran out of its budget",
+    "example": [
+     "abc/00000505_654cafbd215145f78dc2d5f9_step_002",
+     12,
+     "cx",
+     "union"
+    ],
+    "layers": {
+     "21-50": 37,
+     "51-100": 3,
+     "101+": 3
+    },
+    "tools": {
+     "cylinder": 15,
+     "box": 14,
+     "ball": 8,
+     "moved copy (turned)": 6
+    }
+   },
+   {
+    "n": 36,
+    "why": "an edge: no branch of the intersection of its two surfaces lies along its points (within the tolerance), from its first vertex to its second",
+    "example": [
+     "abc/00000505_654cafbd215145f78dc2d5f9_step_002",
+     12,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "21-50": 6,
+     "51-100": 21,
+     "101+": 9
+    },
+    "tools": {
+     "moved copy (turned)": 12,
+     "moved copy": 24
+    }
+   },
+   {
+    "n": 30,
+    "why": "a vertex ... the common points of three patches: the search ran out of its budget",
+    "example": [
+     "abc/00000517_3c4e14158ece451f8d1c7318_step_003",
+     0,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "101+": 27,
+     "21-50": 3
+    },
+    "tools": {
+     "moved copy (turned)": 30
+    }
+   },
+   {
+    "n": 27,
+    "why": "the curve of a surface of one solid and a surface of the other ... the intersection of two patches: the search for its special points ran out of its budget",
+    "example": [
+     "abc/00000571_5a4cef68211d4706b1ec8586_step_000",
+     5,
+     "s0",
+     "union"
+    ],
+    "layers": {
+     "101+": 12,
+     "<=6": 3,
+     "7-20": 12
+    },
+    "tools": {
+     "ball": 6,
+     "cylinder (oblique)": 15,
+     "moved copy (turned)": 3,
+     "cylinder": 3
+    }
+   },
+   {
+    "n": 18,
+    "why": "a point of an edge is not on the surfaces of its two faces (within the tolerance) (distances # and #, tolerance #)",
+    "example": [
+     "abc/00000264_845fb06d7f2f4802a806a600_step_009",
+     0,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "21-50": 9,
+     "7-20": 3,
+     "51-100": 3
+    },
+    "tools": {
+     "moved copy (turned)": 9,
+     "moved copy": 9
+    }
+   },
+   {
+    "n": 15,
+    "why": "a vertex where N surfaces meet: the surfaces do not pass through one point (the point of some three of them is not the point of some other three)",
+    "example": [
+     "abc/00000345_4185972a944744d8a7a0f2b4_step_001",
+     2,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "7-20": 3,
+     "21-50": 6,
+     "51-100": 6
+    },
+    "tools": {
+     "moved copy (turned)": 12,
+     "moved copy": 3
+    }
+   },
+   {
+    "n": 12,
+    "why": "the curve of a surface of one solid and a surface of the other ... the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)",
+    "example": [
+     "pmi/nist_ctc_03_asme1_ap242-e2",
+     0,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "<=6": 3,
+     "51-100": 3,
+     "21-50": 3
+    },
+    "tools": {
+     "moved copy": 6,
+     "cylinder": 3,
+     "moved copy (turned)": 3
+    }
+   },
+   {
+    "n": 12,
+    "why": "two points of the other solid's surfaces on one edge cannot be told apart (four surfaces through one point ... a point of four or more planes on a face of the result: whether the face holds the point is not decided",
+    "example": [
+     "abc/00000580_5a4cef68211d4706b1ec8586_step_009",
+     0,
+     "bc",
+     "union"
+    ],
+    "layers": {
+     "51-100": 12
+    },
+    "tools": {
+     "box": 12
+    }
+   },
+   {
+    "n": 9,
+    "why": "the points where two edges of a face could cross ... the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)",
+    "example": [
+     "abc/00000537_6a992988edfc4995b2ae3a9c_step_000",
+     15,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "51-100": 3,
+     "21-50": 6
+    },
+    "tools": {
+     "moved copy": 3,
+     "cylinder": 3,
+     "ball": 3
+    }
+   },
+   {
+    "n": 9,
+    "why": "the points where two edges of a face could cross ... the common points of three patches: two of the three curves touch (no proof at the smallest box)",
+    "example": [
+     "pmi/AP203_geometry_only/nist_ftc_09_asme1_rd",
+     0,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "21-50": 2,
+     "51-100": 4
+    },
+    "tools": {
+     "moved copy": 3,
+     "cylinder": 1,
+     "box": 1,
+     "box (turned)": 2,
+     "ball": 2
+    }
+   },
+   {
+    "n": 6,
+    "why": "two points of the other solid's surfaces on one edge cannot be told apart (four surfaces through one point ... two points on one curve cannot be told apart (four surfaces through one point that are not planes of both solids: an edge of one solid through an edge or a vert",
+    "example": [
+     "abc/00000353_4185972a944744d8a7a0f2b4_step_009",
+     5,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "51-100": 3
+    },
+    "tools": {
+     "moved copy": 6
+    }
+   },
+   {
+    "n": 6,
+    "why": "the three surfaces at a vertex: the sign of their normals' determinant is not decided",
+    "example": [
+     "abc/00000334_f5a32b1cc9c1466caf094d49_step_000",
+     0,
+     "cy",
+     "union"
+    ],
+    "layers": {
+     "101+": 6
+    },
+    "tools": {
+     "cylinder": 6
+    }
+   },
+   {
+    "n": 4,
+    "why": "the edges of a face do not close up at a vertex (N leave it, N arrive)",
+    "example": [
+     "abc/00000529_bc0d6937206b43bc96521413_step_001",
+     7,
+     "co",
+     "union"
+    ],
+    "layers": {
+     "7-20": 4
+    },
+    "tools": {
+     "cylinder (oblique)": 2,
+     "ball": 2
+    }
+   },
+   {
+    "n": 3,
+    "why": "the curve of two surfaces with an edge between them ... the intersection of two patches: the search for its special points ran out of its budget",
+    "example": [
+     "abc/00000513_f78bf7cf156f4231988af062_step_001",
+     0,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "21-50": 3
+    },
+    "tools": {
+     "moved copy (turned)": 3
+    }
+   }
+  ]
+ },
+ "refusals all generic": {
+  "n": 366,
+  "top": [
+   {
+    "n": 90,
+    "why": "the points of a surface of one solid on an edge of the other ... the common points of three patches: the search ran out of its budget",
+    "example": [
+     "abc/00000380_239bbf0e92974a32bd214366_step_001",
+     2,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "51-100": 51,
+     "7-20": 9,
+     "101+": 18,
+     "21-50": 9,
+     "<=6": 3
+    },
+    "tools": {
+     "moved copy": 6,
+     "moved copy (turned)": 33,
+     "cylinder (oblique)": 48,
+     "ball": 3
+    }
+   },
+   {
+    "n": 51,
+    "why": "the points where two edges of a face could cross ... the common points of three patches: the search ran out of its budget",
+    "example": [
+     "abc/00000505_654cafbd215145f78dc2d5f9_step_002",
+     12,
+     "cx",
+     "union"
+    ],
+    "layers": {
+     "21-50": 45,
+     "51-100": 3,
+     "101+": 3
+    },
+    "tools": {
+     "cylinder": 15,
+     "box": 14,
+     "ball": 13,
+     "moved copy (turned)": 9
+    }
+   },
+   {
+    "n": 36,
+    "why": "an edge: no branch of the intersection of its two surfaces lies along its points (within the tolerance), from its first vertex to its second",
+    "example": [
+     "abc/00000505_654cafbd215145f78dc2d5f9_step_002",
+     12,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "21-50": 6,
+     "51-100": 21,
+     "101+": 9
+    },
+    "tools": {
+     "moved copy (turned)": 12,
+     "moved copy": 24
+    }
+   },
+   {
+    "n": 30,
+    "why": "a vertex ... the common points of three patches: the search ran out of its budget",
+    "example": [
+     "abc/00000517_3c4e14158ece451f8d1c7318_step_003",
+     0,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "101+": 27,
+     "21-50": 3
+    },
+    "tools": {
+     "moved copy (turned)": 30
+    }
+   },
+   {
+    "n": 27,
+    "why": "the curve of a surface of one solid and a surface of the other ... the intersection of two patches: the search for its special points ran out of its budget",
+    "example": [
+     "abc/00000571_5a4cef68211d4706b1ec8586_step_000",
+     5,
+     "s0",
+     "union"
+    ],
+    "layers": {
+     "101+": 12,
+     "<=6": 3,
+     "7-20": 12
+    },
+    "tools": {
+     "ball": 6,
+     "cylinder (oblique)": 15,
+     "moved copy (turned)": 3,
+     "cylinder": 3
+    }
+   },
+   {
+    "n": 27,
+    "why": "a point of an edge is not on the surfaces of its two faces (within the tolerance) (distances # and #, tolerance #)",
+    "example": [
+     "abc/00000529_bc0d6937206b43bc96521413_step_001",
+     7,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "7-20": 6,
+     "101+": 3,
+     "21-50": 15,
+     "51-100": 3
+    },
+    "tools": {
+     "moved copy (turned)": 12,
+     "moved copy": 15
+    }
+   },
+   {
+    "n": 15,
+    "why": "a vertex where N surfaces meet: the surfaces do not pass through one point (the point of some three of them is not the point of some other three)",
+    "example": [
+     "abc/00000345_4185972a944744d8a7a0f2b4_step_001",
+     2,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "7-20": 3,
+     "21-50": 6,
+     "51-100": 6
+    },
+    "tools": {
+     "moved copy (turned)": 12,
+     "moved copy": 3
+    }
+   },
+   {
+    "n": 12,
+    "why": "the curve of a surface of one solid and a surface of the other ... the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)",
+    "example": [
+     "pmi/nist_ctc_03_asme1_ap242-e2",
+     0,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "<=6": 3,
+     "51-100": 3,
+     "21-50": 3
+    },
+    "tools": {
+     "moved copy": 6,
+     "cylinder": 3,
+     "moved copy (turned)": 3
+    }
+   },
+   {
+    "n": 12,
+    "why": "two points of the other solid's surfaces on one edge cannot be told apart (four surfaces through one point ... a point of four or more planes on a face of the result: whether the face holds the point is not decided",
+    "example": [
+     "abc/00000580_5a4cef68211d4706b1ec8586_step_009",
+     0,
+     "bc",
+     "union"
+    ],
+    "layers": {
+     "51-100": 12
+    },
+    "tools": {
+     "box": 12
+    }
+   },
+   {
+    "n": 9,
+    "why": "the points where two edges of a face could cross ... the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)",
+    "example": [
+     "abc/00000537_6a992988edfc4995b2ae3a9c_step_000",
+     15,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "51-100": 3,
+     "21-50": 6
+    },
+    "tools": {
+     "moved copy": 3,
+     "cylinder": 3,
+     "ball": 3
+    }
+   },
+   {
+    "n": 9,
+    "why": "the points where two edges of a face could cross ... the common points of three patches: two of the three curves touch (no proof at the smallest box)",
+    "example": [
+     "pmi/AP203_geometry_only/nist_ftc_09_asme1_rd",
+     0,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "21-50": 2,
+     "51-100": 4
+    },
+    "tools": {
+     "moved copy": 3,
+     "cylinder": 1,
+     "box": 1,
+     "box (turned)": 2,
+     "ball": 2
+    }
+   },
+   {
+    "n": 7,
+    "why": "the edges of a face do not close up at a vertex (N leave it, N arrive)",
+    "example": [
+     "abc/00000529_bc0d6937206b43bc96521413_step_001",
+     7,
+     "co",
+     "union"
+    ],
+    "layers": {
+     "7-20": 7
+    },
+    "tools": {
+     "cylinder (oblique)": 2,
+     "box": 3,
+     "ball": 2
+    }
+   },
+   {
+    "n": 6,
+    "why": "two points of the other solid's surfaces on one edge cannot be told apart (four surfaces through one point ... two points on one curve cannot be told apart (four surfaces through one point that are not planes of both solids: an edge of one solid through an edge or a vert",
+    "example": [
+     "abc/00000353_4185972a944744d8a7a0f2b4_step_009",
+     5,
+     "m0",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "51-100": 3
+    },
+    "tools": {
+     "moved copy": 6
+    }
+   },
+   {
+    "n": 6,
+    "why": "the three surfaces at a vertex: the sign of their normals' determinant is not decided",
+    "example": [
+     "abc/00000334_f5a32b1cc9c1466caf094d49_step_000",
+     0,
+     "cy",
+     "union"
+    ],
+    "layers": {
+     "101+": 6
+    },
+    "tools": {
+     "cylinder": 6
+    }
+   },
+   {
+    "n": 3,
+    "why": "the curve of two surfaces with an edge between them ... the intersection of two patches: the search for its special points ran out of its budget",
+    "example": [
+     "abc/00000513_f78bf7cf156f4231988af062_step_001",
+     0,
+     "m1",
+     "union"
+    ],
+    "layers": {
+     "21-50": 3
+    },
+    "tools": {
+     "moved copy (turned)": 3
+    }
+   }
+  ]
+ },
+ "refusals flush": {
+  "n": 58,
+  "top": [
+   {
+    "n": 9,
+    "why": "the points of a surface of one solid on an edge of the other ... the common points of three patches: two of the three curves touch (no proof at the smallest box)",
+    "example": [
+     "abc/00000256_845fb06d7f2f4802a806a600_step_001",
+     0,
+     "fb1",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "21-50": 6
+    },
+    "tools": {
+     "flush box": 9
+    }
+   },
+   {
+    "n": 9,
+    "why": "the points of a surface of one solid on an edge of the other ... the common points of three patches: one lies on an edge of a patch",
+    "example": [
+     "abc/00000373_23c957e8e7b2428282a13ae2_step_006",
+     2,
+     "fc1",
+     "union"
+    ],
+    "layers": {
+     "51-100": 3,
+     "21-50": 3,
+     "7-20": 3
+    },
+    "tools": {
+     "coaxial cylinder": 9
+    }
+   },
+   {
+    "n": 8,
+    "why": "a point of four or more planes on a face of the result: whether the face holds the point is not decided",
+    "example": [
+     "abc/00000353_4185972a944744d8a7a0f2b4_step_009",
+     5,
+     "fb1",
+     "union"
+    ],
+    "layers": {
+     "101+": 2,
+     "51-100": 4,
+     "21-50": 2
+    },
+    "tools": {
+     "flush box": 8
+    }
+   },
+   {
+    "n": 6,
+    "why": "an edge through the points of the other solid's surfaces on it ... the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)",
+    "example": [
+     "abc/00000517_3c4e14158ece451f8d1c7318_step_003",
+     2,
+     "fb1",
+     "union"
+    ],
+    "layers": {
+     "101+": 3,
+     "21-50": 3
+    },
+    "tools": {
+     "flush box": 6
+    }
+   },
+   {
+    "n": 3,
+    "why": "flush faces: a tangent edge along a face or an edge of the other solid (not yet)",
+    "example": [
+     "abc/00000380_239bbf0e92974a32bd214366_step_001",
+     2,
+     "fb1",
+     "union"
+    ],
+    "layers": {
+     "51-100": 3
+    },
+    "tools": {
+     "flush box": 3
+    }
+   },
+   {
+    "n": 3,
+    "why": "the curve of a surface of one solid and a surface of the other ... the intersection of two patches: the curve passes an edge closer than can be told apart",
+    "example": [
+     "abc/00000097_a6920073c7fe448584f0d647_step_000",
+     2,
+     "fc0",
+     "union"
+    ],
+    "layers": {
+     "<=6": 3
+    },
+    "tools": {
+     "coaxial cylinder": 3
+    }
+   },
+   {
+    "n": 3,
+    "why": "a surface of the other solid meets the two halves of a tangent edge in different numbers of points",
+    "example": [
+     "abc/00000071_767e4372b5f94a88a7a17d90_step_012",
+     1,
+     "fb0",
+     "union"
+    ],
+    "layers": {
+     "21-50": 3
+    },
+    "tools": {
+     "flush box": 3
+    }
+   },
+   {
+    "n": 3,
+    "why": "the points where two edges of a face could cross ... two of the three curves touch (no proof at the smallest box) (flush faces: a solid built again on the planes of both)",
+    "example": [
+     "abc/00000529_bc0d6937206b43bc96521413_step_001",
+     7,
+     "fb0",
+     "union"
+    ],
+    "layers": {
+     "7-20": 3
+    },
+    "tools": {
+     "flush box": 3
+    }
+   },
+   {
+    "n": 3,
+    "why": "the curve of a surface of one solid and a surface of the other ... the intersection of two patches: the surfaces touch or nearly touch along the curve (no proof at the smallest step)",
+    "example": [
+     "abc/00000050_80d90bfdd2e74e709956122a_step_000",
+     1,
+     "fb0",
+     "union"
+    ],
+    "layers": {
+     "7-20": 3
+    },
+    "tools": {
+     "flush box": 3
+    }
+   },
+   {
+    "n": 3,
+    "why": "two points on one curve cannot be told apart (four surfaces through one point that are not planes of both solids: an edge of one solid through an edge or a vertex of the other)",
+    "example": [
+     "abc/00000550_41a24c0b74a34217832f5af0_step_001",
+     1,
+     "fb0",
+     "union"
+    ],
+    "layers": {
+     "51-100": 3
+    },
+    "tools": {
+     "flush box": 3
+    }
+   },
+   {
+    "n": 3,
+    "why": "a piece of the curve of two faces that crosses no edge of a face and no side of a patch ... inside the face or not is not told by a line across the patch either: the piece crosses the line closer to an edge of the face than can be told apart",
+    "example": [
+     "abc/00000515_3c4e14158ece451f8d1c7318_step_001",
+     9,
+     "fc1",
+     "union"
+    ],
+    "layers": {
+     "7-20": 3
+    },
+    "tools": {
+     "coaxial cylinder": 3
+    }
+   },
+   {
+    "n": 3,
+    "why": "two vertices on one edge cannot be told apart (four surfaces through one point: a plane through a vertex)",
+    "example": [
+     "abc/00000195_5513cf564670446690695cec_step_001",
+     1,
+     "fb1",
+     "union"
+    ],
+    "layers": {
+     "21-50": 3
+    },
+    "tools": {
+     "flush box": 3
+    }
+   },
+   {
+    "n": 2,
+    "why": "the edges of a face do not close up at a vertex (N leave it, N arrive)",
+    "example": [
+     "abc/00000529_bc0d6937206b43bc96521413_step_001",
+     7,
+     "fc0",
+     "union"
+    ],
+    "layers": {
+     "7-20": 2
+    },
+    "tools": {
+     "coaxial cylinder": 2
+    }
+   }
+  ]
+ },
+ "times": {
+  "kernel, solved": {
+   "n": 2320,
+   "median": 0.7905,
+   "p90": 13.191,
+   "p95": 23.342,
+   "max": 73.408
+  },
+  "Rhino, closed": {
+   "n": 2746,
+   "median": 0.028,
+   "p90": 0.171,
+   "p95": 0.274,
+   "max": 5.409
+  },
+  "ratio": {
+   "n": 2314,
+   "median": 39.75,
+   "p90": 299.83870967741933,
+   "p95": 453.00000000000006,
+   "kernel_sum": 10273.6,
+   "rhino_sum": 107.88
+  }
+ },
+ "operands_in_rhino": {
+  "a": {
+   "same": 935,
+   "within": 127,
+   "NOT": 22
+  },
+  "b": {
+   "same": 1019,
+   "moved by Rhino": 49,
+   "within": 15,
+   "NOT": 1
+  }
+ },
+ "verdicts": {
+  "confirmed": 2692,
+  "DIFFER": 39
+ },
+ "points": {
+  "operations": 2731,
+  "asked": 21097,
+  "told": 21097,
+  "wrong": 0
+ },
+ "identities": {
+  "ok": 2710,
+  "-": 21
+ },
+ "to_look_at": [
+  {
+   "file": "abc/00000604_7fe894812c4244e18241aa08_step_010",
+   "k": 0,
+   "tool": "s0",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 7.256913982193395e-08,
+   "identities": "ok",
+   "points": {
+    "asked": 6,
+    "told": 6,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 40, \"edges\": 103, \"vertices\": 65, \"naked\": 7, \"nonmanifold\": 0, \"max_edge_tol\": 0.0003202178353858154, \"orientation\": \"None\", \"area\": 93.53181183255907, \"box\": [8.590823898262046, 3.9240000000000004, -3.422403511896373, 13.492823898262047, "
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 1.3e-05 (tol x area, relative: 2.5e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000604_7fe894812c4244e18241aa08_step_010",
+   "k": 0,
+   "tool": "s0",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 5.974067481172209e-08,
+   "identities": "ok",
+   "points": {
+    "asked": 6,
+    "told": 6,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "not 3 valid closed solid(s): [{\"geom\": \"Brep\", \"valid\": true, \"solid\": true, \"naked\": 0, \"nonmanifold\": 0, \"orientation\": \"Outward\", \"faces\": 44}, {\"geom\": \"Brep\", \"valid\": true, \"solid\": true, \"naked\": 0, \"nonmanifold\": 0, \"orientation\": \"Outward\", \"faces\": 4}, {\"geom\": \"InstanceReferenceGeometry\", \"valid\": null, \"solid\": null"
+   ],
+   "b": [
+    "within tol x area",
+    "3 Brep(s), rel 8.9e-06 (tol x area, relative: 3.0e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000557_41a24c0b74a34217832f5af0_step_008",
+   "k": 11,
+   "tool": "s0",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 8.847041777427073e-05,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 85, \"edges\": 226, \"vertices\": 151, \"naked\": 30, \"nonmanifold\": 0, \"max_edge_tol\": 0.0004518735035012574, \"orientation\": \"None\", \"area\": 21208.83976861734, \"box\": [-29.950000000000017, 75.49999999999979, -7.000000000000007, 29.95000000000000"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 1.7e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000557_41a24c0b74a34217832f5af0_step_008",
+   "k": 11,
+   "tool": "s0",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 2.5624489614434313e-06,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 26, \"edges\": 78, \"vertices\": 52, \"naked\": 35, \"nonmanifold\": 0, \"max_edge_tol\": 0.0004518976568898206, \"orientation\": \"None\", \"area\": 508.7169021015588, \"box\": [-1.586333602374201, 88.09150000000001, 5.832426948699836, 16.820901560431352, 1"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 2.6e-06 (tol x area, relative: 5.0e-04)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000557_41a24c0b74a34217832f5af0_step_008",
+   "k": 11,
+   "tool": "s0",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 8.415729130872703e-05,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "not 1 valid closed solid(s): [{\"geom\": \"Brep\", \"valid\": true, \"solid\": false, \"naked\": 37, \"nonmanifold\": 0, \"orientation\": \"None\", \"faces\": 84}]"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 1.8e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000320_3062bccff48e47a2b9de05e3_step_015",
+   "k": 2,
+   "tool": "s1",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 0.00027988459843139303,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 7, \"edges\": 27, \"vertices\": 19, \"naked\": 7, \"nonmanifold\": 0, \"max_edge_tol\": 0.00041536606652861527, \"orientation\": \"None\", \"area\": 66164.97208008039, \"box\": [-25.000000000000004, -25.000000000000004, -1.2986989421974389e-15, 25.0000000000"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 1.6e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000320_3062bccff48e47a2b9de05e3_step_015",
+   "k": 2,
+   "tool": "s1",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.0795583982950065e-05,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 5, \"edges\": 14, \"vertices\": 10, \"naked\": 6, \"nonmanifold\": 0, \"max_edge_tol\": 0.0004406190260094188, \"orientation\": \"None\", \"area\": 7497.507082799657, \"box\": [-25.000000000000092, -25.000000000000092, 185.98638566442463, 22.177944658293367,"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 8.9e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000320_3062bccff48e47a2b9de05e3_step_015",
+   "k": 2,
+   "tool": "s1",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 9.787418268129016e-05,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 7, \"edges\": 27, \"vertices\": 19, \"naked\": 7, \"nonmanifold\": 0, \"max_edge_tol\": 0.00041536606652861527, \"orientation\": \"None\", \"area\": 66164.97208008039, \"box\": [-25.000000000000004, -25.000000000000004, -1.2986989421974389e-15, 25.0000000000"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 4.7e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000118_ce24e0cbec8e45c89735d148_step_010",
+   "k": 3,
+   "tool": "s0",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 7.25691208611101e-08,
+   "identities": "ok",
+   "points": {
+    "asked": 7,
+    "told": 7,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 40, \"edges\": 106, \"vertices\": 68, \"naked\": 7, \"nonmanifold\": 0, \"max_edge_tol\": 0.0003921041525818014, \"orientation\": \"None\", \"area\": 93.53178430769677, \"box\": [-13.49282387889054, 16.674000019371505, -3.4223955146030227, -8.590823917633552"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 1.6e-05 (tol x area, relative: 2.5e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000118_ce24e0cbec8e45c89735d148_step_010",
+   "k": 3,
+   "tool": "s0",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 5.974065585089805e-08,
+   "identities": "ok",
+   "points": {
+    "asked": 7,
+    "told": 7,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "not 3 valid closed solid(s): [{\"geom\": \"Brep\", \"valid\": true, \"solid\": true, \"naked\": 0, \"nonmanifold\": 0, \"orientation\": \"Outward\", \"faces\": 44}, {\"geom\": \"Brep\", \"valid\": true, \"solid\": true, \"naked\": 0, \"nonmanifold\": 0, \"orientation\": \"Outward\", \"faces\": 4}, {\"geom\": \"InstanceReferenceGeometry\", \"valid\": null, \"solid\": null"
+   ],
+   "b": [
+    "within tol x area",
+    "3 Brep(s), rel 9.6e-06 (tol x area, relative: 3.0e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000594_7fe894812c4244e18241aa08_step_000",
+   "k": 5,
+   "tool": "s1",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 4.284333809581208e-07,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 88, \"edges\": 259, \"vertices\": 174, \"naked\": 5, \"nonmanifold\": 0, \"max_edge_tol\": 7.378012249205307e-05, \"orientation\": \"None\", \"area\": 130.06776206445798, \"box\": [-25.800000000000026, -3.075333274097656, -3.075333274097656, -18.787158232914"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 3.3e-06 (tol x area, relative: 8.9e-04)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000594_7fe894812c4244e18241aa08_step_000",
+   "k": 5,
+   "tool": "s1",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 2.0153881985157556e-08,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 65, \"edges\": 163, \"vertices\": 99, \"naked\": 1, \"nonmanifold\": 0, \"max_edge_tol\": 0.00045603179977333444, \"orientation\": \"None\", \"area\": 70.33576754947552, \"box\": [-19.007921218872045, -1.1000000000005747, -1.1000000000005747, -10.37244810194"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 1.7e-05 (tol x area, relative: 3.6e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000573_5a4cef68211d4706b1ec8586_step_002",
+   "k": 0,
+   "tool": "s0",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.5639347963769896e-06,
+   "identities": "ok",
+   "points": {
+    "asked": 1,
+    "told": 1,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 230, \"edges\": 684, \"vertices\": 458, \"naked\": 4, \"nonmanifold\": 0, \"max_edge_tol\": 0.00020161928651485174, \"orientation\": \"None\", \"area\": 1371.9155430622773, \"box\": [-10.750000000000247, 65.31829264778032, -10.750000000000005, 10.75000000000"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 1.0e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000573_5a4cef68211d4706b1ec8586_step_002",
+   "k": 0,
+   "tool": "s0",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 3.299668428254532e-08,
+   "identities": "ok",
+   "points": {
+    "asked": 2,
+    "told": 2,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 3, \"edges\": 6, \"vertices\": 4, \"naked\": 4, \"nonmanifold\": 0, \"max_edge_tol\": 4.645940014472684e-05, \"orientation\": \"None\", \"area\": 16.379227694117258, \"box\": [-3.793804461277385, 67.22255078409341, 0.8768162368972845, -0.8768162369429049, 71"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 7.1e-06 (tol x area, relative: 1.7e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000573_5a4cef68211d4706b1ec8586_step_002",
+   "k": 0,
+   "tool": "s0",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.5158292207489875e-06,
+   "identities": "ok",
+   "points": {
+    "asked": 1,
+    "told": 1,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 230, \"edges\": 684, \"vertices\": 458, \"naked\": 4, \"nonmanifold\": 0, \"max_edge_tol\": 0.00020161928651485174, \"orientation\": \"None\", \"area\": 1371.9155430622773, \"box\": [-10.750000000000247, 65.31829264778032, -10.750000000000005, 10.75000000000"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 1.0e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000596_7fe894812c4244e18241aa08_step_002",
+   "k": 1,
+   "tool": "s0",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.502047809324622e-07,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "not 1 valid closed solid(s): [{\"geom\": \"Brep\", \"valid\": true, \"solid\": false, \"naked\": 6, \"nonmanifold\": 0, \"orientation\": \"None\", \"faces\": 10}]"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 1.1e-06 (tol x area, relative: 2.4e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000518_3c4e14158ece451f8d1c7318_step_004",
+   "k": 1,
+   "tool": "s0",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 3.145660536673172e-07,
+   "identities": "ok",
+   "points": {
+    "asked": 6,
+    "told": 6,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 6, \"edges\": 15, \"vertices\": 10, \"naked\": 10, \"nonmanifold\": 0, \"max_edge_tol\": 0.0, \"orientation\": \"None\", \"area\": 61.32665312382035, \"box\": [-6.610747719998935, -25.498679656410307, -288.34203903296407, -3.8000000000003507, -18.60626170399"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 1.9e-06 (tol x area, relative: 1.4e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000518_3c4e14158ece451f8d1c7318_step_004",
+   "k": 1,
+   "tool": "s0",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 0.0002680280465093407,
+   "identities": "ok",
+   "points": {
+    "asked": 3,
+    "told": 3,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "not 1 valid closed solid(s): [{\"geom\": \"Brep\", \"valid\": true, \"solid\": false, \"naked\": 25, \"nonmanifold\": 0, \"orientation\": \"None\", \"faces\": 263}]"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 6.0e-09"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000529_bc0d6937206b43bc96521413_step_001",
+   "k": 12,
+   "tool": "s0",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.0814355379583465e-07,
+   "identities": "-",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 1, \"edges\": 2, \"vertices\": 2, \"naked\": 2, \"nonmanifold\": 0, \"max_edge_tol\": 0.0006037129601040829, \"orientation\": \"None\", \"area\": 14.06574380353095, \"box\": [-1.8989258022621556, -2.9999999995173714, -17.027703385350925, 2.999999999164067, 1"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 3.8e-06 (tol x area, relative: 1.0e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000537_6a992988edfc4995b2ae3a9c_step_000",
+   "k": 1,
+   "tool": "s1",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 4.393987441260956e-06,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 4, \"edges\": 9, \"vertices\": 6, \"naked\": 3, \"nonmanifold\": 0, \"max_edge_tol\": 0.00024322964953623952, \"orientation\": \"None\", \"area\": 566.9654905090175, \"box\": [-6.350000000000002, -82.55000000000001, 5.649999999999991, 6.350000000000003, -69."
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 1.3e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000537_6a992988edfc4995b2ae3a9c_step_000",
+   "k": 1,
+   "tool": "s1",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 9.96898079574176e-07,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 3, \"edges\": 8, \"vertices\": 6, \"naked\": 2, \"nonmanifold\": 0, \"max_edge_tol\": 0.00030534431741641193, \"orientation\": \"None\", \"area\": 542.0220719746961, \"box\": [-6.349999999999994, -82.55, 13.8748347410715, 6.349999999999994, -75.9354166666666"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 6.1e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000537_6a992988edfc4995b2ae3a9c_step_000",
+   "k": 1,
+   "tool": "s1",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.4189675159115676e-06,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "not 2 valid closed solid(s): [{\"geom\": \"Brep\", \"valid\": true, \"solid\": true, \"naked\": 0, \"nonmanifold\": 0, \"orientation\": \"Outward\", \"faces\": 4}, {\"geom\": \"InstanceReferenceGeometry\", \"valid\": null, \"solid\": null, \"naked\": null, \"nonmanifold\": null, \"orientation\": null, \"faces\": null}]"
+   ],
+   "b": [
+    "same",
+    "2 Brep(s), rel 1.2e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000028_ad34a3f60c4a4caa99646600_step_008",
+   "k": 2,
+   "tool": "s1",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 2.7020201556889098e-05,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 17, \"edges\": 50, \"vertices\": 34, \"naked\": 4, \"nonmanifold\": 0, \"max_edge_tol\": 0.00030188400902814123, \"orientation\": \"None\", \"area\": 4500.652530129505, \"box\": [-22.048234939575043, -17.12560653686508, -1.0556826905044429e-14, 14.6496295928"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 9.8e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000171_b21aa794b6b64d87a57c245e_step_001",
+   "k": 0,
+   "tool": "br",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 4.449955059619218e-06,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "BEYOND",
+    "1 solid(s), Rhino -4.44995505962e-06, rel 2.00e+00 (width, relative: 2.28e-05)"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 1.7e-09"
+   ],
+   "c": [
+    "DIFFER",
+    "228 agree, 116 differ, 0 unclear"
+   ],
+   "c_kernel": {
+    "points": 12,
+    "kernel_told": 12,
+    "kernel_consistent": 12,
+    "rhino_differs_on": {
+     "solid": 0,
+     "tool": 0,
+     "result": 12
+    }
+   },
+   "write_seam_faces": 0,
+   "kind": "Rhino's points disagree; the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000571_5a4cef68211d4706b1ec8586_step_000",
+   "k": 9,
+   "tool": "s0",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 2.6175852506367997e-07,
+   "identities": "ok",
+   "points": {
+    "asked": 4,
+    "told": 4,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 261, \"edges\": 772, \"vertices\": 518, \"naked\": 14, \"nonmanifold\": 0, \"max_edge_tol\": 0.00033808406452028944, \"orientation\": \"None\", \"area\": 506.5854287805051, \"box\": [-12.800000000003648, -6.046798359920802, -6.046798359920803, -4.29999999999"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 1.1e-06 (tol x area, relative: 2.1e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000521_2714090d212a44749a2da5a6_step_000",
+   "k": 2,
+   "tool": "cx",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.4316323167356336e-06,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 5, \"edges\": 13, \"vertices\": 9, \"naked\": 7, \"nonmanifold\": 0, \"max_edge_tol\": 0.00040252021223836167, \"orientation\": \"None\", \"area\": 153.07926875687727, \"box\": [-6.95228576660157, -4.142135623689242, 63.73309761636946, 18.05877685546875, -9."
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 6.7e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000521_2714090d212a44749a2da5a6_step_000",
+   "k": 2,
+   "tool": "cx",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.3578640455395912e-06,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 3, \"edges\": 7, \"vertices\": 5, \"naked\": 5, \"nonmanifold\": 0, \"max_edge_tol\": 0.00044338112586190517, \"orientation\": \"None\", \"area\": 18.25845944102843, \"box\": [-4.128466543927445, -4.142135623689242, 63.73309736530412, 0.6528295554192121, -9."
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 7.1e-07"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000088_169bec34317b46e98eb1a403_step_000",
+   "k": 0,
+   "tool": "s1",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.4295592587102116e-05,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 63, \"edges\": 188, \"vertices\": 123, \"naked\": 16, \"nonmanifold\": 0, \"max_edge_tol\": 0.00043049072524842783, \"orientation\": \"None\", \"area\": 26252.981349209724, \"box\": [-34.420000000000144, -70.15500000000003, -5.107025913275769e-15, 34.4200000"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 1.5e-09"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000088_169bec34317b46e98eb1a403_step_000",
+   "k": 0,
+   "tool": "s1",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.687052810908684e-07,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 13, \"edges\": 35, \"vertices\": 23, \"naked\": 16, \"nonmanifold\": 0, \"max_edge_tol\": 0.0004304679336529327, \"orientation\": \"None\", \"area\": 340.5388014754228, \"box\": [23.325922401188855, -70.15500000000002, -7.438494264988549e-15, 34.335745790734"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 1.2e-05 (tol x area, relative: 2.3e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000088_169bec34317b46e98eb1a403_step_000",
+   "k": 0,
+   "tool": "s1",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.2822140182871508e-05,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 63, \"edges\": 188, \"vertices\": 123, \"naked\": 16, \"nonmanifold\": 0, \"max_edge_tol\": 0.00043049072524842783, \"orientation\": \"None\", \"area\": 26252.981349209724, \"box\": [-34.420000000000144, -70.15500000000003, -5.107025913275769e-15, 34.4200000"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 1.6e-08"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000518_3c4e14158ece451f8d1c7318_step_004",
+   "k": 0,
+   "tool": "s0",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 3.145660536703759e-07,
+   "identities": "ok",
+   "points": {
+    "asked": 7,
+    "told": 7,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 6, \"edges\": 15, \"vertices\": 10, \"naked\": 10, \"nonmanifold\": 0, \"max_edge_tol\": 0.0, \"orientation\": \"None\", \"area\": 61.32665312377138, \"box\": [-6.610747720116476, -25.498679656028607, -150.8145732126509, -3.799999999999582, -18.6062617039906"
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 1.9e-06 (tol x area, relative: 1.4e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000518_3c4e14158ece451f8d1c7318_step_004",
+   "k": 0,
+   "tool": "s0",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 0.00044655802956500794,
+   "identities": "ok",
+   "points": {
+    "asked": 4,
+    "told": 4,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "not 1 valid closed solid(s): [{\"geom\": \"Brep\", \"valid\": true, \"solid\": false, \"naked\": 25, \"nonmanifold\": 0, \"orientation\": \"None\", \"faces\": 263}]"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 3.6e-09"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000491_a7d0c851b5f24a97a7cac950_step_008",
+   "k": 0,
+   "tool": "s0",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 3.35498213935325e-08,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 3, \"edges\": 6, \"vertices\": 4, \"naked\": 4, \"nonmanifold\": 0, \"max_edge_tol\": 4.432064867102968e-05, \"orientation\": \"None\", \"area\": 22.14814672635407, \"box\": [-29.000000000000004, -3.3547075720065327, 27.304208632393934, -26.030711685907097, "
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 1.5e-06 (tol x area, relative: 2.3e-03)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000462_516b1784884d4facbc4c0d74_step_010",
+   "k": 0,
+   "tool": "m1",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.1333524420776833e-05,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 19, \"edges\": 50, \"vertices\": 36, \"naked\": 2, \"nonmanifold\": 0, \"max_edge_tol\": 0.00042340333491066304, \"orientation\": \"None\", \"area\": 3983.29986615297, \"box\": [-16.9658223576903, -14.281777565718478, -39.99999999999999, 23.762682562453698, "
+   ],
+   "b": [
+    "-",
+    "Rhino's Boolean was not run (an operand is not a valid closed solid in Rhino)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000537_6a992988edfc4995b2ae3a9c_step_000",
+   "k": 5,
+   "tool": "cz",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.059354592667798e-05,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "result not written: unsupported: trimmed B-rep, STEP out: a face has a part that none of its rings bounds (as its display mesh shows it)"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 2.5e-08"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": null,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000032_ad34a3f60c4a4caa99646600_step_012",
+   "k": 0,
+   "tool": "s1",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 1.2692188089572047e-07,
+   "identities": "-",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "within",
+    "1 solid(s), rel 1.2e-06, 0.0056 of the width of Rhino's edge tolerances"
+   ],
+   "b": [
+    "DIFFER",
+    "1 Brep(s), Rhino 2.55886468376e-07, rel 1.02e+00 (tol x area, relative: 2.9e-03)"
+   ],
+   "c": [
+    "agree",
+    "612 agree, 0 differ, 0 unclear"
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "Rhino's Boolean has another volume"
+  },
+  {
+   "file": "abc/00000529_bc0d6937206b43bc96521413_step_001",
+   "k": 3,
+   "tool": "s0",
+   "op": "union",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 9.64533064278012e-08,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 4, \"edges\": 9, \"vertices\": 7, \"naked\": 3, \"nonmanifold\": 0, \"max_edge_tol\": 0.00071850104483821, \"orientation\": \"None\", \"area\": 254.77078863800972, \"box\": [-6.500000000000003, -6.500000000000003, -3.9946314121133035e-16, 6.500000000000003, "
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 3.5e-08"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000529_bc0d6937206b43bc96521413_step_001",
+   "k": 3,
+   "tool": "s0",
+   "op": "intersection",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 7.17232631157597e-11,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 1, \"edges\": 3, \"vertices\": 3, \"naked\": 3, \"nonmanifold\": 0, \"max_edge_tol\": 0.0006909029369660768, \"orientation\": \"None\", \"area\": 0.2636982888394314, \"box\": [-2.772505543541606, -2.408594933672147, 0.28719230237122156, -2.4004218874996313, "
+   ],
+   "b": [
+    "within tol x area",
+    "1 Brep(s), rel 1.2e-05 (tol x area, relative: 1.3e-02)"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  },
+  {
+   "file": "abc/00000529_bc0d6937206b43bc96521413_step_001",
+   "k": 3,
+   "tool": "s0",
+   "op": "difference",
+   "class": "generic",
+   "placement": "cut",
+   "volume": 9.634375527555613e-08,
+   "identities": "ok",
+   "points": {
+    "asked": 8,
+    "told": 8,
+    "wrong": 0
+   },
+   "a": [
+    "NOT",
+    "a block whose shells are not all valid closed Breps: [{\"valid\": true, \"solid\": false, \"manifold\": true, \"faces\": 4, \"edges\": 9, \"vertices\": 7, \"naked\": 3, \"nonmanifold\": 0, \"max_edge_tol\": 0.0006901524633849433, \"orientation\": \"None\", \"area\": 254.77078863800972, \"box\": [-6.500000000000003, -6.500000000000003, -3.9946314121133035e-16, 6.500000000000003"
+   ],
+   "b": [
+    "same",
+    "1 Brep(s), rel 3.5e-08"
+   ],
+   "c": [
+    "-",
+    ""
+   ],
+   "c_kernel": null,
+   "write_seam_faces": 0,
+   "kind": "the kernel's file is not the same closed solid in Rhino"
+  }
+ ],
+ "to_look_at_kinds": {
+  "the kernel's file is not the same closed solid in Rhino": 37,
+  "Rhino's points disagree; the kernel's file is not the same closed solid in Rhino": 1,
+  "Rhino's Boolean has another volume": 1
+ },
+ "rhino_points_settled": 8,
+ "rhino_only": 432,
+ "kernel_only": 3,
+ "headline": {
+  "cut_ops": 2754,
+  "kernel_solved": 2320,
+  "unknown_ops": 15,
+  "kernel_solved_of_cut_and_unknown": [
+   2320,
+   2769
+  ],
+  "rhino_ran": 2751,
+  "rhino_closed": 2746,
+  "both": 2314,
+  "volumes_agree": 2313,
+  "to_look_at": 39,
+  "to_look_at_kinds": {
+   "the kernel's file is not the same closed solid in Rhino": 37,
+   "Rhino's points disagree; the kernel's file is not the same closed solid in Rhino": 1,
+   "Rhino's Boolean has another volume": 1
+  },
+  "kernel_boolean_errors": 0,
+  "time_ratio_median": 39.75
+ },
+ "list": {
+  "solids_probed": 243,
+  "not_read": 12,
+  "by_layer": {
+   "<=6": [
+    50,
+    0
+   ],
+   "7-20": [
+    50,
+    1
+   ],
+   "21-50": [
+    50,
+    3
+   ],
+   "51-100": [
+    50,
+    4
+   ],
+   "101+": [
+    43,
+    4
+   ]
+  },
+  "anchor": {
+   "table": 196,
+   "under a face": 47
+  }
+ }
+}

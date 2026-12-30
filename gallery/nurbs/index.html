@@ -1,0 +1,258 @@
+<title>NURBS ギャラリー</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: one column; a square drawing stage on top, model picker and facts below */
+  --paper: #eef1f4;
+  --panel: #ffffff;
+  --ink: #17212b;
+  --ink-soft: #5a6877;
+  --rule: #d3dae1;
+  --stage: #dfe5ea;
+  --flat: #aab6c2;      /* planar faces */
+  --round: #2a9d8f;     /* curved NURBS faces */
+  --edge: #17212b;
+  --accent: #1f7a70;
+  --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #11161b; --panel: #192129; --ink: #e6ebf0; --ink-soft: #94a2b0; --rule: #2a343e;
+    --stage: #0c1014; --flat: #66788a; --round: #3fbfae; --edge: #dfe7ee; --accent: #5fd0c0;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #11161b; --panel: #192129; --ink: #e6ebf0; --ink-soft: #94a2b0; --rule: #2a343e;
+  --stage: #0c1014; --flat: #66788a; --round: #3fbfae; --edge: #dfe7ee; --accent: #5fd0c0;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-body); line-height: 1.7; }
+main { max-width: 760px; margin: 0 auto; padding-block: 20px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 18px; }
+h1 { font-size: 1.35rem; font-weight: 600; margin: 0; text-wrap: balance; }
+.lead { margin: 4px 0 0; color: var(--ink-soft); font-size: 0.92rem; }
+.stage { position: relative; background: var(--stage); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+canvas { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 68vh; touch-action: none; cursor: grab; outline-offset: -3px; }
+canvas:active { cursor: grabbing; }
+canvas:focus-visible { outline: 2px solid var(--accent); }
+.hint { position: absolute; left: 12px; bottom: 10px; font-size: 0.78rem; color: var(--ink-soft); pointer-events: none; }
+.tools { position: absolute; right: 10px; top: 10px; display: flex; gap: 8px; align-items: center; }
+.tools button, .tools label { font: inherit; font-size: 0.8rem; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.tools label { display: flex; gap: 6px; align-items: center; }
+.tools button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.group { display: flex; flex-direction: column; gap: 6px; }
+.group-name { font-size: 0.78rem; color: var(--ink-soft); letter-spacing: 0.04em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 0.86rem; color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; cursor: pointer; text-align: left; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 500; }
+#picker { display: flex; flex-direction: column; gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+.card h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 4px; }
+.card p { margin: 0; font-size: 0.92rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 14px; margin: 12px 0 0; }
+.facts div { min-width: 0; }
+.facts dt { font-size: 0.74rem; color: var(--ink-soft); }
+.facts dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.98rem; overflow-wrap: anywhere; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; color: var(--ink-soft); }
+.legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--flat); }
+.legend span.r::before { background: var(--round); }
+.note { font-size: 0.82rem; color: var(--ink-soft); margin: 0; }
+.error { color: var(--ink); background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
+</style>
+<main>
+  <header>
+    <h1>NURBS ギャラリー</h1>
+    <p class="lead">NURBS で表したソリッドと、それを平面（1枚・2枚）や箱で切った結果です。指で回して確かめられます。</p>
+  </header>
+
+  <section class="stage" aria-label="3D表示">
+    <canvas id="view" tabindex="0" aria-label="選んだ形の3D表示。矢印キーで回転できます。"></canvas>
+    <div class="hint">ドラッグで回転・ピンチで拡大</div>
+    <div class="tools">
+      <label for="edges"><input type="checkbox" id="edges" checked>辺</label>
+      <button type="button" id="reset">向きを戻す</button>
+    </div>
+  </section>
+
+  <div class="legend"><span>平面の面（蓋・断面・1次のパッチ）</span><span class="r">曲がった NURBS の面</span></div>
+
+  <section class="card" id="info" aria-live="polite">
+    <h2 id="m-title">読み込み中</h2>
+    <p id="m-caption"></p>
+    <dl class="facts">
+      <div><dt>元の立体の面（うち曲面）</dt><dd id="f-faces">—</dd></div>
+      <div><dt>元の立体の辺 ／ 断面の輪</dt><dd id="f-edges">—</dd></div>
+      <div><dt>元の立体の頂点</dt><dd id="f-verts">—</dd></div>
+      <div><dt>殻 ／ 種数（切った形はオイラー標数 χ）</dt><dd id="f-topo">—</dd></div>
+      <div><dt>体積</dt><dd id="f-vol">—</dd></div>
+      <div><dt>表示用の三角形</dt><dd id="f-tris">—</dd></div>
+    </dl>
+  </section>
+
+  <nav id="picker" aria-label="形を選ぶ"></nav>
+
+  <p class="note">面・辺・頂点の数は切る前の立体のものです。切った形の「体積」「断面の輪」の数「オイラー標数 χ」は、切り口の曲線の厳密な配置から求めています（χ は1枚で切った形だけ）。画面の形は表示用で、曲面を細かい三角形に分け、平面で数値的に切って描いています（切った結果をひとつの立体データとして持つところは、まだできていません）。</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var canvas = document.getElementById("view");
+  var gl = canvas.getContext("webgl", { antialias: true });
+  var picker = document.getElementById("picker");
+  function fail(msg) {
+    var d = document.createElement("div"); d.className = "error"; d.textContent = msg;
+    picker.replaceChildren(d); document.getElementById("m-title").textContent = "表示できません";
+  }
+  if (!gl) { fail("このブラウザでは3D表示（WebGL）が使えません。"); return; }
+
+  // ---- shaders
+  function shader(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+  function program(vs, fs) { var p = gl.createProgram(); gl.attachShader(p, shader(gl.VERTEX_SHADER, vs)); gl.attachShader(p, shader(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
+  var fill = program(
+    "attribute vec3 aPos; attribute vec3 aNrm; attribute float aKind; attribute float aShade;" +
+    "uniform mat4 uMVP; uniform mat4 uRot; varying vec3 vN; varying float vKind; varying float vShade;" +
+    "void main(){ vN = (uRot * vec4(aNrm, 0.0)).xyz; vKind = aKind; vShade = aShade; gl_Position = uMVP * vec4(aPos, 1.0); }",
+    "precision mediump float; uniform vec3 uFlat; uniform vec3 uRound; varying vec3 vN; varying float vKind; varying float vShade;" +
+    "void main(){ vec3 n = normalize(vN); float d = abs(dot(n, normalize(vec3(0.35, 0.55, 0.76))));" +
+    "vec3 base = mix(uFlat, uRound, vKind) * (1.0 + vShade); gl_FragColor = vec4(base * (0.46 + 0.6 * d), 1.0); }");
+  var wire = program(
+    "attribute vec3 aPos; uniform mat4 uMVP; void main(){ gl_Position = uMVP * vec4(aPos, 1.0); }",
+    "precision mediump float; uniform vec3 uColor; void main(){ gl_FragColor = vec4(uColor, 1.0); }");
+
+  // ---- small matrix helpers (column-major 4x4)
+  function mul(a, b) { var o = new Float32Array(16); for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
+  function ident() { var o = new Float32Array(16); o[0] = o[5] = o[10] = o[15] = 1; return o; }
+  function rotX(t) { var o = ident(), c = Math.cos(t), s = Math.sin(t); o[5] = c; o[6] = s; o[9] = -s; o[10] = c; return o; }
+  function rotY(t) { var o = ident(), c = Math.cos(t), s = Math.sin(t); o[0] = c; o[2] = -s; o[8] = s; o[10] = c; return o; }
+  function rotZ(t) { var o = ident(), c = Math.cos(t), s = Math.sin(t); o[0] = c; o[1] = s; o[4] = -s; o[5] = c; return o; }
+  function translate(x, y, z) { var o = ident(); o[12] = x; o[13] = y; o[14] = z; return o; }
+  function scale(s) { var o = ident(); o[0] = o[5] = o[10] = s; return o; }
+  function perspective(fovy, aspect, near, far) { var f = 1 / Math.tan(fovy / 2), o = new Float32Array(16); o[0] = f / aspect; o[5] = f; o[10] = (far + near) / (near - far); o[11] = -1; o[14] = 2 * far * near / (near - far); return o; }
+
+  // ---- state
+  var models = [], current = null, buffers = null, showEdges = true, dirty = true;
+  var home = mul(rotX(-1.08), rotZ(-0.66));  // z up, seen from a front corner
+  var rot = home, zoom = 1;
+  function cssColor(name) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(), m = /^#([0-9a-f]{6})$/i.exec(v);
+    if (!m) return [0.5, 0.5, 0.5];
+    var n = parseInt(m[1], 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
+  }
+  function buffer(data) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return b; }
+  function shapeOf(chi) { return chi === 2 ? "（球と同じつながり方）" : chi === 0 ? "（穴が1つ: ドーナツ形）" : chi === 4 ? "（2つに分かれている）" : ""; }
+  function load(m) {
+    current = m;
+    var n = m.pos.length / 3, kind = new Float32Array(n), shade = new Float32Array(n);
+    for (var t = 0; t < m.kind.length; t++) for (var k = 0; k < 3; k++) { kind[t * 3 + k] = m.kind[t]; shade[t * 3 + k] = ((m.face[t] * 37) % 7) / 7 * 0.14 - 0.07; }
+    var lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+    for (var i = 0; i < m.pos.length; i += 3) for (var c = 0; c < 3; c++) { lo[c] = Math.min(lo[c], m.pos[i + c]); hi[c] = Math.max(hi[c], m.pos[i + c]); }
+    var center = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+    var radius = 0.5 * Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1;
+    if (buffers) ["pos", "nrm", "kind", "shade", "lines"].forEach(function (k) { gl.deleteBuffer(buffers[k]); });
+    buffers = { pos: buffer(m.pos), nrm: buffer(m.nrm), kind: buffer(kind), shade: buffer(shade), lines: buffer(m.lines), nTri: n, nLine: m.lines.length / 3, center: center, radius: radius };
+    document.getElementById("m-title").textContent = m.title;
+    document.getElementById("m-caption").textContent = m.caption;
+    document.getElementById("f-faces").textContent = m.faces + "（" + m.cylFaces + "）";
+    document.getElementById("f-edges").textContent = m.edges + " ／ " + (m.circles < 0 ? "—" : m.circles);
+    document.getElementById("f-verts").textContent = m.vertices;
+    document.getElementById("f-topo").textContent = m.genus >= 0 ? m.shells + " ／ " + m.genus : (typeof m.chi === "number" ? "χ = " + m.chi + shapeOf(m.chi) : "—");
+    document.getElementById("f-vol").textContent = m.volume.toFixed(4);
+    document.getElementById("f-tris").textContent = m.triangles.toLocaleString("ja-JP");
+    Array.prototype.forEach.call(picker.querySelectorAll(".chip"), function (b) { b.setAttribute("aria-pressed", b.dataset.id === m.id ? "true" : "false"); });
+    dirty = true;
+  }
+
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
+    if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; dirty = true; }
+  }
+  function attrib(p, name, buf, size) { var loc = gl.getAttribLocation(p, name); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); }
+  function draw() {
+    requestAnimationFrame(draw);
+    resize();
+    if (!dirty || !buffers) return;
+    dirty = false;
+    var bg = cssColor("--stage");
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+    var b = buffers, dist = 3.4 * b.radius / zoom;
+    var model = mul(rot, translate(-b.center[0], -b.center[1], -b.center[2]));
+    var view = translate(0, 0, -dist);
+    var proj = perspective(0.6, canvas.width / canvas.height, Math.max(0.01, dist - 2 * b.radius), dist + 2 * b.radius);
+    var mvp = mul(proj, mul(view, model));
+    gl.useProgram(fill);
+    gl.uniformMatrix4fv(gl.getUniformLocation(fill, "uMVP"), false, mvp);
+    gl.uniformMatrix4fv(gl.getUniformLocation(fill, "uRot"), false, rot);
+    gl.uniform3fv(gl.getUniformLocation(fill, "uFlat"), cssColor("--flat"));
+    gl.uniform3fv(gl.getUniformLocation(fill, "uRound"), cssColor("--round"));
+    attrib(fill, "aPos", b.pos, 3); attrib(fill, "aNrm", b.nrm, 3); attrib(fill, "aKind", b.kind, 1); attrib(fill, "aShade", b.shade, 1);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
+    gl.drawArrays(gl.TRIANGLES, 0, b.nTri);
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    if (showEdges && b.nLine) {
+      gl.useProgram(wire);
+      gl.uniformMatrix4fv(gl.getUniformLocation(wire, "uMVP"), false, mvp);
+      gl.uniform3fv(gl.getUniformLocation(wire, "uColor"), cssColor("--edge"));
+      attrib(wire, "aPos", b.lines, 3);
+      gl.drawArrays(gl.LINES, 0, b.nLine);
+    }
+  }
+
+  // ---- interaction: one pointer rotates, two pinch
+  var pointers = new Map(), pinch = 0;
+  function turn(dx, dy) { rot = mul(mul(rotY(dx), rotX(dy)), rot); dirty = true; }
+  canvas.addEventListener("pointerdown", function (e) { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; });
+  canvas.addEventListener("pointermove", function (e) {
+    var p = pointers.get(e.pointerId); if (!p) return;
+    if (pointers.size === 1) turn((e.clientX - p[0]) * 0.008, (e.clientY - p[1]) * 0.008);
+    pointers.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pointers.size === 2) {
+      var q = Array.from(pointers.values()), d = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]);
+      if (pinch) { zoom = Math.min(6, Math.max(0.4, zoom * d / pinch)); dirty = true; }
+      pinch = d;
+    }
+  });
+  function release(e) { pointers.delete(e.pointerId); pinch = 0; }
+  canvas.addEventListener("pointerup", release); canvas.addEventListener("pointercancel", release);
+  canvas.addEventListener("wheel", function (e) { e.preventDefault(); zoom = Math.min(6, Math.max(0.4, zoom * Math.exp(-e.deltaY * 0.0015))); dirty = true; }, { passive: false });
+  canvas.addEventListener("keydown", function (e) {
+    var s = 0.12;
+    if (e.key === "ArrowLeft") turn(-s, 0); else if (e.key === "ArrowRight") turn(s, 0); else if (e.key === "ArrowUp") turn(0, -s); else if (e.key === "ArrowDown") turn(0, s); else return;
+    e.preventDefault();
+  });
+  document.getElementById("reset").addEventListener("click", function () { rot = home; zoom = 1; dirty = true; });
+  document.getElementById("edges").addEventListener("change", function (e) { showEdges = e.target.checked; dirty = true; });
+  new MutationObserver(function () { dirty = true; }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { dirty = true; });
+
+  // ---- data
+  function select(id) { var m = models.filter(function (x) { return x.id === id; })[0] || models[0]; if (m) load(m); }
+  fetch("models.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (data) {
+    models = data;
+    var groups = [];
+    models.forEach(function (m) { if (groups.indexOf(m.group) < 0) groups.push(m.group); });
+    picker.replaceChildren();
+    groups.forEach(function (g) {
+      var box = document.createElement("div"); box.className = "group";
+      var name = document.createElement("div"); name.className = "group-name"; name.textContent = g;
+      var chips = document.createElement("div"); chips.className = "chips";
+      models.filter(function (m) { return m.group === g; }).forEach(function (m) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.id = m.id; b.textContent = m.title;
+        b.addEventListener("click", function () { load(m); try { history.replaceState(null, "", "#" + m.id); } catch (err) { /* hash is optional */ } });
+        chips.appendChild(b);
+      });
+      box.append(name, chips); picker.appendChild(box);
+    });
+    select(location.hash.replace("#", ""));
+    window.addEventListener("hashchange", function () { select(location.hash.replace("#", "")); });
+  }).catch(function () { fail("形のデータを読み込めませんでした。ページを開き直してください。"); });
+  requestAnimationFrame(draw);
+})();
+</script>

@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "gallery", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8765", "--directory", "gallery"], "port": 8765 },
+    { "name": "wasm-browser", "runtimeExecutable": "node", "runtimeArgs": ["tools/wasm/browser/serve.mjs", "build/wasm"], "port": 8781 }
+  ]
+}

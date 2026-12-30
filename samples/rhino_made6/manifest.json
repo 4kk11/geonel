@@ -1,0 +1,119 @@
+[
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "box_all_rounded",
+  "faces": 26,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 8040.91153312207
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "box_chamfered",
+  "faces": 10,
+  "surfaces": [
+   "NurbsSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 5810.666666666666
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "box_hollow",
+  "faces": 11,
+  "surfaces": [
+   "NurbsSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 2672.0000000000005
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_between_two_wavy",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 1225.1855978677418
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_all_rounded_box",
+  "faces": 14,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4337.393690395291
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_chamfered_box",
+  "faces": 8,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4344.672979634582
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_cone",
+  "faces": 5,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 2389.8024089186893
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_torus",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4450.966334166298
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_turned_rounded_box",
+  "faces": 8,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4274.596255939985
+ }
+]

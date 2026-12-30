@@ -1,0 +1,26 @@
+[
+ {
+  "exported": true, 
+  "IsValid": true, 
+  "name": "tube_whole", 
+  "faces": 3, 
+  "IsSolid": true, 
+  "volume": 260.65539210520558
+ }, 
+ {
+  "exported": true, 
+  "IsValid": true, 
+  "name": "tube_part_0", 
+  "faces": 3, 
+  "IsSolid": true, 
+  "volume": 56.554743820298611
+ }, 
+ {
+  "exported": true, 
+  "IsValid": true, 
+  "name": "tube_part_1", 
+  "faces": 3, 
+  "IsSolid": true, 
+  "volume": 204.10084223935962
+ }
+]

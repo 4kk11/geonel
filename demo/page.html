@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>geonel デモ</title>
+<style>
+:root {
+  --paper: #e9edf1; --panel: #ffffff; --ink: #17212b; --soft: #566473; --rule: #cfd7df; --a: #a9b6c3; --b: #2a9d8f; --round: #e0913a; --edge: #1d2935; --pick: #d2461e; --accent: #1f7a70; --on: #ffffff; --bad: #a8331a;
+  --body: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; --mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --paper: #0e1318; --panel: #182028; --ink: #e6ebf0; --soft: #98a6b4; --rule: #2c3742; --a: #7d8e9f; --b: #35b3a3; --round: #e8a04c; --edge: #dbe4ec; --pick: #ff7a4d; --accent: #5fd0c0; --on: #0e1318; --bad: #ff9b7d; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--paper); color: var(--ink); font: 14px/1.6 var(--body); display: grid; grid-template-columns: 320px minmax(0, 1fr); }
+aside { background: var(--panel); border-right: 1px solid var(--rule); overflow-y: auto; padding: 18px 18px 28px; display: flex; flex-direction: column; gap: 18px; height: 100dvh; }
+h1 { font-size: 17px; margin: 0; } h2 { font-size: 13px; margin: 0 0 8px; } p { margin: 0; } .soft { color: var(--soft); font-size: 12.5px; }
+.row { display: flex; gap: 6px; } .row > * { flex: 1; min-width: 0; }
+button, select, .file { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 6px; min-height: 34px; padding: 4px 10px; cursor: pointer; }
+select { background: var(--panel); width: 100%; } button:hover:not(:disabled), .file:hover { border-color: var(--accent); } button:disabled { opacity: .45; cursor: default; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on); font-weight: 600; }
+:focus-visible, .file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.solid { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 8px; } .solid b { width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center; font-size: 12px; color: #10181f; background: var(--a); } .solid b.b { background: var(--b); }
+.file { display: grid; place-items: center; white-space: nowrap; } .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.slide { display: grid; grid-template-columns: 62px minmax(0, 1fr) 52px; gap: 8px; align-items: center; min-height: 28px; } .slide output { font: 12px var(--mono); text-align: right; } input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; } dt { color: var(--soft); } dd { margin: 0; text-align: right; font: 13px/1.7 var(--mono); font-variant-numeric: tabular-nums; }
+main { position: relative; height: 100dvh; min-width: 0; } canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; } canvas.move { cursor: move; } canvas.pick { cursor: pointer; } canvas:focus-visible { outline-offset: -3px; }
+#say { position: absolute; left: 16px; right: 16px; bottom: 16px; pointer-events: none; color: var(--soft); font-size: 12.5px; } #refused { position: absolute; left: 16px; top: 16px; max-width: min(520px, calc(100% - 32px)); background: var(--panel); border: 1px solid var(--bad); border-radius: 8px; padding: 10px 14px; } #refused b { color: var(--bad); } #refused span { display: block; font: 12px/1.5 var(--mono); color: var(--soft); overflow-wrap: anywhere; } [hidden] { display: none !important; }
+@media (max-width: 760px) { body { display: block; } main { height: 56dvh; position: sticky; top: 0; z-index: 1; background: var(--paper); } aside { height: auto; border: 0; } body { display: flex; flex-direction: column-reverse; justify-content: flex-end; } }
+.dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; min-height: 0; border: 0; border-radius: 50%; background: transparent; cursor: move; touch-action: none; } .dot::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--panel); border: 2.5px solid var(--pick); } .dot.two::before { background: var(--pick); } .dot:hover::before { inset: 3px; }
+#tries { flex-wrap: wrap; } #tries button { flex: 1 1 40%; } .check { display: flex; gap: 6px; align-items: center; min-height: 28px; }
+</style>
+</head>
+<body>
+<aside>
+  <header><h1>geonel デモ</h1><p class="soft">C++ の自作カーネル（速いエンジン）を wasm にして、このページの中だけで計算しています。</p></header>
+  <section><h2>例</h2><div class="row" id="tries"><button data-try="hole">箱に穴</button><button data-try="pipe">曲がるパイプ</button><button data-try="two">2 本レール</button><button data-try="groove">パイプで彫る</button></div></section>
+  <section><h2>立体</h2>
+    <div class="solid"><b>A</b><select id="a" aria-label="立体 A"></select><label class="file">STEP<input type="file" id="fa" accept=".step,.stp" aria-label="A に STEP ファイルを読み込む"></label></div>
+    <div class="solid"><b class="b">B</b><select id="b" aria-label="立体 B"></select><label class="file">STEP<input type="file" id="fb" accept=".step,.stp" aria-label="B に STEP ファイルを読み込む"></label></div>
+  </section>
+  <section><h2>演算</h2>
+    <div class="row" id="ops"><button data-op="2">差 A−B</button><button data-op="0">和 A∪B</button><button data-op="1">積 A∩B</button><button data-op="3">A だけ</button></div></section>
+  <section id="sweep" hidden><h2>スイープ（立体 <span id="who"></span>）</h2><p class="soft" style="margin-bottom:6px">画面の丸い点がレールの制御点です。ドラッグすると形が変わります。</p>
+    <select id="w-section" aria-label="断面"></select>
+    <div class="slide" style="margin-top:8px"><label for="w-r" id="w-rl">太さ</label><input type="range" id="w-r" min="0.5" max="8" step="0.1"><output id="w-ro"></output></div>
+    <div class="slide" id="w-tw"><label for="w-t">ねじり</label><input type="range" id="w-t" min="-720" max="720" step="10"><output id="w-to"></output></div>
+    <div class="row"><label class="check"><input type="checkbox" id="w-corners">角ばらせる</label><label class="check"><input type="checkbox" id="w-closed">輪にする</label></div><div class="row"><button id="w-more">点を足す</button><button id="w-less">点を減らす</button></div></section>
+  <section id="place"><h2>B の位置</h2><p class="soft" style="margin-bottom:6px">画面の B を直接ドラッグしても動きます。</p>
+    <div id="move"></div><div class="row" style="margin-top:8px"><button id="spin" aria-pressed="false">B を回し続ける</button><button id="home">位置を戻す</button></div></section>
+  <section><h2>角丸め</h2><p class="soft" id="fhint">「辺を選ぶ」を押して、結果の辺をクリックします。</p>
+    <div class="row" style="margin:8px 0"><button id="pick" aria-pressed="false">辺を選ぶ</button><button id="all">全部の辺</button><button id="clear">解除</button></div>
+    <div class="slide"><label for="r">半径</label><input type="range" id="r" min="0.1" max="6" step="0.1" value="1.5"><output id="ro"></output></div></section>
+  <section aria-live="off"><h2>結果</h2><dl><dt>面 ／ 辺</dt><dd id="faces">—</dd><dt>体積</dt><dd id="vol">—</dd><dt>スイープ</dt><dd id="wms">—</dd><dt>演算</dt><dd id="ms">—</dd><dt>検算</dt><dd id="chk">—</dd><dt>角丸め</dt><dd id="fms">—</dd><dt>表示用の三角形</dt><dd id="tri">—</dd></dl>
+    <div class="row" style="margin-top:10px"><button id="chain">結果を A にする</button><button id="save">STEP で保存</button></div></section>
+</aside>
+<main id="stage"><canvas id="view" tabindex="0" aria-label="3D 表示。矢印キーで回転、＋と−で拡大縮小"></canvas><div id="refused" role="status" hidden></div><div id="say">読み込み中…</div></main>
+<script>const WORKER = /*WORKER*/"", SAMPLES = /*SAMPLES*/{};</script>
+<script>
+/*MAIN*/
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{
+ "cpu": "Apple M1 Max",
+ "cores": 10,
+ "version": "eff0964f",
+ "one": {
+  "edges": 186,
+  "N": 307,
+  "frames": 307,
+  "no": [],
+  "union": {
+   "n": 55,
+   "median": 0.3,
+   "max": 8.7
+  },
+  "drill": {
+   "n": 18,
+   "median": 2.2,
+   "max": 2.6
+  },
+  "fillet": {
+   "n": 8,
+   "median": 128.1,
+   "max": 137.3
+  },
+  "cut": {
+   "n": 100,
+   "median": 19.1,
+   "max": 23.2
+  },
+  "facesF": {
+   "n": 8,
+   "median": 371,
+   "max": 371
+  },
+  "facesC": {
+   "n": 100,
+   "median": 396,
+   "max": 410
+  },
+  "cpu": "Apple M1 Max",
+  "cores": 10,
+  "load": [
+   2.6,
+   3.3
+  ],
+  "takes": 1,
+  "slow": false
+ },
+ "many": {
+  "M": 8,
+  "ms": [
+   48.7,
+   97.2,
+   201.8
+  ],
+  "msF": [
+   36.6,
+   92.4,
+   186.1
+  ],
+  "msB": [
+   4.4,
+   11.2,
+   15.7
+  ],
+  "edges": [
+   28,
+   71,
+   186
+  ],
+  "faces": [
+   65,
+   145,
+   302
+  ],
+  "sumEdges": 659,
+  "sumMs": 851,
+  "load": [
+   2.8,
+   2.8
+  ],
+  "tries": 18,
+  "why": {
+   "fillet: the ball is larger than the rounding of a face it goes on to": 2,
+   "fillet: no ball of this radius touches the three faces of a corner; besides, an edge on a low wall and the one at its foot are both asked for: the shape there would depend on which is rounded first": 6,
+   "fillet: an edge is too short for the balls at its corners; besides, an edge on a low wall and the one at its foot are both asked for: the shape there would depend on which is rounded first": 1,
+   "fillet: two faces of the result touch without crossing; besides, an edge on a low wall and the one at its foot are both asked for: the shape there would depend on which is rounded first": 1
+  }
+ },
+ "env": {
+  "os": "macOS 27.3",
+  "arch": "arm64",
+  "memoryGB": 32,
+  "threads": 8,
+  "compiler": "Apple clang version 21.0.0 (clang-2100.0.123.102)",
+  "flags": "-std=c++17 -O3 -DNDEBUG",
+  "node": "22.23.5",
+  "chrome": "159.0.8154.113",
+  "playwright": "1.66.1",
+  "ffmpeg": "7.0.2"
+ }
+}

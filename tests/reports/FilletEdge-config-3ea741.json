@@ -1,0 +1,22 @@
+{
+ "format": 1,
+ "state": "open",
+ "what": "refused",
+ "command": "FilletEdge",
+ "label": "丸め",
+ "found": "2026-12-26",
+ "app": "bb66aeb3cc72",
+ "seen": {
+  "ok": false,
+  "kind": "config",
+  "why": "the ball runs into another part of the solid: its walls do not come to the blend",
+  "cpu": 0
+ },
+ "steps": [
+  {"op":1,"args":[1,-18,19,0,0,0,1,1,0,0,20,20,16]},
+  {"op":1,"args":[4,0,36,16,0,0,1,1,0,0,9]},
+  {"op":5,"args":[0,2,10000,20000,0]},
+  {"op":8,"args":[30000,3,6,3,12,3,5,3]},
+  {"op":8,"args":[40000,1,16,3]}
+ ]
+}

@@ -1,0 +1,10 @@
+// flux_judge <solid.txt> <cx> <cy> <cz> [side] [faces ...] — what faces of a solid give to the volume, by tools/flux_judge.hpp (no header of the engine, long double). All faces where none is named: then the last line is the volume.
+//   solid.txt: written by tools/flux_dump.hpp. c: where it is seen from (that of the engine, to compare face by face; over a shut solid it makes no difference). side: see flux_judge.hpp
+//   a line a face: its number, the volume with the strips, without them, what is left unsure, how far its edges lie from it, how often the feet leap, what hangs on how that is shut, and how far the integrals across u and across v are from each other; or "not done" and why
+//   g++ -O2 -std=c++17 tools/flux_judge.cpp -o flux_judge
+#include "flux_judge.hpp"
+#include <cstdlib>
+int main(int n, char** a) { if (n < 5) { std::fprintf(stderr, "flux_judge <solid.txt> <cx> <cy> <cz> [side] [faces ...]\n"); return 2; }
+  try { const flux::Solid S = flux::read(a[1]); const flux::P c{std::strtold(a[2], nullptr), std::strtold(a[3], nullptr), std::strtold(a[4], nullptr)}; int k = 5; bool side = false; if (k < n && std::string(a[k]) == "side") { side = true; ++k; } std::vector<int> l; for (; k < n; ++k) l.push_back(std::atoi(a[k])); const bool all = l.empty(); if (all) for (size_t i = 0; i < S.f.size(); ++i) l.push_back((int)i);
+    flux::R v = 0, w = 0; bool ok = true; for (int i : l) { if (i < 0 || i >= (int)S.f.size()) { std::fprintf(stderr, "no face %d\n", i); return 2; } const flux::Answer r = flux::face(S, i, c, side); if (r.ok) std::printf("%d %.21Lg %.21Lg %.3Lg %.3Lg %d %.3Lg %.3Lg\n", i, r.volume, r.bare, r.unsure, r.off, r.leaps, r.loose, r.two); else std::printf("%d not done: %s\n", i, r.why.c_str()); std::fflush(stdout); ok = ok && r.ok; v += r.volume; w += r.unsure; }
+    if (all) { if (ok) std::printf("volume %.21Lg unsure %.3Lg\n", v, w); else std::printf("volume not known\n"); } return 0; } catch (const std::exception& e) { std::fprintf(stderr, "%s\n", e.what()); return 1; } }

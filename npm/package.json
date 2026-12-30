@@ -1,0 +1,43 @@
+{
+  "name": "geonel",
+  "version": "0.1.1",
+  "description": "Boolean operations, splits, fillets and chamfers for B-rep solids: STEP in, STEP out. A C++17 kernel as WebAssembly.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "cad",
+    "brep",
+    "step",
+    "boolean",
+    "fillet",
+    "chamfer",
+    "nurbs",
+    "geometry-kernel",
+    "wasm"
+  ],
+  "homepage": "https://4kk11.github.io/geonel/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/4kk11/geonel.git",
+    "directory": "npm"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

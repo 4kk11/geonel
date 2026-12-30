@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>geonel の部品ツリー</title>
+<meta name="claude:search" content="ジオメトリカーネル geonel の部品と、Rhino の線・サーフェス・ソリッドのツールをつないだ依存グラフ。済み・流用できる・ないを印で示し、ノードを押すと必要な部品をたどれる。不足部品の順位とツール別の一覧つき。技術ツリー、ロードマップ。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* 左の土台から右のツールへ流れる 1 枚のグラフ。色は状態だけに使う（機能差のページと同じ） */
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#17212b;--sub:#5a6875;--line:#d5dce3;--edge:#aab6c1;--ok:#0b7a75;--ok-bg:#d9efed;--part:#b87400;--part-bg:#fdf0d5;--no:#8795a2;--link:#1d4f91;--body:"IBM Plex Sans JP","Hiragino Sans",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#11171d;--panel:#1a222a;--ink:#e4eaf0;--sub:#9aa8b5;--line:#2f3b46;--edge:#5b6c7a;--ok:#3fb8b0;--ok-bg:#173c3b;--part:#eeb04a;--part-bg:#41321a;--no:#7d8c99;--link:#8fbcf5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#11171d;--panel:#1a222a;--ink:#e4eaf0;--sub:#9aa8b5;--line:#2f3b46;--edge:#5b6c7a;--ok:#3fb8b0;--ok-bg:#173c3b;--part:#eeb04a;--part-bg:#41321a;--no:#7d8c99;--link:#8fbcf5}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.7 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:1760px;margin:0 auto;padding:32px 20px 80px;display:grid;gap:40px}main>*{min-width:0}
+h1{font-size:28px;line-height:1.35}h2{font-size:20px}h3{font-size:15px;margin-bottom:6px}.lead{max-width:48em;margin-top:8px}.note{font-size:13px;color:var(--sub);max-width:62em}
+.prog{display:flex;height:34px;margin-top:18px;max-width:900px;gap:2px}.prog div{display:flex;align-items:center;padding:0 12px;font-weight:500;font-size:14px;white-space:nowrap;border:1.5px solid var(--no)}.prog .s2{background:var(--ok-bg);border-color:var(--ok)}.prog .s1{background:var(--part-bg);border-color:var(--part)}.prog .s0{border-style:dashed}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;margin:10px 0;color:var(--sub)}.key b{color:var(--ink);font-weight:500}.key i{display:inline-block;width:20px;height:13px;border:1.5px solid var(--no);margin-right:6px;vertical-align:-2px}.key .k2{background:var(--ok-bg);border-color:var(--ok)}.key .k1{background:var(--part-bg);border-color:var(--part)}.key .k0{border-style:dashed}.key .kr{border:3px solid var(--link)}
+.board{border:1px solid var(--line);background:var(--panel)}.scroll{overflow:auto;padding:12px}svg{display:block;width:100%;min-width:1480px;height:auto}
+.info{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px;min-height:104px;font-size:14px}.info .top{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.info strong{font-size:17px}.info .cm{font-size:13px;color:var(--sub)}.info button.x{margin-left:auto}
+.e{fill:none;stroke:var(--edge);stroke-width:1.1;opacity:.9}.n{cursor:pointer}.n rect{fill:var(--panel);stroke:var(--no);stroke-width:1.5}.n text{font:500 12px var(--body);fill:var(--ink)}
+.n.s2>rect{fill:var(--ok-bg);stroke:var(--ok)}.n.s1>rect{fill:var(--part-bg);stroke:var(--part)}.n.s0>rect{stroke-dasharray:4 3}.n.ready>rect{stroke:var(--link);stroke-width:3;stroke-dasharray:none}
+.mk{fill:none;stroke:var(--no);stroke-width:1.8}.s2 .mk{stroke:var(--ok);stroke-width:2.5}.s1 .mk{stroke:var(--part)}.hf{fill:var(--part)}
+.n.tool text{font-size:13px}.n.tool>rect:first-child{stroke:var(--line)}.n .q0{fill:var(--bg);stroke:var(--no);stroke-width:1}.n .q1{fill:var(--part);stroke:none}.n .q2{fill:var(--ok);stroke:none}.n .q3{fill:var(--ok);opacity:.45;stroke:none}.h{font:700 14px var(--body);fill:var(--sub)}
+svg.sel .n{opacity:.16}svg.sel .e{opacity:.06}svg.sel .n.on{opacity:1}svg.sel .e.on{opacity:1;stroke:var(--link);stroke-width:1.8}.n.me>rect:first-child{stroke:var(--ink);stroke-width:3;stroke-dasharray:none}
+.n:focus{outline:none}.n:focus-visible>rect:first-child,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+button{font:500 13px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:3px 10px;cursor:pointer}.chip{margin:2px 5px 2px 0;border:1.5px dashed var(--no)}.chip.s1{background:var(--part-bg);border:1.5px solid var(--part)}.chip.s2{background:var(--ok-bg);border:1.5px solid var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px}.two ol{list-style:none;padding:0}.two li{display:grid;grid-template-columns:250px 1fr 34px;gap:10px;align-items:center;padding:3px 0}.two li b{text-align:right}.rb i{display:block;height:12px;background:var(--link);opacity:.7}.two .chip{text-align:left}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-bottom:1px solid var(--line)}thead th{color:var(--sub);font-weight:500;font-size:13px}tbody th{width:290px;font-weight:500}td:nth-child(2){width:300px}small{display:block;font-size:12px;color:var(--sub);font-weight:400;overflow-wrap:anywhere}.lk{border:0;background:none;padding:0;color:var(--link);font-size:14.5px;text-align:left}
+.left{display:grid;gap:5px}.left div{display:grid;grid-template-columns:210px 1fr;gap:12px}.left dt{font:500 13px var(--mono);border-left:4px solid var(--ok);padding-left:8px;overflow-wrap:anywhere}.left dt.k1{border-color:var(--part)}.left dd{font-size:13.5px}.cnt{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:12px;font-size:14px}.cnt b{font-size:20px;margin-right:4px}.meter{display:flex;flex-wrap:wrap;gap:2px;padding-top:6px}.meter i{width:9px;height:12px;border:1px solid var(--no)}.meter .m2{background:var(--ok);border-color:var(--ok)}.meter .m1{background:linear-gradient(135deg,var(--part) 50%,transparent 50%);border-color:var(--part)}
+@media(max-width:900px){.two{grid-template-columns:1fr}.two li{grid-template-columns:minmax(150px,1fr) 1fr 30px}h1{font-size:23px}.prog{flex-direction:column;height:auto}.prog div{flex:none!important;height:30px}}
+</style></head><body><main>
+<div><h1>geonel の部品ツリー</h1><p class="lead">Rhino のツール {{CN}} 個を {{TN}} 組にまとめ、必要なカーネルの部品 {{KN}} 個までさかのぼりました。部品のうち {{K2}} 個は済み、{{K1}} 個は一部がどこかにあって流用でき、{{K0}} 個はまだありません。</p>
+<div class="prog"><div class="s2" style="flex:{{K2}}">済み {{K2}}</div><div class="s1" style="flex:{{K1}}">流用できる {{K1}}</div><div class="s0" style="flex:{{K0}}">ない {{K0}}</div></div><div class="cnt"><span><b>{{C2}}</b>全部できるコマンド</span><span><b>{{C3}}</b>できるが、足りない設定あり</span><span><b>{{C1}}</b>一部</span><span><b>{{C0}}</b>ない</span></div></div>
+<section><h2>依存グラフ</h2><p class="note">左の部品がないと、線でつながった右の部品やツールは作れません。ノードを押すと、必要なものと、それを使うものだけが残ります。</p>
+<div class="key"><span><i class="k2"></i><b>✓ 済み</b> 速いエンジンで動く</span><span><i class="k1"></i><b>◐ 流用できる</b> 別の機能の内部や、厳密エンジンにだけある</span><span><i class="k0"></i><b>○ ない</b></span><span><i class="kr"></i><b>青い太枠</b> 直前の部品が全部済みで、今すぐ着手できる</span><span><b>右端の棒</b> ツールの中の、全部できる（緑）・できるが足りない設定あり（薄い緑）・一部（橙）・ない（空白）の割合</span></div>
+<div class="board"><div class="info" id="info" aria-live="polite"></div><div class="scroll">{{SVG}}</div></div></section>
+<section><h2>次に何を作るか</h2><p class="note">数字は、その部品を必要とするツールの組に入っている「一部」と「ない」のコマンドの合計です。その部品だけで完成する数ではありません。</p>
+<div class="two" style="margin-top:14px"><div><h3>多くのツールが待っている部品（上位 12）</h3><ol>{{RANK}}</ol></div><div><h3>今すぐ着手できる部品</h3><ol>{{READY}}</ol></div></div></section>
+<section><h2>ツールごとの、足りない部品</h2><p class="note">完成に近い順。升 1 つが部品 1 つです。部品がそろっている {{FULL}} 組にも、入口の関数や細かい条件が残るものがあります。</p><div class="tw"><table><thead><tr><th>ツール</th><th>必要な部品</th><th>まだ済んでいない部品</th></tr></thead><tbody>{{ROWS}}</tbody></table></div></section>
+<section><h2>足りない設定が残るコマンド {{CL}} 個</h2><p class="note">Rhino にあって geonel に無い設定です。緑の線は「できる」（主な使い方は通る）、橙の線は「一部」。多い順に並べています。</p><div class="tw"><table><thead><tr><th>ツール</th><th colspan="2">コマンドと、足りないもの</th></tr></thead><tbody>{{LEFT}}</tbody></table></div></section>
+<section><h2>読み方の注意</h2><p class="note">部品の有無は geonel の main（{{COMMIT}}、{{DATE}}）のコードを読んで判定しました。部品の分け方と依存の線は Claude の設計上の見立てで、別の作り方もあります。部品ごとの手間の大きさは表していません。遠回りでつながる前提は、線を省いています。</p></section>
+</main><script>
+const D={{DATA}},svg=document.querySelector('svg'),info=document.getElementById('info'),kids={};let cur=null;
+for(const i in D)for(const d of D[i].d)(kids[d]??=[]).push(i);
+const walk=(i,f,s=new Set)=>{for(const x of f(i)||[])if(!s.has(x)){s.add(x);walk(x,f,s)}return s};
+const L=['ない','流用できる','済み'],chip=i=>`<button class="chip s${D[i].s}" data-go="${i}">${D[i].n}</button>`;
+function show(i){cur=i;svg.classList.toggle('sel',!!i);
+ const up=i?walk(i,x=>D[x].d):new Set,dn=i?walk(i,x=>kids[x]):new Set;
+ svg.querySelectorAll('.n').forEach(g=>{const k=g.dataset.id;g.classList.toggle('on',k===i||up.has(k)||dn.has(k));g.classList.toggle('me',k===i)});
+ svg.querySelectorAll('.e').forEach(e=>{const{a,b}=e.dataset;e.classList.toggle('on',(b===i||up.has(b))&&up.has(a)||(a===i||dn.has(a))&&dn.has(b))});
+ if(!i){info.innerHTML='<div class="top"><strong>ノードを押してください</strong></div><p class="cm">ツールを押すと、必要な部品と足りない部品が出ます。部品を押すと、どこにあるかと、使うツールが出ます。</p>';return}
+ const v=D[i],miss=[...up].filter(x=>D[x].s<2),x='<button class="x" data-go="">全体に戻す</button>';
+ if(v.s==null)info.innerHTML=`<div class="top"><strong>${v.n}</strong><span>必要な部品 ${up.size} 個のうち、済み ${up.size-miss.length} 個</span>${x}</div><div>${miss.length?'足りない部品 '+miss.sort((a,b)=>D[b].s-D[a].s).map(chip).join(''):'部品はそろっています'}</div><p class="cm">${v.c.map(c=>`${c[0]}（${['ない','一部','できる','できる・設定残り'][c[2]]}）`).join('、')}</p>${v.c.some(c=>c[3])?`<p class="cm"><b>足りない設定</b> ${v.c.filter(c=>c[3]).map(c=>`${c[0]}：${c[3]}`).join('／')}</p>`:''}`;
+ else{const t=[...dn].filter(k=>D[k].s==null);info.innerHTML=`<div class="top"><strong>${v.n}</strong><span>${L[v.s]}${v.r?'・今すぐ着手できる':''}</span>${x}</div><p>${v.t}</p>${miss.length?'<div>先に要る部品 '+miss.map(chip).join('')+'</div>':''}<p class="cm">使うツール ${t.length} 組：${t.map(k=>D[k].n).join('、')}</p>`}}
+document.addEventListener('click',e=>{const g=e.target.closest('.n'),b=e.target.closest('[data-go]');
+ if(g)show(g.dataset.id===cur?null:g.dataset.id);
+ else if(b){const k=b.dataset.go,out=!b.closest('.board');show(k||null);if(k){const n=svg.querySelector(`[data-id="${k}"]`);if(out)n.scrollIntoView({block:'center',inline:'center'})}}});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.n');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();show(g.dataset.id===cur?null:g.dataset.id)}});
+addEventListener('keydown',e=>{if(e.key==='Escape')show(null)});show(null);
+</script></body></html>

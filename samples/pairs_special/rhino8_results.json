@@ -1,0 +1,560 @@
+[
+ {
+  "name": "flush_box_box",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0109185,
+   "volume_tight": 11.999999999999998,
+   "kernel": 12.0
+  },
+  "intersection": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.010306,
+   "volume_tight": 4.000000000000001,
+   "kernel": 4.0
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.009468,
+   "volume_tight": 3.9999999999999996,
+   "kernel": 4.0
+  }
+ },
+ {
+  "name": "box_in_corner",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0049325,
+   "volume_tight": 7.999999999999999,
+   "kernel": 8.0
+  },
+  "intersection": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0045283,
+   "volume_tight": 0.9999999999999999,
+   "kernel": 1.0
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0045383,
+   "volume_tight": 6.999999999999999,
+   "kernel": 7.0
+  }
+ },
+ {
+  "name": "cylinder_flush_top",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0018976,
+   "volume_tight": 15.999999999999998,
+   "kernel": 16.0
+  },
+  "intersection": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0017612,
+   "volume_tight": 3.1415926534350085,
+   "kernel": 3.141592654
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0016852,
+   "volume_tight": 12.858407346564988,
+   "kernel": 12.858407346
+  }
+ },
+ {
+  "name": "cylinder_tangent_face",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0041835,
+   "volume_tight": 22.28318530698141,
+   "kernel": 22.283185307
+  },
+  "intersection": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0039312,
+   "volume_tight": 3.1415926536486625,
+   "kernel": 3.141592654
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": false,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0038407,
+   "volume_tight": 12.858407346676227,
+   "kernel": 12.858407346,
+   "retry_1e-6": {
+    "ok": true,
+    "pieces": 1,
+    "all_solid": false,
+    "volume_tight": 12.858407346676227
+   }
+  }
+ },
+ {
+  "name": "ball_tangent_inside",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0047453,
+   "volume_tight": 7.999999999999999,
+   "kernel": 8.0
+  },
+  "intersection": {
+   "ok": false,
+   "pieces": null,
+   "all_valid": null,
+   "all_solid": null,
+   "naked_edges": null,
+   "tol": 0.001,
+   "seconds": 0.004579,
+   "volume_tight": null,
+   "kernel": 4.188790205,
+   "retry_1e-6": {
+    "ok": false,
+    "pieces": null,
+    "all_solid": null,
+    "volume_tight": null
+   }
+  },
+  "difference": {
+   "ok": false,
+   "pieces": null,
+   "all_valid": null,
+   "all_solid": null,
+   "naked_edges": null,
+   "tol": 0.001,
+   "seconds": 0.0045827,
+   "volume_tight": null,
+   "kernel": 3.811209795,
+   "retry_1e-6": {
+    "ok": false,
+    "pieces": null,
+    "all_solid": null,
+    "volume_tight": null
+   }
+  }
+ },
+ {
+  "name": "coaxial_same_radius",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0093677,
+   "volume_tight": 62.8318530717952,
+   "kernel": 62.831853072
+  },
+  "intersection": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0087359,
+   "volume_tight": 25.132741228718075,
+   "kernel": 25.132741229
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0088215,
+   "volume_tight": 12.566370613740041,
+   "kernel": 12.566370614
+  }
+ },
+ {
+  "name": "cross_holes_equal",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0084763,
+   "volume_tight": 32.36577003200768,
+   "kernel": 32.36577851
+  },
+  "intersection": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0083152,
+   "volume_tight": 5.33334180921241,
+   "kernel": 5.333333333
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 2,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0084773,
+   "volume_tight": 13.516183975233155,
+   "kernel": 13.516222588
+  }
+ },
+ {
+  "name": "torus_box_inner_equator",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0125395,
+   "volume_tight": 47.94975061732451,
+   "kernel": 47.949756588
+  },
+  "intersection": {
+   "ok": true,
+   "pieces": 2,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0123627,
+   "volume_tight": 6.528632140847796,
+   "kernel": 6.528661016
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0129686,
+   "volume_tight": 32.94976309073952,
+   "kernel": 32.949756588
+  }
+ },
+ {
+  "name": "torus_box_top_plane",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": false,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0036796,
+   "volume_tight": 103.47841760434363,
+   "kernel": 103.478417604,
+   "retry_1e-6": {
+    "ok": true,
+    "pieces": 1,
+    "all_solid": false,
+    "volume_tight": 103.47841760434363
+   }
+  },
+  "intersection": {
+   "ok": false,
+   "pieces": null,
+   "all_valid": null,
+   "all_solid": null,
+   "naked_edges": null,
+   "tol": 0.001,
+   "seconds": 0.0067924,
+   "volume_tight": null,
+   "kernel": 0.0,
+   "retry_1e-6": {
+    "ok": false,
+    "pieces": null,
+    "all_solid": null,
+    "volume_tight": null
+   }
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0034806,
+   "volume_tight": 39.47841760435742,
+   "kernel": 39.478417604
+  }
+ },
+ {
+  "name": "nurbscyl_box_through_seam",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": false,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0037526,
+   "volume_tight": 64.699111843077,
+   "kernel": 64.699111843,
+   "retry_1e-6": {
+    "ok": true,
+    "pieces": 1,
+    "all_solid": false,
+    "volume_tight": 64.699111843077
+   }
+  },
+  "intersection": {
+   "ok": false,
+   "pieces": null,
+   "all_valid": null,
+   "all_solid": null,
+   "naked_edges": null,
+   "tol": 0.001,
+   "seconds": 0.006667,
+   "volume_tight": null,
+   "kernel": 0.0,
+   "retry_1e-6": {
+    "ok": false,
+    "pieces": null,
+    "all_solid": null,
+    "volume_tight": null
+   }
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0034474,
+   "volume_tight": 37.6991118429715,
+   "kernel": 37.699111843
+  }
+ },
+ {
+  "name": "flatpatchbox_nurbscyl_edge",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0076235,
+   "volume_tight": 76.274333882123,
+   "kernel": 76.274333882
+  },
+  "intersection": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0072686,
+   "volume_tight": 6.283185307242462,
+   "kernel": 6.283185307
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0071924,
+   "volume_tight": 41.716814692950706,
+   "kernel": 41.716814693
+  }
+ },
+ {
+  "name": "nurbscyl_nurbscyl_common_seam",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0065082,
+   "volume_tight": 69.37141355977903,
+   "kernel": 69.371413571
+  },
+  "intersection": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0061541,
+   "volume_tight": 2.8852174615069157,
+   "kernel": 2.885217461
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0062025,
+   "volume_tight": 34.813894379796025,
+   "kernel": 34.813894382
+  }
+ },
+ {
+  "name": "nurbstorus_nurbscyl_touching",
+  "union": {
+   "ok": true,
+   "pieces": 2,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0053686,
+   "volume_tight": 48.117797367228576,
+   "kernel": 48.117797402
+  },
+  "intersection": {
+   "ok": false,
+   "pieces": null,
+   "all_valid": null,
+   "all_solid": null,
+   "naked_edges": null,
+   "tol": 0.001,
+   "seconds": 0.0070442,
+   "volume_tight": null,
+   "kernel": 0.0,
+   "retry_1e-6": {
+    "ok": false,
+    "pieces": null,
+    "all_solid": null,
+    "volume_tight": null
+   }
+  },
+  "difference": {
+   "ok": false,
+   "pieces": null,
+   "all_valid": null,
+   "all_solid": null,
+   "naked_edges": null,
+   "tol": 0.001,
+   "seconds": 0.005402,
+   "volume_tight": null,
+   "kernel": 39.478417604,
+   "retry_1e-6": {
+    "ok": false,
+    "pieces": null,
+    "all_solid": null,
+    "volume_tight": null
+   }
+  }
+ },
+ {
+  "name": "vase_box_flush_top",
+  "union": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0082519,
+   "volume_tight": 48.04715446287196,
+   "kernel": 48.047154463
+  },
+  "intersection": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0083279,
+   "volume_tight": 1.4482072104588184,
+   "kernel": 1.44820721
+  },
+  "difference": {
+   "ok": true,
+   "pieces": 1,
+   "all_valid": true,
+   "all_solid": true,
+   "naked_edges": 0,
+   "tol": 0.001,
+   "seconds": 0.0107267,
+   "volume_tight": 32.04715446532621,
+   "kernel": 32.047154463
+  }
+ }
+]

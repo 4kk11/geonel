@@ -1,0 +1,82 @@
+{
+ "seed": 77001246,
+ "fail": {
+  "what": "a face without triangles",
+  "why": "1",
+  "name": "Sweep1",
+  "step": 4
+ },
+ "again": true,
+ "steps": [
+  {
+   "i": 3,
+   "name": "Polyline",
+   "calls": [
+    {
+     "op": 30,
+     "args": [
+      0,
+      0,
+      2,
+      13,
+      -14,
+      8.609999656677246,
+      -14,
+      11,
+      0
+     ]
+    }
+   ],
+   "out": 40000,
+   "uses": [],
+   "gone": [],
+   "c": {
+    "a": [],
+    "b": [],
+    "c": []
+   },
+   "v": {
+    "closed": false
+   }
+  },
+  {
+   "i": 4,
+   "name": "Sweep1",
+   "calls": [
+    {
+     "op": 11,
+     "args": [
+      0,
+      1,
+      6,
+      40000,
+      6,
+      40000
+     ]
+    }
+   ],
+   "out": 50000,
+   "uses": [
+    40000,
+    40000
+   ],
+   "gone": [],
+   "c": {
+    "a": [],
+    "b": [],
+    "c": [
+     40000
+    ]
+   },
+   "v": {
+    "s": 1,
+    "r": 3.01,
+    "t": 0,
+    "up": true,
+    "blend": 0,
+    "closed": false,
+    "smooth": false
+   }
+  }
+ ]
+}

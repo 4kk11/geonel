@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="geonel">
+<title>geonel</title>
+<style>.k{fill:#2a2b30}.o{fill:#f26a1b}@media (prefers-color-scheme:dark){.k{fill:#f1f1ee}}</style>
+<path class="k" fill-rule="evenodd" d="M5 5H30V30H5ZM10.5 17.5a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z"/><path class="k" fill-rule="evenodd" d="M34 5H41A18 18 0 0 1 59 23V30H34Z"/><path class="k" fill-rule="evenodd" d="M5 34H30V41A18 18 0 0 0 12 59H5Z"/><path class="o" fill-rule="evenodd" d="M34 46.5a12.5 12.5 0 1 0 25 0a12.5 12.5 0 1 0 -25 0Z"/>
+</svg>

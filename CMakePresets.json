@@ -1,0 +1,30 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    { "name": "base", "hidden": true, "generator": "Ninja", "binaryDir": "${sourceDir}/build/${presetName}", "cacheVariables": { "CMAKE_BUILD_TYPE": "Release", "CMAKE_CXX_FLAGS_RELEASE": "-O2" } },
+    { "name": "win", "displayName": "Windows (llvm-mingw clang++)", "inherits": "base", "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++" }, "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" } },
+    { "name": "mac", "displayName": "macOS (Apple clang)", "inherits": "base", "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Darwin" } },
+    { "name": "linux", "displayName": "Linux (g++, or $CXX)", "inherits": "base", "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" } },
+    { "name": "wasm", "displayName": "WebAssembly (Emscripten, on any of the three)", "inherits": "base", "toolchainFile": "${sourceDir}/cmake/wasm.cmake" }
+  ],
+  "buildPresets": [
+    { "name": "win", "configurePreset": "win" },
+    { "name": "mac", "configurePreset": "mac" },
+    { "name": "linux", "configurePreset": "linux" },
+    { "name": "wasm", "configurePreset": "wasm" }
+  ],
+  "testPresets": [
+    { "name": "base", "hidden": true, "output": { "outputOnFailure": true }, "execution": { "jobs": 4, "noTestsAction": "error" } },
+    { "name": "win", "configurePreset": "win", "inherits": "base" },
+    { "name": "mac", "configurePreset": "mac", "inherits": "base" },
+    { "name": "linux", "configurePreset": "linux", "inherits": "base" },
+    { "name": "wasm", "configurePreset": "wasm", "inherits": "base" }
+  ],
+  "workflowPresets": [
+    { "name": "win", "steps": [ { "type": "configure", "name": "win" }, { "type": "build", "name": "win" }, { "type": "test", "name": "win" } ] },
+    { "name": "mac", "steps": [ { "type": "configure", "name": "mac" }, { "type": "build", "name": "mac" }, { "type": "test", "name": "mac" } ] },
+    { "name": "linux", "steps": [ { "type": "configure", "name": "linux" }, { "type": "build", "name": "linux" }, { "type": "test", "name": "linux" } ] },
+    { "name": "wasm", "steps": [ { "type": "configure", "name": "wasm" }, { "type": "build", "name": "wasm" }, { "type": "test", "name": "wasm" } ] }
+  ]
+}

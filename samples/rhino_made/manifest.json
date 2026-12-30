@@ -1,0 +1,168 @@
+[
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "box",
+  "faces": 6,
+  "surfaces": [
+   "NurbsSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 6000.000000000002
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "box_minus_cylinder",
+  "faces": 7,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 13989.3807017026
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "box_minus_sphere",
+  "faces": 7,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 7186.508227895753
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "cone",
+  "faces": 2,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 2094.395102393192
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "cylinder",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 9424.777960769372
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "cylinder_cross",
+  "faces": 4,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 33263.47243700805
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft",
+  "faces": 3,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": -4465.812744033419
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_minus_box",
+  "faces": 9,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": -12432.174623266565
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "plate_with_holes",
+  "faces": 12,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 10492.035526276904
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "revolved",
+  "faces": 3,
+  "surfaces": [
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 33495.361673274
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "revolved_minus_cylinder",
+  "faces": 4,
+  "surfaces": [
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 29796.87722872149
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "sphere",
+  "faces": 1,
+  "surfaces": [
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4188.790204786567
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "torus",
+  "faces": 1,
+  "surfaces": [
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 9869.604401089353
+ }
+]

@@ -1,0 +1,413 @@
+{"id": ["abc/00000000_290a9120f9f249a7a05cfe9c_step_000", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [9.742956152690392e-05, 0.0001724878540603009], "boolean": 0.01}
+{"id": ["abc/00000003_1ffb81a71e5b402e966b9341_step_002", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.026772609193369e-06, 1.0922079712049927e-06], "boolean": 0.014}
+{"id": ["abc/00000010_b4b99d35e04b4277931f9a9c_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [3.1773450227539963e-07, 8.605662553194045e-07], "boolean": 0.039}
+{"id": ["abc/00000014_5b1c2f8a8c6f40fdaae1e69d_step_000", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [3.6948230047277496e-07, 5.234115902106948e-07], "boolean": 0.03}
+{"id": ["abc/00000014_5b1c2f8a8c6f40fdaae1e69d_step_000", 6], "sheet": "wave", "status": "solved", "why": null, "parts": [8.415434953445665e-07, 2.5556408905588694e-06], "boolean": 0.025}
+{"id": ["abc/00000020_ad34a3f60c4a4caa99646600_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [5.966812663638352e-07, 1.301183201818167e-06], "boolean": 0.003}
+{"id": ["abc/00000024_ad34a3f60c4a4caa99646600_step_004", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [8.626830200287743e-05, 8.80008030967603e-05], "boolean": 0.015}
+{"id": ["abc/00000028_ad34a3f60c4a4caa99646600_step_008", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [8.158967279154284e-07, 1.0984036450132765e-06, 2.4997927146249746e-06], "boolean": 0.007}
+{"id": ["abc/00000036_b169abf5f2444251b529c688_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [5.388197447178208e-05, 6.563349144223347e-05], "boolean": 0.114}
+{"id": ["abc/00000043_c7d977f326364e35bb5b5d27_step_006", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [6.16003550212575e-05, 6.99384255626447e-05], "boolean": 0.005}
+{"id": ["abc/00000043_c7d977f326364e35bb5b5d27_step_006", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [9.898052216595206e-05, 0.00014634975419161684], "boolean": 0.01}
+{"id": ["abc/00000047_1a67c6032bbd479492910b39_step_001", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.5990457551949785e-07, 1.91402372912489e-07], "boolean": 0.005}
+{"id": ["abc/00000056_666139e3bff64d4e8a6ce183_step_005", 5], "sheet": "wave", "status": "solved", "why": null, "parts": [4.9403810201057666e-05, 5.545127100427583e-05], "boolean": 0.02}
+{"id": ["abc/00000067_767e4372b5f94a88a7a17d90_step_008", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.515985071597381e-06, 1.77311457147111e-05, 5.3853352926697735e-05], "boolean": 0.014}
+{"id": ["abc/00000090_169bec34317b46e98eb1a403_step_002", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.021293028312970374, 0.028166200170696407], "boolean": 0.007}
+{"id": ["abc/00000098_72cf0f9ca5324822a4d41a80_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [4.114937021394352e-07, 5.643591107192605e-07], "boolean": 0.029}
+{"id": ["abc/00000100_5ed74bccca6f4e89829bcb5e_step_000", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [6.783507613678978e-09, 6.785143942238834e-07, 1.1882066390070608e-06], "boolean": 0.013}
+{"id": ["abc/00000108_ce24e0cbec8e45c89735d148_step_000", 11], "sheet": "plane", "status": "solved", "why": null, "parts": [7.215456563442565e-07, 1.4256408523349796e-06], "boolean": 0.012}
+{"id": ["abc/00000122_43c44d81ee2f44428314b518_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [5.049776026137322e-08, 6.686618446732681e-08, 1.2334970975810543e-07, 1.3451618883378787e-07, 2.0005216656459822e-07, 9.939506015476477e-07, 3.7710062520034303e-06], "boolean": 0.101}
+{"id": ["abc/00000122_43c44d81ee2f44428314b518_step_001", 3], "sheet": "plane", "status": "solved", "why": null, "parts": [3.8147463124515747e-13, 2.3844680525364685e-08, 3.4452971539434724e-08], "boolean": 0.035}
+{"id": ["abc/00000129_e18c7feacfb54f3880659b43_step_004", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.1876035956611306e-05, 1.756882331710336e-05], "boolean": 0.059}
+{"id": ["abc/00000139_2fc54fcd110d4f49969163c4_step_002", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.1573109093065927e-15, 9.114314226964067e-08, 1.1629938729733807e-07], "boolean": 0.017}
+{"id": ["abc/00000150_a951550b8a1043a68423c541_step_000", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [0.001747831881791821, 0.0017579160168679636], "boolean": 0.026}
+{"id": ["abc/00000160_48a3f2e6f67a4aea9d6d097b_step_001", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0002470419940235535, 0.00044114949709734603], "boolean": 0.018}
+{"id": ["abc/00000195_5513cf564670446690695cec_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [7.171547070033747e-07, 5.3167378018457095e-06], "boolean": 0.012}
+{"id": ["abc/00000199_826494e894454504b0971fd1_step_002", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.350886440546437e-10, 4.419537621934995e-08, 8.630176504610916e-08], "boolean": 0.072}
+{"id": ["abc/00000213_5324c79b172f41e8a49afc6f_step_000", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [1.1798302573122766e-05, 1.4145504418475694e-05], "boolean": 0.011}
+{"id": ["abc/00000218_5324c79b172f41e8a49afc6f_step_005", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [3.1503871893866425e-06, 3.8878781739673396e-06], "boolean": 0.028}
+{"id": ["abc/00000219_5324c79b172f41e8a49afc6f_step_006", 7], "sheet": "wave", "status": "solved", "why": null, "parts": [3.919074929936939e-11, 4.220354785414565e-11], "boolean": 0.007}
+{"id": ["abc/00000219_5324c79b172f41e8a49afc6f_step_006", 12], "sheet": "plane", "status": "solved", "why": null, "parts": [4.126296635156798e-08, 4.5512931605174084e-08], "boolean": 0.002}
+{"id": ["abc/00000222_97b354a907114b7183faa9c4_step_000", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [2.9347002895174315e-07, 1.1099691671275969e-06, 1.8912950588356758e-06], "boolean": 0.042}
+{"id": ["abc/00000230_a01a91841c8f48a5bf75924b_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.014377850338460965, 0.025959548983889042], "boolean": 0.062}
+{"id": ["abc/00000239_4829bc0645d6414d9b5cec31_step_002", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [3.6575974906664243e-06, 3.77092032265859e-06], "boolean": 0.017}
+{"id": ["abc/00000244_4829bc0645d6414d9b5cec31_step_007", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [1.0233217327305027e-05, 1.2129466008606709e-05], "boolean": 0.004}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [2.8760854880703948e-08, 3.345840602648701e-08, 1.9532706355525885e-07, 2.1633866445730857e-06, 5.157919370111266e-06], "boolean": 0.011}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 5], "sheet": "plane", "status": "solved", "why": null, "parts": [7.354598097589006e-11, 2.534205925816752e-08, 3.8709838009755055e-08], "boolean": 0.011}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 8], "sheet": "wave", "status": "solved", "why": null, "parts": [7.096650971763722e-09, 2.3019665854856785e-08], "boolean": 0.03}
+{"id": ["abc/00000248_e87554b09cdc48c3add39db9_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [4.9130177031967e-11, 2.612763668671998e-09, 4.034698267895231e-09], "boolean": 0.016}
+{"id": ["abc/00000255_845fb06d7f2f4802a806a600_step_000", 7], "sheet": "wave", "status": "solved", "why": null, "parts": [8.002174391557378e-06, 9.835621321076365e-06], "boolean": 0.042}
+{"id": ["abc/00000280_5a6ef3285b89452ea6b390e7_step_001", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.1244210598754126e-06, 2.889790620888047e-06], "boolean": 0.002}
+{"id": ["abc/00000281_5a6ef3285b89452ea6b390e7_step_002", 18], "sheet": "wave", "status": "solved", "why": null, "parts": [1.3598129147232777e-05, 1.4149554815221236e-05], "boolean": 0.04}
+{"id": ["abc/00000290_58f8ff46b7564e989f9695b7_step_003", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.506966587377319e-05, 4.328971372686773e-05], "boolean": 0.002}
+{"id": ["abc/00000300_52a153d2417747b5926ff9df_step_005", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [9.939128924698578e-06, 1.0516789285079132e-05], "boolean": 0.071}
+{"id": ["abc/00000306_3062bccff48e47a2b9de05e3_step_001", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [7.194055908435775e-05, 8.016725777572167e-05], "boolean": 0.052}
+{"id": ["abc/00000309_3062bccff48e47a2b9de05e3_step_004", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [4.829887818063132e-05, 8.714080518081664e-05], "boolean": 0.118}
+{"id": ["abc/00000314_3062bccff48e47a2b9de05e3_step_009", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [3.394955111386787e-05, 5.699313911000753e-05], "boolean": 0.02}
+{"id": ["abc/00000336_1a821c3883f7459a9615fca4_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [5.878637988818868e-06, 9.847262485259649e-06, 1.808013953077457e-05], "boolean": 0.075}
+{"id": ["abc/00000358_9ee540a56d79451e8026e1e6_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.5100024860290335e-07, 4.4494996995070366e-07, 8.355018049931269e-06, 4.0255460457591916e-05], "boolean": 0.005}
+{"id": ["abc/00000381_239bbf0e92974a32bd214366_step_002", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.1743431172332236e-08, 5.3519459623735915e-06, 5.833190771923018e-06], "boolean": 0.105}
+{"id": ["abc/00000394_e4720d0dcb2744d58b94c609_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0008889141708393339, 0.0021161622864353173], "boolean": 0.004}
+{"id": ["abc/00000401_2a4de304cbd9449ba073b442_step_005", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [5.3128136276706305e-06, 7.322672490605454e-06], "boolean": 0.009}
+{"id": ["abc/00000411_305e45c9479f43979b0d7b53_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.4115538236778646e-06, 4.919758822059052e-06], "boolean": 0.007}
+{"id": ["abc/00000420_bd0972033f464f8f961a150a_step_001", 0], "sheet": "wave", "status": "error", "why": "the file of the result, read back, is another solid", "parts": [], "boolean": 0.049}
+{"id": ["abc/00000451_36c27004140b43549bdd86c7_step_000", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [4.214753303946685e-08, 8.674096329294495e-08, 9.827173741411206e-08, 1.305683118856635e-07, 1.4137691235348435e-07, 1.698199022216099e-07, 1.792382519950464e-07, 2.1479733263307666e-07], "boolean": 0.038}
+{"id": ["abc/00000460_516b1784884d4facbc4c0d74_step_008", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [2.797851692535473e-07, 4.676593168144808e-07], "boolean": 0.119}
+{"id": ["abc/00000465_11951e51b89249dba38ded3e_step_000", 4], "sheet": "plane", "status": "solved", "why": null, "parts": [4.455788949002255e-05, 4.958490109340061e-05], "boolean": 0.006}
+{"id": ["abc/00000471_add4375497044a97a8ec7b7e_step_000", 7], "sheet": "wave", "status": "solved", "why": null, "parts": [0.00015204572336741272, 0.0006522652859137663], "boolean": 0.072}
+{"id": ["abc/00000475_0fc8cc17c6af48dabe36c8f2_step_000", 4], "sheet": "plane", "status": "solved", "why": null, "parts": [3.467589393242769e-07, 5.992988049292406e-07, 2.3486943054095604e-06], "boolean": 0.01}
+{"id": ["abc/00000483_a7d0c851b5f24a97a7cac950_step_000", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [2.653636346437132e-09, 5.183797400451211e-06, 5.636597216959159e-06], "boolean": 0.021}
+{"id": ["abc/00000487_a7d0c851b5f24a97a7cac950_step_004", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [3.4255933078478465e-05, 3.973305411613642e-05], "boolean": 0.041}
+{"id": ["abc/00000491_a7d0c851b5f24a97a7cac950_step_008", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [9.484005680005078e-07, 2.004993940416633e-06], "boolean": 0.009}
+{"id": ["abc/00000493_a7d0c851b5f24a97a7cac950_step_010", 5], "sheet": "plane", "status": "solved", "why": null, "parts": [9.069052857982761e-07, 9.163092390113614e-07], "boolean": 0.028}
+{"id": ["abc/00000501_5499914343bd4f549b38046d_step_002", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [2.237163983605872e-06, 3.455184568346504e-06], "boolean": 0.018}
+{"id": ["abc/00000505_654cafbd215145f78dc2d5f9_step_002", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [1.9193637963929772e-07, 2.938679426925416e-07], "boolean": 0.023}
+{"id": ["abc/00000516_3c4e14158ece451f8d1c7318_step_002", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [2.054049234352272e-07, 2.8039873164167235e-07], "boolean": 0.035}
+{"id": ["abc/00000520_82f2644d30394938a9ef9525_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [8.432144353211562e-07, 1.7979447670778532e-06], "boolean": 0.008}
+{"id": ["abc/00000520_82f2644d30394938a9ef9525_step_000", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [6.333465471860709e-10, 9.722310721586061e-07, 1.6682947833961344e-06], "boolean": 0.018}
+{"id": ["abc/00000521_2714090d212a44749a2da5a6_step_000", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [4.7836099806680484e-08, 9.675392003139638e-08, 2.6038787542942896e-07, 4.7671593852786144e-07, 4.833889402939161e-07], "boolean": 0.028}
+{"id": ["abc/00000535_f4859dda007548b293f506cd_step_002", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [6.623135693867505e-14, 4.453053762727965e-07, 5.905070026647258e-07], "boolean": 0.136}
+{"id": ["abc/00000536_78f8086a54fa4bfdb7fb6b41_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [2.607274129402098e-05, 5.586744784498475e-05], "boolean": 0.02}
+{"id": ["abc/00000548_c402dc5b614a41b1a9d9197a_step_000", 7], "sheet": "plane", "status": "solved", "why": null, "parts": [2.2881618077472227e-08, 0.00039376178966856606, 0.0004105263380063821], "boolean": 0.015}
+{"id": ["abc/00000565_5b5119548f7b421e8f597438_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [2.040147193024804e-06, 2.4192361679774553e-06, 6.476446755625994e-06, 9.612282018999349e-06, 9.689171722877495e-06, 1.3228463639763556e-05, 1.35054507810467e-05, 1.67937873829206e-05, 1.8748556188279952e-05, 0.00010577650361687826], "boolean": 0.076}
+{"id": ["abc/00000573_5a4cef68211d4706b1ec8586_step_002", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [2.5749264260414955e-07, 4.864290068826869e-07], "boolean": 0.014}
+{"id": ["abc/00000596_7fe894812c4244e18241aa08_step_002", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [5.65311937298839e-09, 7.376036212133406e-08, 6.645081715291814e-07], "boolean": 0.048}
+{"id": ["pmi/AP203_geometry_only/nist_ctc_05_asme1_rd", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [143.5571802313503, 631.1338407784472], "boolean": 0.014}
+{"id": ["pmi/AP203_with_PMI/nist_ctc_02_asme1_ap203", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [18301.859747941362, 15933300.001416815, 31149696.49547802], "boolean": 0.149}
+{"id": ["pmi/nist_ctc_05_asme1_ap242-e1", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [339.63865804554564, 435.0518972523126], "boolean": 0.015}
+{"id": ["pmi/nist_stc_07_asme1_ap242-e3", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [47.37043213669912, 57.971504462044635], "boolean": 0.126}
+{"id": ["abc/00000005_d4fe04f0f5f84b52bd4f10e4_step_000", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0002005337848542812, 0.0002807657309975514], "boolean": 0.001}
+{"id": ["abc/00000017_e8e79d1385fd4c78be414f6c_step_000", 5], "sheet": "wave", "status": "solved", "why": null, "parts": [2.9746653791631495e-06, 6.2430581208370525e-06], "boolean": 0.005}
+{"id": ["abc/00000017_e8e79d1385fd4c78be414f6c_step_000", 29], "sheet": "plane", "status": "solved", "why": null, "parts": [3.86986910423613e-06, 5.347854395763877e-06], "boolean": 0.0}
+{"id": ["abc/00000017_e8e79d1385fd4c78be414f6c_step_000", 53], "sheet": "wave", "status": "solved", "why": null, "parts": [4.522058247840525e-06, 4.695665252157295e-06], "boolean": 0.003}
+{"id": ["abc/00000018_e8e79d1385fd4c78be414f6c_step_001", 13], "sheet": "plane", "status": "solved", "why": null, "parts": [1.3743498677990264e-05, 1.45711696537908e-05], "boolean": 0.001}
+{"id": ["abc/00000029_ad34a3f60c4a4caa99646600_step_009", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [8.315502688388663e-06, 8.450178519011204e-06], "boolean": 0.008}
+{"id": ["abc/00000047_1a67c6032bbd479492910b39_step_001", 6], "sheet": "plane", "status": "solved", "why": null, "parts": [4.553838898420759e-07, 9.58332804273332e-07], "boolean": 0.001}
+{"id": ["abc/00000052_666139e3bff64d4e8a6ce183_step_001", 9], "sheet": "wave", "status": "solved", "why": null, "parts": [5.305580459666439e-09, 7.480947883805014e-09], "boolean": 0.004}
+{"id": ["abc/00000069_767e4372b5f94a88a7a17d90_step_010", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [6.810343401077987e-08, 1.4537655886375546e-06, 1.5791374133755585e-06], "boolean": 0.001}
+{"id": ["abc/00000075_767e4372b5f94a88a7a17d90_step_016", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.00020198937119725175, 0.00034891363485634605], "boolean": 0.004}
+{"id": ["abc/00000080_ed3cecad25c64f7abea4cf64_step_000", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0011761546468249415, 0.0014686083532482342], "boolean": 0.001}
+{"id": ["abc/00000095_79c7c1db73274f22b599eef0_step_000", 14], "sheet": "wave", "status": "solved", "why": null, "parts": [3.2300393327153446e-07, 7.495268974848364e-07], "boolean": 0.003}
+{"id": ["abc/00000099_7911d7c4c4b9417d92801ff6_step_000", 13], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00012927753721833388, 0.000673474686282959], "boolean": 0.001}
+{"id": ["abc/00000108_ce24e0cbec8e45c89735d148_step_000", 6], "sheet": "wave", "status": "solved", "why": null, "parts": [9.639541958642385e-14, 2.365055306140056e-07, 5.627991559532386e-07], "boolean": 0.022}
+{"id": ["abc/00000117_ce24e0cbec8e45c89735d148_step_009", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.1991962375652836e-08, 5.066218890483516e-08], "boolean": 0.003}
+{"id": ["abc/00000133_08b739e0511f4305b161cd05_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.7834829816950066e-07, 2.0396781980913079e-07], "boolean": 0.004}
+{"id": ["abc/00000150_a951550b8a1043a68423c541_step_000", 7], "sheet": "plane", "status": "solved", "why": null, "parts": [7.172306448246871e-05, 7.650391461671827e-05], "boolean": 0.002}
+{"id": ["abc/00000159_48a3f2e6f67a4aea9d6d097b_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [4.895085827947648e-05, 5.553256997531811e-05], "boolean": 0.004}
+{"id": ["abc/00000174_b21aa794b6b64d87a57c245e_step_004", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.9880622108857082e-06, 3.8278137492518845e-06], "boolean": 0.002}
+{"id": ["abc/00000184_6c4172e8a17140f89d3b1c0a_step_001", 16], "sheet": "wave", "status": "solved", "why": null, "parts": [0.00966538821898405, 0.010982312421015902], "boolean": 0.001}
+{"id": ["abc/00000185_6c4172e8a17140f89d3b1c0a_step_002", 4], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0009371515860976316, 0.0018588912089023636], "boolean": 0.0}
+{"id": ["abc/00000185_6c4172e8a17140f89d3b1c0a_step_002", 28], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0013208399851858323, 0.001475202809799175], "boolean": 0.002}
+{"id": ["abc/00000211_e3ea4a27cfc74c25abff290c_step_000", 9], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0007374178800000006], "boolean": 0.0}
+{"id": ["abc/00000222_97b354a907114b7183faa9c4_step_000", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [1.4246854380525779e-10, 4.469997519169581e-07, 5.485605943696607e-07], "boolean": 0.012}
+{"id": ["abc/00000233_9d5b83dd0a7d477f86f04710_step_000", 5], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0012051816593558692, 0.0012524183406441372], "boolean": 0.0}
+{"id": ["abc/00000235_0fb1ef6e79de4ba78e052c4b_step_000", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [1.98208332429111e-05, 4.685915437424782e-05], "boolean": 0.002}
+{"id": ["abc/00000235_0fb1ef6e79de4ba78e052c4b_step_000", 28], "sheet": "plane", "status": "solved", "why": null, "parts": [0.003118405014028547, 0.00426133806899454], "boolean": 0.001}
+{"id": ["abc/00000252_a367cf6202d34e9ca31daf52_step_000", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [7.748348395693518e-08, 1.3990836978805388e-07], "boolean": 0.006}
+{"id": ["abc/00000253_e6f00e94f0d94212b8a856bc_step_000", 25], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0001834055129112991, 0.00023258114799363876, 0.0006000352724022441], "boolean": 0.003}
+{"id": ["abc/00000264_845fb06d7f2f4802a806a600_step_009", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [9.207998090269344e-12, 1.8542325031132387e-10, 3.1588178763331615e-08, 4.3779541617615815e-08], "boolean": 0.016}
+{"id": ["abc/00000281_5a6ef3285b89452ea6b390e7_step_002", 9], "sheet": "plane", "status": "solved", "why": null, "parts": [8.190360044241947e-07, 1.036598056297103e-06], "boolean": 0.001}
+{"id": ["abc/00000301_52a153d2417747b5926ff9df_step_006", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.181488796679239e-09, 5.9958185112033245e-06], "boolean": 0.002}
+{"id": ["abc/00000319_3062bccff48e47a2b9de05e3_step_014", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0001427560731468855, 0.0001873959755961759], "boolean": 0.004}
+{"id": ["abc/00000334_f5a32b1cc9c1466caf094d49_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0059884828025356975, 0.014081549638333095, 17.79782509912297, 24.737778576795673], "boolean": 0.063}
+{"id": ["abc/00000345_4185972a944744d8a7a0f2b4_step_001", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [1.2444891716491337e-05, 4.3317372841919684e-05], "boolean": 0.001}
+{"id": ["abc/00000351_4185972a944744d8a7a0f2b4_step_007", 13], "sheet": "wave", "status": "solved", "why": null, "parts": [2.1145673949007295e-06, 2.1171627336647625e-06], "boolean": 0.004}
+{"id": ["abc/00000366_909d518ebf304abc8f91356e_step_001", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0016323034116621589, 0.0019073024123378477], "boolean": 0.0}
+{"id": ["abc/00000382_239bbf0e92974a32bd214366_step_003", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [6.059228102583022e-07, 6.242162491252435e-07], "boolean": 0.012}
+{"id": ["abc/00000406_f3759bbb4682423caf207e8e_step_003", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [5.577445414254689e-06, 5.703918514728757e-06], "boolean": 0.001}
+{"id": ["abc/00000429_df0692f3e8b5468c83e3f515_step_001", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [0.00023598021331924646, 0.00023719625968099636], "boolean": 0.003}
+{"id": ["abc/00000437_7ed996a0bd84455bb89c2e63_step_003", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [4.150794041865391e-05, 7.153841762503741e-05], "boolean": 0.001}
+{"id": ["abc/00000457_516b1784884d4facbc4c0d74_step_005", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [1.8677675166110958e-06, 3.940209807795102e-06], "boolean": 0.01}
+{"id": ["abc/00000470_11951e51b89249dba38ded3e_step_005", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.5069980239750006e-06, 1.7526870974632352e-06], "boolean": 0.001}
+{"id": ["abc/00000477_0fc8cc17c6af48dabe36c8f2_step_002", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.00028927533638540675, 0.0002983729630045815], "boolean": 0.012}
+{"id": ["abc/00000487_a7d0c851b5f24a97a7cac950_step_004", 8], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00013003041776445096, 0.00031733835859650044], "boolean": 0.007}
+{"id": ["abc/00000504_654cafbd215145f78dc2d5f9_step_001", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [2.535389930529212e-08, 3.1124082621923004e-08], "boolean": 0.003}
+{"id": ["abc/00000505_654cafbd215145f78dc2d5f9_step_002", 18], "sheet": "plane", "status": "solved", "why": null, "parts": [1.1073877525038066e-07, 1.192294486459024e-07], "boolean": 0.004}
+{"id": ["abc/00000515_3c4e14158ece451f8d1c7318_step_001", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [2.6757805708167035e-08, 2.9720176229856503e-08], "boolean": 0.003}
+{"id": ["abc/00000516_3c4e14158ece451f8d1c7318_step_002", 18], "sheet": "plane", "status": "solved", "why": null, "parts": [8.442745615169756e-08, 1.4554076789827592e-07], "boolean": 0.004}
+{"id": ["abc/00000528_bc0d6937206b43bc96521413_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [8.129373641192858e-07, 1.142704062738922e-06], "boolean": 0.005}
+{"id": ["abc/00000529_bc0d6937206b43bc96521413_step_001", 14], "sheet": "plane", "status": "solved", "why": null, "parts": [3.500071391103497e-07, 8.372908512186022e-07], "boolean": 0.001}
+{"id": ["abc/00000538_6a992988edfc4995b2ae3a9c_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0008380396769128048, 0.001246960258013047], "boolean": 0.002}
+{"id": ["abc/00000540_a592180c4e4a4e82b9f352a1_step_001", 12], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00010220613277016923, 0.00011901923122983178], "boolean": 0.0}
+{"id": ["abc/00000554_41a24c0b74a34217832f5af0_step_005", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0001599915533349049, 0.00017426065325376974], "boolean": 0.041}
+{"id": ["abc/00000564_b02133bc0bf64c1d9730fc5e_step_000", 3], "sheet": "plane", "status": "solved", "why": null, "parts": [0.006632520063944596, 0.008122292268131685], "boolean": 0.001}
+{"id": ["abc/00000573_5a4cef68211d4706b1ec8586_step_002", 6], "sheet": "wave", "status": "solved", "why": null, "parts": [2.4471021104053483e-09, 4.670164155466103e-09], "boolean": 0.007}
+{"id": ["abc/00000585_aef5c8c65bba4d3f90c1d9f7_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00024276087501571585, 0.0005297558284262602], "boolean": 0.002}
+{"id": ["abc/00000588_2417b410de78416ebe50d460_step_001", 7], "sheet": "wave", "status": "solved", "why": null, "parts": [4.1345729757838394e-08, 1.5651610003370624e-07, 5.8361232953412715e-06, 2.5462937025892162e-05], "boolean": 0.022}
+{"id": ["abc/00000594_7fe894812c4244e18241aa08_step_000", 5], "sheet": "plane", "status": "solved", "why": null, "parts": [4.6229915811796476e-08, 6.355304423472113e-08], "boolean": 0.046}
+{"id": ["abc/00000602_7fe894812c4244e18241aa08_step_008", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [6.7763378359568786e-12, 2.9937921200694806e-08, 3.952091064456289e-08], "boolean": 0.05}
+{"id": ["pmi/AP203_with_PMI/nist_ctc_04_asme1_ap203", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [5845876.259336971, 11673012.851206528], "boolean": 0.013}
+{"id": ["abc/00000001_1ffb81a71e5b402e966b9341_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.667500848038663e-08, 5.130889838341394e-06, 7.036685083203655e-06], "boolean": 0.01}
+{"id": ["abc/00000004_1ffb81a71e5b402e966b9341_step_003", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [2.1299647657132178e-07, 2.3065656588389995e-06, 6.799208763345594e-06], "boolean": 0.03}
+{"id": ["abc/00000010_b4b99d35e04b4277931f9a9c_step_000", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [8.965278122708962e-06, 1.838351503190804e-05], "boolean": 0.007}
+{"id": ["abc/00000014_5b1c2f8a8c6f40fdaae1e69d_step_000", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [1.2415417609396843e-11, 1.3131375079168834e-07, 1.893631179847159e-07], "boolean": 0.022}
+{"id": ["abc/00000015_b08aa818955948c690fd9b6d_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00011091778306006665, 0.0001431960537656313], "boolean": 0.025}
+{"id": ["abc/00000020_ad34a3f60c4a4caa99646600_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [9.424185761246288e-08, 5.873837477563252e-07, 9.635763757008784e-07], "boolean": 0.01}
+{"id": ["abc/00000025_ad34a3f60c4a4caa99646600_step_005", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [6.38955435935713e-05, 0.00013932063871876905], "boolean": 0.004}
+{"id": ["abc/00000030_ad34a3f60c4a4caa99646600_step_010", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [3.2891250963268285e-06, 4.3646436962707895e-06], "boolean": 0.078}
+{"id": ["abc/00000037_c7d977f326364e35bb5b5d27_step_000", 6], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00010684664210699008, 0.0009121382407168864], "boolean": 0.019}
+{"id": ["abc/00000043_c7d977f326364e35bb5b5d27_step_006", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [3.593697259666679e-05, 4.8608383916395697e-05], "boolean": 0.012}
+{"id": ["abc/00000043_c7d977f326364e35bb5b5d27_step_006", 5], "sheet": "plane", "status": "solved", "why": null, "parts": [9.749645335672943e-05, 0.00011158051551364639], "boolean": 0.015}
+{"id": ["abc/00000053_666139e3bff64d4e8a6ce183_step_002", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [5.002296786681515e-09, 2.51936626953177e-07, 4.6669531004671026e-07], "boolean": 0.075}
+{"id": ["abc/00000064_767e4372b5f94a88a7a17d90_step_005", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [8.598354879084856e-05, 0.00011984119789157912], "boolean": 0.072}
+{"id": ["abc/00000086_b4f9335a60a14cecaa599159_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [9.164987535535604e-08, 3.106867032227715e-06, 3.1558527586270886e-06, 3.2304361478905895e-06, 3.304704233131732e-06, 4.2753765873959935e-06, 4.313598573606174e-06, 4.39126614695189e-06, 4.4553434538973885e-06], "boolean": 0.04}
+{"id": ["abc/00000096_fcd027a9411a4ae7ac146826_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [4.0318176684250036e-11, 1.1828140483674282e-07, 1.577036190853362e-07], "boolean": 0.013}
+{"id": ["abc/00000100_5ed74bccca6f4e89829bcb5e_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [3.0757976128201863e-06, 3.5642396762886257e-06], "boolean": 0.045}
+{"id": ["abc/00000100_5ed74bccca6f4e89829bcb5e_step_000", 6], "sheet": "plane", "status": "solved", "why": null, "parts": [2.7347023011102113e-06, 4.910890066197818e-06], "boolean": 0.009}
+{"id": ["abc/00000110_ce24e0cbec8e45c89735d148_step_002", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [3.6064624904566534e-07, 3.832754013714221e-07], "boolean": 0.016}
+{"id": ["abc/00000122_43c44d81ee2f44428314b518_step_001", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [2.080613343651925e-08, 3.749191813402567e-08], "boolean": 0.025}
+{"id": ["abc/00000122_43c44d81ee2f44428314b518_step_001", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [2.2457321338491965e-08, 3.58405694966122e-08], "boolean": 0.066}
+{"id": ["abc/00000130_e18c7feacfb54f3880659b43_step_005", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.3911989986048672e-05, 1.553286972510021e-05], "boolean": 0.029}
+{"id": ["abc/00000151_a951550b8a1043a68423c541_step_001", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [1.173269757696308e-05, 1.2962469836195437e-05], "boolean": 0.015}
+{"id": ["abc/00000181_b21aa794b6b64d87a57c245e_step_011", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [3.268107785688168e-06, 3.350652912428374e-06], "boolean": 0.028}
+{"id": ["abc/00000195_5513cf564670446690695cec_step_001", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [5.8351905865978275e-05, 0.0002911278537240855], "boolean": 0.001}
+{"id": ["abc/00000200_826494e894454504b0971fd1_step_003", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [2.1245243570141262e-07, 6.9522074815735485e-06, 9.151283793566154e-06], "boolean": 0.04}
+{"id": ["abc/00000213_5324c79b172f41e8a49afc6f_step_000", 5], "sheet": "plane", "status": "solved", "why": null, "parts": [1.1734081260629652e-05, 1.4029725721533573e-05], "boolean": 0.002}
+{"id": ["abc/00000219_5324c79b172f41e8a49afc6f_step_006", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [5.014520699803129e-07, 5.596429186549124e-07], "boolean": 0.041}
+{"id": ["abc/00000219_5324c79b172f41e8a49afc6f_step_006", 8], "sheet": "plane", "status": "solved", "why": null, "parts": [2.752235986905216e-11, 3.113299838711647e-11], "boolean": 0.003}
+{"id": ["abc/00000220_5324c79b172f41e8a49afc6f_step_007", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [3.2485156356802423e-10, 4.751866468505351e-09, 1.527372184628916e-07, 2.272650338524137e-06, 6.300924045408591e-06], "boolean": 0.059}
+{"id": ["abc/00000223_97b354a907114b7183faa9c4_step_001", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00013983372269669832, 0.0001850282991786707], "boolean": 0.026}
+{"id": ["abc/00000231_f2f1249e743349808fca42a3_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0001135892776186407, 0.0003469259915271706], "boolean": 0.023}
+{"id": ["abc/00000244_4829bc0645d6414d9b5cec31_step_007", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [1.8130273942194498e-05, 2.7532426125902153e-05], "boolean": 0.017}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [1.9124965251495061e-07, 5.159585069315555e-07], "boolean": 0.003}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 6], "sheet": "wave", "status": "solved", "why": null, "parts": [6.04659123678543e-11, 1.707196313314848e-08, 2.599961597394833e-08], "boolean": 0.056}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 9], "sheet": "plane", "status": "solved", "why": null, "parts": [1.3510276392953138e-08, 1.4718768818890933e-08], "boolean": 0.025}
+{"id": ["abc/00000253_e6f00e94f0d94212b8a856bc_step_000", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [7.639586820155178e-05, 8.252836818206388e-05, 0.0007858362707560761], "boolean": 0.015}
+{"id": ["abc/00000277_c740d53bc77c4e1b871b89cf_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0012835383601016808, 0.0016575619718090491], "boolean": 0.004}
+{"id": ["abc/00000281_5a6ef3285b89452ea6b390e7_step_002", 16], "sheet": "wave", "status": "solved", "why": null, "parts": [2.488704259233916e-06, 5.565802756482292e-06], "boolean": 0.012}
+{"id": ["abc/00000282_5a6ef3285b89452ea6b390e7_step_003", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.0424875391819403e-06, 3.4233623607601735e-06], "boolean": 0.001}
+{"id": ["abc/00000297_52a153d2417747b5926ff9df_step_002", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [7.181037925721109e-08, 2.088755204555362e-07], "boolean": 0.045}
+{"id": ["abc/00000300_52a153d2417747b5926ff9df_step_005", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [1.0096448301042188e-05, 1.0359469876377714e-05], "boolean": 0.008}
+{"id": ["abc/00000307_3062bccff48e47a2b9de05e3_step_002", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [6.394149776581859e-07, 7.412801650644182e-06, 0.000125749948354154], "boolean": 0.143}
+{"id": ["abc/00000310_3062bccff48e47a2b9de05e3_step_005", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [5.4945471301055755e-05, 6.0546653069664095e-05], "boolean": 0.027}
+{"id": ["abc/00000337_153efbd85ca64c4fb6b7ed5f_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.9587916050128046e-05, 3.374564856874938e-05], "boolean": 0.023}
+{"id": ["abc/00000361_9ee540a56d79451e8026e1e6_step_003", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.004102380303888069, 0.004596428063100847], "boolean": 0.017}
+{"id": ["abc/00000387_239bbf0e92974a32bd214366_step_008", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.275765640566532e-07, 1.8840529806197676e-07], "boolean": 0.064}
+{"id": ["abc/00000397_2a4de304cbd9449ba073b442_step_001", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0048159467238842795, 0.005177494167778309], "boolean": 0.096}
+{"id": ["abc/00000404_f3759bbb4682423caf207e8e_step_001", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [7.415376129867286e-05, 0.00021316492262551736], "boolean": 0.016}
+{"id": ["abc/00000419_bd0972033f464f8f961a150a_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [6.12601442360004e-13, 1.0324869526791928e-08, 7.918155751254274e-08], "boolean": 0.025}
+{"id": ["abc/00000420_bd0972033f464f8f961a150a_step_001", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [3.56584589878879e-08, 5.3967150584223946e-08], "boolean": 0.024}
+{"id": ["abc/00000463_63556d5253af479db16c6a0e_step_000", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [5.384590706347217e-05, 5.508107692809558e-05], "boolean": 0.002}
+{"id": ["abc/00000466_11951e51b89249dba38ded3e_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [3.6342034896844375e-06, 7.363345717013905e-06], "boolean": 0.052}
+{"id": ["abc/00000472_75ae9f0c59d345f499b928d7_step_000", 3], "sheet": "plane", "status": "solved", "why": null, "parts": [2.078718092179253e-06, 3.034274515033419e-06], "boolean": 0.002}
+{"id": ["abc/00000476_0fc8cc17c6af48dabe36c8f2_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.00015948454481158345, 0.000165377477541404], "boolean": 0.055}
+{"id": ["abc/00000483_a7d0c851b5f24a97a7cac950_step_000", 3], "sheet": "plane", "status": "solved", "why": null, "parts": [6.942497380752035e-06, 1.0036730484324424e-05], "boolean": 0.019}
+{"id": ["abc/00000488_a7d0c851b5f24a97a7cac950_step_005", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [5.782726031928828e-05, 0.00010831780592139697], "boolean": 0.035}
+{"id": ["abc/00000492_a7d0c851b5f24a97a7cac950_step_009", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.0004467710466892e-06, 1.4152965467956206e-06], "boolean": 0.008}
+{"id": ["abc/00000500_5499914343bd4f549b38046d_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.0157032840834623e-05, 1.3894103916252683e-05], "boolean": 0.013}
+{"id": ["abc/00000502_5499914343bd4f549b38046d_step_003", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.2782518892649313e-05, 1.6408519213842066e-05], "boolean": 0.009}
+{"id": ["abc/00000505_654cafbd215145f78dc2d5f9_step_002", 13], "sheet": "wave", "status": "solved", "why": null, "parts": [1.2181877927281947e-07, 1.4402315089515411e-07], "boolean": 0.027}
+{"id": ["abc/00000516_3c4e14158ece451f8d1c7318_step_002", 13], "sheet": "plane", "status": "solved", "why": null, "parts": [1.308795554007177e-07, 1.3496249137363295e-07], "boolean": 0.02}
+{"id": ["abc/00000520_82f2644d30394938a9ef9525_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [1.0684833596446057e-06, 1.5726758434118576e-06], "boolean": 0.008}
+{"id": ["abc/00000521_2714090d212a44749a2da5a6_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [5.694976190635146e-07, 7.9552703123991e-07], "boolean": 0.008}
+{"id": ["abc/00000521_2714090d212a44749a2da5a6_step_000", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [3.501575465491631e-08, 5.183743510834528e-07, 6.640559369893039e-07], "boolean": 0.025}
+{"id": ["abc/00000530_bc0d6937206b43bc96521413_step_002", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [8.686992466839642e-08, 9.962945762270288e-08, 1.624802840037444e-07, 1.7325270235940516e-07, 1.8372894782941523e-07, 1.853543485572432e-07, 1.939873257187064e-07, 1.9558326230810359e-07, 2.0409327205287239e-07, 2.0566892471690593e-07, 2.1410411545539775e-07, 2.1566775856438093e-07, 2.2407261008173229e-07, 2.2563388240681647e-07, 2.340503891417672e-07, 2.3561975516400996e-07, 2.4408952578605656e-07, 2.45675103932894e-07, 2.5424418992974104e-07, 2.5585466982494063e-07, 2.662197379055234e-07, 2.768420886137288e-07, 3.293638433440165e-07, 3.507172561942551e-07], "boolean": 0.089}
+{"id": ["abc/00000535_f4859dda007548b293f506cd_step_002", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [2.8093409588010603e-07, 4.6651039705982294e-07], "boolean": 0.097}
+{"id": ["abc/00000547_8685e455c90b40ea8325e940_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.527958493461512e-05, 5.019074022215582e-05, 7.071850408498707e-05, 8.19404428114552e-05, 8.723695453528332e-05, 0.00015209569878301356, 0.0001819839986004983, 0.0001975633700689875, 0.000216072028817968, 0.001079474160408053], "boolean": 0.04}
+{"id": ["abc/00000548_c402dc5b614a41b1a9d9197a_step_000", 8], "sheet": "wave", "status": "solved", "why": null, "parts": [0.00034207364170512266, 0.0005046879022062555], "boolean": 0.04}
+{"id": ["abc/00000567_2f2b015ef4904c1caef56154_step_001", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [3.2607769070560696e-05, 4.763002508351755e-05], "boolean": 0.008}
+{"id": ["abc/00000583_5a4cef68211d4706b1ec8586_step_012", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [7.152512676041897e-10, 7.285203351210461e-10, 7.403541502261005e-10, 7.668748902096088e-10, 9.727396308345083e-10, 1.1542293665093732e-09, 1.6186224762504507e-09], "boolean": 0.04}
+{"id": ["abc/00000606_7fe894812c4244e18241aa08_step_012", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [6.039825533174045e-10, 7.352075463111233e-10, 2.5737953948257666e-09, 2.7836066229839683e-09], "boolean": 0.017}
+{"id": ["pmi/AP203_geometry_only/nist_ftc_07_asme1_rd", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [51.14217125617525, 54.19988626694362], "boolean": 0.046}
+{"id": ["pmi/AP203_with_PMI/nist_ctc_05_asme1_ap203", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [195.7708402836397, 578.9201149048231], "boolean": 0.011}
+{"id": ["pmi/nist_ftc_07_asme1_ap242-e2", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [51.0699766496794, 54.27215440755892], "boolean": 0.116}
+{"id": ["pmi/nist_stc_10_asme1_ap242-e2", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [61833.92176759715, 126478.91237541742], "boolean": 0.014}
+{"id": ["abc/00000006_d4fe04f0f5f84b52bd4f10e4_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.1240225513421592e-08, 1.1855514455296358e-08], "boolean": 0.007}
+{"id": ["abc/00000017_e8e79d1385fd4c78be414f6c_step_000", 13], "sheet": "plane", "status": "solved", "why": null, "parts": [4.097657906735615e-06, 5.120065593264397e-06], "boolean": 0.0}
+{"id": ["abc/00000017_e8e79d1385fd4c78be414f6c_step_000", 37], "sheet": "wave", "status": "solved", "why": null, "parts": [4.327964371545915e-06, 4.889759128455672e-06], "boolean": 0.002}
+{"id": ["abc/00000017_e8e79d1385fd4c78be414f6c_step_000", 61], "sheet": "plane", "status": "solved", "why": null, "parts": [4.02144527402837e-06, 5.196278225971638e-06], "boolean": 0.0}
+{"id": ["abc/00000019_e8e79d1385fd4c78be414f6c_step_002", 5], "sheet": "wave", "status": "solved", "why": null, "parts": [1.2562295759453577e-05, 2.1996947801445253e-05], "boolean": 0.006}
+{"id": ["abc/00000037_c7d977f326364e35bb5b5d27_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00013733958708451985, 0.0003579962870072927], "boolean": 0.001}
+{"id": ["abc/00000050_80d90bfdd2e74e709956122a_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [1.4475063253255695e-08, 2.4906652828078885e-08], "boolean": 0.006}
+{"id": ["abc/00000056_666139e3bff64d4e8a6ce183_step_005", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [9.575481425082647e-06, 0.00015478950771424715, 0.00020369593744999276], "boolean": 0.003}
+{"id": ["abc/00000074_767e4372b5f94a88a7a17d90_step_015", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [0.000367189778568659, 0.0005177116774346037], "boolean": 0.002}
+{"id": ["abc/00000075_767e4372b5f94a88a7a17d90_step_016", 8], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0018317521235149176, 0.0019106436174850883], "boolean": 0.0}
+{"id": ["abc/00000091_169bec34317b46e98eb1a403_step_003", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [5.4597895240547195e-06, 6.717855383801523e-06], "boolean": 0.012}
+{"id": ["abc/00000096_fcd027a9411a4ae7ac146826_step_000", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [5.929908625925689e-09, 6.722795737519295e-09], "boolean": 0.002}
+{"id": ["abc/00000101_5ed74bccca6f4e89829bcb5e_step_001", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [4.1375671310678705e-08, 1.0333535445163347e-07], "boolean": 0.003}
+{"id": ["abc/00000110_ce24e0cbec8e45c89735d148_step_002", 3], "sheet": "plane", "status": "solved", "why": null, "parts": [2.519115784165494e-08, 3.6846191430116286e-08], "boolean": 0.002}
+{"id": ["abc/00000121_43c44d81ee2f44428314b518_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [2.1234884208959696e-05, 4.511460931543734e-05], "boolean": 0.002}
+{"id": ["abc/00000138_2fc54fcd110d4f49969163c4_step_001", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0007233169265519375, 0.0012111521064198953], "boolean": 0.002}
+{"id": ["abc/00000150_a951550b8a1043a68423c541_step_000", 15], "sheet": "wave", "status": "solved", "why": null, "parts": [6.001786203845132e-05, 8.014138685649462e-05], "boolean": 0.015}
+{"id": ["abc/00000167_9c0acf3497254733a0db3edc_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.1632314711169016e-06, 1.3838010004266459e-06], "boolean": 0.001}
+{"id": ["abc/00000184_6c4172e8a17140f89d3b1c0a_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.004698205107146737, 0.006605857106900797], "boolean": 0.001}
+{"id": ["abc/00000184_6c4172e8a17140f89d3b1c0a_step_001", 24], "sheet": "plane", "status": "solved", "why": null, "parts": [0.012006456722138382, 0.01849908710536157], "boolean": 0.0}
+{"id": ["abc/00000185_6c4172e8a17140f89d3b1c0a_step_002", 12], "sheet": "wave", "status": "solved", "why": null, "parts": [0.002991708673312917, 0.0029998116016877936], "boolean": 0.002}
+{"id": ["abc/00000186_6c4172e8a17140f89d3b1c0a_step_003", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [5.598353251038011e-08, 7.01323338132351e-08], "boolean": 0.001}
+{"id": ["abc/00000213_5324c79b172f41e8a49afc6f_step_000", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [8.146938301098277e-07, 8.309521731885201e-07], "boolean": 0.002}
+{"id": ["abc/00000232_5e5904b362dd41179fc77b86_step_000", 3], "sheet": "plane", "status": "solved", "why": null, "parts": [7.70152942612874e-08, 1.044453021981061e-07], "boolean": 0.004}
+{"id": ["abc/00000233_9d5b83dd0a7d477f86f04710_step_000", 13], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0004013245508125172, 0.0006951457258128806], "boolean": 0.002}
+{"id": ["abc/00000235_0fb1ef6e79de4ba78e052c4b_step_000", 12], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0009486057239945591, 0.0012636479160054441], "boolean": 0.0}
+{"id": ["abc/00000242_4829bc0645d6414d9b5cec31_step_005", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [2.676259816608946e-08, 3.855170396304874e-08, 2.695022000180361e-06, 1.3234051695671595e-05], "boolean": 0.014}
+{"id": ["abc/00000253_e6f00e94f0d94212b8a856bc_step_000", 8], "sheet": "plane", "status": "solved", "why": null, "parts": [4.112188803935063e-06, 4.1648606417099165e-06], "boolean": 0.001}
+{"id": ["abc/00000255_845fb06d7f2f4802a806a600_step_000", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [6.106563079140914e-06, 7.548955767811534e-06], "boolean": 0.005}
+{"id": ["abc/00000271_845fb06d7f2f4802a806a600_step_016", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [5.772930811406276e-07, 5.987181171120156e-07], "boolean": 0.002}
+{"id": ["abc/00000283_5a6ef3285b89452ea6b390e7_step_004", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.002051728330979138, 0.003046109054131987], "boolean": 0.003}
+{"id": ["abc/00000303_801fa898afb84fd4a10878da_step_000", 6], "sheet": "plane", "status": "solved", "why": null, "parts": [9.213382953700375e-05, 0.00015008976419965655], "boolean": 0.001}
+{"id": ["abc/00000325_3062bccff48e47a2b9de05e3_step_020", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [5.464153771492151e-05, 0.00021635846228481085], "boolean": 0.004}
+{"id": ["abc/00000338_b2916fd7536b4348b7b22cf7_step_000", 6], "sheet": "plane", "status": "solved", "why": null, "parts": [2.9833781607243873e-05, 4.1727689438990146e-05], "boolean": 0.002}
+{"id": ["abc/00000349_4185972a944744d8a7a0f2b4_step_005", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [2.2608719869088192e-05, 3.334710915126627e-05], "boolean": 0.011}
+{"id": ["abc/00000353_4185972a944744d8a7a0f2b4_step_009", 5], "sheet": "plane", "status": "solved", "why": null, "parts": [1.876344260787794e-12, 1.8625335460660932e-10, 8.389620338230489e-08, 1.553208943903217e-07], "boolean": 0.002}
+{"id": ["abc/00000373_23c957e8e7b2428282a13ae2_step_006", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [4.307939164656145e-06, 4.626430348442934e-06], "boolean": 0.006}
+{"id": ["abc/00000392_fd490b564a44413884fab719_step_001", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [5.250405165815188e-06, 5.279842300705808e-06], "boolean": 0.001}
+{"id": ["abc/00000417_ee27598981a54e929dfc8430_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [4.531984286097221e-07, 1.4382499972264007e-06, 4.381029840408815e-06], "boolean": 0.017}
+{"id": ["abc/00000429_df0692f3e8b5468c83e3f515_step_001", 10], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0038250010370960777, 0.0052083679929040005], "boolean": 0.0}
+{"id": ["abc/00000444_4ed4c78d6d754aac90876fc2_step_003", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.935641510216116e-06, 9.04036370836703e-06], "boolean": 0.014}
+{"id": ["abc/00000457_516b1784884d4facbc4c0d74_step_005", 12], "sheet": "plane", "status": "solved", "why": null, "parts": [6.889723230376376e-06, 1.2110605615494642e-05], "boolean": 0.001}
+{"id": ["abc/00000472_75ae9f0c59d345f499b928d7_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.5395269066211407e-06, 2.342881126801545e-06], "boolean": 0.011}
+{"id": ["abc/00000483_a7d0c851b5f24a97a7cac950_step_000", 4], "sheet": "plane", "status": "solved", "why": null, "parts": [8.464318984936529e-07, 1.2536390525949131e-06], "boolean": 0.001}
+{"id": ["abc/00000491_a7d0c851b5f24a97a7cac950_step_008", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [3.856398103817604e-06, 5.431196977746206e-06], "boolean": 0.004}
+{"id": ["abc/00000505_654cafbd215145f78dc2d5f9_step_002", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [6.463633997465705e-07, 1.1730741421474077e-06], "boolean": 0.001}
+{"id": ["abc/00000505_654cafbd215145f78dc2d5f9_step_002", 26], "sheet": "wave", "status": "solved", "why": null, "parts": [9.082174088586345e-08, 1.0173240120213593e-07], "boolean": 0.011}
+{"id": ["abc/00000516_3c4e14158ece451f8d1c7318_step_002", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.1346571910861406e-08, 5.616008221524863e-07, 1.2464901478263734e-06], "boolean": 0.002}
+{"id": ["abc/00000516_3c4e14158ece451f8d1c7318_step_002", 26], "sheet": "wave", "status": "solved", "why": null, "parts": [8.811054927859199e-08, 1.0444359268263344e-07], "boolean": 0.009}
+{"id": ["abc/00000528_bc0d6937206b43bc96521413_step_000", 9], "sheet": "plane", "status": "solved", "why": null, "parts": [9.016928509941824e-08, 2.5862389149184435e-05, 2.98686361585894e-05], "boolean": 0.001}
+{"id": ["abc/00000537_6a992988edfc4995b2ae3a9c_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [9.970190829428647e-07, 1.4188465125412863e-06], "boolean": 0.003}
+{"id": ["abc/00000539_a592180c4e4a4e82b9f352a1_step_000", 4], "sheet": "plane", "status": "solved", "why": null, "parts": [2.0518003835248565e-05, 3.096347604105725e-05], "boolean": 0.001}
+{"id": ["abc/00000547_8685e455c90b40ea8325e940_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0007494979432746605, 0.0007895074953970026], "boolean": 0.005}
+{"id": ["abc/00000557_41a24c0b74a34217832f5af0_step_008", 3], "sheet": "plane", "status": "solved", "why": null, "parts": [3.433013921297022e-07, 3.5985015393847233e-07], "boolean": 0.006}
+{"id": ["abc/00000571_5a4cef68211d4706b1ec8586_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [4.2333584323068895e-09, 1.3153850207693336e-08, 1.324398659643804e-07], "boolean": 0.009}
+{"id": ["abc/00000577_5a4cef68211d4706b1ec8586_step_006", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.2672335059250157e-07, 2.526448589622007e-07], "boolean": 0.005}
+{"id": ["abc/00000586_dc9879939649482c81b60f6a_step_000", 7], "sheet": "wave", "status": "solved", "why": null, "parts": [2.479077063114277e-07, 3.939431644205953e-07], "boolean": 0.004}
+{"id": ["abc/00000588_2417b410de78416ebe50d460_step_001", 15], "sheet": "plane", "status": "solved", "why": null, "parts": [1.1792866077207021e-05, 1.970405607385933e-05], "boolean": 0.001}
+{"id": ["abc/00000596_7fe894812c4244e18241aa08_step_002", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [1.3379999092160963e-08, 5.292830671008338e-08, 6.414831814972795e-08], "boolean": 0.005}
+{"id": ["abc/00000605_7fe894812c4244e18241aa08_step_011", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.1806824375855294e-06, 1.3193175624144714e-06], "boolean": 0.0}
+{"id": ["pmi/nist_stc_06_asme1_ap242-e3", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [50.131647971212146, 1370826.4307001473, 1952663.9579859832], "boolean": 0.036}
+{"id": ["abc/00000001_1ffb81a71e5b402e966b9341_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [2.359709920349184e-05, 3.917201108032066e-05], "boolean": 0.012}
+{"id": ["abc/00000010_b4b99d35e04b4277931f9a9c_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.5004122631680997e-12, 3.5631947850803725e-07, 7.93746136139843e-06, 1.0014922908583135e-05], "boolean": 0.012}
+{"id": ["abc/00000013_c2f4d27f35ed4c138caf5c18_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [4.77398751817963e-06, 8.357248334984456e-06], "boolean": 0.047}
+{"id": ["abc/00000014_5b1c2f8a8c6f40fdaae1e69d_step_000", 5], "sheet": "plane", "status": "solved", "why": null, "parts": [6.342514534456198e-07, 9.428955302319626e-07], "boolean": 0.003}
+{"id": ["abc/00000015_b08aa818955948c690fd9b6d_step_000", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [3.989110541612772e-05, 5.179765888765418e-05], "boolean": 0.014}
+{"id": ["abc/00000021_ad34a3f60c4a4caa99646600_step_001", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [7.880329395456013e-05, 0.00010979862038539122], "boolean": 0.024}
+{"id": ["abc/00000027_ad34a3f60c4a4caa99646600_step_007", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.3034485244433008e-06, 4.164902757734323e-06], "boolean": 0.019}
+{"id": ["abc/00000036_b169abf5f2444251b529c688_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [3.581645937037674e-05, 6.0228436708592276e-05], "boolean": 0.039}
+{"id": ["abc/00000043_c7d977f326364e35bb5b5d27_step_006", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [5.6575987105768855e-05, 6.32165513646333e-05], "boolean": 0.015}
+{"id": ["abc/00000043_c7d977f326364e35bb5b5d27_step_006", 3], "sheet": "plane", "status": "solved", "why": null, "parts": [3.539122473682824e-05, 0.00012780782104048144], "boolean": 0.005}
+{"id": ["abc/00000043_c7d977f326364e35bb5b5d27_step_006", 6], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0002000520961486922, 0.00025596037910988943], "boolean": 0.006}
+{"id": ["abc/00000056_666139e3bff64d4e8a6ce183_step_005", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [5.587389314181935e-07, 6.066343983931323e-07], "boolean": 0.001}
+{"id": ["abc/00000066_767e4372b5f94a88a7a17d90_step_007", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.1340205479249582e-06, 2.9365189487749182e-05, 5.706532559569375e-05], "boolean": 0.046}
+{"id": ["abc/00000087_b4f9335a60a14cecaa599159_step_002", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [3.788516511432117e-06, 4.265798927221092e-06, 6.400758957283817e-06, 6.719721489265546e-06, 7.302515626504881e-06, 7.606765450730589e-06, 8.170316477262841e-06, 8.469289231390938e-06, 9.029358520332599e-06, 9.330243672253543e-06, 9.902211340085514e-06, 1.0213167173887411e-05, 1.1148531590078376e-05], "boolean": 0.044}
+{"id": ["abc/00000097_a6920073c7fe448584f0d647_step_000", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [7.432631878220387e-06, 9.188819711964534e-06], "boolean": 0.007}
+{"id": ["abc/00000100_5ed74bccca6f4e89829bcb5e_step_000", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [4.422238119196368e-07, 4.835214630875371e-07], "boolean": 0.025}
+{"id": ["abc/00000101_5ed74bccca6f4e89829bcb5e_step_001", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [1.1716145660467523e-07, 1.6133315977594674e-07], "boolean": 0.007}
+{"id": ["abc/00000120_ce24e0cbec8e45c89735d148_step_012", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [6.049313378022742e-10, 7.099999773532752e-10, 8.283391557660053e-10, 8.809248747688429e-10, 9.176149893372386e-10, 1.0315868119514343e-09, 1.7231949678148046e-09], "boolean": 0.028}
+{"id": ["abc/00000122_43c44d81ee2f44428314b518_step_001", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [1.95523170945194e-08, 3.8745416189001745e-08], "boolean": 0.068}
+{"id": ["abc/00000124_807e1c7fc3594af09fd6f7c4_step_000", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [7.637572745301619e-05, 0.0002965322256784557], "boolean": 0.017}
+{"id": ["abc/00000135_5c71ed27ac0945e4933d7c76_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [5.28997705283542e-06, 1.1025966654308494e-05], "boolean": 0.022}
+{"id": ["abc/00000146_1d9ece3a9c8348a5a11e7153_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0008340812378294201, 0.0009891903002915525], "boolean": 0.009}
+{"id": ["abc/00000160_48a3f2e6f67a4aea9d6d097b_step_001", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0003127792299738465, 0.00042166289973717084], "boolean": 0.045}
+{"id": ["abc/00000182_b21aa794b6b64d87a57c245e_step_012", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.9901106684006146e-05, 6.858800784779062e-05], "boolean": 0.006}
+{"id": ["abc/00000196_c9b71ecdd0654716891b0db8_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [2.499448671153643e-05, 2.686311241732743e-05], "boolean": 0.012}
+{"id": ["abc/00000206_27417003e762409185cb2b69_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.5065100625922648e-05, 1.7612060771195442e-05], "boolean": 0.025}
+{"id": ["abc/00000218_5324c79b172f41e8a49afc6f_step_005", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.1725443940950429e-07, 1.634314632782117e-07], "boolean": 0.067}
+{"id": ["abc/00000219_5324c79b172f41e8a49afc6f_step_006", 6], "sheet": "plane", "status": "solved", "why": null, "parts": [3.145859039150847e-11, 4.0849906153488905e-11], "boolean": 0.007}
+{"id": ["abc/00000219_5324c79b172f41e8a49afc6f_step_006", 10], "sheet": "wave", "status": "solved", "why": null, "parts": [3.4992071766641545e-11, 3.659642251497778e-11], "boolean": 0.004}
+{"id": ["abc/00000221_5324c79b172f41e8a49afc6f_step_008", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.1867088558371958e-09, 2.681193099710053e-09, 1.0797773324298837e-07, 9.008624487261905e-07, 1.5047515812802457e-06, 6.21392865300371e-06], "boolean": 0.012}
+{"id": ["abc/00000229_682d529d5e8c4387bc59b3a1_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [6.693204372884748e-05, 9.130518505011745e-05], "boolean": 0.052}
+{"id": ["abc/00000232_5e5904b362dd41179fc77b86_step_000", 6], "sheet": "plane", "status": "solved", "why": null, "parts": [3.287628672581074e-08, 3.980406526721618e-08], "boolean": 0.006}
+{"id": ["abc/00000244_4829bc0645d6414d9b5cec31_step_007", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [9.381851227475838e-09, 1.745095549072918e-08, 1.4082171039271774e-05, 1.64034918870622e-05], "boolean": 0.081}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [7.126579203787813e-06, 7.340182056108745e-06], "boolean": 0.002}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [9.602188943518028e-11, 1.4833273429051285e-08, 3.278145258207937e-08], "boolean": 0.016}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 7], "sheet": "plane", "status": "solved", "why": null, "parts": [1.7918634558900286e-08, 2.3814979765936132e-08], "boolean": 0.005}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 10], "sheet": "wave", "status": "solved", "why": null, "parts": [9.235153283144597e-10, 1.2743201227629278e-08, 1.3021919721347465e-08], "boolean": 0.027}
+{"id": ["abc/00000253_e6f00e94f0d94212b8a856bc_step_000", 18], "sheet": "plane", "status": "solved", "why": null, "parts": [1.7096713183690513e-05, 6.993119858368735e-05, 0.0002045784187160044, 0.0006531541767004789], "boolean": 0.007}
+{"id": ["abc/00000277_c740d53bc77c4e1b871b89cf_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0013835094034693404, 0.0018645143666313191], "boolean": 0.014}
+{"id": ["abc/00000281_5a6ef3285b89452ea6b390e7_step_002", 17], "sheet": "plane", "status": "solved", "why": null, "parts": [5.19082043452349e-06, 6.4953194436468695e-06], "boolean": 0.006}
+{"id": ["abc/00000288_58f8ff46b7564e989f9695b7_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [8.243814568472688e-05, 0.00020427386766814378], "boolean": 0.047}
+{"id": ["abc/00000297_52a153d2417747b5926ff9df_step_002", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [1.7251352420457785e-06, 5.313399278105862e-06], "boolean": 0.012}
+{"id": ["abc/00000305_3062bccff48e47a2b9de05e3_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [7.121528661041097e-05, 9.756934963223109e-05], "boolean": 0.159}
+{"id": ["abc/00000308_3062bccff48e47a2b9de05e3_step_003", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [4.70311794525424e-05, 6.62361679093092e-05], "boolean": 0.025}
+{"id": ["abc/00000311_3062bccff48e47a2b9de05e3_step_006", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.996020285030917e-06, 1.982704052590866e-05, 7.093221336550673e-05], "boolean": 0.065}
+{"id": ["abc/00000338_b2916fd7536b4348b7b22cf7_step_000", 8], "sheet": "wave", "status": "solved", "why": null, "parts": [2.6632955789492635e-05, 2.6700619674506927e-05], "boolean": 0.073}
+{"id": ["abc/00000362_9ee540a56d79451e8026e1e6_step_004", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0016667003639901704, 0.0032004396934801733], "boolean": 0.005}
+{"id": ["abc/00000388_239bbf0e92974a32bd214366_step_009", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [6.578063218808887e-11, 9.728790315001068e-11, 8.363068428784443e-09, 2.2631257697387033e-07, 2.398630464166483e-07], "boolean": 0.196}
+{"id": ["abc/00000398_2a4de304cbd9449ba073b442_step_002", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [1.379459100015714e-05, 3.193866364062319e-05, 0.09278486969858979, 0.09673574013786927], "boolean": 0.033}
+{"id": ["abc/00000408_36bcb4030e36417b8dc74b87_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [7.923068784366147e-07, 3.233382603686379e-06], "boolean": 0.058}
+{"id": ["abc/00000419_bd0972033f464f8f961a150a_step_000", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [3.95052242257165e-08, 5.0289796327223184e-08], "boolean": 0.028}
+{"id": ["abc/00000421_bd0972033f464f8f961a150a_step_002", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.7791363600741063e-07, 1.7913836312771586e-07], "boolean": 0.037}
+{"id": ["abc/00000460_516b1784884d4facbc4c0d74_step_008", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [4.0307596666444283e-07, 6.327364960560031e-07], "boolean": 0.093}
+{"id": ["abc/00000464_2a1b38b7ec834ee3b19457ff_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [7.979848209814669e-05, 9.20574563365055e-05], "boolean": 0.031}
+{"id": ["abc/00000471_add4375497044a97a8ec7b7e_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [4.688022996404755e-06, 5.048917294676468e-06], "boolean": 0.009}
+{"id": ["abc/00000474_a5639f2b84c445aea5da18ad_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.9620495212146096e-05, 3.2000324265167464e-05], "boolean": 0.03}
+{"id": ["abc/00000478_0fc8cc17c6af48dabe36c8f2_step_003", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00014485572323339642, 0.0001874462712553646], "boolean": 0.024}
+{"id": ["abc/00000484_a7d0c851b5f24a97a7cac950_step_001", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [9.784541014770852e-06, 1.1025357473011972e-05], "boolean": 0.01}
+{"id": ["abc/00000489_a7d0c851b5f24a97a7cac950_step_006", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [8.613276207377147e-06, 1.2528090331394992e-05], "boolean": 0.038}
+{"id": ["abc/00000493_a7d0c851b5f24a97a7cac950_step_010", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [1.5947333402001828e-12, 1.5168084864589223e-06, 3.351061390788192e-06], "boolean": 0.05}
+{"id": ["abc/00000500_5499914343bd4f549b38046d_step_001", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [4.3222213188108096e-07, 2.5507839187676373e-06], "boolean": 0.009}
+{"id": ["abc/00000504_654cafbd215145f78dc2d5f9_step_001", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [3.640077077621829e-07, 3.844228235203552e-07], "boolean": 0.004}
+{"id": ["abc/00000515_3c4e14158ece451f8d1c7318_step_001", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [2.297126521071867e-07, 5.187178791746085e-07], "boolean": 0.001}
+{"id": ["abc/00000519_5b8fa6b193d14279a77a0e50_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [8.972014388068508e-05, 0.00020798445196104612], "boolean": 0.038}
+{"id": ["abc/00000520_82f2644d30394938a9ef9525_step_000", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [1.275425999077836e-06, 1.3657332037991027e-06], "boolean": 0.006}
+{"id": ["abc/00000521_2714090d212a44749a2da5a6_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [2.3230512505574906e-08, 9.573053590681589e-08, 2.534870506928311e-07, 3.132434161549487e-07, 5.316994256431199e-07], "boolean": 0.041}
+{"id": ["abc/00000524_47a4d745edd94562829ebae0_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [6.977508575109556e-10, 2.7729877785941127e-09, 2.9670812363608438e-08, 1.639294675813852e-06, 3.060245047166243e-06], "boolean": 0.035}
+{"id": ["abc/00000531_bc0d6937206b43bc96521413_step_003", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [2.1541883576656647e-08, 6.719526775431992e-07, 7.207661813457351e-07, 1.7049444414603272e-06, 2.2348244664429256e-06, 2.4303211628532554e-06, 3.080376593572169e-06, 3.138421858971291e-06, 3.7308186364216756e-06, 3.873006334829116e-06, 4.428919171526032e-06, 4.537647086049676e-06, 5.182204636416718e-06, 5.247724522232011e-06, 5.864789828657073e-06, 8.715772433873848e-05, 0.00010174499016745837], "boolean": 0.201}
+{"id": ["abc/00000536_78f8086a54fa4bfdb7fb6b41_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [9.749668446503858e-08, 1.3935028112587397e-07], "boolean": 0.005}
+{"id": ["abc/00000548_c402dc5b614a41b1a9d9197a_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [4.615913233657334e-06, 5.121027057602059e-06], "boolean": 0.012}
+{"id": ["abc/00000552_41a24c0b74a34217832f5af0_step_003", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.000256220955414327, 0.0003333140674320789], "boolean": 0.009}
+{"id": ["abc/00000571_5a4cef68211d4706b1ec8586_step_000", 11], "sheet": "wave", "status": "solved", "why": null, "parts": [6.910244462271676e-07, 1.4561620618780837e-06], "boolean": 0.084}
+{"id": ["abc/00000594_7fe894812c4244e18241aa08_step_000", 11], "sheet": "plane", "status": "solved", "why": null, "parts": [9.233867563571079e-07, 1.2237997509871464e-06], "boolean": 0.014}
+{"id": ["pmi/AP203_geometry_only/nist_ctc_02_asme1_rc", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.5385362893585182, 4988.30763871848, 11393804.674752548, 35702517.28620718], "boolean": 0.178}
+{"id": ["pmi/AP203_geometry_only/nist_ftc_10_asme1_rb", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [81653.45560322375, 106664.57440907293], "boolean": 0.01}
+{"id": ["pmi/nist_ctc_02_asme1_ap242-e2", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [50864.14543255151, 22007258.82502986, 25048724.92130047], "boolean": 0.157}
+{"id": ["pmi/nist_ftc_10_asme1_ap242-e2", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [82394.55354937022, 105923.53516072054], "boolean": 0.026}
+{"id": ["abc/00000000_290a9120f9f249a7a05cfe9c_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [5.330866908396064e-06, 8.133665121977754e-06], "boolean": 0.006}
+{"id": ["abc/00000016_b08aa818955948c690fd9b6d_step_001", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [5.872569062838373e-05, 5.879801777611342e-05], "boolean": 0.0}
+{"id": ["abc/00000017_e8e79d1385fd4c78be414f6c_step_000", 21], "sheet": "wave", "status": "solved", "why": null, "parts": [3.6391059807641822e-06, 5.578617519235823e-06], "boolean": 0.003}
+{"id": ["abc/00000017_e8e79d1385fd4c78be414f6c_step_000", 45], "sheet": "plane", "status": "solved", "why": null, "parts": [4.487080619974725e-06, 4.730642880025285e-06], "boolean": 0.0}
+{"id": ["abc/00000018_e8e79d1385fd4c78be414f6c_step_001", 5], "sheet": "wave", "status": "solved", "why": null, "parts": [6.041986704660436e-06, 2.8517256857430794e-05], "boolean": 0.006}
+{"id": ["abc/00000019_e8e79d1385fd4c78be414f6c_step_002", 13], "sheet": "plane", "status": "solved", "why": null, "parts": [1.2430781458435464e-05, 1.58838868733456e-05], "boolean": 0.0}
+{"id": ["abc/00000039_c7d977f326364e35bb5b5d27_step_002", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0029858236835926763, 0.003566027697006575], "boolean": 0.024}
+{"id": ["abc/00000052_666139e3bff64d4e8a6ce183_step_001", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [1.8310099946700467e-07, 1.9682926275164327e-07], "boolean": 0.002}
+{"id": ["abc/00000060_767e4372b5f94a88a7a17d90_step_001", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.7545175648174807e-06, 3.1104909822377497e-06, 5.143118194978358e-06, 1.233928033703426e-05], "boolean": 0.021}
+{"id": ["abc/00000074_767e4372b5f94a88a7a17d90_step_015", 9], "sheet": "plane", "status": "solved", "why": null, "parts": [0.000331432666741298, 0.0005482429932587027], "boolean": 0.0}
+{"id": ["abc/00000076_767e4372b5f94a88a7a17d90_step_017", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0007259710128019832, 0.0007488647471980411], "boolean": 0.002}
+{"id": ["abc/00000095_79c7c1db73274f22b599eef0_step_000", 6], "sheet": "plane", "status": "solved", "why": null, "parts": [4.978056231628167e-07, 5.747252075935541e-07], "boolean": 0.0}
+{"id": ["abc/00000099_7911d7c4c4b9417d92801ff6_step_000", 5], "sheet": "wave", "status": "solved", "why": null, "parts": [0.00035806620119641547, 0.00044468602242405184], "boolean": 0.007}
+{"id": ["abc/00000107_601f37ef630741969a417e51_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [7.886116275132772e-06, 8.866117058200745e-06], "boolean": 0.0}
+{"id": ["abc/00000113_ce24e0cbec8e45c89735d148_step_005", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [8.123784293004538e-08, 9.081413553943728e-08], "boolean": 0.017}
+{"id": ["abc/00000124_807e1c7fc3594af09fd6f7c4_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [6.0517732111579785e-05, 0.00014421358289829343], "boolean": 0.006}
+{"id": ["abc/00000144_2fc54fcd110d4f49969163c4_step_007", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [8.580512504638038e-07, 1.4224174284219698e-06], "boolean": 0.003}
+{"id": ["abc/00000150_a951550b8a1043a68423c541_step_000", 23], "sheet": "plane", "status": "solved", "why": null, "parts": [0.003950908518152924, 0.004262052321618602], "boolean": 0.002}
+{"id": ["abc/00000169_154ce2da51284e048f6177f9_step_000", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [9.672976102937438e-15, 1.7276966434564595e-06, 4.406078656382771e-06, 1.0713034986740483e-05], "boolean": 0.033}
+{"id": ["abc/00000184_6c4172e8a17140f89d3b1c0a_step_001", 8], "sheet": "plane", "status": "solved", "why": null, "parts": [0.004336404529604605, 0.004820183121702982], "boolean": 0.001}
+{"id": ["abc/00000184_6c4172e8a17140f89d3b1c0a_step_001", 32], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0010351369079940728, 0.0012692939670065372], "boolean": 0.003}
+{"id": ["abc/00000185_6c4172e8a17140f89d3b1c0a_step_002", 20], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0013526340823119532, 0.0014434087126880418], "boolean": 0.0}
+{"id": ["abc/00000211_e3ea4a27cfc74c25abff290c_step_000", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [7.181783175020543e-06, 8.705508412587868e-06], "boolean": 0.019}
+{"id": ["abc/00000219_5324c79b172f41e8a49afc6f_step_006", 3], "sheet": "plane", "status": "solved", "why": null, "parts": [2.872809570172546e-07, 4.6520739570127096e-07], "boolean": 0.001}
+{"id": ["abc/00000232_5e5904b362dd41179fc77b86_step_000", 12], "sheet": "wave", "status": "solved", "why": null, "parts": [4.600789958010348e-09, 5.128722491197225e-09], "boolean": 0.002}
+{"id": ["abc/00000233_9d5b83dd0a7d477f86f04710_step_000", 21], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00033866645448690926, 0.0006853335455130824], "boolean": 0.0}
+{"id": ["abc/00000235_0fb1ef6e79de4ba78e052c4b_step_000", 20], "sheet": "wave", "status": "solved", "why": null, "parts": [0.003797321890337982, 0.0038238918994332027], "boolean": 0.002}
+{"id": ["abc/00000247_c78d3dcf76d64ec9b46e7cef_step_002", 3], "sheet": "plane", "status": "solved", "why": null, "parts": [4.440640566223573e-08, 2.708643318770841e-07, 4.3187780727325226e-07], "boolean": 0.001}
+{"id": ["abc/00000253_e6f00e94f0d94212b8a856bc_step_000", 16], "sheet": "wave", "status": "solved", "why": null, "parts": [1.2202402255878232e-06, 0.00022193183679854457, 0.000351314073799553], "boolean": 0.01}
+{"id": ["abc/00000257_845fb06d7f2f4802a806a600_step_002", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.5886254735882887e-08, 2.0399140413079245e-08], "boolean": 0.001}
+{"id": ["abc/00000281_5a6ef3285b89452ea6b390e7_step_002", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [0.0017981872687719321, 0.0029018127312925384], "boolean": 0.002}
+{"id": ["abc/00000295_52a153d2417747b5926ff9df_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [2.4587908432386295e-06, 3.538209156761373e-06], "boolean": 0.0}
+{"id": ["abc/00000304_6ab3004ce2e7474faef0ba91_step_000", 7], "sheet": "wave", "status": "solved", "why": null, "parts": [1.1258143020585654e-06, 1.9864533321873506e-06], "boolean": 0.013}
+{"id": ["abc/00000332_33d82807ab5d44e280c91f01_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.002038292789467192, 0.0036412897513386287], "boolean": 0.003}
+{"id": ["abc/00000340_c2137db0091141f2adcda88d_step_000", 6], "sheet": "wave", "status": "solved", "why": null, "parts": [8.865973264565925e-05, 0.0001455280550278943], "boolean": 0.002}
+{"id": ["abc/00000351_4185972a944744d8a7a0f2b4_step_007", 5], "sheet": "plane", "status": "solved", "why": null, "parts": [4.438619696253378e-06, 4.671260956146065e-06], "boolean": 0.002}
+{"id": ["abc/00000363_38d899e2706a4d09960705dd_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [3.883970321939299e-06, 3.970011312030817e-06], "boolean": 0.004}
+{"id": ["abc/00000380_239bbf0e92974a32bd214366_step_001", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [4.254369669750807e-06, 6.878236483277378e-06], "boolean": 0.005}
+{"id": ["abc/00000398_2a4de304cbd9449ba073b442_step_002", 3], "sheet": "wave", "status": "solved", "why": null, "parts": [9.790950125964275e-05, 0.00013764699370158145, 0.005314657112504757], "boolean": 0.008}
+{"id": ["abc/00000428_df0692f3e8b5468c83e3f515_step_000", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [0.02744767764604861, 0.0405058647953674], "boolean": 0.001}
+{"id": ["abc/00000430_df0692f3e8b5468c83e3f515_step_002", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [0.00021722147842055615, 0.43851102815960447, 0.5488217752558511], "boolean": 0.005}
+{"id": ["abc/00000447_4ed4c78d6d754aac90876fc2_step_006", 2], "sheet": "plane", "status": "solved", "why": null, "parts": [6.074726614970963e-06, 1.0473608102419452e-05], "boolean": 0.001}
+{"id": ["abc/00000463_63556d5253af479db16c6a0e_step_000", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.1062322884943227e-05, 1.421192711543047e-05], "boolean": 0.003}
+{"id": ["abc/00000472_75ae9f0c59d345f499b928d7_step_000", 9], "sheet": "plane", "status": "solved", "why": null, "parts": [1.2769849349759525e-07, 4.2802130715240404e-06, 7.565444870958925e-06], "boolean": 0.004}
+{"id": ["abc/00000486_a7d0c851b5f24a97a7cac950_step_003", 1], "sheet": "wave", "status": "solved", "why": null, "parts": [3.3568611562003034e-07, 2.6892872999404014e-06], "boolean": 0.007}
+{"id": ["abc/00000494_a7d0c851b5f24a97a7cac950_step_011", 1], "sheet": "plane", "status": "solved", "why": null, "parts": [9.164324268322518e-06, 1.3377650213529316e-05], "boolean": 0.001}
+{"id": ["abc/00000505_654cafbd215145f78dc2d5f9_step_002", 9], "sheet": "wave", "status": "solved", "why": null, "parts": [2.550830864465933e-08, 3.096967328363972e-08], "boolean": 0.004}
+{"id": ["abc/00000508_d1c0a44331fd41faa91d4c2e_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [4.816042769176044e-07, 8.572689301396495e-07], "boolean": 0.001}
+{"id": ["abc/00000516_3c4e14158ece451f8d1c7318_step_002", 9], "sheet": "wave", "status": "solved", "why": null, "parts": [1.600173141017744e-08, 4.047625052000943e-08], "boolean": 0.004}
+{"id": ["abc/00000520_82f2644d30394938a9ef9525_step_000", 4], "sheet": "plane", "status": "solved", "why": null, "parts": [6.980997044902608e-06, 8.412806957687393e-06], "boolean": 0.001}
+{"id": ["abc/00000529_bc0d6937206b43bc96521413_step_001", 6], "sheet": "wave", "status": "solved", "why": null, "parts": [7.39249415343149e-08, 9.391442767410832e-08], "boolean": 0.01}
+{"id": ["abc/00000537_6a992988edfc4995b2ae3a9c_step_000", 8], "sheet": "plane", "status": "solved", "why": null, "parts": [1.8962880304162919e-06, 2.5075105840514835e-06], "boolean": 0.0}
+{"id": ["abc/00000540_a592180c4e4a4e82b9f352a1_step_001", 4], "sheet": "wave", "status": "solved", "why": null, "parts": [7.437623747531675e-06, 6.978459606692188e-05], "boolean": 0.003}
+{"id": ["abc/00000548_c402dc5b614a41b1a9d9197a_step_000", 6], "sheet": "plane", "status": "solved", "why": null, "parts": [0.0001441668700521893, 0.00015539099097806533], "boolean": 0.0}
+{"id": ["abc/00000557_41a24c0b74a34217832f5af0_step_008", 11], "sheet": "wave", "status": "solved", "why": null, "parts": [3.914756526977588e-05, 4.7572199991083974e-05], "boolean": 0.036}
+{"id": ["abc/00000571_5a4cef68211d4706b1ec8586_step_000", 9], "sheet": "plane", "status": "solved", "why": null, "parts": [1.021511244199608e-07, 1.126888364114471e-07], "boolean": 0.013}
+{"id": ["abc/00000581_5a4cef68211d4706b1ec8586_step_010", 2], "sheet": "wave", "status": "solved", "why": null, "parts": [1.1643511097879763e-12, 1.4448791860759968e-11, 8.907703008125708e-11, 2.1976498817325736e-08, 4.738441922945049e-08], "boolean": 0.033}
+{"id": ["abc/00000587_2417b410de78416ebe50d460_step_000", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [0.00024452236314148206, 0.00025926303502193487], "boolean": 0.005}
+{"id": ["abc/00000591_2417b410de78416ebe50d460_step_004", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [1.121791137548877e-08, 4.52074416221026e-05], "boolean": 0.004}
+{"id": ["abc/00000598_7fe894812c4244e18241aa08_step_004", 0], "sheet": "plane", "status": "solved", "why": null, "parts": [1.671884558099745e-08, 2.229522364719042e-08], "boolean": 0.002}
+{"id": ["pmi/AP203_geometry_only/nist_ctc_03_asme1_rc", 0], "sheet": "wave", "status": "solved", "why": null, "parts": [9.573722690795194, 10.682393348038955], "boolean": 0.025}

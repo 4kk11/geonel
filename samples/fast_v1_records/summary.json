@@ -1,0 +1,737 @@
+{
+ "cut": {
+  "ops": 2754,
+  "solved": 2754,
+  "confirmed": 2723,
+  "by_exact": 2314,
+  "by_rhino": 2716,
+  "rhino_ran": 2754,
+  "rhino_closed": 2746,
+  "both": 2746,
+  "ms": {
+   "median": 1.335,
+   "p95": 13.78,
+   "max": 102.5
+  },
+  "rhino_ms_median": 28.0,
+  "ratio_to_rhino_median": 0.0483,
+  "by_layer": {
+   "0": [
+    534,
+    534
+   ],
+   "1": [
+    567,
+    567
+   ],
+   "2": [
+    555,
+    555
+   ],
+   "3": [
+    585,
+    585
+   ],
+   "4": [
+    513,
+    513
+   ]
+  },
+  "unconfirmed": [
+   [
+    "abc/00000457_516b1784884d4facbc4c0d74_step_005",
+    16,
+    "cx",
+    "union",
+    1.2460392018041522e-05,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000457_516b1784884d4facbc4c0d74_step_005",
+    16,
+    "cx",
+    "difference",
+    9.474003345482482e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000457_516b1784884d4facbc4c0d74_step_005",
+    16,
+    "bf",
+    "union",
+    1.1600870254927748e-05,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000457_516b1784884d4facbc4c0d74_step_005",
+    16,
+    "bf",
+    "difference",
+    9.262585109157536e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000457_516b1784884d4facbc4c0d74_step_005",
+    16,
+    "m1",
+    "union",
+    1.9426087707726468e-05,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000457_516b1784884d4facbc4c0d74_step_005",
+    16,
+    "m1",
+    "difference",
+    8.46823605601803e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000571_5a4cef68211d4706b1ec8586_step_000",
+    5,
+    "m1",
+    "union",
+    2.1810480790001766e-07,
+    null,
+    "open",
+    null
+   ],
+   [
+    "abc/00000594_7fe894812c4244e18241aa08_step_000",
+    5,
+    "m1",
+    "union",
+    2.1810480790002295e-07,
+    null,
+    "open",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    7,
+    "co",
+    "union",
+    5.419916374015507e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    7,
+    "co",
+    "difference",
+    3.374200700337571e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    7,
+    "s0",
+    "union",
+    3.6603441336735705e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    7,
+    "s0",
+    "difference",
+    3.359377737045522e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    12,
+    "cy",
+    "union",
+    1.5842617853107262e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    12,
+    "cy",
+    "difference",
+    1.3971540401867528e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    12,
+    "bc",
+    "union",
+    2.473115276975921e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    12,
+    "bc",
+    "difference",
+    1.294696271173741e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    12,
+    "s0",
+    "union",
+    1.4715017322572856e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    12,
+    "s0",
+    "difference",
+    1.3618977757944635e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    12,
+    "m0",
+    "union",
+    2.4487889360308776e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    12,
+    "m0",
+    "difference",
+    9.787476064263764e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000169_154ce2da51284e048f6177f9_step_000",
+    2,
+    "cx",
+    "union",
+    5.769375687061788e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000169_154ce2da51284e048f6177f9_step_000",
+    2,
+    "cx",
+    "difference",
+    4.7060313898515034e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000169_154ce2da51284e048f6177f9_step_000",
+    2,
+    "bf",
+    "union",
+    6.05417122483662e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000169_154ce2da51284e048f6177f9_step_000",
+    2,
+    "bf",
+    "difference",
+    4.713651909385055e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000032_ad34a3f60c4a4caa99646600_step_012",
+    0,
+    "s1",
+    "difference",
+    2.1356820395000655e-07,
+    null,
+    "closed",
+    8.460486084096227e-08
+   ],
+   [
+    "abc/00000058_666139e3bff64d4e8a6ce183_step_007",
+    0,
+    "cz",
+    "union",
+    5.944602474797585e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000058_666139e3bff64d4e8a6ce183_step_007",
+    0,
+    "cz",
+    "difference",
+    4.833185744847346e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000058_666139e3bff64d4e8a6ce183_step_007",
+    0,
+    "bc",
+    "union",
+    8.910696063624795e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000058_666139e3bff64d4e8a6ce183_step_007",
+    0,
+    "bc",
+    "difference",
+    5.016819556402708e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000058_666139e3bff64d4e8a6ce183_step_007",
+    0,
+    "s0",
+    "union",
+    5.3880746426324315e-06,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000058_666139e3bff64d4e8a6ce183_step_007",
+    0,
+    "s0",
+    "difference",
+    4.636377364214195e-06,
+    null,
+    "closed",
+    null
+   ]
+  ]
+ },
+ "flush": {
+  "ops": 345,
+  "solved": 345,
+  "confirmed": 331,
+  "by_exact": 284,
+  "by_rhino": 276,
+  "rhino_ran": 345,
+  "rhino_closed": 280,
+  "both": 280,
+  "ms": {
+   "median": 0.437,
+   "p95": 2.92,
+   "max": 16.0
+  },
+  "rhino_ms_median": 8.0,
+  "ratio_to_rhino_median": 0.0637,
+  "by_layer": {
+   "4": [
+    60,
+    60
+   ],
+   "1": [
+    84,
+    84
+   ],
+   "3": [
+    75,
+    75
+   ],
+   "0": [
+    69,
+    69
+   ],
+   "2": [
+    57,
+    57
+   ]
+  },
+  "unconfirmed": [
+   [
+    "abc/00000256_845fb06d7f2f4802a806a600_step_001",
+    0,
+    "fb1",
+    "intersection",
+    0,
+    null,
+    "none",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    7,
+    "fb0",
+    "union",
+    3.538816279270374e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    7,
+    "fb0",
+    "difference",
+    3.3824897885817074e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    7,
+    "fc0",
+    "union",
+    6.547511853783755e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000529_bc0d6937206b43bc96521413_step_001",
+    7,
+    "fc0",
+    "difference",
+    1.378567721826854e-07,
+    null,
+    "closed",
+    null
+   ],
+   [
+    "abc/00000373_23c957e8e7b2428282a13ae2_step_006",
+    2,
+    "fc1",
+    "intersection",
+    0,
+    null,
+    "empty",
+    null
+   ],
+   [
+    "abc/00000373_23c957e8e7b2428282a13ae2_step_006",
+    2,
+    "fc1",
+    "difference",
+    4.057482374016563e-06,
+    null,
+    "empty",
+    null
+   ],
+   [
+    "abc/00000238_4829bc0645d6414d9b5cec31_step_001",
+    0,
+    "fb1",
+    "intersection",
+    0,
+    null,
+    "none",
+    null
+   ],
+   [
+    "abc/00000061_767e4372b5f94a88a7a17d90_step_002",
+    0,
+    "fc1",
+    "intersection",
+    0,
+    null,
+    "empty",
+    null
+   ],
+   [
+    "abc/00000061_767e4372b5f94a88a7a17d90_step_002",
+    0,
+    "fc1",
+    "difference",
+    0.0008129180150154624,
+    null,
+    "empty",
+    null
+   ],
+   [
+    "abc/00000517_3c4e14158ece451f8d1c7318_step_003",
+    2,
+    "fb1",
+    "intersection",
+    0,
+    null,
+    "none",
+    null
+   ],
+   [
+    "abc/00000484_a7d0c851b5f24a97a7cac950_step_001",
+    0,
+    "fb1",
+    "intersection",
+    0,
+    null,
+    "none",
+    null
+   ],
+   [
+    "abc/00000551_41a24c0b74a34217832f5af0_step_002",
+    0,
+    "fb1",
+    "intersection",
+    0,
+    null,
+    "none",
+    null
+   ],
+   [
+    "abc/00000195_5513cf564670446690695cec_step_001",
+    1,
+    "fb1",
+    "intersection",
+    0,
+    null,
+    "none",
+    null
+   ]
+  ]
+ },
+ "pairs": {
+  "ops": 4431,
+  "solved": 4262,
+  "confirmed": 4118,
+  "by_rhino_only": 432,
+  "ms": {
+   "median": 0.184,
+   "p95": 3.05,
+   "max": 264.5
+  }
+ },
+ "read": {
+  "files": 538,
+  "files_whole": 535,
+  "files_without_a_solid": 3,
+  "solids": 1700,
+  "solids_read": 1700
+ },
+ "all_plain": {
+  "solids": 1464,
+  "ops": 17568,
+  "solved": 17568
+ },
+ "all_free": {
+  "solids": 236,
+  "ops": 2832,
+  "solved": 2826,
+  "rhino_answers": 2751,
+  "rhino_agrees": 2691,
+  "rhino_differs_over_1e_3": 26,
+  "differs_in": [
+   "abc/00000419",
+   "abc/00000420",
+   "abc/00000421"
+  ]
+ },
+ "read_back": {
+  "what": "the STEP files of the solved operations of tools.jsonl: 50th version, 2026-12-23, Rhino 8.36.26293 on Windows; every file read, closed and with its volume",
+  "files": 3190,
+  "same": 3189,
+  "not_closed": 1,
+  "another_volume": 0,
+  "no_volume_in_rhino": 0,
+  "which": [
+   [
+    "abc/00000108_ce24e0cbec8e45c89735d148_step_000",
+    5,
+    "cz",
+    "intersection"
+   ]
+  ],
+  "which_no_volume": [],
+  "before": {
+   "version": 49,
+   "not_closed": 4,
+   "no_volume_in_rhino": 2
+  },
+  "note": "same: within 1e-3 of the volume of all shells taken positive (Rhino reads a void as a solid of its own); another_volume: all of 00000419, 420, 421, parts with edges off their faces, whose own volume differs by 0.5%",
+  "free_two": {
+   "what": "the results of two_rhino.jsonl: 50th version, 2026-12-23, Rhino 8.36.26293 on Windows; every file read, closed and with its volume",
+   "files": 3169,
+   "same": 3126,
+   "not_closed": 2,
+   "another_volume": 35,
+   "no_volume_in_rhino": 6,
+   "which": [
+    [
+     "abc/00000129_e18c7feacfb54f3880659b43_step_004",
+     0,
+     "b",
+     "intersection"
+    ],
+    [
+     "abc/00000130_e18c7feacfb54f3880659b43_step_005",
+     0,
+     "b",
+     "intersection"
+    ]
+   ],
+   "which_no_volume": [
+    [
+     "abc/00000056_666139e3bff64d4e8a6ce183_step_005",
+     0,
+     2,
+     "union"
+    ],
+    [
+     "abc/00000397_2a4de304cbd9449ba073b442_step_001",
+     1,
+     "c",
+     "intersection"
+    ],
+    [
+     "abc/00000338_b2916fd7536b4348b7b22cf7_step_000",
+     8,
+     "m",
+     "intersection"
+    ],
+    [
+     "abc/00000338_b2916fd7536b4348b7b22cf7_step_000",
+     8,
+     "m",
+     "difference"
+    ],
+    [
+     "abc/00000387_239bbf0e92974a32bd214366_step_008",
+     0,
+     "s",
+     "intersection"
+    ],
+    [
+     "abc/00000056_666139e3bff64d4e8a6ce183_step_005",
+     0,
+     2,
+     "difference"
+    ]
+   ],
+   "before": {
+    "version": 49,
+    "not_closed": 4,
+    "no_volume_in_rhino": 8
+   }
+  },
+  "many": {
+   "what": "the results of many.jsonl: 50th version, 2026-12-23, Rhino 8.36.26293 on Windows; every file read, closed and with its volume",
+   "files": 1245,
+   "same": 1227,
+   "not_closed": 8,
+   "another_volume": 5,
+   "no_volume_in_rhino": 5,
+   "which": [
+    [
+     "00000047_1a67c6032bbd479492910b39_step_001_k0_difference"
+    ],
+    [
+     "00000129_e18c7feacfb54f3880659b43_step_004_k0_intersection"
+    ],
+    [
+     "00000130_e18c7feacfb54f3880659b43_step_005_k0_intersection"
+    ],
+    [
+     "00000323_3062bccff48e47a2b9de05e3_step_018_k0_difference"
+    ],
+    [
+     "00000323_3062bccff48e47a2b9de05e3_step_018_k0_intersection"
+    ],
+    [
+     "00000324_3062bccff48e47a2b9de05e3_step_019_k0_difference"
+    ],
+    [
+     "00000324_3062bccff48e47a2b9de05e3_step_019_k0_intersection"
+    ],
+    [
+     "00000420_bd0972033f464f8f961a150a_step_001_k1_union"
+    ]
+   ],
+   "which_no_volume": [
+    [
+     "00000017_e8e79d1385fd4c78be414f6c_step_000_k53_union"
+    ],
+    [
+     "00000122_43c44d81ee2f44428314b518_step_001_k1_union"
+    ],
+    [
+     "00000122_43c44d81ee2f44428314b518_step_001_k4_union"
+    ],
+    [
+     "00000387_239bbf0e92974a32bd214366_step_008_k0_intersection"
+    ],
+    [
+     "00000397_2a4de304cbd9449ba073b442_step_001_k1_intersection"
+    ]
+   ],
+   "before": {
+    "version": 49,
+    "not_closed": 12,
+    "no_volume_in_rhino": 11
+   }
+  },
+  "fillet": {
+   "what": "the results of the roundings (tools/fb_fillet_corpus.py --folder): 50th version, 2026-12-23, Rhino 8.36.26293 on Windows; every file read, closed and with its volume",
+   "files": 7308,
+   "same": 7295,
+   "not_closed": 7,
+   "another_volume": 5,
+   "no_volume_in_rhino": 1,
+   "which": [
+    "00000219_5324c79b172f41e8a49afc6f_step_006_k6_a",
+    "00000323_3062bccff48e47a2b9de05e3_step_018_k0_a",
+    "00000324_3062bccff48e47a2b9de05e3_step_019_k0_a",
+    "00000324_3062bccff48e47a2b9de05e3_step_019_k0_f",
+    "00000324_3062bccff48e47a2b9de05e3_step_019_k0_xS",
+    "00000324_3062bccff48e47a2b9de05e3_step_019_k0_xT",
+    "00000324_3062bccff48e47a2b9de05e3_step_019_k0_xU",
+    "00000555_41a24c0b74a34217832f5af0_step_006_k1_xT"
+   ],
+   "before": {
+    "version": 49,
+    "not_closed": 26,
+    "no_volume_in_rhino": 3
+   }
+  }
+ }
+}

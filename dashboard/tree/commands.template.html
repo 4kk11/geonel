@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>geonel と Rhino 8 の機能差</title>
+<meta name="claude:search" content="Rhino 8 の線・サーフェス・ソリッドの操作を 17 分類に分け、ジオメトリカーネル geonel でできる・一部できる・ないを色の升目で示した一覧。分類ごとに足りない操作を読み、状態で絞り込める。機能比較、ギャップ分析、カバレッジ表。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* 上に升目の全体図、下に分類ごとの明細。色は状態だけに使う */
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#17212b;--sub:#5a6875;--line:#d5dce3;--ok:#0b7a75;--part:#d98a00;--part-bg:#fdf0d5;--ok-bg:#d9efed;--no:#b9c3cd;--no-bg:#e9edf1;--link:#1d4f91;
+--body:"IBM Plex Sans JP","Hiragino Sans",sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#11171d;--panel:#1a222a;--ink:#e4eaf0;--sub:#9aa8b5;--line:#2f3b46;--ok:#3fb8b0;--part:#eeb04a;--part-bg:#41321a;--ok-bg:#173c3b;--no:#56646f;--no-bg:#27313a;--link:#8fbcf5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#11171d;--panel:#1a222a;--ink:#e4eaf0;--sub:#9aa8b5;--line:#2f3b46;--ok:#3fb8b0;--part:#eeb04a;--part-bg:#41321a;--ok-bg:#173c3b;--no:#56646f;--no-bg:#27313a;--link:#8fbcf5}
+*{box-sizing:border-box;margin:0}html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:15px/1.7 var(--body);font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:0 auto;padding:36px 20px 80px;display:grid;gap:44px}main>*{min-width:0}
+h1{font-size:30px;line-height:1.35;text-wrap:balance}h2{font-size:20px;line-height:1.4}h3{font-size:14px}
+.lead{max-width:44em;margin-top:10px}a{color:var(--link)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.total{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.total div{border-top:5px solid var(--no);background:var(--panel);padding:12px 16px}.total .s2{border-color:var(--ok)}.total .s3{border-image:linear-gradient(90deg,var(--ok) 70%,var(--part) 70%) 1}.total .s1{border-color:var(--part)}
+.total strong{font-size:30px;line-height:1.2;display:block}.total span{color:var(--sub);font-size:13px;display:block;line-height:1.55}
+.note{color:var(--sub);font-size:13px;max-width:60em;margin-top:6px}
+.map{background:var(--panel);border:1px solid var(--line);padding:6px 18px;margin-top:14px}
+.mr{display:grid;grid-template-columns:250px 1fr 265px;gap:16px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.mr:last-child{border:0}
+.mt{color:var(--ink);text-decoration:none;font-weight:500;line-height:1.4}.mt:hover{text-decoration:underline}.mt b{font-family:var(--mono);display:inline-block;width:1.7em;color:var(--sub)}
+.cs{display:flex;flex-wrap:wrap;gap:4px}.c{width:16px;height:16px;border:1.5px solid var(--no);display:block}
+.c.s2{background:var(--ok);border-color:var(--ok)}.c.s3{border-color:var(--ok);background:linear-gradient(315deg,var(--part) 32%,var(--panel) 32%,var(--panel) 40%,var(--ok) 40%)}.c.s1{border-color:var(--part);background:linear-gradient(135deg,var(--part) 50%,transparent 50%)}
+.mn{display:flex;gap:10px;font-size:12px;color:var(--sub);justify-content:flex-end;white-space:nowrap}
+.fr{display:grid;grid-template-columns:320px 1fr;gap:2px 24px;padding:12px 0;border-bottom:1px solid var(--line)}.fr h3{font-size:15px}.fr p{font-size:13px;color:var(--sub);line-height:1.55}
+.fbar{display:flex;align-items:center;gap:10px}.fbar span{white-space:nowrap;font-weight:500}.bar{display:flex;height:16px}.bar i{display:block}.b1{background:var(--part)}.b0{background:var(--no)}.fbar .bar{max-width:calc(100% - 60px)}.fr .ex{grid-column:2;font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+button{font:500 14px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:6px 14px;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:40px}.cat>header{display:flex;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:8px}.cat>header>b{font:500 26px/1.2 var(--mono);color:var(--sub)}.cat>header p{font-size:13px;color:var(--sub)}
+.g{margin-top:16px}.g h3{display:flex;gap:8px;align-items:center;margin-bottom:8px}.pill{padding:1px 10px;font-size:13px;background:var(--no-bg)}.pill.s1{background:var(--part-bg)}.pill.s2,.pill.s3{background:var(--ok-bg)}.g3 .part article{border-color:var(--ok)}.lack{border-left:3px solid var(--part);padding-left:10px}
+.tiles{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px}.tiles li{background:var(--panel);border-left:4px solid var(--no);padding:8px 12px;line-height:1.5}.g2 .tiles li{border-color:var(--ok)}
+.tiles a,.part a,.mono{font-family:var(--mono);font-weight:500;font-size:13.5px;overflow-wrap:anywhere}.tiles a,.part a{text-decoration:none;display:block}.tiles a:hover,.part a:hover{text-decoration:underline}.tiles span,.part span{font-size:13px;display:block}.tiles small{font-size:12px;color:var(--sub);display:block}
+.part{display:grid;gap:8px}.part article{background:var(--panel);border-left:4px solid var(--part);padding:10px 14px;display:grid;grid-template-columns:230px 1fr 1fr;gap:18px;font-size:13.5px;line-height:1.6}.part p b{display:block;font-size:12px;color:var(--sub);font-weight:500}.part em{font-style:normal;font-size:12px;color:var(--sub);display:block}
+:target{outline:2px solid var(--link);outline-offset:2px}.cat:target{outline:0}
+.list[data-f="0"] :is(.g1,.g2,.g3),.list[data-f="1"] :is(.g0,.g2,.g3),.list[data-f="2"] :is(.g0,.g1),.list[data-f="3"] :is(.g0,.g2){display:none}
+.list[data-f="2"] .cat:not(:has(.g2,.g3)),.list[data-f="3"] .cat:not(:has(.g1,.g3)),.list[data-f="1"] .cat:not(:has(.g1)){display:none}
+details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:500}details p{font-size:13px;color:var(--sub);margin-top:4px}
+.how{max-width:62em}.how ul{padding-left:1.3em;margin:8px 0 14px;font-size:14px}
+@media(max-width:760px){h1{font-size:24px}.total strong{font-size:24px}.total div{padding:10px}.mr{grid-template-columns:1fr;gap:6px}.mn{justify-content:flex-start}.fr{grid-template-columns:1fr;gap:6px}.fr .ex{grid-column:1}.part article{grid-template-columns:1fr;gap:8px}.tiles{grid-template-columns:1fr}}
+@media(max-width:900px){.total{grid-template-columns:1fr 1fr}}@media(max-width:480px){.total{grid-template-columns:1fr}}
+</style></head><body><main>
+<div><h1>geonel と Rhino 8 の機能差</h1>
+<p class="lead">Rhino 8 の線・サーフェス・ソリッドの操作 {{N}} 個のうち、geonel に無いものは {{NO}} 個、一部だけできるものは {{PART}} 個。できる {{OK}} 個のうち {{REST}} 個には、Rhino にあって geonel に無い設定が残っています。どの分類が埋まっていて、どこが残っているかは、下の全体図で見られます。</p>
+<div class="total"><div class="s2"><strong>{{FULL}}</strong>全部できる<span>主な使い方が通り、足りない設定も見つかっていない</span></div><div class="s3"><strong>{{REST}}</strong>できる・足りない設定あり<span>主な使い方は通る。Rhino にある細かい設定が残る</span></div><div class="s1"><strong>{{PART}}</strong>一部<span>形や条件が限られる、組み合わせが要る、または厳密エンジンだけ（{{EXACT}} 個）</span></div><div class="s0"><strong>{{NO}}</strong>ない<span>使える関数が見つからない</span></div></div></div>
+<section><h2>全体図</h2><p class="note">升 1 つが Rhino のコマンド 1 つ。塗りつぶしは「全部できる」、角が橙は「できる・足りない設定あり」、半分は「一部」、枠だけは「ない」。押すと明細へ移ります。</p><div class="map">{{MAP}}</div></section>
+<section><h2>何を作ると、どれだけ埋まるか</h2><p class="note">「ない」と「一部」を、いちばん必要になる土台で 1 つずつ分けたもの。分け方は Claude の見立てで、実際には複数の土台が要る操作もあります。橙は「一部」、灰は「ない」。</p>{{FOUND}}</section>
+<section><h2>分類ごとの明細</h2><p class="note">コマンド名は Rhino の公式ヘルプにつながります。</p>
+<div class="tools" role="group" aria-label="状態で絞り込む"><button data-f="" aria-pressed="true">すべて</button><button data-f="0" aria-pressed="false">ない {{NO}}</button><button data-f="1" aria-pressed="false">一部 {{PART}}</button><button data-f="2" aria-pressed="false">できる {{OK}}</button><button data-f="3" aria-pressed="false">足りないものが残る {{LACK}}</button></div>
+<div class="list" style="margin-top:24px">{{SECS}}</div></section>
+<section class="how"><h2>数え方</h2><ul>
+<li>geonel は main の {{COMMIT}}（{{DATE}}）。README と文書だけでなく、ヘッダの関数を読んで判定しました。</li>
+<li>Rhino は公式ヘルプのコマンド一覧（2026-12-21 の版、1,073 個）から、説明・ツールバー・メニューが面や立体に関わる 320 個を機械で拾い、1 つずつ「載せる」か「外す」に分けました。残りからは、立体にも使う移動・変形・検査などを手で足しています。</li>
+<li>線だけの操作は、はじめ対象から外していました。押し出しやスイープの元になるので、2026-12-24 に同じ一覧から 76 個を選んで足しました。注記・線種・選ぶだけのものは入れていません。</li>
+<li>どの操作も、主な目的で 1 つの分類にだけ入れています。オプションの差は「足りないもの」に書きました。</li>
+<li>「できる」のコマンドは、ブラウザの CAD アプリ（app/）で動くものか、理由を付けてアプリに載せていないものです。どちらでもないと自動の試験が落ちます。形の正しさは、式で分かる体積や、別の方法で求めた答えと比べて確かめています。</li>
+<li>はじめの版の「一部」と「ない」は、コードと文書を読んで判定したものです。実装が入ったものから、試験を通して書き換えています。</li>
+<li>Rhino 8 自身の計算との比べは一部だけです。分かっている違いと、まだできないことは docs/LIMITS.md にあります。</li></ul>
+<h3>外したコマンド</h3>{{EXCL}}</section>
+</main><script>
+const list=document.querySelector('.list'),bs=[...document.querySelectorAll('button[data-f]')];
+const set=f=>{list.dataset.f=f;bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f))};
+bs.forEach(b=>b.addEventListener('click',()=>set(b.dataset.f)));
+document.querySelectorAll('.map a').forEach(a=>a.addEventListener('click',()=>set('')));
+</script></body></html>

@@ -1,0 +1,45 @@
+# FILES — どこに何があるか
+
+README から移した一覧（2026-12-27）。ファイルを足す・消す・役目を変えるときは、ここを直す。
+
+## 速いエンジン（`include/ek/fast/`、119 個）
+
+名前の頭の `fb_` は省いた（`boolean` は `fb_boolean.hpp`）。それぞれの先頭に、何をするかと、対応する Rhino のコマンドが書いてある。
+
+| 種類 | ファイル | 内容 |
+|---|---|---|
+| 土台 | `fb.hpp` `face` `volume` `box` `par` `make` `prim` `mesh` `polymesh` `nurbs` `fit` | 立体・曲面・曲線の型、面の内外、体積・面積・外箱、複数のスレッド、基本形、三角形とメッシュ、NURBS の節と次数、曲線の当てはめ |
+| 入口・STEP・検査 | `entry` `step_in` `step_out` `step_open` `check` `cross` `through` `tidy` `mend` | STEP の文字を渡すと検査済みの STEP の文字が返る入口、STEP の読み書き（開いた面と線も）、結果の検査、面のまとめ、傷んだ縁と面 |
+| 演算 | `ssi` `boolean` `contact` `many` `split` `trim` `wirecut` `region` `sew` | 交線、2 立体と 3 つ以上の演算、結果が自分と接する場所、切断、面を切る、線で切る、囲む部屋を立体に、縫い合わせ |
+| 丸め・面取り | `fillet` `fillet_fit` `fillet_beyond` `fillet_vary` `fillet_net` `fillet_ridge` `fillet_crease` `swallow` `chamfer` `chamfer_beyond` `ballsheet` `blendedge` `blendcorner` `ridge` | 一定と変わる半径の丸め、入る半径を探す、角、隣の面を飲み込む丸め、面取り、面と面の丸め、なめらかな丸め |
+| 面・立体を作る | `path` `sections` `sweep` `multi` `revolve` `extrude` `taper` `upto` `cap` `outline` `skin` `holed` `coons` `cloth` `patches` `border` `match` `between` `bulge` `boss` `slab` `text` `text_font` | スイープ、パイプ、回転、押し出し、ふた、ロフト、縁・点・線の網からの面、パッチ、隣となめらかに続ける面、Boss・Rib・Fin、板と帯、文字 |
+| 立体と面を変える | `push` `corners` `reface` `feature` `hole` `offset` `offset_parts` `offset_mend` `offset_mouth` `spent` `vary` `connect` `extend` `untrim` `local` `divide` `rework` `refit_trim` `reedge` `points` `deform` | 押し引き、角や面を動かす、穴、ずらす・殻にする、つなぐ・延ばす、トリムを外す、面を分ける・作り直す、制御点、曲げる・ねじるなどの変形 |
+| 置く・並べる・平らにする | `affine` `array` `place` `devloft` `unroll` `flat` `uvmap` `shadow` | 拡大・鏡写し、並べる、線や面に沿って置く、伸ばさずに広げる、平らに押し広げる、UV の図 |
+| 線 | `wire` `wire_cross` `wire_cells` `wire_measure` `wire_extend` `wire_offset` `wire_fillet` `wire_blend` `wire_conic` `wire_laid` `wire_draw` `wire_edit` `refit` | 線を作る・つなぐ、交わりと切り分け、囲まれた領域、測る、延ばす、ずらす、丸め、なめらかなつなぎ、式で決まる線、点で編集する、少ない点に作り直す |
+| 面の上の線・調べる | `meet` `pull` `onface` `iso` `geodesic` `polygon` `silhouette` `hidden` `curvature` `gap` `moments` | 断面と交わる線、面に落とす・引き寄せる、u・v の線、最短の道、輪郭線、見える線と隠れた線に分けた平らな図（Make2D）、曲がり方、物どうしの近さ、重心と慣性モーメント |
+
+## 厳密なエンジンと共通の入口（`include/ek/`、51 個。どのスイートがどれを取り込むかは `python tools/verify.py table`）
+
+| ファイル | 内容 |
+|---|---|
+| `ek_entry.hpp` `ek_label.hpp` | `geonel` の入口のうち、厳密なエンジンの側。断りの種類と、それぞれの短い説明（速いエンジンだけの `geonel` も使う） |
+| `num.hpp` | 多倍長整数、有理数、区間演算、フィルタ付き述語 |
+| `brep.hpp` | 平面フェイスの B-rep と厳密ブーリアン |
+| `curved.hpp` `mixed.hpp` | 実代数的数。平面・円柱・球・円錐の立体と、場合分けで書いた専用の経路のブーリアン |
+| `bipoly.hpp` `cad.hpp` `generic.hpp` | 汎用エンジン（曲面の種類によらない厳密な配置。トーラスはこれだけ）。`GENERIC_ENGINE.md` |
+| `ops.hpp` | 点の内外、殻への分解、切断、面取り・丸め、オフセットなど周りの操作 |
+| `nurbs*.hpp`（21 個）`patch_boolean.hpp` `patch_solid.hpp` `prism_boolean.hpp` | 自由曲面（NURBS）: パッチ、切断、交線の証明（`nurbs_ssi.hpp`）、丸ごとの自由曲面の立体のブーリアン。`M5_NURBS.md` |
+| `tb.hpp` `tb_boolean.hpp` `tb_flush.hpp` `tb_tangent.hpp` `tb_any.hpp` | TB =「厳密な曲面 + それを切り取る輪」を面とする B-rep と、そのブーリアン（面一、接する辺を含む）。実部品の演算はこの経路 |
+| `step.hpp` `heal.hpp` `step_trimmed.hpp` `step_cells.hpp` `step_welded.hpp` | STEP の読み書き（前からの経路） |
+| `step_tb*.hpp`（4 個）`tb_step_out.hpp` | STEP を TB として読む・TB を STEP に書く |
+| `display.hpp` `nurbs_mesh.hpp` `tb_mesh.hpp` | 表示用の三角形分割（倍精度。ブラウザの 3D ギャラリー、OBJ） |
+
+## 文書と画面
+
+- いまの順番は [STATUS](STATUS.md)、いま断る・遅い・確かめていないものは [LIMITS](LIMITS.md)、Rhino・OCCT との比べ方は [COMPARE](COMPARE.md)、実部品での測り方は [REALCORPUS](REALCORPUS.md)
+- 設計は [DESIGN](DESIGN.md)、判断の記録は [DECISIONS](DECISIONS.md)、道のりは [ROADMAP](ROADMAP.md)（初期の計画。いまの順番は STATUS）、進め方は [WORKFLOW](WORKFLOW.md)
+- Rhino の線・サーフェス・ソリッドの操作にどこまで届いたかと、次に作れる部品: `dashboard/tree/graph.html`（部品の依存グラフ）と `dashboard/tree/commands.html`（コマンドの一覧）。ブラウザで開く
+- ブラウザの CAD: [app/](../app/README.md)。2 つの立体だけの前からのデモ: [demo/](../demo/README.md)
+- 立体の体積の審判（カーネルのヘッダを使わない）: `tools/flux_judge.hpp` `flux_judge.cpp`（面ごとの積分）、`flux_dump.hpp`（立体を審判に渡す字にする）、`fb_volume_ref.cpp`（2 次元の積分との突き合わせ）。使い方と結果は [hardening/flux](hardening/flux.md)
+- 肉抜き・面の移動・オフセットを、面ごとの深さの式と点で比べる広い探索: `tools/fb_shell_wide.cpp`（使い方は先頭、結果は `docs/hardening/shell3.md`）
+- README の絵: 図は `tools/readme_figs.py`、CAD で作った形の写真は `tools/readme_gallery.mjs`、アニメーションは [tools/readme_film/](../tools/readme_film/README.md)

@@ -1,0 +1,41 @@
+// tests_fast_wire_draw — curves drawn from points, and drawn on (include/ek/fast/fb_wire_draw.hpp).
+//   FBD_N=n   random ones of each kind (default 200)   FBD_SEED=s
+// The referees: a curve drawn on has to be the curve drawn at once through, or by, all the points; a line is the nearest if none beside it is nearer; what is
+// drawn by hand has to pass every point of the hand within the tolerance; bends across a joint from places alone.
+#include "fast/fb_wire_draw.hpp"
+#include <cstdio>
+#include <cstdlib>
+#include <random>
+using namespace fb;
+static int g_n = 0, g_bad = 0;
+static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
+static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+static std::mt19937 g;
+static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
+static P3 any(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
+static P3 at(const Path& p, double k) { return wireAt(p, k * (double)p.size()); }
+static double off(const Path& p, const P3& x) { double d; wireFoot(p, x, &d); return d; }
+static double apart(const Path& a, const Path& b) { double e = std::max(dist(at(a, 0), at(b, 0)), dist(at(a, 1), at(b, 1))); for (int i = 0; i <= 50; ++i) e = std::max({e, off(a, at(b, i / 50.0)), off(b, at(a, i / 50.0))}); return e; }
+static double kink(const Path& p, bool closed) { double e = 0; for (size_t i = 0; i + (closed ? 0 : 1) < p.size(); ++i) e = std::max(e, fsweep::angle(fsweep::way(p[i], true), fsweep::way(p[(i + 1) % p.size()], false))); return e; }
+
+static void known() {
+  { const Path l = fitLine({{0, 0, 0}, {1, 1, 0}, {2, 0, 0}, {3, 1, 0}, {4, 0, 0}, {5, 1, 0}}); ok(l.size() == 1 && l[0].c.kind == Curve::Line, "a line through a zigzag"); const Path e = fitLine({{7, 1, 2}, {7, 5, 2}, {7, 3, 2}}); ok(dist(at(e, 0), {7, 1, 2}) < 1e-12 && dist(at(e, 1), {7, 5, 2}) < 1e-12, "points in a row: from the first to the last"); }
+  { const Path l = continuePulled(linePath({{0, 0, 0}, {4, 0, 0}}), true, {{6, 3, 0}, {9, 3, 0}}); ok(apart(l, splinePath({{0, 0, 0}, {4, 0, 0}, {6, 3, 0}, {9, 3, 0}})) < 1e-12, "a line drawn on: as if from its first point"); const Path t = continueThrough(linePath({{0, 0, 0}, {4, 0, 0}}), true, {{6, 3, 0}, {9, 3, 0}}); ok(apart(t, interpPath({{0, 0, 0}, {4, 0, 0}, {6, 3, 0}, {9, 3, 0}})) < 1e-9, "the same through the points"); }
+  { const Path arc = arcPath(Frame(), 3, 0, 1); const Path t = continueThrough(arc, true, {{-3, 4, 0}, {-5, 5, 0}}); ok(t.size() == 2 && t[0].c.kind == Curve::Circle && kink(t, false) < 1e-9 && off(t, {-3, 4, 0}) < 1e-9 && dist(at(t, 1), {-5, 5, 0}) < 1e-12, "an arc drawn on: it stays, and goes on without a corner"); const Path b = continueThrough(arc, false, {{4, -3, 0}}); ok(dist(at(b, 0), {4, -3, 0}) < 1e-12 && dist(at(b, 1), at(arc, 1)) < 1e-12 && kink(b, false) < 1e-9, "from its start"); const Path c = continueThrough(arc, true, {{-3, 4, 0}, {-5, 0, 0}, {0, -4, 0}}, true); ok(wireClosed(c) && kink(c, true) < 1e-9, "closed without a corner"); const Path p = continuePulled(arc, true, {{-3, 4, 0}, {-5, 5, 0}}); ok(p.size() == 1 && dist(at(p, 1), {-5, 5, 0}) < 1e-12 && dist(at(p, 0), {3, 0, 0}) < 1e-12, "an arc pulled on"); }
+  refused("a circle drawn on", "input", [&] { continueThrough(circlePath(Frame(), 2), true, {{5, 5, 0}}); }); refused("no point", "input", [&] { continuePulled(linePath({{0, 0, 0}, {4, 0, 0}}), true, {}); }); refused("one point for a line", "input", [&] { fitLine({{1, 1, 1}}); }); refused("the same twice", "input", [&] { fitLine({{1, 1, 1}, {1, 1, 1}}); }); refused("a sketch of nothing", "input", [&] { sketchPath({{1, 1, 1}}, 0.1); });
+  { const Path s = sketchPath({{0, 0, 0}, {1, 0.01, 0}, {2, -0.01, 0}, {3, 0.01, 0}, {4, 0, 0}}, 0.1); ok(s.size() == 1 && s[0].c.kind == Curve::Line, "a hand that means a line"); } }
+
+static void chance(int N) {
+  for (int i = 0; i < N; ++i) {
+    const double s = i % 5 == 0 ? 1e-3 : i % 5 == 1 ? 1e4 : 1; const P3 o = i % 4 == 0 ? any(1e3) * s : P3{}; const std::string w = "chance " + std::to_string(i); auto pts = [&](int n) { std::vector<P3> p; P3 x = o; for (int k = 0; k < n; ++k) { x = x + P3{U(0.5, 3), U(-2, 2), U(-1, 1)} * s; p.push_back(x); } return p; }; const double e = 1e-9 * (30 * s + 1e-3 * norm(o));
+    { const std::vector<P3> p = pts(3 + (int)(g() % 7)); const Path l = fitLine(p); const P3 a = at(l, 0), u = unit(at(l, 1) - a); auto sum = [&](const P3& c, const P3& d) { double r = 0; for (const P3& x : p) { const double k = norm(cross(x - c, unit(d))); r += k * k; } return r; }; const double best = sum(a, u); bool good = true; for (int k = 0; k < 12; ++k) good = good && best <= sum(a + any(0.02) * s, u + any(0.01)) * (1 + 1e-9) + 1e-14 * s * s; ok(good, w + ": no line beside it is nearer"); double lo = 1e300, hi = -1e300; for (const P3& x : p) { lo = std::min(lo, dot(x - a, u)); hi = std::max(hi, dot(x - a, u)); } ok(std::fabs(lo) < 10 * e && std::fabs(hi - wireLength(l)) < 10 * e, w + ": as long as the points reach"); }
+    { const int n = 4 + (int)(g() % 5), m = 1 + (int)(g() % 4); const std::vector<P3> p = pts(n + m), a(p.begin(), p.begin() + n), b(p.begin() + n, p.end()); const bool back = g() % 2; Path q = splinePath(a), r = interpPath(a); if (back) { q = fsweep::backwards(q); r = fsweep::backwards(r); } Path x = continuePulled(q, !back, b), y = continueThrough(r, !back, b); if (back) { x = fsweep::backwards(x); y = fsweep::backwards(y); } ok(apart(x, splinePath(p)) < 10 * e, w + ": pulled on: the curve drawn at once: " + num(apart(x, splinePath(p)) / s)); ok(apart(y, interpPath(p)) < 100 * e, w + ": through more points: the curve drawn at once: " + num(apart(y, interpPath(p)) / s)); const Path z = continuePulled(q, !back, b, true); ok(wireClosed(z) && kink(z, true) < 1e-6, w + ": pulled on and closed"); }
+    { // of other knots: through the points, and bent on
+      const std::vector<P3> p = pts(4 + (int)(g() % 5)); for (double power : {0.5, 0.0}) { const bool shut = g() % 3 == 0; const Path r = interpPath(p, shut, nullptr, nullptr, power); double d = 0; for (const P3& x : p) d = std::max(d, off(r, x)); const Curve& c = r[0].c; double jump = 0, size = 0; for (size_t k = 4; k + 4 < c.k.t.size(); ++k) { const double t = c.k.t[k], h = 0.1 * std::min(t - c.k.t[k - 1], c.k.t[k + 1] - t); auto D = [&](double y, double z) { return (c.eval(y - z) - c.eval(y) * 2 + c.eval(y + z)) * (1 / (z * z)); }; const P3 l = D(t - h, h) * 2 - D(t - 2 * h, h), q = D(t + h, h) * 2 - D(t + 2 * h, h); jump = std::max(jump, norm(l - q)); size = std::max({size, norm(l), norm(q)}); } ok(d < 10 * e, w + ": other knots, through the points: " + num(d / s)); ok(jump <= 1e-6 * size + 1e-9 * norm(o), w + ": other knots, it bends on: " + num(jump / size)); } }
+    { // a hand that trembles along a curve
+      const bool shut = i % 3 == 0; std::vector<P3> a; if (shut) for (int k = 0; k < 7; ++k) { const double t = TWO_PI * k / 7, r = U(5, 9); a.push_back(o + P3{r * std::cos(t), r * std::sin(t), 0} * s); } else a = pts(6); const Path c = interpPath(a, shut); const double tol = 0.08 * s; std::vector<P3> h; const int n = 300 + (int)(g() % 300); for (int k = 0; k <= n; ++k) h.push_back(at(c, (double)k / n) + any(0.02) * s); const Path q = sketchPath(h, tol, shut); double far = 0; for (const P3& x : h) far = std::max(far, off(q, x)); ok(q.size() == 1 && far <= tol, w + ": a sketch passes the hand: " + num(far / tol)); ok(wireClosed(q) == shut && (!shut || kink(q, true) < 2e-2), w + ": closed or not: " + num(kink(q, true))); ok((int)q[0].c.cp.size() < n / 5, w + ": with few points: " + std::to_string(q[0].c.cp.size()) + " of " + std::to_string(n)); } } }
+
+int main() {
+  const int N = std::getenv("FBD_N") ? std::atoi(std::getenv("FBD_N")) : 200; g.seed(std::getenv("FBD_SEED") ? (unsigned)std::atoi(std::getenv("FBD_SEED")) : 1u);
+  known(); chance(N); std::printf("tests_fast_wire_draw: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

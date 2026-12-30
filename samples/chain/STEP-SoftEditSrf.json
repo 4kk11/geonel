@@ -1,0 +1,89 @@
+{
+ "seed": 12000481,
+ "fail": {
+  "what": "STEP",
+  "why": "back: the file, read back: faces whose outer normals do not add up to nothing: what they hold is not shut",
+  "name": "SoftEditSrf",
+  "step": 9
+ },
+ "again": true,
+ "steps": [
+  {
+   "i": 3,
+   "name": "Cone",
+   "calls": [
+    {
+     "op": 1,
+     "args": [
+      3,
+      4.46999979019165,
+      9,
+      14,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      9.42,
+      0,
+      16.3
+     ]
+    }
+   ],
+   "out": 40000,
+   "uses": [],
+   "gone": [],
+   "c": {
+    "a": [],
+    "b": [],
+    "c": []
+   },
+   "v": {
+    "r": 9.42,
+    "h": 16.3
+   }
+  },
+  {
+   "i": 9,
+   "name": "SoftEditSrf",
+   "calls": [
+    {
+     "op": 158,
+     "args": [
+      3,
+      0,
+      5,
+      6.46999979019165,
+      9,
+      14,
+      5.76,
+      7.419999599456787,
+      0,
+      0,
+      0,
+      1,
+      40000
+     ]
+    }
+   ],
+   "out": 100000,
+   "uses": [
+    40000
+   ],
+   "gone": [
+    40000
+   ],
+   "c": {
+    "a": [
+     40000
+    ],
+    "b": [],
+    "c": []
+   },
+   "v": {
+    "r": 5.76
+   }
+  }
+ ]
+}

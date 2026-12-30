@@ -1,0 +1,442 @@
+種	番号	向き	形	開ける面	厚み	半幅との比	前の答え	断りの文
+1	72	out	ball less slot	K.x0	0.747163	0.69	正しいと数えた	gone, a new edge does not come from its one end to the other
+1	112	out	cone less hole	K.foot	0.243009	0.41	誤答だった	gone, the faces of a vertex no longer meet
+1	126	out	box less corner turned	K.x0 K.y0	0.254844	0.27	誤答だった	gone, the new faces come nearer to the old ones than the distance
+1	149	out	ball less wedge turned	K.z0	0.688227	0.66	誤答だった	gone, an edge passes over the tip of a face
+1	188	out	ring less corner turned	K.y0	0.084748	0.27	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+1	208	out	ring less ball turned	K.ball	0.344441	0.60	正しいと数えた	gone, the faces of a vertex no longer meet
+1	213	in	cone less slot	K.z0	0.456888	0.94	正しいと数えた	gone, the faces of a vertex no longer meet
+1	269	out	ring less hole	K.foot	0.325781	0.62	誤答だった	gone, the faces of a vertex no longer meet
+1	366	in	cone less slot	K.z0	0.094850	0.17	正しいと数えた	gone, the faces of a vertex no longer meet
+1	403	out	ball less corner turned	K.z0	0.403360	0.39	誤答だった	gone, the new faces come nearer to the old ones than the distance
+1	413	out	ring less ball turned	K.ball	0.064480	0.18	誤答だった	gone, a new edge does not go round its faces as the old one did
+1	447	in	ball less slot turned	K.x1	0.940797	0.73	誤答だった	gone, the faces of a vertex no longer meet
+1	499	out	ring less wedge	K.z0	0.366869	0.64	誤答だった	gone, the new faces come nearer to the old ones than the distance
+1	670	out	ball less wedge	K.x0	0.445691	0.55	誤答だった	gone, the new faces come nearer to the old ones than the distance
+1	735	out	cone less wedge	K.x0	0.216590	0.58	誤答だった	gone, the new faces come nearer to the old ones than the distance
+1	838	out	rod less ball	foot K.ball	0.565796	0.51	誤答だった	gone, the faces of a vertex no longer meet
+1	878	out	cone less corner	K.x0	0.208493	0.33	誤答だった	gone, the new faces come nearer to the old ones than the distance
+1	880	out	ring less slot	K.z0	0.607170	0.92	正しいと数えた	gone, an edge comes to nothing
+1	901	out	ball less wedge	K.x0	0.687551	0.55	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+1	977	out	cone less taper turned	K.foot K.side	0.207623	0.50	誤答だった	gone, the faces of a vertex no longer meet
+1	988	out	ring less corner turned	ring	0.162002	0.39	正しいと数えた	gone, the faces of a vertex no longer meet
+1	991	in	ring less corner	K.x0	0.211076	0.50	正しいと数えた	gone, an edge comes to nothing
+1	998	out	rod less ball	K.ball	0.075089	0.09	誤答だった	gone, the faces of a vertex no longer meet
+1	1047	out	ball less corner turned	K.x0	0.833592	0.80	誤答だった	gone, the new faces come nearer to the old ones than the distance
+1	1064	out	box less wedge turned	K.x0	0.683825	0.65	誤答だった	gone, an edge comes to nothing
+1	1127	in	ball less slot	ball K.z0	0.837238	0.67	誤答だった	gone, the faces of a vertex no longer meet
+1	1142	in	ball less slot	K.x1	0.515343	0.71	正しいと数えた	gone, the faces of a vertex no longer meet
+1	1149	out	cone less hole	K.side	0.276213	0.63	誤答だった	gone, the new faces come nearer to the old ones than the distance
+1	1157	in	rod less slot turned	K.z0	0.142402	0.19	正しいと数えた	gone, the faces of a vertex no longer meet
+1	1168	out	rod less hole	K.foot	0.308592	0.35	誤答だった	gone, the faces of a vertex no longer meet
+1	1201	out	ring less slot	K.x1	0.176724	0.28	正しいと数えた	gone, an edge comes to nothing
+1	1221	out	rod less corner turned	K.z0	1.041295	0.91	誤答だった	gone, the faces no longer fit together: face 2: the border runs both ways round
+1	1328	out	box less hole turned	K.foot	0.161545	0.25	誤答だった	gone, the faces of a vertex no longer meet
+1	1331	out	cone less slot	top	0.563441	0.91	誤答だった	gone, an edge comes to nothing
+1	1339	in	ring less wedge	ring K.z0	0.085719	0.17	正しいと数えた	gone, a new edge does not go round its faces as the old one did
+1	1371	in	ball less wedge turned	ball K.z0	1.128455	0.88	誤答だった	gone, the faces of a vertex no longer meet
+1	1457	out	ball less wedge turned	K.z0	0.354116	0.40	誤答だった	gone, the new faces come nearer to the old ones than the distance
+1	1480	out	ring less taper	ring	0.643300	0.95	正しいと数えた	gone, the faces of a vertex no longer meet
+2	64	in	cone less slot	K.z0	0.220296	0.36	正しいと数えた	gone, the faces of a vertex no longer meet
+2	143	out	ring less ball	K.ball	0.120333	0.23	誤答だった	gone, the faces of a vertex no longer meet
+2	144	in	ball less slot turned	ball K.x1	0.648047	0.86	誤答だった	gone, the faces of a vertex no longer meet
+2	168	out	ball less wedge	K.x0	0.334989	0.26	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+2	173	out	rod less slot	K.z0	0.383991	0.52	正しいと数えた	gone, an edge comes to nothing
+2	222	out	cone less hole	K.foot K.side	0.223140	0.62	誤答だった	gone, the faces of a vertex no longer meet
+2	300	out	box less ball	K.ball	0.828904	0.90	誤答だった	gone, the faces of a vertex no longer meet
+2	328	out	ring less ball turned	K.ball	0.508144	0.78	誤答だった	gone, the faces of a vertex no longer meet
+2	350	out	ring less corner	K.y0	0.324783	0.84	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+2	566	in	ball less slot turned	K.x1	0.508639	0.58	誤答だった	gone, the faces of a vertex no longer meet
+2	645	out	ball less corner	K.z0	0.073684	0.09	誤答だった	gone, the new faces come nearer to the old ones than the distance
+2	651	in	ring less hole	K.side	0.581700	0.93	正しいと数えた	gone, an edge comes to nothing
+2	688	out	ring less corner	K.z0	0.350140	0.85	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+2	703	out	box less wedge	x1	0.205285	0.39	正しいと数えた	gone, an edge comes to nothing
+2	707	out	cone less corner turned	K.z0	0.376743	0.91	誤答だった	gone, the faces no longer fit together: face 2: a ring lies the wrong way round, or a hole beside the face
+2	714	in	ball less slot turned	K.x1	0.642450	0.53	誤答だった	gone, the faces of a vertex no longer meet
+2	730	in	rod less wedge	top K.z0	0.256730	0.27	正しいと数えた	gone, the faces of a vertex no longer meet
+2	764	out	ball less corner	K.y0 K.z0	0.818964	0.91	誤答だった	gone, the new faces come nearer to the old ones than the distance
+2	824	in	ball less slot	ball K.z0	0.454576	0.56	誤答だった	gone, the faces of a vertex no longer meet
+2	829	out	rod less slot turned	K.x0	0.451354	0.75	誤答だった	gone, a new edge does not come from its one end to the other
+2	873	out	ring less ball turned	K.ball	0.167052	0.38	誤答だった	gone, a new edge runs back on itself
+2	932	out	ring less wedge	K.x0	0.183177	0.59	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+2	1049	out	ring less corner	K.y0	0.063120	0.15	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+2	1081	out	rod less slot	K.x0 K.z0	0.204560	0.22	誤答だった	gone, an edge comes to nothing
+2	1152	out	ring less slot	K.x0	0.306014	0.51	誤答だった	gone, the new faces come nearer to the old ones than the distance
+2	1246	in	cone less taper	foot	0.206671	0.63	誤答だった	gone, the faces of a vertex no longer meet
+2	1270	out	ball less hole turned	K.side	0.282310	0.31	誤答だった	gone, without this face the walls come apart in two
+2	1314	in	ball less slot	K.x1	0.328671	0.27	誤答だった	gone, an edge passes over the tip of a face
+2	1335	out	cone less wedge	K.x0	0.364269	0.55	誤答だった	gone, the new faces come nearer to the old ones than the distance
+2	1352	out	box less ball	x0 z1	0.101930	0.16	誤答だった	gone, the faces of a vertex no longer meet
+2	1441	out	box less corner	K.y0	0.639271	0.95	誤答だった	gone, an edge comes to nothing
+2	1470	in	ball less slot	K.x0	0.502857	0.66	誤答だった	gone, the faces of a vertex no longer meet
+3	3	out	ring less corner	K.z0	0.594168	0.93	誤答だった	gone, the new faces come nearer to the old ones than the distance
+3	62	out	ball less corner	K.z0	0.168421	0.17	誤答だった	gone, the new faces come nearer to the old ones than the distance
+3	73	out	ring less corner turned	K.x0 K.y0	0.562342	0.85	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+3	84	out	rod less hole	K.foot	0.157646	0.25	誤答だった	gone, the faces of a vertex no longer meet
+3	199	out	ball less hole turned	K.side	0.091099	0.11	誤答だった	gone, the new faces come nearer to the old ones than the distance
+3	243	out	ball less corner	K.z0	0.163635	0.14	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+3	274	out	ring less hole	K.foot	0.145404	0.47	正しいと数えた	gone, the faces of a vertex no longer meet
+3	298	in	ball less wedge	K.z0	0.126969	0.10	正しいと数えた	gone, the faces of a vertex no longer meet
+3	323	out	ring less wedge turned	K.z0	0.151659	0.36	誤答だった	gone, the new faces come nearer to the old ones than the distance
+3	394	out	rod less slot turned	K.x0	0.175908	0.27	誤答だった	gone, the faces of a vertex no longer meet
+3	449	out	ball less hole	K.side	0.264967	0.23	誤答だった	gone, without this face the walls come apart in two
+3	542	out	ring less hole	K.side	0.437957	0.65	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+3	659	out	rod less corner turned	foot K.y0	0.054768	0.08	誤答だった	gone, the new faces come nearer to the old ones than the distance
+3	662	out	box less corner turned	K.z0	0.353829	0.56	誤答だった	gone, an edge comes to nothing
+3	668	in	cone less hole turned	K.side	0.350712	0.57	誤答だった	gone, the faces of a vertex no longer meet
+3	719	out	ring less slot	K.z0	0.123963	0.27	正しいと数えた	gone, an edge comes to nothing
+3	740	out	box less ball	z0 K.ball	0.490332	0.77	誤答だった	gone, the faces of a vertex no longer meet
+3	753	out	cone less wedge turned	top K.x0	0.271555	0.68	誤答だった	gone, the new faces come nearer to the old ones than the distance
+3	763	out	ball less corner turned	K.x0 K.z0	0.813545	0.91	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+3	784	out	rod less hole	K.foot	0.069133	0.07	正しいと数えた	gone, the faces of a vertex no longer meet
+3	821	out	ring less slot turned	K.x0	0.224111	0.58	誤答だった	gone, an edge comes to nothing
+3	843	out	ball less hole	K.side	0.486216	0.68	誤答だった	gone, an edge comes to nothing
+3	935	out	ring less hole turned	K.foot	0.038258	0.12	正しいと数えた	gone, the faces of a vertex no longer meet
+3	1056	out	ring less wedge	K.z0	0.077450	0.20	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+3	1166	out	ring less corner	K.x0 K.z0	0.265362	0.79	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+3	1178	out	ball less corner	K.z0	0.777791	0.81	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+3	1212	out	ring less corner turned	K.z0	0.407855	0.65	誤答だった	gone, the faces of a vertex no longer meet
+3	1226	out	box less ball	y1 K.ball	0.786261	0.85	誤答だった	gone, the faces of a vertex no longer meet
+3	1283	out	ring less ball	K.ball	0.401039	0.67	誤答だった	gone, the faces of a vertex no longer meet
+3	1291	in	box less taper turned	y0	0.618071	0.86	正しいと数えた	gone, the faces no longer fit together: face 0: a ring lies the wrong way round, or a hole beside the face
+3	1316	out	ball less corner	K.y0	0.063572	0.08	誤答だった	gone, the new faces come nearer to the old ones than the distance
+3	1320	out	ring less corner	K.y0	0.141563	0.39	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+3	1389	out	cone less hole	K.foot	0.069886	0.11	誤答だった	gone, the faces of a vertex no longer meet
+3	1394	out	rod less hole	K.side	0.094024	0.12	誤答だった	gone, the new faces come nearer to the old ones than the distance
+3	1428	out	ball less corner turned	K.x0 K.y0	0.209011	0.29	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+3	1437	in	cone less wedge	K.z0	0.579379	0.88	正しいと数えた	gone, the faces of a vertex no longer meet
+3	1438	out	rod less wedge	K.z0	0.487115	0.49	誤答だった	gone, the faces of a vertex no longer meet
+4	54	in	ring less slot	K.x0 K.z0	0.042474	0.06	正しいと数えた	gone, the faces of a vertex no longer meet
+4	118	out	ring less slot	K.x1	0.274189	0.55	正しいと数えた	gone, an edge comes to nothing
+4	143	out	box less hole	K.foot	0.167097	0.18	誤答だった	gone, the faces of a vertex no longer meet
+4	151	in	cone less corner turned	K.x0 K.z0	0.547771	0.91	正しいと数えた	gone, the faces of a vertex no longer meet
+4	163	out	cone less wedge	top K.z0	0.095049	0.28	誤答だった	gone, the new faces come nearer to the old ones than the distance
+4	185	out	cone less corner	top side	0.095602	0.13	誤答だった	gone, without this face the walls come apart in two
+4	231	out	box less hole turned	K.side	0.199998	0.35	誤答だった	gone, the new faces come nearer to the old ones than the distance
+4	337	in	ring less hole	ring K.foot	0.461769	0.75	誤答だった	gone, a new edge does not go round its faces as the old one did
+4	418	out	ring less wedge	K.z0	0.057049	0.17	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+4	460	out	ring less ball	K.ball	0.398490	0.66	誤答だった	gone, the faces of a vertex no longer meet
+4	474	out	ball less corner	ball	0.075784	0.09	正しいと数えた	gone, the faces of a vertex no longer meet
+4	513	out	ring less corner	K.z0	0.374432	0.54	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+4	548	out	box less corner turned	z0	0.519498	0.51	誤答だった	gone, an edge comes to nothing
+4	550	in	cone less corner	foot	0.325991	0.94	正しいと数えた	gone, the faces no longer fit together: face 0: the border runs the wrong way round
+4	609	in	box less corner turned	y1 K.y0	0.286689	0.52	誤答だった	gone, an edge comes to nothing
+4	615	out	ring less hole	ring K.foot	0.169280	0.30	正しいと数えた	gone, nothing is left
+4	649	out	ring less ball turned	K.ball	0.479715	0.84	誤答だった	gone, the faces of a vertex no longer meet
+4	656	out	ball less slot turned	K.x1	0.770746	0.72	正しいと数えた	gone, the faces of a vertex no longer meet
+4	696	out	box less wedge	K.z0	0.178844	0.28	誤答だった	gone, the new faces come nearer to the old ones than the distance
+4	826	out	ring less slot	K.z0	0.039719	0.10	正しいと数えた	gone, an edge comes to nothing
+4	836	in	ball less wedge turned	ball K.z0	0.965039	0.82	誤答だった	gone, the faces of a vertex no longer meet
+4	866	in	ball less hole	ball K.foot	0.390248	0.52	誤答だった	gone, a new edge does not go round its faces as the old one did
+4	868	out	ring less corner	K.x0	0.527825	0.93	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+4	888	out	ring less wedge	K.x0	0.347732	0.72	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+4	910	in	rod less corner turned	top K.x0	0.106830	0.14	誤答だった	gone, an edge comes to nothing
+4	959	out	ring less hole	K.foot	0.310814	0.47	誤答だった	gone, the faces of a vertex no longer meet
+4	991	out	ring less ball	K.ball	0.653607	0.93	誤答だった	gone, the faces of a vertex no longer meet
+4	1022	out	ball less corner turned	K.y0	0.362725	0.28	誤答だった	gone, the new faces come nearer to the old ones than the distance
+4	1066	out	rod less corner	K.z0	0.117345	0.18	誤答だった	gone, an edge comes to nothing
+4	1100	out	rod less hole turned	K.foot	0.286080	0.38	正しいと数えた	gone, the faces of a vertex no longer meet
+4	1163	out	cone less ball	K.ball	0.662005	0.92	誤答だった	gone, the faces of a vertex no longer meet
+4	1172	out	ring less hole turned	K.foot	0.272754	0.75	正しいと数えた	gone, the faces of a vertex no longer meet
+4	1205	in	cone less slot turned	top K.x1	0.507806	0.92	誤答だった	gone, the faces of a vertex no longer meet
+4	1258	in	ring less corner	ring K.x0	0.080662	0.25	誤答だった	gone, the faces no longer fit together: face 0: the border crosses itself
+4	1380	out	ball less corner	K.x0 K.z0	0.210993	0.17	誤答だった	gone, the new faces come nearer to the old ones than the distance
+4	1385	out	cone less corner	K.z0	0.211515	0.29	誤答だった	gone, the new faces come nearer to the old ones than the distance
+4	1425	out	cone less wedge	K.z0	0.656067	0.94	誤答だった	gone, the new faces come nearer to the old ones than the distance
+4	1446	out	ring less slot	K.x0 K.x1	0.101201	0.17	誤答だった	gone, the new faces come nearer to the old ones than the distance
+4	1460	out	ring less wedge	K.z0	0.169131	0.43	誤答だった	gone, the new faces come nearer to the old ones than the distance
+4	1463	out	rod less slot	K.x0 K.x1	0.418712	0.50	誤答だった	gone, the new faces come nearer to the old ones than the distance
+4	1473	out	ball less hole	ball K.foot	0.926061	0.75	誤答だった	gone, a part of the new skin is missing
+4	1498	in	ring less wedge	K.z0	0.468962	0.76	正しいと数えた	gone, the faces of a vertex no longer meet
+5	44	out	cone less wedge	K.x0	0.206454	0.58	誤答だった	gone, the new faces come nearer to the old ones than the distance
+5	131	out	rod less ball turned	K.ball	0.180180	0.15	誤答だった	gone, the faces of a vertex no longer meet
+5	136	out	ring less ball	K.ball	0.245276	0.75	誤答だった	gone, a new edge does not go round its faces as the old one did
+5	301	out	ring less corner turned	K.z0	0.266412	0.60	誤答だった	gone, the new faces come nearer to the old ones than the distance
+5	304	in	box less slot	K.x1	0.385789	0.31	正しいと数えた	gone, the faces no longer fit together: face 0: the border runs both ways round
+5	310	out	rod less ball	top K.ball	0.492445	0.49	誤答だった	gone, the faces of a vertex no longer meet
+5	313	out	rod less wedge turned	K.z0	0.366832	0.54	誤答だった	gone, the new faces come nearer to the old ones than the distance
+5	320	out	cone less hole	K.foot	0.265410	0.44	誤答だった	gone, the faces of a vertex no longer meet
+5	325	out	ring less slot	K.x1	0.276009	0.65	誤答だった	gone, an edge comes to nothing
+5	437	in	cone less wedge	K.z0	0.118817	0.29	正しいと数えた	gone, the faces of a vertex no longer meet
+5	449	in	ring less hole	ring K.foot	0.328981	0.80	誤答だった	gone, a new edge runs back on itself
+5	507	in	rod less corner	K.z0	0.163501	0.22	正しいと数えた	gone, the faces of a vertex no longer meet
+5	558	out	ball less wedge	K.z0	0.355895	0.33	誤答だった	gone, the new faces come nearer to the old ones than the distance
+5	621	out	ring less corner turned	K.z0	0.444469	0.83	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+5	649	out	rod less wedge	K.x0	0.769274	0.75	誤答だった	gone, the new faces come nearer to the old ones than the distance
+5	650	out	cone less hole	top K.side	0.185311	0.26	誤答だった	gone, the new faces come nearer to the old ones than the distance
+5	682	out	rod less slot turned	K.z0	0.093110	0.10	正しいと数えた	gone, an edge comes to nothing
+5	735	out	rod less ball turned	K.ball	0.642029	0.59	誤答だった	gone, the faces of a vertex no longer meet
+5	761	out	ring less slot	K.x0	0.288570	0.43	誤答だった	gone, an edge comes to nothing
+5	826	out	ring less ball	K.ball	0.584833	0.95	誤答だった	gone, the faces of a vertex no longer meet
+5	851	in	ring less slot turned	ring K.x0	0.066854	0.10	正しいと数えた	gone, an edge comes to nothing
+5	935	out	ring less corner turned	K.y0 K.z0	0.159569	0.28	誤答だった	gone, the new faces come nearer to the old ones than the distance
+5	982	out	ball less hole	K.foot	0.129359	0.18	正しいと数えた	gone, the faces of a vertex no longer meet
+5	1015	out	ring less hole turned	K.side	0.138114	0.20	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+5	1062	out	ring less corner turned	K.x0	0.069908	0.22	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+5	1069	out	ring less slot	K.x0 K.x1	0.304435	0.58	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+5	1128	out	ball less hole	K.foot	0.210687	0.25	誤答だった	gone, the faces of a vertex no longer meet
+5	1142	out	rod less slot	K.x0	0.077658	0.11	誤答だった	gone, an edge comes to nothing
+5	1214	out	cone less slot	top	0.291577	0.46	誤答だった	gone, the faces of a vertex no longer meet
+5	1234	in	ring less hole	ring K.foot	0.547171	0.93	誤答だった	gone, a new edge does not go round its faces as the old one did
+5	1396	out	ring less hole turned	K.foot	0.177910	0.51	正しいと数えた	gone, the faces of a vertex no longer meet
+5	1492	out	rod less corner	K.z0	0.538023	0.89	誤答だった	gone, an edge comes to nothing
+5	1496	in	ring less wedge	K.z0	0.088593	0.26	正しいと数えた	gone, an edge comes to nothing
+6	47	in	cone less slot turned	K.x0 K.z0	0.109668	0.18	正しいと数えた	gone, the faces of a vertex no longer meet
+6	49	out	rod less corner	K.x0	0.452234	0.59	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+6	133	out	cone less taper	top	0.131426	0.28	誤答だった	gone, the faces of a vertex no longer meet
+6	167	out	cone less wedge	foot	0.500817	0.75	正しいと数えた	gone, an edge comes to nothing
+6	254	out	ring less corner turned	K.x0	0.403407	0.92	正しいと数えた	gone, an edge comes to nothing
+6	270	out	ring less hole	K.side	0.577693	0.94	正しいと数えた	gone, an edge comes to nothing
+6	292	out	cone less ball	K.ball	0.089765	0.26	誤答だった	gone, the faces of a vertex no longer meet
+6	361	out	ball less slot turned	K.x1	0.237544	0.23	誤答だった	gone, the new faces come nearer to the old ones than the distance
+6	393	out	ring less hole turned	K.side	0.124269	0.21	誤答だった	gone, without this face the walls come apart in two
+6	417	in	cone less wedge	K.z0	0.241571	0.56	正しいと数えた	gone, the faces of a vertex no longer meet
+6	447	out	cone less hole turned	K.foot	0.161166	0.24	誤答だった	gone, the faces of a vertex no longer meet
+6	478	out	cone less corner	K.x0 K.z0	0.070923	0.17	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+6	560	out	ring less wedge	ring K.x0	0.064967	0.19	正しいと数えた	gone, an edge comes to nothing
+6	704	in	cone less corner turned	foot K.z0	0.344448	0.68	正しいと数えた	gone, the faces of a vertex no longer meet
+6	718	out	rod less ball turned	K.ball	0.585530	0.73	誤答だった	gone, the faces of a vertex no longer meet
+6	826	out	cone less corner	K.x0	0.397677	0.62	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+6	853	out	rod less hole	K.foot	0.154599	0.26	正しいと数えた	gone, the faces of a vertex no longer meet
+6	870	out	rod less ball	K.ball	0.446867	0.49	誤答だった	gone, the faces of a vertex no longer meet
+6	880	out	ball less wedge	K.z0	0.553393	0.76	誤答だった	gone, an edge passes over the tip of a face
+6	889	in	rod less corner	K.x0 K.y0	0.485001	0.71	誤答だった	gone, the faces no longer fit together: face 2: the border runs both ways round
+6	922	out	box less slot	K.z0	0.114255	0.10	正しいと数えた	gone, an edge comes to nothing
+6	933	out	rod less corner	K.y0	0.467119	0.50	誤答だった	gone, the new faces come nearer to the old ones than the distance
+6	983	out	ring less hole turned	K.foot	0.204488	0.43	正しいと数えた	gone, the faces of a vertex no longer meet
+6	997	out	ball and taper	K.top	0.984104	0.78	誤答だった	gone, the faces no longer fit together: face 2: the border runs the wrong way round
+6	1025	out	ring less wedge turned	K.z0	0.191298	0.53	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+6	1031	out	ball less corner	K.y0 K.z0	0.800840	0.86	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+6	1042	in	box and hole turned	y1	0.374788	0.48	正しいと数えた	gone, a part of the new skin is missing
+6	1053	out	cone less ball	top	0.068979	0.19	誤答だった	gone, the faces of a vertex no longer meet
+6	1065	out	box less slot	y1 K.z0	0.265168	0.29	正しいと数えた	gone, an edge comes to nothing
+6	1203	out	ball less wedge	K.z0	0.441944	0.41	誤答だった	gone, the new faces come nearer to the old ones than the distance
+6	1239	out	rod less ball turned	K.ball	0.993173	0.84	誤答だった	gone, the faces of a vertex no longer meet
+6	1247	out	cone less slot	K.z0	0.282444	0.70	誤答だった	gone, an edge comes to nothing
+6	1294	in	ball less hole turned	ball K.foot	0.642322	0.82	誤答だった	gone, a new edge runs back on itself
+6	1310	out	ring less corner	K.y0	0.594694	0.92	誤答だった	gone, a new edge does not come from its one end to the other
+6	1408	out	ball less corner	K.x0 K.z0	0.465039	0.59	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+6	1483	out	ball less corner	K.y0	0.147919	0.19	誤答だった	gone, the new faces come nearer to the old ones than the distance
+7	67	out	ball less wedge	ball K.x0	0.143409	0.12	正しいと数えた	gone, the faces of a vertex no longer meet
+7	91	out	ring less slot	K.x0 K.x1	0.130841	0.35	誤答だった	gone, the new faces come nearer to the old ones than the distance
+7	102	out	rod less corner	K.y0 K.z0	0.251029	0.28	誤答だった	gone, the new faces come nearer to the old ones than the distance
+7	142	out	ball less hole turned	K.foot	0.727317	0.72	正しいと数えた	gone, a face that is left out is neither a rounding nor a hole
+7	233	out	cone less wedge turned	K.z0	0.528170	0.88	誤答だった	gone, the new faces come nearer to the old ones than the distance
+7	257	out	ball less hole	K.side	0.400938	0.35	誤答だった	gone, without this face the walls come apart in two
+7	338	out	box less slot turned	y0 K.z0	0.282615	0.30	正しいと数えた	gone, an edge comes to nothing
+7	390	in	cone less wedge	K.z0	0.187781	0.27	正しいと数えた	gone, the faces of a vertex no longer meet
+7	428	out	ring less corner turned	K.x0 K.z0	0.545970	0.86	誤答だった	gone, a new edge does not come from its one end to the other
+7	437	in	box less wedge turned	K.x0	0.533313	0.74	誤答だった	gone, an edge comes to nothing
+7	497	in	rod less hole	K.side	0.584193	0.86	誤答だった	gone, an edge comes to nothing
+7	525	in	cone less hole	K.side	0.281864	0.39	正しいと数えた	gone, an edge comes to nothing
+7	531	out	ring less corner	K.z0	0.128701	0.19	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+7	546	out	ball less corner turned	K.y0	0.287029	0.32	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+7	553	in	ball less corner	K.x0 K.y0	1.115789	0.87	正しいと数えた	gone, the faces of a vertex no longer meet
+7	604	out	cone less ball	K.ball	0.464969	0.73	誤答だった	gone, the faces of a vertex no longer meet
+7	626	out	ball less wedge	K.z0	0.397578	0.41	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+7	644	out	cone less slot	K.z0	0.098146	0.26	誤答だった	gone, the new faces come nearer to the old ones than the distance
+7	676	out	ball less slot	K.z0	0.203574	0.24	誤答だった	gone, the new faces come nearer to the old ones than the distance
+7	778	out	box less hole turned	K.foot	0.393294	0.52	誤答だった	gone, the faces of a vertex no longer meet
+7	809	out	ring less hole turned	K.foot K.side	0.609084	0.90	誤答だった	gone, an edge comes to nothing
+7	843	out	ball less corner turned	K.z0	0.323700	0.27	誤答だった	gone, the new faces come nearer to the old ones than the distance
+7	847	in	rod less wedge	top K.z0	0.178945	0.21	正しいと数えた	gone, the faces of a vertex no longer meet
+7	951	in	cone less slot turned	K.z0	0.188440	0.52	正しいと数えた	gone, the faces of a vertex no longer meet
+7	952	in	box less slot turned	K.z0	0.557766	0.89	誤答だった	gone, an edge comes to nothing
+7	1005	out	ball less hole turned	K.side	0.084201	0.07	誤答だった	gone, the new faces come nearer to the old ones than the distance
+7	1008	in	ring less corner turned	K.z0	0.044086	0.07	正しいと数えた	gone, an edge comes to nothing
+7	1088	out	ball less wedge	K.z0	0.161567	0.19	誤答だった	gone, an edge passes over the tip of a face
+7	1102	out	ring less slot	K.x1 K.z0	0.242688	0.80	誤答だった	gone, an edge comes to nothing
+7	1125	out	rod less wedge	K.x0	0.572221	0.65	誤答だった	gone, the new faces come nearer to the old ones than the distance
+7	1153	in	cone less taper	K.foot K.side	0.296664	0.46	誤答だった	gone, an edge comes to nothing
+7	1169	out	ring less hole	K.foot K.side	0.252269	0.67	誤答だった	gone, the faces of a vertex no longer meet
+7	1259	in	rod less wedge	K.z0	0.397472	0.42	正しいと数えた	gone, the faces of a vertex no longer meet
+7	1315	out	ball less corner	K.z0	0.741188	0.79	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+7	1324	out	box less slot	x0	0.109125	0.18	正しいと数えた	gone, an edge comes to nothing
+7	1383	out	ball less wedge	K.z0	0.668237	0.61	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+7	1420	in	ball less hole turned	K.foot	0.640209	0.66	正しいと数えた	gone, the faces of a vertex no longer meet
+7	1457	out	ring less ball turned	K.ball	0.446067	0.95	誤答だった	gone, the faces of a vertex no longer meet
+7	1482	out	ball less wedge	K.z0	0.716145	0.74	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+7	1493	in	box less slot turned	z0 K.x1	0.343725	0.62	正しいと数えた	gone, an edge comes to nothing
+8	43	in	box less slot	y0 K.x0	0.929968	0.70	誤答だった	gone, an edge comes to nothing
+8	98	in	rod less hole turned	K.side	0.435883	0.51	正しいと数えた	gone, the faces no longer fit together: face 2: the border runs both ways round
+8	110	out	ring less wedge	ring K.z0	0.051652	0.08	正しいと数えた	gone, a new edge does not come from its one end to the other
+8	213	out	ring less wedge	K.x0	0.446271	0.83	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+8	247	out	cone less hole	K.foot	0.176066	0.37	誤答だった	gone, the faces of a vertex no longer meet
+8	448	out	rod less corner turned	K.z0	0.121595	0.16	誤答だった	gone, the new faces come nearer to the old ones than the distance
+8	642	out	ring less corner	K.x0 K.z0	0.131840	0.26	誤答だった	gone, the new faces come nearer to the old ones than the distance
+8	663	out	rod less hole	K.side	0.190722	0.24	誤答だった	gone, the new faces come nearer to the old ones than the distance
+8	694	out	ring less corner turned	K.y0	0.502219	0.92	正しいと数えた	gone, an edge comes to nothing
+8	721	out	rod less wedge turned	K.z0	0.862923	0.88	誤答だった	gone, the new faces come nearer to the old ones than the distance
+8	739	in	ball less slot turned	K.x1	0.293086	0.27	誤答だった	gone, the new faces come nearer to the old ones than the distance
+8	746	out	ring less ball	K.ball	0.239808	0.41	正しいと数えた	gone, the faces of a vertex no longer meet
+8	786	out	ring less hole	K.side	0.202661	0.30	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+8	869	out	rod less hole	K.side	0.478352	0.75	誤答だった	gone, the faces of a vertex no longer meet
+8	916	out	ring less corner	K.y0	0.147308	0.40	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+8	945	out	ring less hole	K.foot	0.173009	0.44	正しいと数えた	gone, the faces of a vertex no longer meet
+8	951	out	ring less corner	K.y0 K.z0	0.363883	0.84	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+8	972	out	ring less hole	K.side	0.251131	0.37	誤答だった	gone, without this face the walls come apart in two
+8	979	out	rod less slot	K.z0	0.426533	0.54	正しいと数えた	gone, an edge comes to nothing
+8	1027	out	rod less corner	K.x0	0.167791	0.19	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+8	1041	out	box less hole turned	x1 y1	0.393192	0.69	誤答だった	gone, without this face the walls come apart in two
+8	1096	in	ring less wedge	K.z0	0.507892	0.90	正しいと数えた	gone, the faces of a vertex no longer meet
+8	1139	out	cone less corner turned	K.y0 K.z0	0.244721	0.40	誤答だった	gone, the new faces come nearer to the old ones than the distance
+8	1173	out	ball less corner	K.z0	1.041295	0.93	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+8	1187	out	ring less corner	K.z0	0.328194	0.55	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+8	1206	out	cone less wedge	K.z0	0.557632	0.87	誤答だった	gone, the new faces come nearer to the old ones than the distance
+8	1250	out	rod less corner	K.z0	0.139148	0.14	誤答だった	gone, the faces no longer fit together: face 2: the border crosses itself
+8	1269	out	ring less slot	K.x1	0.248540	0.80	正しいと数えた	gone, an edge comes to nothing
+8	1293	out	ring less hole	K.foot	0.215469	0.55	誤答だった	gone, the faces of a vertex no longer meet
+8	1305	out	ring less hole turned	K.foot	0.241823	0.44	誤答だった	gone, the faces of a vertex no longer meet
+8	1380	in	ring less wedge	ring	0.427436	0.77	正しいと数えた	gone, the faces no longer fit together: face 0: the border runs both ways round
+8	1458	out	box less ball turned	K.ball	0.563454	0.91	誤答だった	gone, the faces of a vertex no longer meet
+8	1480	in	ball less hole	ball K.foot	0.306753	0.43	誤答だった	gone, the faces of a vertex no longer meet
+8	1492	out	ball less hole	ball K.foot	0.729194	0.68	誤答だった	gone, a part of the new skin is missing
+9	61	out	ball less corner turned	ball	0.287447	0.25	正しいと数えた	gone, the faces of a vertex no longer meet
+9	69	out	ring less hole turned	ring	0.292573	0.72	正しいと数えた	gone, an edge comes to nothing
+9	83	out	cone less slot	K.x1	0.259340	0.86	誤答だった	gone, the new faces come nearer to the old ones than the distance
+9	110	out	ring less slot	K.x0	0.309067	0.52	誤答だった	gone, an edge comes to nothing
+9	327	out	ring less corner	K.z0	0.520358	0.89	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+9	551	out	box less slot turned	x1 K.x0	0.159646	0.24	誤答だった	gone, the new faces come nearer to the old ones than the distance
+9	559	out	rod less ball	K.ball	0.629656	0.65	誤答だった	gone, the faces of a vertex no longer meet
+9	565	out	cone less hole	top	0.161178	0.51	誤答だった	gone, the faces of a vertex no longer meet
+9	649	out	cone less corner	K.x0	0.213591	0.39	誤答だった	gone, the new faces come nearer to the old ones than the distance
+9	768	out	ball less corner	K.x0	0.696397	0.88	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+9	808	out	ring less ball	K.ball	0.397049	0.94	誤答だった	gone, the faces of a vertex no longer meet
+9	867	in	ball less slot	K.x0	0.413611	0.51	誤答だった	gone, the faces of a vertex no longer meet
+9	924	out	cone less wedge	K.z0	0.410366	0.79	誤答だった	gone, the new faces come nearer to the old ones than the distance
+9	981	out	ring less corner	K.x0	0.238957	0.57	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+9	1030	in	ring less corner	K.x0 K.z0	0.518561	0.81	正しいと数えた	gone, the faces of a vertex no longer meet
+9	1054	out	ring less hole	K.side	0.130341	0.20	正しいと数えた	gone, the faces of a vertex no longer meet
+9	1078	out	cone less wedge turned	K.z0	0.556764	0.82	誤答だった	gone, the new faces come nearer to the old ones than the distance
+9	1154	out	ring less corner	K.x0	0.072986	0.11	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+9	1222	in	ring less hole turned	K.side	0.539527	0.81	誤答だった	gone, an edge comes to nothing
+9	1248	out	ball less wedge turned	K.x0	0.894670	0.91	誤答だった	gone, the new faces come nearer to the old ones than the distance
+9	1256	out	cone less corner	K.z0	0.265714	0.50	正しいと数えた	gone, an edge comes to nothing
+9	1317	out	ring less corner	K.z0	0.097784	0.26	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+9	1376	out	ring less ball	K.ball	0.480500	0.71	正しいと数えた	gone, the faces of a vertex no longer meet
+9	1437	in	rod less corner turned	side K.x0	0.396768	0.51	誤答だった	gone, an edge comes to nothing
+9	1452	out	ring less ball	K.ball	0.173083	0.48	誤答だった	gone, an edge comes to nothing
+9	1467	in	ring less corner	ring K.z0	0.427416	0.76	誤答だった	gone, the faces of a vertex no longer meet
+9	1485	out	cone less hole	foot side	0.417206	0.84	誤答だった	gone, without this face the walls come apart in two
+9	1491	out	rod less slot	K.x1	0.200675	0.22	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	63	out	cone less slot	K.x0	0.039609	0.06	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	150	out	ring less slot	K.z0	0.088668	0.14	誤答だった	gone, an edge comes to nothing
+10	158	out	ball less corner	K.z0	0.385404	0.44	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+10	199	out	rod less hole	K.side	0.680220	0.91	誤答だった	gone, the faces of a vertex no longer meet
+10	200	out	ring less corner	K.y0 K.z0	0.406652	0.75	誤答だった	gone, an edge comes to nothing
+10	230	out	box less slot turned	z0	0.043618	0.07	正しいと数えた	gone, an edge comes to nothing
+10	238	in	ball less wedge	ball K.z0	0.773773	0.80	誤答だった	gone, the faces of a vertex no longer meet
+10	281	in	ball less wedge turned	ball K.z0	0.377152	0.49	誤答だった	gone, the faces of a vertex no longer meet
+10	288	out	ball less corner turned	K.x0	0.159401	0.15	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	322	out	box less wedge	K.z0	0.413937	0.83	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	350	out	box less hole turned	K.side	0.445559	0.73	正しいと数えた	gone, an edge comes to nothing
+10	416	out	cone less wedge	top	0.330944	0.60	誤答だった	gone, an edge comes to nothing
+10	429	out	ring less corner	K.x0 K.z0	0.141677	0.22	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	529	out	ring less ball turned	K.ball	0.052501	0.16	誤答だった	gone, a new edge does not go round its faces as the old one did
+10	644	out	ball less hole	K.side	0.332502	0.40	誤答だった	gone, without this face the walls come apart in two
+10	652	out	ball less corner	K.z0	0.422325	0.33	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+10	676	out	cone less wedge turned	K.z0	0.469378	0.89	誤答だった	gone, the faces of a vertex no longer meet
+10	699	out	rod less slot	K.z0	0.378494	0.44	正しいと数えた	gone, an edge comes to nothing
+10	702	in	ball less slot turned	K.x0	1.066245	0.82	誤答だった	gone, the faces of a vertex no longer meet
+10	726	out	ball less corner turned	K.y0	0.734697	0.73	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+10	753	in	ball less wedge	ball K.z0	1.165904	0.94	誤答だった	gone, the faces of a vertex no longer meet
+10	815	out	ring less slot	K.x1 K.z0	0.187384	0.56	正しいと数えた	gone, an edge comes to nothing
+10	875	out	rod less corner	K.z0	0.840786	0.92	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	880	out	ring less taper turned	K.foot K.side	0.294204	0.84	誤答だった	gone, the faces of a vertex no longer meet
+10	963	out	ball less corner	K.x0 K.z0	0.682289	0.57	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	1040	out	ball less wedge turned	K.z0	0.868491	0.89	正しいと数えた	gone, an edge passes over the tip of a face
+10	1047	out	ball less hole	K.foot	0.474033	0.57	正しいと数えた	gone, the faces of a vertex no longer meet
+10	1070	out	ring less slot turned	K.x1	0.110969	0.24	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	1160	out	cone less wedge	K.z0	0.513571	0.71	誤答だった	gone, the faces of a vertex no longer meet
+10	1201	out	ring less hole	K.side	0.229199	0.33	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	1230	out	rod less ball turned	foot K.ball	0.983902	0.94	誤答だった	gone, the faces of a vertex no longer meet
+10	1298	in	cone less slot	K.z0	0.216778	0.30	正しいと数えた	gone, the faces of a vertex no longer meet
+10	1306	out	cone less wedge turned	K.z0	0.194486	0.26	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	1333	out	ring less slot	K.x0	0.437808	0.92	誤答だった	gone, an edge comes to nothing
+10	1343	out	cone less ball	K.ball	0.267839	0.55	誤答だった	gone, the faces of a vertex no longer meet
+10	1389	out	rod less slot	K.z0	0.293598	0.27	正しいと数えた	gone, an edge comes to nothing
+10	1411	in	box less corner turned	K.y0 K.z0	0.224693	0.36	正しいと数えた	gone, an edge comes to nothing
+10	1440	out	cone less hole	K.side	0.145600	0.21	誤答だった	gone, the new faces come nearer to the old ones than the distance
+10	1455	in	ball less taper turned	K.foot K.side	0.420808	0.42	正しいと数えた	gone, an edge comes to nothing
+10	1482	out	ring less ball turned	K.ball	0.163627	0.30	誤答だった	gone, the faces of a vertex no longer meet
+11	61	out	box less hole	K.side	0.176323	0.23	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	123	out	rod less corner	K.y0 K.z0	0.412888	0.46	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	206	out	cone less slot	K.x1	0.448205	0.70	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	398	out	ball less corner	K.z0	0.461998	0.37	正しいと数えた	gone, an edge passes over the tip of a face
+11	410	in	rod less slot turned	K.x0	0.649315	0.59	誤答だった	gone, the faces of a vertex no longer meet
+11	428	out	cone less corner	K.x0 K.z0	0.331728	0.51	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+11	429	out	box less wedge	K.x0	0.557629	0.88	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	474	out	ring less hole turned	K.foot	0.264767	0.78	誤答だった	gone, the faces of a vertex no longer meet
+11	494	in	ball less wedge turned	K.z0	0.215517	0.20	正しいと数えた	gone, the faces of a vertex no longer meet
+11	515	in	box less wedge turned	z1	0.761618	0.87	正しいと数えた	gone, an edge comes to nothing
+11	566	out	ring less corner turned	K.x0	0.200913	0.57	正しいと数えた	gone, an edge comes to nothing
+11	593	out	ring less corner	K.z0	0.057812	0.10	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+11	634	out	ball less corner	K.y0 K.z0	0.526223	0.64	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	701	out	ring less slot	ring	0.068000	0.22	正しいと数えた	gone, the faces of a vertex no longer meet
+11	708	out	ring less slot turned	K.x1	0.253916	0.37	誤答だった	gone, an edge comes to nothing
+11	749	out	box less hole	x0 K.side	0.064218	0.12	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	751	in	cone less wedge turned	K.z0	0.201433	0.36	正しいと数えた	gone, the faces of a vertex no longer meet
+11	786	out	cone less wedge	K.x0	0.379960	0.78	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+11	804	out	cone less slot	K.x0	0.160655	0.33	誤答だった	gone, an edge comes to nothing
+11	828	in	ring less corner turned	K.z0	0.271517	0.85	正しいと数えた	gone, the faces of a vertex no longer meet
+11	859	out	rod less ball turned	foot K.ball	0.496744	0.47	誤答だった	gone, the faces of a vertex no longer meet
+11	939	in	box less corner	K.y0	0.607168	0.58	正しいと数えた	gone, the faces no longer fit together: face 0: the border runs both ways round
+11	957	out	ring less corner	K.x0 K.y0	0.063225	0.13	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+11	997	out	cone less slot	K.z0	0.222597	0.33	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	1015	in	rod less wedge	top K.z0	0.054745	0.07	正しいと数えた	gone, the faces of a vertex no longer meet
+11	1094	out	cone less wedge turned	K.x0	0.284270	0.62	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	1159	out	cone less hole	K.side	0.325791	0.50	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	1167	out	ring less slot	K.x0	0.408103	0.93	正しいと数えた	gone, an edge comes to nothing
+11	1174	out	box less corner	K.z0	0.544195	0.49	誤答だった	gone, an edge comes to nothing
+11	1186	out	ball less wedge turned	K.z0	0.381451	0.42	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+11	1207	out	ring less corner turned	K.x0 K.z0	0.259369	0.74	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+11	1226	out	rod less ball	K.ball	0.732487	0.93	誤答だった	gone, the faces of a vertex no longer meet
+11	1242	out	rod less slot	K.z0	0.222323	0.25	正しいと数えた	gone, a new edge does not come from its one end to the other
+11	1302	out	cone less wedge	K.z0	0.060590	0.14	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	1318	in	rod less corner turned	K.x0 K.z0	0.199819	0.19	正しいと数えた	gone, an edge comes to nothing
+11	1319	out	ball less corner	K.x0 K.z0	0.103851	0.12	誤答だった	gone, the new faces come nearer to the old ones than the distance
+11	1341	out	box less hole	K.foot	0.406366	0.73	誤答だった	gone, the faces of a vertex no longer meet
+11	1439	out	ball less corner	K.y0 K.z0	0.190621	0.19	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+12	2	out	ring less slot	K.z0	0.066875	0.13	正しいと数えた	gone, an edge comes to nothing
+12	6	out	ring less corner	K.y0	0.145114	0.43	正しいと数えた	gone, an edge comes to nothing
+12	16	in	ring less corner	K.x0	0.315948	0.91	正しいと数えた	gone, the faces of a vertex no longer meet
+12	25	out	cone less corner	K.x0	0.256669	0.37	正しいと数えた	gone, an edge comes to nothing
+12	56	in	ball less corner	K.x0 K.y0	0.624382	0.72	誤答だった	gone, the faces of a vertex no longer meet
+12	175	out	cone less wedge	K.z0	0.233700	0.48	誤答だった	gone, an edge comes to nothing
+12	183	out	ball less wedge	K.z0	0.602186	0.46	誤答だった	gone, the new faces come nearer to the old ones than the distance
+12	212	in	cone less corner	K.z0	0.219430	0.60	正しいと数えた	gone, the faces of a vertex no longer meet
+12	237	in	box less corner turned	x0 K.z0	0.243872	0.42	正しいと数えた	gone, an edge comes to nothing
+12	372	out	rod less hole turned	top K.foot	0.180474	0.26	正しいと数えた	gone, the faces of a vertex no longer meet
+12	400	out	ring less wedge	K.x0	0.152987	0.47	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+12	520	out	rod less corner turned	K.z0	0.313416	0.32	誤答だった	gone, the new faces come nearer to the old ones than the distance
+12	525	out	cone less hole	top K.side	0.258606	0.52	誤答だった	gone, the faces of a vertex no longer meet
+12	537	in	ring less wedge	ring	0.169793	0.29	正しいと数えた	gone, the faces no longer fit together: face 0: the border crosses itself
+12	550	out	box less corner turned	K.x0	0.375750	0.64	誤答だった	gone, an edge comes to nothing
+12	565	out	cone less slot turned	K.z0	0.171801	0.23	誤答だった	gone, the new faces come nearer to the old ones than the distance
+12	577	out	ring less corner	K.y0	0.448164	0.73	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+12	627	out	ring less corner	K.x0 K.z0	0.172368	0.48	誤答だった	gone, the new faces come nearer to the old ones than the distance
+12	674	out	ball less corner	K.z0	1.085980	0.87	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+12	728	out	rod less slot turned	foot side	0.253628	0.24	誤答だった	gone, the faces of a vertex no longer meet
+12	747	out	ring less hole	K.foot	0.645461	0.94	正しいと数えた	gone, an edge comes to nothing
+12	764	in	cone less hole	K.foot	0.033097	0.06	正しいと数えた	gone, the faces of a vertex no longer meet
+12	790	in	ring less wedge turned	K.z0	0.080746	0.18	正しいと数えた	gone, the faces of a vertex no longer meet
+12	822	out	ring less wedge turned	K.x0	0.419607	0.62	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+12	832	out	box less hole	K.foot	0.181839	0.25	誤答だった	gone, the faces of a vertex no longer meet
+12	862	out	box less ball	K.ball	0.188917	0.21	誤答だった	gone, the faces of a vertex no longer meet
+12	870	out	cone less hole	K.side	0.366354	0.68	誤答だった	gone, the new faces come nearer to the old ones than the distance
+12	904	in	ball less slot	K.x1	0.498838	0.66	誤答だった	gone, the faces of a vertex no longer meet
+12	932	out	cone less wedge turned	K.z0	0.663918	0.91	誤答だった	gone, the faces of a vertex no longer meet
+12	948	out	ring less corner turned	K.y0	0.287194	0.62	誤答だった	gone, the new faces come nearer to the old ones than the distance
+12	1022	out	ring less slot	K.x0	0.148827	0.26	正しいと数えた	gone, an edge comes to nothing
+12	1028	out	cone less corner	K.y0	0.115619	0.32	正しいと数えた	gone, the faces of a vertex no longer meet
+12	1057	out	ball less corner	K.z0	0.655687	0.66	正しいと数えた	gone, an edge passes over the tip of a face
+12	1098	out	cone less hole	K.foot	0.045337	0.10	正しいと数えた	gone, the faces of a vertex no longer meet
+12	1181	out	rod less corner	K.x0	0.172909	0.22	誤答だった	gone, the new faces come nearer to the old ones than the distance
+12	1299	out	ball less corner	K.z0	0.419057	0.59	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+12	1324	out	cone less ball	K.ball	0.182085	0.24	誤答だった	gone, the faces of a vertex no longer meet
+12	1332	out	ring less corner turned	K.x0	0.461974	0.91	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+12	1345	out	box less hole	K.side	0.219455	0.42	誤答だった	gone, the faces of a vertex no longer meet
+12	1391	in	ball less wedge turned	ball K.z0	0.766266	0.82	誤答だった	gone, the faces of a vertex no longer meet
+12	1423	out	ring less hole turned	K.side	0.155317	0.24	正しいと数えた	gone, the new faces come nearer to the old ones than the distance
+12	1426	out	ball less hole turned	K.foot	0.245655	0.29	誤答だった	gone, the faces of a vertex no longer meet
+12	1427	in	box less wedge	x0 K.z0	0.429547	0.39	正しいと数えた	gone, an edge comes to nothing

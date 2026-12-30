@@ -1,0 +1,199 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.gk { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.gk h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.gk h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-sm) 0; }
+.gk p { margin: 0; }
+.gk .gk-lead { font-size: var(--cds-font-size-body); line-height: 1.7; }
+.gk .gk-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.gk .gk-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.gk .gk-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.gk .gk-tile .gk-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.gk .gk-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.gk .gk-now { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-height: 120px; }
+.gk .gk-item { border-left: 3px solid var(--color-border-line); padding-left: var(--cds-pad-md); }
+.gk .gk-item.gk-run { border-left-color: var(--color-warn); }
+.gk .gk-item.gk-next { border-left-color: var(--color-fg-muted); }
+.gk .gk-item.gk-done { border-left-color: var(--color-ok); }
+.gk .gk-item .gk-head { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: baseline; }
+.gk .gk-badge { font-size: var(--cds-font-size-caption); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 0 8px; white-space: nowrap; }
+.gk .gk-item .gk-title { font-weight: var(--cds-font-weight-medium); }
+.gk .gk-item .gk-detail { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.7; margin-top: 2px; }
+.gk .gk-ms { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-height: 200px; }
+.gk .gk-ms-row .gk-ms-top { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); align-items: baseline; }
+.gk .gk-ms-row .gk-ms-pts { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gk .gk-bar { height: 8px; border-radius: 4px; background: var(--cds-chart-grid); overflow: hidden; margin: 4px 0; }
+.gk .gk-bar > i { display: block; height: 100%; border-radius: 4px; }
+.gk details.gk-more > summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.gk .gk-scroll { overflow-x: auto; }
+.gk table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.gk th, .gk td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.gk th.gk-r, .gk td.gk-r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gk th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.gk .gk-cov { display: grid; gap: 4px; min-height: 160px; }
+.gk .gk-cov > div { padding: 6px; border-radius: 6px; font-size: var(--cds-font-size-caption); min-width: 0; overflow-wrap: anywhere; }
+.gk .gk-cov .gk-hd { color: var(--color-fg-muted); }
+.gk .gk-cov .gk-v { border: 1px solid var(--color-ok); }
+.gk .gk-cov .gk-p { border: 1px dashed var(--color-warn); }
+.gk .gk-cov .gk-t { border: 1px dotted var(--color-border-line); }
+.gk .gk-err { color: var(--color-bad); }
+</style>
+<div class="gk">
+  <header>
+    <h1 id="top">geonel 進捗</h1>
+    <p class="gk-lead">Rhino のブール演算を 100 としたときの到達度は <b data-draw="score" data-source="score">—</b> 点です。公開されている実部品 538 個のうち、全部の立体を読めるのは <b data-draw="readpct" data-source="realmodels" data-field="pass_percent" data-where="cat=all_read">—</b>%、読めた立体を平面で切れるのは <b data-draw="cutpct" data-source="realmodels" data-field="pass_percent" data-where="cat=all_cut">—</b>%、箱とブーリアンできるのは <b data-draw="boolpct" data-source="realmodels" data-field="pass_percent" data-where="cat=all_bool">—</b>% です。誤った結果は <b data-draw="wrong" data-source="wrongtotal">—</b> 件です。</p>
+    <p class="gk-muted">更新: <span data-draw="updated">—</span>。「読める」は 1 ファイルの全部の立体を、検算つきで厳密な立体として読めた割合です。Rhino は 538 個すべてを読みます。</p>
+  </header>
+
+  <section id="now">
+    <h2>いまやっていること</h2>
+    <div class="gk-card"><div class="gk-now dash-skeleton" data-draw="now" data-source="now"></div></div>
+  </section>
+
+  <section id="milestones">
+    <h2>100 点までの配点</h2>
+    <div class="gk-card"><div class="gk-ms dash-skeleton" data-draw="ms" data-source="milestones"></div></div>
+  </section>
+
+  <section id="realmodels">
+    <h2>実部品（公開の STEP 538 個）</h2>
+    <div class="gk-card gk-scroll">
+      <table data-source="realmodels" data-row-key="cat">
+        <thead><tr><th data-field="source">データ</th><th data-field="name">段</th><th class="gk-r" data-field="passed">できた</th><th class="gk-r" data-field="operations">全体</th><th class="gk-r" data-field="pass_percent">%</th><th class="gk-r" data-field="wrong_answers">誤り</th><th class="gk-r" data-field="refused">断り</th><th class="gk-r" data-field="timeouts">時間切れ</th></tr></thead>
+        <tbody data-draw="rm"></tbody>
+      </table>
+    </div>
+    <p class="gk-muted">「断り」は、解けないと判断してエラーを返した数です（壊れた立体は返しません）。時間切れは 1 ステップ 60 秒の制限です。</p>
+  </section>
+
+  <section id="parity">
+    <h2>Rhino 8 との比較（こちらで作った形 1002 演算）</h2>
+    <div class="gk-card gk-scroll">
+      <table data-source="parity" data-row-key="cat">
+        <thead><tr><th data-field="name">区分</th><th class="gk-r" data-field="passed">一致</th><th class="gk-r" data-field="operations">全体</th><th class="gk-r" data-field="pass_percent">%</th><th class="gk-r" data-field="wrong_answers">誤り</th><th class="gk-r" data-field="timeouts">時間切れ</th><th class="gk-r" data-field="time_ratio_median">時間の比（中央値）</th></tr></thead>
+        <tbody data-draw="pr"></tbody>
+      </table>
+    </div>
+    <p class="gk-muted">時間の比は「こちらの時間 ÷ Rhino の時間」です。2026-12-02 の測定で、それ以降は測り直していません。</p>
+  </section>
+
+  <section id="tests">
+    <h2>テスト</h2>
+    <p class="gk-lead"><b data-draw="tsuites" data-source="testtotal" data-field="suites" data-row="0">—</b> スイート、<b data-draw="tchecks" data-source="testtotal" data-field="checks" data-row="0">—</b> 項目、失敗 <b data-draw="tfailed" data-source="testtotal" data-field="failed" data-row="0">—</b>。</p>
+    <details class="gk-more"><summary>スイートごとの項目数</summary>
+      <div class="gk-scroll">
+        <table data-source="tests" data-row-key="suite">
+          <thead><tr><th data-field="suite">スイート</th><th data-field="target">対象</th><th class="gk-r" data-field="checks">項目</th><th class="gk-r" data-field="failed">失敗</th><th class="gk-r" data-field="seconds">秒</th></tr></thead>
+          <tbody data-draw="ts"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section id="coverage">
+    <h2>面の組み合わせ</h2>
+    <div class="gk-card gk-scroll"><div class="gk-cov dash-skeleton" data-draw="cov" data-source="coverage"></div></div>
+    <p class="gk-muted">実線の枠は「検証済み（結果を次の演算に再入力できる）」、破線の枠は「制限つき」です。</p>
+  </section>
+</div>
+<script>
+dash.calc('score', {inputs: ['milestones'], title: '到達度', description: '配点表の獲得点の合計', fn: (milestones) => d3.sum(milestones, (m) => +m.earned)});
+dash.calc('wrongtotal', {inputs: ['realmodels', 'parity'], title: '誤った結果の数', description: '実部品（全体の 3 段）と Rhino 比較（全体）の誤りの合計', fn: (realmodels, parity) => d3.sum(realmodels.filter((r) => String(r.cat).startsWith('all_')), (r) => +r.wrong_answers) + d3.sum(parity.filter((r) => r.cat === 'all'), (r) => +r.wrong_answers)});
+dash.calc('testtotal', {inputs: ['tests'], title: 'テストの合計', description: 'スイートの数、項目数の合計、失敗の合計', fn: (tests) => [{suites: tests.length, checks: d3.sum(tests, (t) => +t.checks), failed: d3.sum(tests, (t) => +t.failed)}]});
+
+const fmtInt = d3.format(',');
+function ready(el, id) {
+  const g = dash.data(id);
+  if (g.status !== 'loading') el.classList.remove('dash-skeleton');
+  if (g.status === 'ok') return g;
+  if (g.status === 'error') { el.replaceChildren(Object.assign(document.createElement('span'), {className: 'gk-err', textContent: 'この部分のデータを読めませんでした'})); }
+  else el.textContent = '—';
+  return null;
+}
+function one(name, id, pick) {
+  dash.draw(name, (el) => { const g = dash.data(id); el.textContent = g.status === 'ok' && g.data != null ? pick(g.data) : '—'; });
+}
+function cell(id, cat, field) { return (rows) => { const r = rows.find((x) => x.cat === cat); return r ? String(r[field]) : '—'; }; }
+one('score', 'score', (v) => String(v));
+one('wrong', 'wrongtotal', (v) => String(v));
+one('readpct', 'realmodels', cell('realmodels', 'all_read', 'pass_percent'));
+one('cutpct', 'realmodels', cell('realmodels', 'all_cut', 'pass_percent'));
+one('boolpct', 'realmodels', cell('realmodels', 'all_bool', 'pass_percent'));
+one('tsuites', 'testtotal', (r) => String(r[0].suites));
+one('tchecks', 'testtotal', (r) => fmtInt(r[0].checks));
+one('tfailed', 'testtotal', (r) => String(r[0].failed));
+dash.draw('updated', (el) => {
+  const g = dash.data('now');
+  const m = g.status === 'ok' && g.meta ? g.meta.find((x) => x.label === '更新') : null;
+  el.textContent = m ? m.value : '—';
+});
+
+function div(cls, text) { const d = document.createElement('div'); if (cls) d.className = cls; if (text != null) d.textContent = text; return d; }
+dash.draw('now', (el) => {
+  const g = ready(el, 'now'); if (!g) return;
+  const rows = g.data.slice().sort((a, b) => a.order - b.order);
+  const klass = {'実行中': 'gk-run', '次': 'gk-next', '完了': 'gk-done'};
+  el.replaceChildren(...rows.map((r) => {
+    const item = div('gk-item ' + (klass[r.state] || ''));
+    const head = div('gk-head');
+    const badge = document.createElement('span'); badge.className = 'gk-badge'; badge.textContent = r.state;
+    const title = document.createElement('span'); title.className = 'gk-title'; title.textContent = r.title;
+    head.append(badge, title);
+    if (r.since) { const s = document.createElement('span'); s.className = 'gk-muted'; s.textContent = r.since; head.append(s); }
+    item.append(head, div('gk-detail', r.detail));
+    return item;
+  }));
+});
+dash.draw('ms', (el) => {
+  const g = ready(el, 'milestones'); if (!g) return;
+  const rows = g.data.slice().sort((a, b) => a.order - b.order);
+  el.replaceChildren(...rows.map((r) => {
+    const row = div('gk-ms-row');
+    const top = div('gk-ms-top');
+    const name = document.createElement('span'); name.className = 'gk-title'; name.textContent = r.name;
+    const pts = document.createElement('span'); pts.className = 'gk-ms-pts'; pts.textContent = r.earned + ' / ' + r.weight;
+    top.append(name, pts);
+    const bar = div('gk-bar'); const fill = document.createElement('i');
+    fill.style.width = (r.weight ? 100 * r.earned / r.weight : 0) + '%'; fill.style.background = dash.colors[0];
+    bar.append(fill);
+    const more = document.createElement('details'); more.className = 'gk-more';
+    const sum = document.createElement('summary'); sum.textContent = '内容';
+    more.append(sum, div('gk-detail', r.detail));
+    row.append(top, bar, more);
+    return row;
+  }));
+});
+function table(name, id, cols, num) {
+  dash.draw(name, (tb) => {
+    const g = dash.data(id);
+    if (g.status !== 'ok') { tb.replaceChildren(); return; }
+    const rows = g.data.slice(); if (rows.length && 'order' in rows[0]) rows.sort((a, b) => a.order - b.order);
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      for (const c of cols) { const td = document.createElement('td'); const v = r[c]; if (num.includes(c)) td.className = 'gk-r'; td.textContent = v == null ? '—' : String(v); tr.append(td); }
+      return tr;
+    }));
+  });
+}
+table('rm', 'realmodels', ['source', 'name', 'passed', 'operations', 'pass_percent', 'wrong_answers', 'refused', 'timeouts'], ['passed', 'operations', 'pass_percent', 'wrong_answers', 'refused', 'timeouts']);
+table('pr', 'parity', ['name', 'passed', 'operations', 'pass_percent', 'wrong_answers', 'timeouts', 'time_ratio_median'], ['passed', 'operations', 'pass_percent', 'wrong_answers', 'timeouts', 'time_ratio_median']);
+table('ts', 'tests', ['suite', 'target', 'checks', 'failed', 'seconds'], ['checks', 'failed', 'seconds']);
+dash.draw('cov', (el) => {
+  const g = ready(el, 'coverage'); if (!g) return;
+  const names = [];
+  for (const r of g.data) { names[r.row_i] = r.row; names[r.col_i] = names[r.col_i] || r.col; }
+  const n = names.length;
+  el.style.gridTemplateColumns = 'minmax(56px, auto) repeat(' + n + ', minmax(84px, 1fr))';
+  const kids = [div('gk-hd', '')];
+  for (let j = 0; j < n; j++) kids.push(div('gk-hd', names[j]));
+  for (let i = 0; i < n; i++) {
+    kids.push(div('gk-hd', names[i]));
+    for (let j = 0; j < n; j++) {
+      const r = g.data.find((x) => x.row_i === i && x.col_i === j);
+      kids.push(r ? div(r.status === 'verified' ? 'gk-v' : r.status === 'partial' ? 'gk-p' : 'gk-t', r.note) : div('', ''));
+    }
+  }
+  el.replaceChildren(...kids);
+});
+</script>

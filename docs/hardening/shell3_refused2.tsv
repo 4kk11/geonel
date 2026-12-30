@@ -1,0 +1,73 @@
+種	番号	向き	形	開ける面	厚み	半幅との比	前の答え（3c761203 を取り込んだ版）	断りの文
+1	308	out	cone less wedge	K.z0	0.297829	0.48	40 万点でも正しい	gone, a part of the new skin is missing
+1	818	out	rod and taper	K.top	0.894343	0.82	40 万点でも正しい	gone, the faces no longer fit together: face 4: the border runs the wrong way round
+2	422	out	cone less hole turned	side	0.434154	0.86	40 万点でも正しい	gone, a part of the new skin is missing
+2	969	out	box less slot	K.x0	0.428204	0.82	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+2	1053	out	box and block	z0	0.149482	0.17	40 万点でも正しい	gone, a part of the new skin is missing
+2	1255	out	box less corner	z1	0.554092	0.77	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+3	1292	in	ring less taper	ring	0.184386	0.57	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+4	339	in	rod and block	side	0.103401	0.10	40 万点でも正しい	gone, a part of the new skin is missing
+4	912	in	rod and block turned	foot K.z1	0.123292	0.13	40 万点でも正しい	gone, a part of the new skin is missing
+4	1065	in	cone and block turned	foot top	0.112001	0.16	40 万点でも正しい	gone, a part of the new skin is missing
+5	953	out	box and block	K.z1	0.190691	0.26	40 万点でも正しい	gone, a part of the new skin is missing
+5	1183	out	rod less taper turned	K.foot K.side	0.808250	0.86	40 万点でも正しい	gone, a part of the new skin is missing
+6	836	in	box and block turned	x1	0.089688	0.08	40 万点でも正しい	gone, a part of the new skin is missing
+7	1001	out	cone less taper	top	0.177838	0.41	点を寄せて見ると誤答だった	gone, the faces of a vertex no longer meet
+7	1023	out	ring less slot turned	K.x0 K.x1	0.595024	0.86	40 万点でも正しい	gone, a part of the new skin is missing
+8	1426	out	rod less hole	side	0.273583	0.38	40 万点でも正しい	gone, a part of the new skin is missing
+9	1400	out	rod less wedge turned	K.x0 K.z0	0.251257	0.39	40 万点でも正しい	gone, a part of the new skin is missing
+11	225	out	box and ball	x1 y1	0.062784	0.08	40 万点でも正しい	gone, the faces of a vertex no longer meet
+11	1077	in	rod and block	foot	0.253393	0.23	40 万点でも正しい	gone, a part of the new skin is missing
+11	1457	out	cone and hole	top	0.046064	0.09	40 万点でも正しい	gone, a part of the new skin is missing
+12	968	in	rod and block turned	top	0.196560	0.17	40 万点でも正しい	gone, a part of the new skin is missing
+12	1052	out	box and block	y1	0.140912	0.13	点を寄せて見ると誤答だった	gone, the faces no longer fit together: face 5: the border crosses itself
+13	221	in	box and block	x1	0.133386	0.16	40 万点でも正しい	gone, a part of the new skin is missing
+14	282	out	box less wedge	x0 y0	0.335322	0.44	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+14	319	in	box and block	y1	0.165333	0.27	40 万点でも正しい	gone, a part of the new skin is missing
+14	386	out	cone less wedge	top	0.106653	0.32	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+14	982	out	rod less wedge	K.x0 K.z0	0.573682	0.62	40 万点でも正しい	gone, a part of the new skin is missing
+15	133	out	box less slot turned	K.x0 K.x1	0.905686	0.86	40 万点でも正しい	gone, a part of the new skin is missing
+15	469	out	box and block	z0	0.163749	0.18	40 万点でも正しい	gone, a part of the new skin is missing
+15	661	in	ring less hole turned	ring	0.115510	0.31	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+15	857	out	box less wedge	z1	0.162998	0.20	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+16	1067	out	rod less wedge	top	0.376934	0.33	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+16	1186	in	ring less hole turned	ring	0.107634	0.20	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+18	491	out	cone and hole	K.top	0.456407	0.95	40 万点でも正しい	gone, the faces no longer fit together: face 4: the border runs both ways round
+19	20	out	rod and block	K.z1	0.230375	0.20	40 万点でも正しい	gone, the faces no longer fit together: face 4: the border runs the wrong way round
+19	42	out	box less slot turned	x1	0.101741	0.15	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+19	1386	out	box less corner turned	K.x0	0.530983	0.80	40 万点でも正しい	gone, a part of the new skin is missing
+19	1404	in	rod and block turned	foot	0.070933	0.06	40 万点でも正しい	gone, a part of the new skin is missing
+20	41	in	cone and block	foot	0.078942	0.12	40 万点でも正しい	gone, a part of the new skin is missing
+20	441	in	ring less hole	ring	0.204360	0.38	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+20	747	out	box less corner	K.x0	1.108858	0.95	40 万点でも正しい	gone, a part of the new skin is missing
+21	607	out	ball less slot	K.x0 K.x1	0.804061	0.77	40 万点でも正しい	gone, a part of the new skin is missing
+21	947	out	box less wedge turned	y0	0.033507	0.05	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+22	226	out	box less slot turned	K.x0	0.266569	0.51	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+22	980	in	box and block	x0	0.165793	0.15	40 万点でも正しい	gone, a part of the new skin is missing
+22	1046	in	box and block turned	y1	0.107962	0.15	40 万点でも正しい	gone, a part of the new skin is missing
+22	1321	out	box less wedge turned	z0	0.154830	0.26	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+22	1374	in	rod less hole	side	0.144038	0.17	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+23	69	out	rod less wedge	foot	0.538390	0.50	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+23	690	in	ring less taper	ring	0.033624	0.07	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+23	797	out	box less wedge	z0	0.062051	0.08	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+23	934	in	box and block	x0	0.050165	0.07	40 万点でも正しい	gone, a part of the new skin is missing
+24	989	out	cone less wedge	K.z0	0.114907	0.18	40 万点でも正しい	gone, a part of the new skin is missing
+24	1169	out	box less corner	y0	0.228554	0.29	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+24	1261	in	box and block	y0	0.147891	0.18	40 万点でも正しい	gone, a part of the new skin is missing
+41	809	in	box less corner	y1 z0	0.095433	0.17	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+41	839	out	rod and block turned	K.z1	0.099906	0.10	40 万点でも正しい	gone, a part of the new skin is missing
+41	1435	in	rod and block turned	side	0.075978	0.10	40 万点でも正しい	gone, a part of the new skin is missing
+42	346	in	rod and block turned	foot top	0.132146	0.15	40 万点でも正しい	gone, a part of the new skin is missing
+42	657	out	box less wedge	z0 z1	0.112453	0.22	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+42	842	out	rod and taper	side	0.135363	0.15	40 万点でも正しい	gone, a part of the new skin is missing
+43	117	in	box and block	x0 z1	0.072846	0.09	40 万点でも正しい	gone, a part of the new skin is missing
+43	600	in	box and block	y1	0.124364	0.17	40 万点でも正しい	gone, a part of the new skin is missing
+44	409	in	ring less hole	ring	0.071784	0.14	点を寄せて見ると誤答だった	gone, a part of the new skin is missing
+44	556	in	rod and block	top	0.041658	0.05	40 万点でも正しい	gone, a part of the new skin is missing
+44	941	out	box less corner turned	K.y0	0.441953	0.87	40 万点でも正しい	gone, an edge comes to nothing
+45	8	in	cone and block	top	0.124011	0.19	40 万点でも正しい	gone, a part of the new skin is missing
+46	363	out	box less hole	z0 z1	0.668688	0.84	40 万点でも正しい	gone, a part of the new skin is missing
+46	992	out	box and taper turned	x1	0.662588	0.68	40 万点でも正しい	gone, a part of the new skin is missing
+47	909	out	box less slot	z0	0.042060	0.05	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+48	509	out	rod less wedge turned	top	0.308484	0.39	点を寄せて見ると誤答だった	gone, an edge comes to nothing
+48	1052	out	cone less slot	K.x0	0.034143	0.10	点を寄せて見ると誤答だった	gone, the new faces come nearer to the old ones than the distance

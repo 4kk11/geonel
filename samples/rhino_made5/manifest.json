@@ -1,0 +1,137 @@
+[
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "block_with_handle",
+  "faces": 10,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 6497.6293802551045
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "block_with_handle_drilled",
+  "faces": 11,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 6244.291349417899
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "ellipsoid_slot_ball",
+  "faces": 6,
+  "surfaces": [
+   "NurbsSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 2919.446969974822
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_blind_hole",
+  "faces": 5,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4260.183794117674
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_rounded_box",
+  "faces": 8,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4333.028739320407
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_diff_two_balls",
+  "faces": 5,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4364.66412713445
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_five_tools",
+  "faces": 11,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 3322.425299226305
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_or_ellipsoid_or_pipe",
+  "faces": 9,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 6739.56719126231
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_or_rounded_box",
+  "faces": 12,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 12463.412000799155
+ },
+ {
+  "exported": true,
+  "IsValid": true,
+  "name": "loft_side_hole",
+  "faces": 5,
+  "surfaces": [
+   "NurbsSurface",
+   "PlaneSurface",
+   "RevSurface"
+  ],
+  "made": true,
+  "IsSolid": true,
+  "volume": 4406.148116488018
+ }
+]
