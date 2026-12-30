@@ -2,13 +2,13 @@
 // and as analytic solids by the kernel's own plane cut (ops.hpp: two Booleans with a block). Two independent
 // implementations: the volumes of the two parts, the number of pieces of each part, the regions and holes of the
 // section and its area must agree.
-#include "ops.hpp"
-#include "nurbs_brep.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/nurbs_brep.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
@@ -38,10 +38,10 @@ static NurbsCurve polyline(const std::vector<V3>& p) {
 static int g_cuts = 0;
 static void both(const char* name, const NurbsSolid& N, const MixedSolid& M, const V3& n, const Q& d, double eps = 1e-7) {
   const auto t0 = std::chrono::steady_clock::now();
-  const ek::PlaneSplit sp = ek::splitByPlane(N, n, d); const SectionTopology T = sectionTopology(N, n, d);
+  const geonel::exact::PlaneSplit sp = geonel::exact::splitByPlane(N, n, d); const SectionTopology T = sectionTopology(N, n, d);
   const CutBrep lo = cutBrep(N, n, d, -1), hi = cutBrep(N, n, d, +1);
   const auto t1 = std::chrono::steady_clock::now();
-  const Plane pl{n, d}; const SolidSplit ms = ek::splitByPlane(M, pl); const Section sec = sectionByPlane(M, pl);
+  const Plane pl{n, d}; const SolidSplit ms = geonel::exact::splitByPlane(M, pl); const Section sec = sectionByPlane(M, pl);
   const auto t2 = std::chrono::steady_clock::now();
   const double vb = volume(ms.below), va = volume(ms.above); const size_t pb = pieces(ms.below).size(), pa = pieces(ms.above).size();
   std::printf("  %-34s below %.9f / %.9f (%d / %zu pieces)  above %.9f / %.9f (%d / %zu)  section %.6f / %.6f, regions %d / %zu, holes %d / %zu   [%.1f s / %.1f s]\n",

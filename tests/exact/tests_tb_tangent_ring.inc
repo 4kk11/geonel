@@ -107,7 +107,7 @@ static bool ringSolid(const char* name, const std::string& text, const Prof2& p,
 
 static void testRing() {
   std::printf("[rings of surfaces that touch: one direction across two axes, the numbers left to the equations]\n"); std::mt19937 rng(20261210);
-#ifndef EK_RING_OLD_READER  // (defined to build this test against the reader of before, which has no freeByPivoting: (1)-(3) then show what it refused)
+#ifndef GEONEL_RING_OLD_READER  // (defined to build this test against the reader of before, which has no freeByPivoting: (1)-(3) then show what it refused)
   // (0) the choice itself: one row with a coefficient that is a difference of roundings - the number with it is not left to the equations
   { stt_detail::Lin L; const int r6 = L.var(), r7 = L.var(), r11 = L.var(); stt_detail::Lin::Row row; const Q a = Q::fromDouble(0.39215686274509803), b = a + q(1, 1000000000000LL);
     row.c[r6] = q(1) + a; row.c[r7] = q(0) - (q(1) + b); row.c[r11] = a - b; CHECK(L.add(row));

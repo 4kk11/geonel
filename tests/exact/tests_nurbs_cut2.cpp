@@ -1,10 +1,10 @@
 // tests_nurbs_cut2.cpp — NURBS solids cut by two planes at once (nurbs_cut2.hpp): the volumes of the four parts,
 // against the single cuts (nurbs_cut.hpp), closed formulas, and a clipped fine triangulation.
-#include "nurbs_mesh.hpp"
+#include "geonel/exact/nurbs_mesh.hpp"
 #include <cstdio>
 #include <functional>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

@@ -7,7 +7,7 @@
 ```
 export SDKROOT=$(xcrun --sdk macosx --show-sdk-path)      # Mac だけ。無いと tapi error で止まることがある
 cmake --preset mac && cmake --build --preset mac          # 速いエンジンの試験とコマンド
-ctest --preset mac                                        # 全部。1 本だけなら -R '^tests_fast_wire$'
+ctest --preset mac                                        # 全部。1 本だけなら -R '^tests_wire$'
 
 python3 tools/setup_emsdk.py                              # wasm の最初の 1 回だけ（~/.gk-tools/ に入る）
 cmake --preset wasm && cmake --build --preset wasm        # 試験と、アプリの計算の部分
@@ -19,11 +19,11 @@ cmake --build --preset wasm --target app                  # build/wasm/geonel-ap
 
 `app/` の JavaScript か `tree.json` を直したら、`--target app` で HTML を作り直してから画面を試す。ふつうのビルドでは HTML は作られない。
 
-種と回数を変える（環境変数の名前は、試験の先頭のコメントに書く。`tests_fast_wire` の例）:
+種と回数を変える（環境変数の名前は、試験の先頭のコメントに書く。`tests_wire` の例）:
 
 ```
-for s in 2 3 4 5 6; do FBW_SEED=$s build/mac/tests_fast_wire; done
-FBW_N=3000 build/mac/tests_fast_wire
+for s in 2 3 4 5 6; do FBW_SEED=$s build/mac/tests_wire; done
+FBW_N=3000 build/mac/tests_wire
 ```
 
 ## 画面の試験
@@ -43,7 +43,7 @@ PLAYWRIGHT=<上で見つけた 1 つの絶対パス> node app/try.mjs build/wasm
 
 ## 前からあるヘッダを変えたとき
 
-`include/ek/fast/` の、前からあるヘッダを変えたときに回すもの。`tools/verify.py` はここを見ない。
+`include/geonel/` の、前からあるヘッダを変えたときに回すもの。`tools/verify.py` はここを見ない。
 
 ```
 ctest --preset mac && ctest --preset wasm
@@ -59,8 +59,8 @@ CMake の `suites` と Makefile の `FB` は中身が違う（丸めは Makefile
 
 ```
 git worktree add --detach /tmp/geonel-base <前の版>          # 終わったら git worktree remove /tmp/geonel-base
-clang++ -std=c++17 -O2 -ffp-contract=off -I/tmp/geonel-base/include/ek -o build/s0 tools/fb/fb_samples.cpp && build/s0 samples > build/s0.txt
-clang++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/s1 tools/fb/fb_samples.cpp && build/s1 samples > build/s1.txt
+clang++ -std=c++17 -O2 -ffp-contract=off -I/tmp/geonel-base/include/geonel -o build/s0 tools/fb/fb_samples.cpp && build/s0 samples > build/s0.txt
+clang++ -std=c++17 -O2 -ffp-contract=off -Iinclude -o build/s1 tools/fb/fb_samples.cpp && build/s1 samples > build/s1.txt
 diff build/s0.txt build/s1.txt && echo 同じ
 ```
 

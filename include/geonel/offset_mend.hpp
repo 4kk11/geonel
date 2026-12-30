@@ -1,18 +1,18 @@
-// fast/fb_offset_mend.hpp — faces moved along their normals where a few places of the solid no longer hang together as they did (used by offsetSolid and shellSolid, fb_offset.hpp).
+// geonel/offset_mend.hpp — faces moved along their normals where a few places of the solid no longer hang together as they did (used by offsetSolid and shellSolid, offset.hpp).
 //
 //   foff::mended(S, by)     every face f outwards by by[f] (below 0: inwards, 0: it stays; all that move go the same way), corners sharp. Refused: "gone", check
 //
 // Most of a real part keeps its edges when it is moved by a little; a few small faces or edges come to nothing (a rounding of 1 mm moved by 2, the step of a letter cut 0.02 deep).
-// fb_offset.hpp leaves such faces out before anything is moved, which asks their neighbours to meet where nothing has moved yet, or cuts all the new faces by one another, which a part of
+// offset.hpp leaves such faces out before anything is moved, which asks their neighbours to meet where nothing has moved yet, or cuts all the new faces by one another, which a part of
 // some hundred faces does not stand. Here what stays is led to its new place as before (freface::Maker), and only round what does not (a "lot") the border is told anew: the curves in
 // which the new faces of the lot meet are cut at the places where three meet, and a piece is an edge where on each of its two faces the one side is of the new skin and the other is not.
 //
 // Is a place of the moved face f of the new skin (Mender::skin)? No old face, edge or sharp corner between two of them is nearer than it was moved, and its foot lies in f, or past an edge
-// of f from which the faces go apart, as far as the moved face beside. What is told that way has to close to rings, and all the checks of fb_offset.hpp are asked after it.
+// of f from which the faces go apart, as far as the moved face beside. What is told that way has to close to rings, and all the checks of offset.hpp are asked after it.
 #pragma once
-#include "fb_offset.hpp"
+#include "offset.hpp"
 
-namespace fb {
+namespace geonel {
 namespace foff {
 
 // fmeet::nearestOn for a curve that is asked over and over: the same steps with the same numbers, but what does not hang on the place asked for (where the curve is cut, and how long and how
@@ -60,20 +60,20 @@ inline bool turnedOver(const Solid& S, int f, double d, const Solid& R, int g) {
 struct Mender {
   const Ended ended; const Solid& S; const std::vector<double>& by; double size, D = 0, near, step, lie; int way = 0; bool still = false, own = false, elsewhere = false; Spent* spent = nullptr; size_t nf, ne, nv;
   std::vector<Surf> to; std::vector<char> live, moved, went, badV, badE, soft; std::vector<std::array<int, 2>> ef; std::vector<std::vector<int>> ev; RefaceOptions o; std::unique_ptr<freface::Maker> M;
-  std::vector<std::unique_ptr<Domain>> dom; std::vector<Box> fb, eb, eb0; std::vector<int> half; std::vector<signed char> turn; std::vector<std::vector<std::vector<int>>> node; struct Bond { int a, b; bool parts; }; std::vector<std::vector<Bond>> bond; std::unique_ptr<FastInside> in;
+  std::vector<std::unique_ptr<Domain>> dom; std::vector<Box> fb, eb, eb0; std::vector<int> half; std::vector<signed char> turn; std::vector<std::vector<std::vector<int>>> node; struct Bond { int a, b; bool parts; }; std::vector<std::vector<Bond>> bond; std::unique_ptr<Inside> in;
   bool strict = false, bared = false;  // bared: an edge lies past its face (see look), or a face turns inside out for a part only; strict: such an edge does not stay, and such a face does (halfway: those)
   std::set<int> halfway;
-  [[noreturn]] static void no(const std::string& w) { throw FastError("gone", w); }
+  [[noreturn]] static void no(const std::string& w) { throw Error("gone", w); }
 
   // strict: see look; and what only a part of turns inside out stays, too: the rest of it may be of the new skin
   Mender(const Solid& s, const std::vector<double>& d, bool strict_ = false) : strict(strict_), ended(s, d), S(s), by(d), size(boxOf(s).size()), nf(s.f.size()), ne(s.e.size()), nv(s.v.size()) {
     for (double x : by) { D = std::max(D, std::fabs(x)); if (x == 0) still = true; else { const int w = x > 0 ? 1 : -1; if (way && w != way) no("faces that move both ways"); way = w; } }
-    if (!way) throw FastError("input", "nothing moves"); const double fit = 1e-6 * size; to.resize(nf); live.assign(nf, 1); moved.assign(nf, 0); bool free = false;
+    if (!way) throw Error("input", "nothing moves"); const double fit = 1e-6 * size; to.resize(nf); live.assign(nf, 1); moved.assign(nf, 0); bool free = false;
     for (size_t f = 0; f < nf; ++f) { to[f] = S.f[f].s; moved[f] = by[f] != 0; free = free || S.f[f].s.kind == Surf::BSpline; bool part = false; if (moved[f] && !surfaceAt(S, (int)f, by[f], fit, to[f], &part)) { bared = bared || part; if (strict && part) { cutTurned(S, (int)f, by[f], to[f]); halfway.insert((int)f); continue; } live[f] = 0; to[f] = S.f[f].s; } }
     near = 2e-6 * size; step = 0.02 * D; lie = std::max((free ? 2e-3 : 1e-4) * D, 2e-8 * size); ef = ftidy::facesOf(S); ev.resize(nv); for (size_t e = 0; e < ne; ++e) { ev[(size_t)S.e[e].v0].push_back((int)e); if (S.e[e].v1 != S.e[e].v0) ev[(size_t)S.e[e].v1].push_back((int)e); }
     dom.resize(nf); part.resize(ne); askE.resize(ne); gap_.assign(ne, -1); loose_.assign(nv, 0); track.resize(ne); knew.resize(nv); vs.resize(nf); es.resize(nf); for (size_t f = 0; f < nf; ++f) { std::set<int> V; for (const Ring& r : S.f[f].rings) for (const Half& h : r.h) { es[f].push_back(h.e); V.insert(S.e[(size_t)h.e].v0); V.insert(S.e[(size_t)h.e].v1); } vs[f].assign(V.begin(), V.end()); } askF.resize(nf); for (size_t f = 0; f < nf; ++f) { half.push_back(halfOf(S, (int)f)); fb.push_back(faceBox(S, (int)f)); fb.back().grow(D + near); } for (const Edge& e : S.e) { eb0.push_back(edgeBox(e)); eb0.back().grow(1e-9 * size); eb.push_back(eb0.back()); eb.back().grow(D + near); }
     o.by = &by; o.fit = fit; o.tips = true; M.reset(new freface::Maker(S, to, moved, o)); M->R = S; for (size_t f = 0; f < nf; ++f) M->R.f[f].s = to[f]; soft.assign(ne, 0); turn.assign(ne, 0);
-    for (size_t e = 0; e < ne; ++e) { const int a = ef[e][0], b = ef[e][1]; if (a < 0 || b < 0) no("an open sheet"); if (a == b) { soft[e] = 1; continue; } soft[e] = M->smooth[e] = M->tangent((int)e); if (soft[e]) { goesOn_[{std::min(a, b), std::max(a, b)}].push_back((int)e); if (by[(size_t)a] != by[(size_t)b]) throw FastError("smooth", "two faces that go on in one another would come apart"); continue; }
+    for (size_t e = 0; e < ne; ++e) { const int a = ef[e][0], b = ef[e][1]; if (a < 0 || b < 0) no("an open sheet"); if (a == b) { soft[e] = 1; continue; } soft[e] = M->smooth[e] = M->tangent((int)e); if (soft[e]) { goesOn_[{std::min(a, b), std::max(a, b)}].push_back((int)e); if (by[(size_t)a] != by[(size_t)b]) throw Error("smooth", "two faces that go on in one another would come apart"); continue; }
       const P3 p = ftidy::along(S.e[e], 0.5), w = ftidy::along(S.e[e], 0.5001) - ftidy::along(S.e[e], 0.4999); turn[e] = dot(cross(out(a, p), w), out(b, p)) < 0 ? 1 : -1; }
     // node: the faces at a vertex, those that go on in one another there as one. bond: the edges there between two such
     node.resize(nv); bond.resize(nv); for (size_t v = 0; v < nv; ++v) { const auto& F = M->vf[v]; if (F.size() < 2) continue; std::map<int, int> at; std::vector<int> g(F.size()); for (size_t i = 0; i < F.size(); ++i) { at[F[i]] = (int)i; g[i] = (int)i; } for (int e : ev[v]) if (soft[(size_t)e]) g[(size_t)ftidy::rootOf(g, at[ef[(size_t)e][0]])] = ftidy::rootOf(g, at[ef[(size_t)e][1]]);
@@ -156,7 +156,7 @@ struct Mender {
   // a face that stays takes nothing, but nothing goes past it either: the one p has passed (a floor thinner than the wall is thick, over a face that is left open), -1: none
   int passed(const P3& p) {
     int r = -1; double d = 1e300; for (size_t h = 0; h < nf; ++h) { if (by[h] != 0 || off(fb[h], p)) continue; if (std::fabs(S.f[h].s.side(p)) < lie) return -1; const UV q = nearF(h, p); const double g = dist(S.f[h].s.eval(q.u, q.v), p); if (g < d) { d = g; r = (int)h; } }
-    if (r < 0) return -1; if (!in) in.reset(new FastInside(S)); return (*in)(p) == (way < 0) ? -1 : r; }
+    if (r < 0) return -1; if (!in) in.reset(new Inside(S)); return (*in)(p) == (way < 0) ? -1 : r; }
 
   // the same place asked of the other edges and corners of f: where small faces stand close together the nearest edge ends at one of them, and what lies past the next goes on over it. An edge
   // or a corner has the moved face as far as it has what is under it (see taken)
@@ -179,7 +179,7 @@ struct Mender {
   // the same curve half way between the two faces that do not quite meet in it, where it lies off them by no more than half of how far they are apart
   bool between(Curve& c, double& t0, double& t1, int a, int b, bool shut) const {
     const Surf &sa = to[(size_t)a], &sb = to[(size_t)b]; const int n = 96; std::vector<P3> p; for (int i = 0; i < n + (shut ? 0 : 1); ++i) { P3 x = c.eval(t0 + (t1 - t0) * i / n); for (int k = 0; k < 3; ++k) { const UV u = sa.nearest(x), v = sb.nearest(x); x = (sa.eval(u.u, u.v) + sb.eval(v.u, v.v)) * 0.5; } if (!p.empty() && dist(x, p.back()) < 1e-9 * size) return false; p.push_back(x); }
-    try { const Strand z = interpPath(p, shut)[0]; if (!(offOf(z.c, z.t0, z.t1, a, b) < offOf(c, t0, t1, a, b))) return false; c = z.c; t0 = z.t0; t1 = z.t1; return true; } catch (const FastError&) { return false; } }
+    try { const Strand z = interpPath(p, shut)[0]; if (!(offOf(z.c, z.t0, z.t1, a, b) < offOf(c, t0, t1, a, b))) return false; c = z.c; t0 = z.t0; t1 = z.t1; return true; } catch (const Error&) { return false; } }
   std::map<std::pair<int, int>, std::vector<int>> goesOn_;  // (the edges over which two faces go on in one another)
   // two faces that go on in one another over an edge which lies off them: beside it (within a few times as much) the one is that much nearer to the other when it has moved. y: the place on the old f
   double askew(int f, int g, const P3& y) { if (g < 0) return 0; double r = 0; const auto i = goesOn_.find({std::min(f, g), std::max(f, g)}); if (i != goesOn_.end()) for (int e : i->second) { const double w = gap((size_t)e); if (!(w > r)) continue; double x; nearE((size_t)e, y, &x); if (x < 4 * w) r = w; } return r; }
@@ -222,7 +222,7 @@ struct Mender {
   bool skin(int f, const P3& p) { if (own && (nearer(f, p) || pastSoft(f, p))) return false; bool any = false; if (mates[(size_t)f].empty()) any = over(f, p); else { std::vector<int> own; for (int g : mates[(size_t)f]) if (over(g, p)) own.push_back(g); any = !own.empty(); if (any && taken(p, f) < 0) for (int g : own) if (ftidy::rootOf(one, g) != ftidy::rootOf(one, own[0])) { one[(size_t)std::max(ftidy::rootOf(one, g), ftidy::rootOf(one, own[0]))] = std::min(ftidy::rootOf(one, g), ftidy::rootOf(one, own[0])); joined = true; united.push_back(g); } bool mine = false; for (int g : own) mine = mine || ftidy::rootOf(one, g) == ftidy::rootOf(one, f); any = any && mine; }
     if (!any || taken(p, f) >= 0) return false; if (!still) return true;
     // (faces that stay: past them nothing goes)
-    for (size_t h = 0; h < nf; ++h) if (by[h] == 0 && !off(fb[h], p) && std::fabs(S.f[h].s.side(p)) < lie) return true; if (!in) in.reset(new FastInside(S)); return (*in)(p) == (way < 0); }
+    for (size_t h = 0; h < nf; ++h) if (by[h] == 0 && !off(fb[h], p) && std::fabs(S.f[h].s.side(p)) < lie) return true; if (!in) in.reset(new Inside(S)); return (*in)(p) == (way < 0); }
 
   // Pieces that nothing tells of (doubt), and the borders that are open (n: of a face at a place, how many more end there than begin): those that hang together at a place are taken, each the one way
   // round or the other, where that closes every border at all of their places. In the fewest, and only if no other choice of as many does it.
@@ -250,7 +250,7 @@ struct Mender {
   struct Lot { Memo memo; bool stuck = false; std::vector<int> v; std::set<int> with, want; bool done = false; std::vector<Piece> made; std::vector<P3> place; std::vector<int> old; };  // v: the vertices that are gone, by what hangs together; with: the faces there; want: faces that took a piece without which a border does not close; old: the vertex of S a place is, or -1
   std::vector<Lot> lots;
   void look() {
-    badV.assign(nv, 0); badE.assign(ne, 0); went.assign(nv, 0); std::vector<std::set<int>> more(ne); for (size_t v = 0; v < nv; ++v) { if (M->vf[v].empty()) continue; for (int f : M->vf[v]) if (!live[(size_t)f]) badV[v] = 1; if (badV[v]) continue; try { M->R.v[v].p = M->vertex((int)v); went[v] = 1; } catch (const FastError& e) { badV[v] = 1; } }
+    badV.assign(nv, 0); badE.assign(ne, 0); went.assign(nv, 0); std::vector<std::set<int>> more(ne); for (size_t v = 0; v < nv; ++v) { if (M->vf[v].empty()) continue; for (int f : M->vf[v]) if (!live[(size_t)f]) badV[v] = 1; if (badV[v]) continue; try { M->R.v[v].p = M->vertex((int)v); went[v] = 1; } catch (const Error& e) { badV[v] = 1; } }
     for (size_t e = 0; e < ne; ++e) { const Edge& E = S.e[e]; const int a = ef[e][0], b = ef[e][1]; if (!live[(size_t)a] || !live[(size_t)b] || badV[(size_t)E.v0] || badV[(size_t)E.v1]) { badE[e] = 1; continue; }
       try { M->edge((int)e); const Edge& X = M->R.e[e]; double d = 0;
         // (the places asked for lie side by side along the edge: the last foot is where to begin. Farther off than `most`, it is looked for all over)
@@ -266,7 +266,7 @@ struct Mender {
         for (int q : {0, 1}) if (asked[q] > 2 && bare[q] == asked[q]) { bared = true; if (strict) no("a new edge lies past its face"); }
         // (nor lies in another face that came into the surface of one of its own)
         for (int q : {0, 1}) { const int f = q ? b : a; for (int g : mates[(size_t)f]) for (double k : {0.1, 0.3, 0.5, 0.7, 0.9}) { if (g == f) continue; const P3 x = ftidy::along(X, k); if (off(fb[(size_t)g], x, 6 * D)) continue; const P3 l = unit(cross(outNew(f, x), ftidy::along(X, k + 1e-4) - ftidy::along(X, k - 1e-4))) * step; if (over(g, x + l) && over(g, x - l)) { more[e].insert(g); break; } } } few = nullptr; if (!more[e].empty()) no("a new edge comes too near to an old face"); }
-      catch (const FastError& x) { few = nullptr; badE[e] = 2; } }
+      catch (const Error& x) { few = nullptr; badE[e] = 2; } }
     // an edge that is not there any more takes both its ends along
     std::vector<int> g(nv); std::iota(g.begin(), g.end(), 0); auto tie = [&](int a, int b) { g[(size_t)ftidy::rootOf(g, a)] = ftidy::rootOf(g, b); }; for (size_t e = 0; e < ne; ++e) if (badE[e] == 2) badV[(size_t)S.e[e].v0] = badV[(size_t)S.e[e].v1] = 1;
     for (size_t e = 0; e < ne; ++e) { const Edge& E = S.e[e]; if (badV[(size_t)E.v0] || badV[(size_t)E.v1]) badE[e] = std::max(badE[e], (char)1); if (badV[(size_t)E.v0] && badV[(size_t)E.v1]) tie(E.v0, E.v1); }
@@ -295,7 +295,7 @@ struct Mender {
     if (!L.shut && E.c.kind == Curve::Circle) { const double x = std::min(0.45 * (TWO_PI - (t1 - t0)), 10 * D / E.c.r); t0 -= x; t1 += x; } const bool tip0 = M->tipOf(E.v0), tip1 = M->tipOf(E.v1); if (tip0) t0 = E.t0 + 1e-3 * (E.t1 - E.t0); if (tip1) t1 = E.t1 - 1e-3 * (E.t1 - E.t0);
     auto go = [&](double k) { const P3 x = E.c.eval(t0 + (t1 - t0) * k); return x + out(a, x) * d; }; const P3 p0 = go(0), p1 = go(1); const double tiny = 1e-8 * size; bool line = E.c.kind == Curve::Line && dist(p0, p1) > near; for (double k : {0.2, 0.5, 0.8}) line = line && dist(go(k), p0 + (p1 - p0) * k) < tiny; if (line) { L.c = lineCurve(p0, p1); L.t0 = tip0 ? -10 * D : 0; L.t1 = dist(p0, p1) + (tip1 ? 10 * D : 0); return true; }
     if (E.c.kind == Curve::Circle) { const Frame& f = E.c.f; const P3 mid = f.o + f.z * dot(p0 - f.o, f.z); const double r = dist(p0, mid); if (r > near) { L.c = E.c; L.c.f.o = mid; L.c.r = L.c.r2 = r; L.t0 = t0; L.t1 = t1; bool arc = true; for (double k : {0.0, 0.2, 0.5, 0.8, 1.0}) arc = arc && dist(go(k), L.c.eval(t0 + (t1 - t0) * k)) < tiny; if (arc) return true; } }
-    std::vector<P3> p; const int n = 96; for (int i = 0; i < n + (L.shut ? 0 : 1); ++i) p.push_back(go((double)i / n)); for (size_t i = 1; i < p.size(); ++i) if (dist(p[i], p[i - 1]) < 1e-9 * size) return false; try { const Strand z = interpPath(p, L.shut)[0]; L.c = z.c; L.t0 = z.t0; L.t1 = z.t1; } catch (const FastError&) { return false; } return true; }
+    std::vector<P3> p; const int n = 96; for (int i = 0; i < n + (L.shut ? 0 : 1); ++i) p.push_back(go((double)i / n)); for (size_t i = 1; i < p.size(); ++i) if (dist(p[i], p[i - 1]) < 1e-9 * size) return false; try { const Strand z = interpPath(p, L.shut)[0]; L.c = z.c; L.t0 = z.t0; L.t1 = z.t1; } catch (const Error&) { return false; } return true; }
 
   // where a function of a line changes its sign, or comes to nothing between two that are alike
   static void zeros(const std::function<double(double)>& f, double t0, double t1, int n, std::vector<double>& r, const Curve* way = nullptr, const double* off = nullptr) {  // way: f is a distance from a place of this curve, and changes by no more than the way along it. off: how far the place asked for last truly is from what f tells the side of (f itself leaps at the sides of a free form). Where that is more than the way to either end, nothing is met in between
@@ -335,7 +335,7 @@ struct Mender {
     std::vector<Line> L; std::set<std::pair<int, int>> kin; for (int e : mine) if (soft[(size_t)e] && live[(size_t)ef[(size_t)e][0]] && live[(size_t)ef[(size_t)e][1]]) { Line z; if (!softLine(e, z)) continue; z.id = {-1, e, 0}; z.f = rep(z.f); z.g = rep(z.g); L.push_back(std::move(z)); }
     for (size_t e = 0; e < ne; ++e) if (soft[e]) { const int a = rep(ef[e][0]), b = rep(ef[e][1]); kin.insert({a, b}); kin.insert({b, a}); } const size_t softs = L.size();
     for (size_t i = 0; i < C.size(); ++i) for (size_t j = 0; j < i; ++j) { const int f = C[j], g = C[i]; if (kin.count({f, g}) || !meet(wide(f), wide(g))) continue; Patch A, B; const Box& all = whole; for (int k : {0, 1}) { Patch& P = k ? B : A; const int h = k ? g : f; P.s = &to[(size_t)h]; P.box = box; if (P.s->kind == Surf::BSpline) { P.lo = {P.s->ku.lo(), P.s->kv.lo()}; P.hi = {P.s->ku.hi(), P.s->kv.hi()}; P.wrapU = P.s->closedU; P.wrapV = P.s->closedV; } else { patchRange(domain(h), P); if (P.s->kind == Surf::Plane) { P.lo = {-2 * all.size() - norm(P.s->f.o), -2 * all.size() - norm(P.s->f.o)}; P.hi = {-P.lo.u, -P.lo.v}; } else { P.lo.u = 0; P.hi.u = TWO_PI; P.wrapU = true; if (P.s->kind == Surf::Torus) { P.lo.v = 0; P.hi.v = TWO_PI; P.wrapV = true; } else if (P.s->kind == Surf::Sphere) { P.lo.v = -PI / 2; P.hi.v = PI / 2; } else { P.lo.v -= 20 * D; P.hi.v += 20 * D; } } } }
-      auto& met = known_[{f, g}]; const std::array<double, 6> where{box.lo.x, box.lo.y, box.lo.z, box.hi.x, box.hi.y, box.hi.z}; if (met.first != where) { met.first = where; met.second = Ssi(); try { met.second = surfSurf(A, B, box, 1e-9 * size); } catch (const FastError& x) { } } Ssi R = met.second; if (R.same) continue; for (SsiCurve& c : R.c) if (!c.tangent) { Line z; z.id = {f, g, (int)(&c - &R.c[0])}; z.f = f; z.g = g; z.c = std::move(c.c); z.t0 = c.t0; z.t1 = c.t1; z.shut = c.closed; z.soft = false; L.push_back(std::move(z)); } }
+      auto& met = known_[{f, g}]; const std::array<double, 6> where{box.lo.x, box.lo.y, box.lo.z, box.hi.x, box.hi.y, box.hi.z}; if (met.first != where) { met.first = where; met.second = Ssi(); try { met.second = surfSurf(A, B, box, 1e-9 * size); } catch (const Error& x) { } } Ssi R = met.second; if (R.same) continue; for (SsiCurve& c : R.c) if (!c.tangent) { Line z; z.id = {f, g, (int)(&c - &R.c[0])}; z.f = f; z.g = g; z.c = std::move(c.c); z.t0 = c.t0; z.t1 = c.t1; z.shut = c.closed; z.soft = false; L.push_back(std::move(z)); } }
     // where they are cut
     std::vector<Box> lb; for (const Line& z : L) { lb.push_back(boxOfLine(z)); lb.back().grow(near); }
     std::vector<std::unique_ptr<Track>> tr(L.size()); auto trackOf = [&](size_t j) -> Track& { if (!tr[j]) tr[j].reset(new Track(L[j].c, L[j].t0, L[j].t1)); return *tr[j]; };
@@ -450,8 +450,8 @@ struct Mender {
 };
 
 inline Solid mended(const Solid& S, const std::vector<double>& by, bool own, bool* elsewhere, Spent* spent, bool* bared, bool strict) {
-  if (spent) spent->add(0); Mender Z(S, by, strict); Z.own = own; Z.spent = spent; struct Tell { const Mender& Z; bool *to, *bare; ~Tell() { if (to) *to = Z.elsewhere; if (bare) *bare = Z.bared; } } tell{Z, elsewhere, bared}; Solid R = Z.whole_(); std::string why; if (!fastCheck(R, &why)) throw FastError("check", why); const double v = fastVolume(R), was = fastVolume(S); if (!(v > 0) || (Z.way < 0 && !(v < was)) || (Z.way > 0 && !(v > was))) throw FastError("gone", "the new skin lies the wrong way round"); for (size_t g = 0; g < Z.which.size(); ++g) if (Z.halfway.count(Z.which[g]) && turnedOver(S, Z.which[g], by[(size_t)Z.which[g]], R, (int)g)) throw FastError("gone", "a face goes over what is turned inside out");
-  std::vector<char> on, made; double d = 0; for (double b : by) { on.push_back(b != 0); d = std::max(d, std::fabs(b)); } for (int f : Z.which) made.push_back(on[(size_t)f]); clear(S, R); if (!whole(S, by, R)) throw FastError("gone", "a part of the new skin is missing"); apart(S, on, R, d, boxOf(S).size(), &made, Z.way); return R; }
+  if (spent) spent->add(0); Mender Z(S, by, strict); Z.own = own; Z.spent = spent; struct Tell { const Mender& Z; bool *to, *bare; ~Tell() { if (to) *to = Z.elsewhere; if (bare) *bare = Z.bared; } } tell{Z, elsewhere, bared}; Solid R = Z.whole_(); std::string why; if (!check(R, &why)) throw Error("check", why); const double v = volume(R), was = volume(S); if (!(v > 0) || (Z.way < 0 && !(v < was)) || (Z.way > 0 && !(v > was))) throw Error("gone", "the new skin lies the wrong way round"); for (size_t g = 0; g < Z.which.size(); ++g) if (Z.halfway.count(Z.which[g]) && turnedOver(S, Z.which[g], by[(size_t)Z.which[g]], R, (int)g)) throw Error("gone", "a face goes over what is turned inside out");
+  std::vector<char> on, made; double d = 0; for (double b : by) { on.push_back(b != 0); d = std::max(d, std::fabs(b)); } for (int f : Z.which) made.push_back(on[(size_t)f]); clear(S, R); if (!whole(S, by, R)) throw Error("gone", "a part of the new skin is missing"); apart(S, on, R, d, boxOf(S).size(), &made, Z.way); return R; }
 
 }  // namespace foff
-}  // namespace fb
+}  // namespace geonel

@@ -1,22 +1,22 @@
-// fast/fb_shadow.hpp — a body pressed flat along one axis (Rhino: ProjectToCPlane and SetPt of surfaces and solids).
+// geonel/shadow.hpp — a body pressed flat along one axis (Rhino: ProjectToCPlane and SetPt of surfaces and solids).
 //
 //   Path pressedFlat(path, axis, value)           a curve, with its control points
 //   vector<Solid> pressedFlat(S, axis, value)     what S covers, seen along x, y or z (axis 0, 1, 2), as flat sheets where that coordinate has the value: one for each part that hangs together,
 //                                                 with holes where one sees through. (Rhino presses the control points: of a solid that leaves faces that lie on one another, which it calls not
 //                                                 valid itself; of a sheet that nowhere turns back over itself it is the same area)
 //
-// How. The border of what is covered lies on the lines where faces turn away and on free edges (fb_silhouette.hpp). They are pressed flat and cut wherever they meet (fb_wire_cells.hpp); every cell between
+// How. The border of what is covered lies on the lines where faces turn away and on free edges (silhouette.hpp). They are pressed flat and cut wherever they meet (wire_cells.hpp); every cell between
 // them is covered or not as a whole, which one place in it tells, asked of the triangles of the body (finer ones where the cell is narrow beside them).
 // Last the answer is held against the body, line by line over both their triangles: where one covers and the other does not, a line of the border must be near (three times what the triangles may be off, and 3e-4 of the size of the shadow at least: the lines are off themselves, by up to 4e-5 as measured).
-// Refused (FastError): empty: nothing of it has an area, seen that way; check: a part is missing or too much; and what those two refuse
+// Refused (Error): empty: nothing of it has an area, seen that way; check: a part is missing or too much; and what those two refuse
 #pragma once
-#include "fb_coons.hpp"
-#include "fb_mesh.hpp"
-#include "fb_silhouette.hpp"
-#include "fb_wire_cells.hpp"
-#include "fb_cap.hpp"
+#include "coons.hpp"
+#include "mesh.hpp"
+#include "silhouette.hpp"
+#include "wire_cells.hpp"
+#include "cap.hpp"
 
-namespace fb {
+namespace geonel {
 
 namespace fshadow {
 inline P3 flat(P3 p, int axis, double v) { (axis == 0 ? p.x : axis == 1 ? p.y : p.z) = v; return p; }
@@ -47,14 +47,14 @@ inline bool differs(const Cover& body, const std::vector<Solid>& l, const std::v
 
 // a curve: its control points pressed. What becomes a point goes
 inline Path pressedFlat(const Path& w, int axis, double value) {
-  Path p; const double size = wireBox(w).size(); for (const Strand& s : w) { const fin::Spline q = fsweep::splineOf(s); Curve c; c.kind = Curve::BSpline; c.k = q.k; c.cp = q.cp; c.w = q.w; for (P3& x : c.cp) x = fshadow::flat(x, axis, value); bool dot = true; for (const P3& x : c.cp) dot = dot && dist(x, c.cp[0]) <= 1e-9 * size; if (!dot) p.push_back(strandOf(fpatch::edgeOf(c, 1e-7 * size))); } if (p.empty()) throw FastError("input", "seen that way the curve is a point"); return p; }
+  Path p; const double size = wireBox(w).size(); for (const Strand& s : w) { const fin::Spline q = fsweep::splineOf(s); Curve c; c.kind = Curve::BSpline; c.k = q.k; c.cp = q.cp; c.w = q.w; for (P3& x : c.cp) x = fshadow::flat(x, axis, value); bool dot = true; for (const P3& x : c.cp) dot = dot && dist(x, c.cp[0]) <= 1e-9 * size; if (!dot) p.push_back(strandOf(fpatch::edgeOf(c, 1e-7 * size))); } if (p.empty()) throw Error("input", "seen that way the curve is a point"); return p; }
 
 inline std::vector<Solid> pressedFlat(const Solid& S, int axis, double value) {
-  using namespace fshadow; if (axis < 0 || axis > 2 || !std::isfinite(value)) throw FastError("input", "an axis and a value are needed"); if (S.f.empty()) throw FastError("input", "nothing is given"); const P3 z = axis == 0 ? P3{1, 0, 0} : axis == 1 ? P3{0, 1, 0} : P3{0, 0, 1}; std::vector<Path> l; double size = 0; { const Box b = fvol::edgeBox(S); size = b.size(); for (const Face& f : S.f) if (f.rings.empty()) size = std::max(size, surfBox(f.s).size()); }
+  using namespace fshadow; if (axis < 0 || axis > 2 || !std::isfinite(value)) throw Error("input", "an axis and a value are needed"); if (S.f.empty()) throw Error("input", "nothing is given"); const P3 z = axis == 0 ? P3{1, 0, 0} : axis == 1 ? P3{0, 1, 0} : P3{0, 0, 1}; std::vector<Path> l; double size = 0; { const Box b = fvol::edgeBox(S); size = b.size(); for (const Face& f : S.f) if (f.rings.empty()) size = std::max(size, surfBox(f.s).size()); }
   for (const Path& w : silhouette(S, View(z))) { Path p; for (const Strand& s : plainWire(w)) { bool point = true; const P3 a = flat(s.c.eval(s.t0), axis, value); for (int i = 1; i <= 8 && point; ++i) point = dist(flat(s.c.eval(s.t0 + (s.t1 - s.t0) * i / 8), axis, value), a) <= 1e-7 * size; if (point) continue; for (const Strand& q : pressedFlat(Path{s}, axis, value)) p.push_back(q); } for (const Strand& s : p) l.push_back({s}); }
-  if (l.empty()) throw FastError("empty", "seen that way it has no area"); WireMap m; try { m = wireMap(l); } catch (const FastError& e) { if (e.kind != "input") throw; } if (m.cell.empty()) throw FastError("empty", "seen that way it has no area"); double sag = 4e-4 * size; std::unique_ptr<Cover> c(new Cover(S, axis, sag)); std::vector<int> pick; struct Thin { int k; P3 p; double far; }; std::vector<Thin> thin;
+  if (l.empty()) throw Error("empty", "seen that way it has no area"); WireMap m; try { m = wireMap(l); } catch (const Error& e) { if (e.kind != "input") throw; } if (m.cell.empty()) throw Error("empty", "seen that way it has no area"); double sag = 4e-4 * size; std::unique_ptr<Cover> c(new Cover(S, axis, sag)); std::vector<int> pick; struct Thin { int k; P3 p; double far; }; std::vector<Thin> thin;
   for (size_t k = 0; k < m.cell.size(); ++k) { P3 p; double far; if (!within(m, (int)k, p, far)) continue; if (far < 2 * sag) { thin.push_back({(int)k, p, far}); continue; } if (c->over(p, axis)) pick.push_back((int)k); }
   if (!thin.empty()) { std::sort(thin.begin(), thin.end(), [](const Thin& a, const Thin& b) { return a.far > b.far; }); for (const Thin& t : thin) { while (t.far < 2 * sag && sag > 1e-6 * size) { sag = std::max(0.99e-6 * size, std::min(sag / 8, t.far / 2)); c.reset(new Cover(S, axis, sag)); } if (c->over(t.p, axis)) pick.push_back(t.k); } }
-  if (pick.empty()) throw FastError("empty", "seen that way it has no area"); std::sort(pick.begin(), pick.end()); std::vector<Solid> r = planarSheets(cellOutline(m, pick, true)); if (differs(*c, r, l, axis, value, sag)) throw FastError("check", "what is covered and what is found are not the same"); return r; }
+  if (pick.empty()) throw Error("empty", "seen that way it has no area"); std::sort(pick.begin(), pick.end()); std::vector<Solid> r = planarSheets(cellOutline(m, pick, true)); if (differs(*c, r, l, axis, value, sag)) throw Error("check", "what is covered and what is found are not the same"); return r; }
 
-}  // namespace fb
+}  // namespace geonel

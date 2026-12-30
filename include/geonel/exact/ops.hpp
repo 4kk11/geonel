@@ -7,7 +7,7 @@
 #include "mixed.hpp"
 #include <memory>
 
-namespace ek {
+namespace geonel::exact {
 
 // ---------------------------------------------------------------- where a rational point lies
 // +1 inside, -1 outside. A point on the boundary - or on a curved surface of the solid, also beyond its faces there -
@@ -653,4 +653,4 @@ inline MixedSolid roundedOffset(const Solid& s, const Q& d) {
   return r;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

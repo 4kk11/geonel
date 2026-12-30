@@ -1,7 +1,7 @@
 // tests_ops.cpp — the operations around the Boolean (ops.hpp): point location, shells and pieces, cutting by a plane,
 // sections. Known answers, degenerate positions, and an independent referee (volumes that must add up; the same cut
 // made by a Boolean with a box).
-#include "ops.hpp"
+#include "geonel/exact/ops.hpp"
 #include <cstdio>
 #include <chrono>
 #include <cstdlib>
@@ -10,7 +10,7 @@
 static inline int setenv(const char* k, const char* v, int) { return _putenv_s(k, v); }
 static inline int unsetenv(const char* k) { return _putenv_s(k, ""); }
 #endif
-using namespace ek;
+using namespace geonel::exact;
 static int g_checks = 0, g_fail = 0;
 #define CHECK(c) do { ++g_checks; if (!(c)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #c); } } while (0)
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
@@ -698,7 +698,7 @@ static void testNearAxisCut() {
 // is a screw: a domed head (cylinder, cone through the two circles of the rounding, cap of a sphere) with a square
 // recess in the dome, and a shaft with collars (pairs of frusta). The ring is the rounding of the head's rim.
 // Known answer: the volume of the screw (closed form without the recess) plus the ring by Pappus. Judges: the same
-// Boolean with every face in its chart (EK_NOPASSTORIC), and the mesh. No run may fall back to the way without passing through.
+// Boolean with every face in its chart (GEONEL_NOPASSTORIC), and the mesh. No run may fall back to the way without passing through.
 static MixedSolid frustumZ(Q rho1, Q z1, Q rho2, Q z2) {
   const Q zv = z1 - rho1 * (z2 - z1) / (rho2 - rho1); const int up = (z1 - zv).sign(); const Q k = ((rho2 - rho1) / (z2 - z1)) * ((rho2 - rho1) / (z2 - z1));
   const Q t1 = (z1 - zv) * Q(up), t2 = (z2 - zv) * Q(up);
@@ -741,9 +741,9 @@ static void testRingFarFaces() {
       const MixedSolid a = boolean(s, ring, Op::Union); auto t1 = std::chrono::steady_clock::now();
       CHECK(g_engine.passRetries == r0);
       CHECK(g_engine.passedBesideTorus - p0 >= (unsigned long long)(2 + 2 * collars + (recess ? 5 : 0)));  // (the shaft, its end, the collars, the recess: not in any chart)
-      setenv("EK_NOPASSTORIC", "1", 1); setenv("EK_WIDEARCS", "1", 1); setenv("EK_NOHOLES", "1", 1);
+      setenv("GEONEL_NOPASSTORIC", "1", 1); setenv("GEONEL_WIDEARCS", "1", 1); setenv("GEONEL_NOHOLES", "1", 1);
       MixedSolid b; bool ok = true; try { b = boolean(s, ring, Op::Union); } catch (const BoolError& e) { ok = false; std::printf("    with every face in its chart: %s\n", e.what()); }
-      unsetenv("EK_NOPASSTORIC"); unsetenv("EK_WIDEARCS"); unsetenv("EK_NOHOLES"); auto t2 = std::chrono::steady_clock::now();
+      unsetenv("GEONEL_NOPASSTORIC"); unsetenv("GEONEL_WIDEARCS"); unsetenv("GEONEL_NOHOLES"); auto t2 = std::chrono::steady_clock::now();
       tPass += std::chrono::duration<double>(t1 - t0).count(); tAll += std::chrono::duration<double>(t2 - t1).count();
       const double va = volume(a), mv = meshVolume(tessellate(a, 96));
       CHECK(analyze(a).closed && meshGaps(tessellate(a, 24)) == 0 && a.tori.size() == 1);
@@ -760,8 +760,8 @@ static void testRingFarFaces() {
 
 // The two parts of a split from ONE arrangement (booleanPair -> booleanGenericPair: the generic engine stops before the
 // cells, a copy goes on with the other operation), and the arcs at the vertices of a wall taken in their order
-// (Cad::build). Both only save work: the result must be the one of the Booleans made one by one (EK_NOPAIR=1), with a
-// box searched around every vertex (EK_SLOWARCS=1).
+// (Cad::build). Both only save work: the result must be the one of the Booleans made one by one (GEONEL_NOPAIR=1), with a
+// box searched around every vertex (GEONEL_SLOWARCS=1).
 // Known: plates with round holes cut between and through the holes (volumes in closed form), a solid of revolution
 // halved through its axis. Degenerate: planes in a face of the solid (one part empty), through its vertices and edges,
 // tangent to a hole, through the apex of every cone of a pin with collars, through the point in which two lumps touch
@@ -820,9 +820,9 @@ static void testSplitFromOneArrangement() {
       const unsigned long long c0 = g_engine.cellsTaken;
       { Large lg(1); try { a = splitByPlane(c.m, pl); } catch (const BoolError& e) { ea = e.stage; } }
       const unsigned long long p1 = g_engine.pairs, c1 = g_engine.cellsTaken; const auto t1 = std::chrono::steady_clock::now(); taken += c1 - c0;
-      { Large lg(1); Env off{"EK_NOPAIR"}; try { b = splitByPlane(c.m, pl); } catch (const BoolError& e) { eb = e.stage; } }
+      { Large lg(1); Env off{"GEONEL_NOPAIR"}; try { b = splitByPlane(c.m, pl); } catch (const BoolError& e) { eb = e.stage; } }
       const auto t2 = std::chrono::steady_clock::now();
-      { Large lg(1); Env off{"EK_NOPAIR", "EK_SLOWARCS", "EK_SLOWCOVER"}; try { d = splitByPlane(c.m, pl); } catch (const BoolError& e) { ed = e.stage; } }  // (every saving off)
+      { Large lg(1); Env off{"GEONEL_NOPAIR", "GEONEL_SLOWARCS", "GEONEL_SLOWCOVER"}; try { d = splitByPlane(c.m, pl); } catch (const BoolError& e) { ed = e.stage; } }  // (every saving off)
       CHECK(g_engine.pairs == p1 && g_engine.cellsTaken == c1);  // (switched off: no pair, no cell taken over)
       paired += (int)(p1 - p0); tPair += std::chrono::duration<double>(t1 - t0).count(); tOne += std::chrono::duration<double>(t2 - t1).count();
       CHECK(ea == eb && ea == ed);
@@ -842,7 +842,7 @@ static void testSplitFromOneArrangement() {
       }
       // one arrangement, but every cell asked again by the second operation; and the tables of the operand faces off
       if (ci % 3 == 0) {
-        Large lg(1); Env off{"EK_NOCELLSHARE", "EK_SLOWCOVER"}; SolidSplit u; const unsigned long long cu = g_engine.cellsTaken, pu = g_engine.pairs;
+        Large lg(1); Env off{"GEONEL_NOCELLSHARE", "GEONEL_SLOWCOVER"}; SolidSplit u; const unsigned long long cu = g_engine.cellsTaken, pu = g_engine.pairs;
         u = splitByPlane(c.m, pl); ++unshared;
         CHECK(g_engine.cellsTaken == cu && g_engine.pairs - pu == p1 - p0);
         CHECK(u.below.faces.size() == a.below.faces.size() && u.above.faces.size() == a.above.faces.size() && u.below.verts.size() == a.below.verts.size() && u.above.verts.size() == a.above.verts.size());

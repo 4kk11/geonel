@@ -80,7 +80,7 @@
   const smooth = ["smooth", "なめらかに", false, { bool: true }], closed = (on) => ["closed", "閉じる", on, { bool: true }];
 
   const ids = (l) => [...new Set(l.map((q) => q.id))], perId = (l) => ids(l).map((id) => [id, l.filter((q) => q.id === id).map((q) => q.f)]), onEdges = (c, how) => ids(c.edges.map(([id]) => ({ id }))).map((id) => { const l = c.edges.filter((e) => e[0] === id); return { op: 138, args: [id, how, l.length, ...l.map((e) => e[1])] }; });
-  // a curve taken at a place: what (221 of app/ek_app_wire_edit.hpp), its options; the points it can be taken by are shown
+  // a curve taken at a place: what (221 of app/geonel_app_wire_edit.hpp), its options; the points it can be taken by are shown
   const taken = (label, what, vals, more, flow = [["spot", "線の、動かす所を押す"], ["to"]]) => ({ label, flow, vals: [...vals, REMAIN], gone: (c) => (c.v.keep ? [] : [c.spots[0].id]), hair: (c) => c.told[0].hair, calls: (c) => [{ op: 221, args: [what, c.spots[0].id, ...c.spots[0].p, ...more(c)] }] }), by = (c) => sub(c.pts[1], c.pts[0]);
   const REMAIN = ["keep", "元の線を残す", false, { bool: true }], stays = (c) => (c.v.keep ? [] : c.c), changed = (what) => (c) => c.told.map((t) => tr`${t.before} → ${t.after} ${tr(what)}、ずれ ${num(t.off)}`).join(tr("、"));
   const laidAnew = (c) => tr`元の面からのずれ ${num(c.told[0].off)}、足した節点 ${c.told[0].added}`;
@@ -107,7 +107,7 @@
   const MEET = [[0, "位置だけ"], [1, "折れなく"], [2, "曲がりまで"]], metNote = (c, k, ids) => { const m = c.told.at(-1)?.met; return m ? tr`隣の面と ${m.sides} 辺でつながりました（折れは最大 ${Math.max(0.0001, m.angle / RAD).toFixed(4)}°${m.corner > 1e-3 ? tr`、角では ${(m.corner / RAD).toFixed(2)}°` : ""}）` : +k && !besides(c, ids).length ? tr("隣の面と合わせるには、線の代わりに、隣の面の縁を選びます") : ""; };
   const E3 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], spun = (p, axis, a) => { const X = about(axis, a); return [...sub(p, turned(X, p)), ...X.flat()]; }, hole = (c, stay, places) => [{ op: 195, args: [c.face.id, c.face.f, stay ? 1 : 0, places.length, ...places.flat()] }], bend = (id, p, X) => ({ op: 184, args: [id, ...sub(p, turned(X, p)), ...X.flat(), 1] });
   const flat = (p) => Math.atan2(p[1], p[0]), out = (o, q) => { const d = sub(q, o); return [...o, 0, 0, 1, ...unit([d[0], d[1], 0])]; };
-  // knots, degree and control points of a curve or a face (Rework of include/ek/fast/fb_rework.hpp)
+  // knots, degree and control points of a curve or a face (Rework of include/geonel/rework.hpp)
   const REWORK = { knot: 0, middles: 1, noknot: 2, single: 3, point: 4, nopoint: 5, degree: 6, even: 7, round: 8, unround: 9, seam: 10, range: 11, anew: 12, fewer: 13 };
   const rework = (what, id, { f = -1, p = [0, 0, 0], way = 3, du = 3, dv = 3, nu = 10, nv = 10, loose = false, smooth = true, tol = 0, a = 0, b = 0, other = [] } = {}) => ({ op: 148, args: [REWORK[what], id, f, way, ...p, du, dv, nu, nv, loose ? 1 : 0, smooth ? 1 : 0, tol, a, b, ...other] });
   const ways = ["way", "面の向き", 3, { list: [[3, "両方"], [1, "U"], [2, "V"]] }], onIt = (what) => (c) => [rework(what, c.spots[0].id, { f: c.spots[0].f ?? -1, p: c.spots[0].p, way: c.v.way })], itself = (c) => [c.spots[0].id];
@@ -115,7 +115,7 @@
   const wide = (k) => (Math.abs(k) > 1e-9 ? num(1 / Math.abs(k)) : "∞"), sideways = (k) => (Math.abs(k) > 1e-9 ? tr`半径 ${num(1 / Math.abs(k))}（${k > 0 ? tr("へこみ") : tr("出っぱり")}）` : tr("まっすぐ|形")), place = (p) => p.map((x) => num(Math.abs(x) < 1e-9 ? 0 : x)).join(", ");
   const moments = (t, u) => [tr("慣性モーメント"), [...["x", "y", "z"].map((a, i) => [tr`重心を通る ${a} 軸`, num(t.aboutc[i])]), ...["xy", "yz", "zx"].map((a, i) => [tr`重心での積 ${a}`, num(Math.abs(t.aboutc[3 + i]) < 1e-9 * t.main[2] ? 0 : t.aboutc[3 + i])]), ...["x", "y", "z"].map((a, i) => [tr`原点を通る ${a} 軸`, num(t.about0[i])]), ...[tr("小"), tr("中"), tr("大")].map((a, i) => [tr`主軸（${tr(a)}）${place(t.axes[i].map((x) => +x.toFixed(4)))}`, num(t.main[i])])], u];
   const KIND_CONTROL = (id) => ({ op: 158, args: [5, id] }), onKnobs = (c, f) => { if (!c.knobs?.length) throw new Error("no point is chosen"); return c.a.map((id) => { const q = c.knobs.find((x) => x.id === id); return q ? f(q) : move(id, [0, 0, 0]); }); };
-  // maps of space (mapOf in ek_app_nurbs.hpp) on chosen things
+  // maps of space (mapOf in geonel_app_nurbs.hpp) on chosen things
   const warp = (c, kind, ...l) => [{ op: 158, args: [3, c.v.rigid ? 2 : c.v.points ? 1 : 0, kind, ...l.flat(), c.a.length, ...c.a] }], byPoints = ["points", "点だけ動かす（1 枚の面と線）", false, { bool: true, when: (v) => !v.rigid }], RIGID = ["rigid", "形を変えずに場所だけ", false, { bool: true }], COPY = ["copy", "元を残す", false, { bool: true }], shaped = [byPoints, RIGID, COPY], moved = (c) => (c.v.copy ? [] : c.a), spine = (what) => ["a", ["at", `${what}の始まりを押す`], ["at", `${what}の終わりを押す（Enter で真上）`, { up: true }]];
 
   const COMMANDS = {
@@ -469,7 +469,7 @@
     Ellipsoid: { label: "楕円体", flow: [["at", "中心を押す"], ["at", "1 本目の軸の端を押す"], ["disc", "b"], ["rise", "h"]], vals: [["b", "2 本目の半径", 6], ["h", "高さの半径", 4]], calls: (c) => { const [o, p] = c.pts; return [{ op: 182, args: [...out(add(o, [0, 0, c.v.h]), p), Math.hypot(p[0] - o[0], p[1] - o[1]), c.v.b, c.v.h] }]; } },
     Paraboloid: { label: "放物面", flow: [["at", "底の点を押す"], ["disc", "r"], ["rise", "h"]], vals: [["r", "上の半径", 8], ["h", "高さ", 12], ["lid", "ふたをする", true, { bool: true }]], calls: (c) => [{ op: 183, args: [...at(c.pts[0]), c.v.r, c.v.h, c.v.lid ? 1 : 0] }] },
 
-    // 面を平らに広げる（include/ek/fast/fb_flat.hpp）: 型紙は床の上、元の物の右に置く。伸び・縮みは Rhino と同じ向き（平らな布を面にかぶせるときの量）
+    // 面を平らに広げる（include/geonel/flat.hpp）: 型紙は床の上、元の物の右に置く。伸び・縮みは Rhino と同じ向き（平らな布を面にかぶせるときの量）
     Smash: { label: "おおまかに展開", makes: "展開した面", flow: ["face"], sheets: true, say: "広げる面を押す", gone: () => [], vals: [["dir", "まっすぐにする線", 0, { list: [[0, "自然"], [1, "U"], [2, "V"]] }]], calls: (c) => [{ op: 240, args: [c.face.id, c.face.f, 0, +c.v.dir] }], notes: ({ told: [t] }) => tr`伸び 最大 ${num(Math.abs(t.stretch) < 1e-9 ? 0 : 100 * t.stretch)} %・縮み 最大 ${num(Math.abs(t.compress) < 1e-9 ? 0 : 100 * t.compress)} %　面積 ${num(t.area2)} mm²（面は ${num(t.area3)}）` },
     Squish: { label: "伸び縮みを計算して展開", makes: "展開した面", flow: ["face"], sheets: true, say: "広げる面を押す", gone: () => [], calls: (c) => [{ op: 240, args: [c.face.id, c.face.f, 1, 0] }], notes: ({ told: [t] }) => tr`伸び 最大 ${num(Math.abs(t.stretch) < 1e-9 ? 0 : 100 * t.stretch)} %・縮み 最大 ${num(Math.abs(t.compress) < 1e-9 ? 0 : 100 * t.compress)} %　面積 ${num(t.area2)} mm²（面は ${num(t.area3)}）${t.settled ? "" : tr("　回数の上限で止めた")}` },
     SquishBack: { label: "展開図の線を面へ戻す", makes: "戻した線", pick: [{ key: "c", say: "展開した面の上の線や点を選ぶ", min: 1, wire: true, dot: true }, { key: "b", say: "展開した面を選ぶ（このアプリで広げたもの）", min: 1, any: true, single: true }], flow: ["c", "b"], gone: () => [], calls: (c) => [{ op: 241, args: [c.c.length, ...c.c, c.b[0]] }] },

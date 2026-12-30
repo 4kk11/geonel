@@ -4,11 +4,11 @@
 // Judges: closed-form volumes, numerical slice integrals (independent of the kernel's own volume), exact
 // identities between the three operations, the display mesh, and pyramids inside and around every cone through the
 // exact planar kernel.
-#include "display.hpp"
+#include "geonel/exact/display.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 #ifndef CONE_N
 #define CONE_N 16

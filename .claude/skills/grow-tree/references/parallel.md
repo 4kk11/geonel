@@ -14,7 +14,7 @@
 | 面の上の線と測る | `lane/onsurf` | `proj` `curveout` `curv` `mom` `gap` `sil`、`knot` が入ったら `iso`、次に `dev` | 160 - 179、200 - 219 | 25 - 29 |
 | 変形と編集 | `lane/edit` | `axis` `tonurbs` `mirror` `frame` `chamf` `fits` `offset` `trimoff` `feat`、`knot` が入ったら `extend` `resolve` | 180 - 199 | 30 - 34 |
 
-**2026-12-25 から、頑丈さと速さの検証・改善をクラウドで並列に進める**（枝は `lane/cloud-<名前>`。手元の「クラウド連絡係」が確かめてから受付に出す）。`include/ek/fast` のヘッダの持ち主:
+**2026-12-25 から、頑丈さと速さの検証・改善をクラウドで並列に進める**（枝は `lane/cloud-<名前>`。手元の「クラウド連絡係」が確かめてから受付に出す）。`include/geonel` のヘッダの持ち主:
 
 **2026-12-25 20:40 からの割り振り（「一部」と、「できる」の中の足りない設定を仕上げる。発注者の依頼）**
 
@@ -37,7 +37,7 @@ NIST のファイルはクラウドへ送らない。前後の成績は、連絡
 | 持ち場 | ヘッダ（`fb_` を略） |
 |---|---|
 | cloud-bool | boolean split trim region wirecut |
-| cloud-ssi | `fb.hpp` ssi face fit |
+| cloud-ssi | `core.hpp` ssi face fit |
 | cloud-check | volume check step_out tidy par entry moments |
 | cloud-read | step_in step_open mend sew |
 | cloud-edges | chamfer blendedge blendcorner connect ridge |
@@ -52,19 +52,19 @@ NIST のファイルはクラウドへ送らない。前後の成績は、連絡
 
 持ち主でない人は、誤りの直しのほかは変えない。直すときは先に持ち主（クラウドは連絡係）へ知らせる。速くする変更は、許す幅・検査・断る条件をゆるめず、`fb_samples` と NIST の部品で答えが 1 行も変わらないことを示し、この Mac で前後を交互に測る。
 
-- 辺の丸め（`vball`、`include/ek/fast/fb_fillet*.hpp`）は、2026-12-25 に別の PC から手元に引き取った。持ち主は NURBS の担当。`flat` は Claude Code のクラウド（枝 `lane/cloud-flat`、窓口の番号 240 - 259）で試しているので、ほかの担当は取らない。`reedge`・`deform` と「制御点で形を変える」は NURBS の担当。
-- 窓口の番号は `app/ek_app.cpp` の `run()` の `case`、道の種類は同じファイルの `path()`。範囲の外は使わない。
+- 辺の丸め（`vball`、`include/geonel/fb_fillet*.hpp`）は、2026-12-25 に別の PC から手元に引き取った。持ち主は NURBS の担当。`flat` は Claude Code のクラウド（枝 `lane/cloud-flat`、窓口の番号 240 - 259）で試しているので、ほかの担当は取らない。`reedge`・`deform` と「制御点で形を変える」は NURBS の担当。
+- 窓口の番号は `app/geonel_app.cpp` の `run()` の `case`、道の種類は同じファイルの `path()`。範囲の外は使わない。
 
 ## 共有のファイル
 
 - `app/main.js` の断りの文（`WHY`）は、1 行 1 項目で ABC 順。足すときは自分の行だけを入れる（別々の行が並んでぶつかったら、試験官が両方残す）。
 
-- `app/ek_app.cpp`・`app/commands.js`・`app/test.mjs`・`app/try.mjs` は、**自分の見出しの下にだけ足す**。前からある行はとても長いので、整形したり並べ替えたりしない。直すのは要る所だけにして、その 1 か所を小さなコミットにする。
-- 補助の関数は、自分の場所に置く。長くなるなら自分のファイル（例 `app/ek_app_curves.hpp`）に分け、1 行で取り込む。
+- `app/geonel_app.cpp`・`app/commands.js`・`app/test.mjs`・`app/try.mjs` は、**自分の見出しの下にだけ足す**。前からある行はとても長いので、整形したり並べ替えたりしない。直すのは要る所だけにして、その 1 か所を小さなコミットにする。
+- 補助の関数は、自分の場所に置く。長くなるなら自分のファイル（例 `app/geonel_app_curves.hpp`）に分け、1 行で取り込む。
 - `app/main.js` に聞き方（`flow` の種類）や物の種類を足すときは、作る前に `send_to_session` で全担当に名前と意味を知らせ、できたら先に単独で合流する。ほかの担当も使うため。
 - `tree.json` は自分の部品とコマンドの行だけ。先頭の `base` は統合役が直す。
 - `docs/STATUS.md`・`docs/LIMITS.md`・`docs/DECISIONS.md`・`app/README.md` は、自分の項目を足す。コマンドの総数・試験の総数・`README.md` の数・`dashboard/now.json`・公開ページは、統合役がまとめて直す。
-- 前からある `include/ek/fast/` のヘッダを変えるときは、変える所と理由を全担当に知らせる。
+- 前からある `include/geonel/` のヘッダを変えるときは、変える所と理由を全担当に知らせる。
 
 ## 合流（1 部品か、つながりの強い数部品ごと。ため込まない）
 

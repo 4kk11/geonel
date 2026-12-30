@@ -1,4 +1,4 @@
-// fast/fb_nurbs.hpp — the knots and the degree of B-spline curves and surfaces: put in, cut out, raised, made alike, taken away again.
+// geonel/nurbs.hpp — the knots and the degree of B-spline curves and surfaces: put in, cut out, raised, made alike, taken away again.
 // Everything here takes a curve and a surface alike, with weights or without, closed ones too. (Rhino: InsertKnot, SubCrv, ChangeDegree,
 // SrfSeam, Reparameterize, Dir, Extend by its own curve, RemoveKnot, MakeUniform, MakePeriodic.)
 //
@@ -20,11 +20,11 @@
 // How. A new control point is the polar form of the old polynomial at knots of the new vector (Ramshaw), so that every one of these is a matrix
 // from the old points to the new ones (Lin): it is made once and used for every row of a surface. What is taken away is the least-squares inverse
 // of the matrix that would put it back. The weights go with the points (x w, y w, z w, w).
-// What cannot be done is refused (FastError "input").
+// What cannot be done is refused (Error "input").
 #pragma once
-#include "fb.hpp"
+#include "core.hpp"
 
-namespace fb {
+namespace geonel {
 namespace nurbs {
 
 typedef std::array<double, 4> P4;                                                           // x w, y w, z w, w
@@ -32,19 +32,19 @@ typedef std::array<double, 4> P4;                                               
 struct Net { Knots k; int wide = 1; std::vector<P4> c; bool rat = false; int rows() const { return (int)c.size() / std::max(1, wide); } P4& at(int i, int j) { return c[(size_t)i * (size_t)wide + (size_t)j]; } const P4& at(int i, int j) const { return c[(size_t)i * (size_t)wide + (size_t)j]; } };
 
 inline void sound(const Knots& k, size_t n, const std::vector<double>& w) {
-  if (k.deg < 1 || k.deg > 24 || (int)k.t.size() < 2 * k.deg + 2 || (int)n != k.count() || !(k.hi() > k.lo())) throw FastError("input", "a B-spline whose knots and points do not agree");
-  for (size_t i = 0; i < k.t.size(); ++i) if (!std::isfinite(k.t[i]) || (i && k.t[i] < k.t[i - 1])) throw FastError("input", "knots that do not rise");
-  int m = 0; for (size_t i = 0; i < k.t.size(); ++i) { m = i && k.t[i] == k.t[i - 1] ? m + 1 : 1; if (m > k.deg && k.t[i] > k.lo() && k.t[i] < k.hi()) throw FastError("input", "a B-spline that comes apart at a knot"); }
-  for (double x : w) if (!(x > 0)) throw FastError("input", "a weight that is not positive"); }
+  if (k.deg < 1 || k.deg > 24 || (int)k.t.size() < 2 * k.deg + 2 || (int)n != k.count() || !(k.hi() > k.lo())) throw Error("input", "a B-spline whose knots and points do not agree");
+  for (size_t i = 0; i < k.t.size(); ++i) if (!std::isfinite(k.t[i]) || (i && k.t[i] < k.t[i - 1])) throw Error("input", "knots that do not rise");
+  int m = 0; for (size_t i = 0; i < k.t.size(); ++i) { m = i && k.t[i] == k.t[i - 1] ? m + 1 : 1; if (m > k.deg && k.t[i] > k.lo() && k.t[i] < k.hi()) throw Error("input", "a B-spline that comes apart at a knot"); }
+  for (double x : w) if (!(x > 0)) throw Error("input", "a weight that is not positive"); }
 inline P4 lift(const P3& p, double w) { return {p.x * w, p.y * w, p.z * w, w}; }
 
 inline Net netOf(const Curve& c) {
-  if (c.kind != Curve::BSpline) throw FastError("input", "a B-spline curve is expected"); if (!c.w.empty() && c.w.size() != c.cp.size()) throw FastError("input", "a B-spline whose weights and points do not agree"); sound(c.k, c.cp.size(), c.w);
+  if (c.kind != Curve::BSpline) throw Error("input", "a B-spline curve is expected"); if (!c.w.empty() && c.w.size() != c.cp.size()) throw Error("input", "a B-spline whose weights and points do not agree"); sound(c.k, c.cp.size(), c.w);
   Net n; n.k = c.k; n.rat = !c.w.empty(); for (size_t i = 0; i < c.cp.size(); ++i) n.c.push_back(lift(c.cp[i], n.rat ? c.w[i] : 1)); return n; }
 inline Net netOf(const Surf& s, int dir) {
-  if (s.kind != Surf::BSpline) throw FastError("input", "a B-spline surface is expected"); const int nu = s.ku.count(), nv = s.kv.count(); if (nu < 2 || nv < 2 || s.cp.size() != (size_t)nu * (size_t)nv || (!s.w.empty() && s.w.size() != s.cp.size())) throw FastError("input", "a B-spline whose knots and points do not agree"); sound(s.ku, (size_t)nu, s.w); sound(s.kv, (size_t)nv, {});
+  if (s.kind != Surf::BSpline) throw Error("input", "a B-spline surface is expected"); const int nu = s.ku.count(), nv = s.kv.count(); if (nu < 2 || nv < 2 || s.cp.size() != (size_t)nu * (size_t)nv || (!s.w.empty() && s.w.size() != s.cp.size())) throw Error("input", "a B-spline whose knots and points do not agree"); sound(s.ku, (size_t)nu, s.w); sound(s.kv, (size_t)nv, {});
   Net n; n.rat = !s.w.empty(); n.k = dir ? s.kv : s.ku; n.wide = dir ? nu : nv; n.c.resize(s.cp.size()); for (int i = 0; i < nu; ++i) for (int j = 0; j < nv; ++j) { const size_t q = (size_t)i * (size_t)nv + (size_t)j; (dir ? n.at(j, i) : n.at(i, j)) = lift(s.cp[q], n.rat ? s.w[q] : 1); } return n; }
-inline double lowered(const P4& h, P3& p) { if (!(h[3] > 0)) throw FastError("input", "a weight would not be positive"); p = P3{h[0], h[1], h[2]} * (1 / h[3]); return h[3]; }
+inline double lowered(const P4& h, P3& p) { if (!(h[3] > 0)) throw Error("input", "a weight would not be positive"); p = P3{h[0], h[1], h[2]} * (1 / h[3]); return h[3]; }
 inline void plain(std::vector<double>& w) { for (double x : w) if (std::fabs(x - w[0]) > 1e-15 * std::fabs(w[0])) return; w.clear(); }  // (all the same: none)
 inline Curve curveOf(const Net& n) { Curve c; c.kind = Curve::BSpline; c.k = n.k; for (const P4& h : n.c) { P3 p; if (!n.rat) c.cp.push_back({h[0], h[1], h[2]}); else { c.w.push_back(lowered(h, p)); c.cp.push_back(p); } } plain(c.w); return c; }
 // the surface s with the rows of n along dir (s gives the knots across)
@@ -78,14 +78,14 @@ inline double polar(const Knots& k, int span, const double* x, double* N) {
 // (from the narrow knots near the piece outwards). Added to `row`, whose first entry stands for the point `first`
 inline void polarBest(const Knots& k, int s0, int s1, const double* x, double f, int first, std::vector<double>& row) {
   const int p = k.deg; double best = 1e300, N[26], M[26], y[26]; int at = -1; for (int s = s0; s <= s1 && best > 1 + 1e-12; ++s) { const double lo = k.t[(size_t)s], hi = k.t[(size_t)s + 1]; if (!(hi > lo)) continue; int a = 0; while (a < p && x[a] <= lo) ++a; int b = a; for (int i = 0; i < p; ++i) { const bool left = a > 0 && (b >= p || lo - x[a - 1] <= x[b] - hi); y[i] = left ? x[--a] : x[b++]; } const double w = polar(k, s, y, M); if (w < best) { best = w; at = s; std::copy(M, M + p + 1, N); } }
-  if (at < 0) throw FastError("input", "knots that do not hold one another"); for (int j = 0; j <= p; ++j) row[(size_t)(at - p + j - first)] += f * N[j]; }
+  if (at < 0) throw Error("input", "knots that do not hold one another"); for (int j = 0; j <= p; ++j) row[(size_t)(at - p + j - first)] += f * N[j]; }
 
 // the row of a new point of the same degree: x its knots, s0 to s1 the pieces of a that it has a say in. It is made of the knots a.t[s0 - p + 1 .. s1 + p] alone
 inline void rowOf(const Knots& a, const double* x, int s0, int s1, Lin::Row& R) { const int p = a.deg; R.a.clear(); for (int j = std::max(0, s0 - p); j <= std::min(s1, a.count() - 1); ++j) if (std::equal(x, x + p, a.t.begin() + j + 1)) { R.first = j; R.a.assign(1, 1.0); return; }
   R.first = s0 - p; R.a.assign((size_t)(s1 - s0 + p + 1), 0); polarBest(a, s0, s1, x, 1, R.first, R.a); while (R.a.size() > 1 && std::fabs(R.a.back()) < 1e-17) R.a.pop_back(); }
 // from the splines on `a` to those on `b`, of the same degree or one more; those of b have to hold those of a on the range of b. rows: which points of b
 inline Lin between(const Knots& a, const Knots& b, int from = 0, int to = -1) {
-  const int p = a.deg, q = b.deg, up = q - p; if (up < 0 || up > 1) throw FastError("input", "from degree to degree by one"); if (to < 0) to = b.count(); Lin L; L.from = a.count(); std::vector<double> y((size_t)p); const double lo = b.lo(), hi = b.hi();
+  const int p = a.deg, q = b.deg, up = q - p; if (up < 0 || up > 1) throw Error("input", "from degree to degree by one"); if (to < 0) to = b.count(); Lin L; L.from = a.count(); std::vector<double> y((size_t)p); const double lo = b.lo(), hi = b.hi();
   for (int i = from; i < to; ++i) { const double *x = b.t.data() + i + 1, m0 = std::max(lo, b.t[(size_t)i]), m1 = std::min(hi, b.t[(size_t)(i + q + 1)]); const int n = a.count();
     int s0 = (int)(std::upper_bound(a.t.begin() + p, a.t.begin() + n, m0) - a.t.begin()) - 1, s1 = (int)(std::lower_bound(a.t.begin() + p + 1, a.t.begin() + n, m1) - a.t.begin()) - 1; s0 = std::min(std::max(s0, p), n - 1); while (s0 > p && !(a.t[(size_t)s0 + 1] > a.t[(size_t)s0])) --s0; s1 = std::max(s0, std::min(s1, n - 1));
     Lin::Row R; if (!up) { rowOf(a, x, s0, s1, R); L.r.push_back(std::move(R)); continue; }
@@ -133,7 +133,7 @@ template <class At> inline Net leastOf(size_t all, const At& row, int m, const N
     for (size_t i = 0; i < rows; ++i) { const int e0 = w.at[i], e1 = w.at[i + 1]; if (S0) { bool any = false; for (int e = e0; e < e1; ++e) any = any || w.id[(size_t)w.col[(size_t)e]] >= (int)S0; if (!any) continue; } for (size_t j = 0; j < S; ++j) for (size_t q = 0; q < Q; ++q) { double v = n.at((int)i, (int)j)[q]; if (!round) for (int e = e0; e < e1; ++e) if (w.fix[(size_t)w.col[(size_t)e]]) v -= w.val[(size_t)e] * r.at(w.col[(size_t)e], (int)j)[q]; b[j * Q + q] = v; }
       for (int e = e0; e < e1; ++e) { const int a = w.id[(size_t)w.col[(size_t)e]]; if (a < (int)S0) continue; const double f = w.val[(size_t)e]; double *const Ma = M + (size_t)a * U, *const Ba = B + (size_t)a * W; for (int g = e0; g < e1; ++g) { const int c = w.id[(size_t)w.col[(size_t)g]]; if (c >= 0 && c <= a) Ma[c] += f * w.val[(size_t)g]; } for (size_t x = 0; x < W; ++x) Ba[x] += f * b[x]; } }
     for (size_t i = S0; i < U; ++i) { size_t j = (size_t)w.low[i]; while (j < i && M[i * U + j] == 0) ++j; w.low[i] = (int)j; }
-    for (size_t i = S0; i < U; ++i) { double* const Mi = M + i * U; const size_t li = (size_t)w.low[i]; for (size_t j = li; j <= i; ++j) { const double* const Mj = M + j * U; double s = Mi[j]; for (size_t h = std::max(li, (size_t)w.low[j]); h < j; ++h) s -= Mi[h] * Mj[h]; if (i == j) { if (!(s > 0)) throw FastError("input", "knots that cannot be taken away"); Mi[i] = std::sqrt(s); } else Mi[j] = s / Mj[j]; } }
+    for (size_t i = S0; i < U; ++i) { double* const Mi = M + i * U; const size_t li = (size_t)w.low[i]; for (size_t j = li; j <= i; ++j) { const double* const Mj = M + j * U; double s = Mi[j]; for (size_t h = std::max(li, (size_t)w.low[j]); h < j; ++h) s -= Mi[h] * Mj[h]; if (i == j) { if (!(s > 0)) throw Error("input", "knots that cannot be taken away"); Mi[i] = std::sqrt(s); } else Mi[j] = s / Mj[j]; } }
     for (size_t i = S0; i < U; ++i) { double* const Bi = B + i * W; for (size_t h = (size_t)w.low[i]; h < i; ++h) { const double f = M[i * U + h]; if (f != 0) { const double* const Bh = B + h * W; for (size_t x = 0; x < W; ++x) Bi[x] -= f * Bh[x]; } } for (size_t x = 0; x < W; ++x) Bi[x] /= M[i * U + i]; }
     w.B = w.F; B = w.B.data(); for (size_t i = U; i-- > 0;) { double* const Bi = B + i * W; for (size_t x = 0; x < W; ++x) Bi[x] /= M[i * U + i]; for (size_t h = (size_t)w.low[i]; h < i; ++h) { const double f = M[i * U + h]; if (f != 0) { double* const Bh = B + h * W; for (size_t x = 0; x < W; ++x) Bh[x] -= f * Bi[x]; } } }
     for (int i = 0; i < N; ++i) if (w.id[(size_t)i] >= 0) for (size_t j = 0; j < S; ++j) for (size_t q = 0; q < Q; ++q) r.at(i, (int)j)[q] = B[(size_t)w.id[(size_t)i] * W + j * Q + q]; }
@@ -147,30 +147,30 @@ inline Net least(const Lin& L, const Net& n, const Knots& k, bool round, double*
 // `times` less of the place i of the space
 inline Net lessKnot(const Net& n, size_t i, int times, double* off) { Space s = spaceOf(n), z = s; z.m[i] -= times; if (s.round && (i == 0 || i + 1 == s.t.size())) z.m.front() = z.m.back() = z.m[i]; if (z.m[i] <= 0 && i > 0 && i + 1 < s.t.size()) { z.t.erase(z.t.begin() + (long long)i); z.m.erase(z.m.begin() + (long long)i); } const Knots k = knotsOf(z), was = knotsOf(s); Net a = n; if (was.t != n.k.t) a = onto(n, s); return least(s.round ? betweenRound(k, was) : between(k, was), a, k, s.round, off); }
 inline Net lessDegree(const Net& n, double* off) {
-  Net a = n; Space s = spaceOf(n); if (s.deg < 2) throw FastError("input", "a degree below one"); Space z = s; --z.deg; bool more = false; for (size_t i = s.round ? 0 : 1; i + (s.round ? 0 : 1) < s.t.size(); ++i) { z.m[i] = std::max(1, s.m[i] - 1); more = more || s.m[i] < 2; } if (!s.round) z.m.front() = z.m.back() = z.deg + 1;
+  Net a = n; Space s = spaceOf(n); if (s.deg < 2) throw Error("input", "a degree below one"); Space z = s; --z.deg; bool more = false; for (size_t i = s.round ? 0 : 1; i + (s.round ? 0 : 1) < s.t.size(); ++i) { z.m[i] = std::max(1, s.m[i] - 1); more = more || s.m[i] < 2; } if (!s.round) z.m.front() = z.m.back() = z.deg + 1;
   // single knots stay single: the old spline is written with one more of each, so that it holds those of the lower degree raised
   if (more) for (size_t i = s.round ? 0 : 1; i + (s.round ? 0 : 1) < s.t.size(); ++i) s.m[i] = z.m[i] + 1; const Knots was = knotsOf(s), k = knotsOf(z); if (was.t != n.k.t) a = onto(n, s); return least(s.round ? betweenRound(k, was) : between(k, was), a, k, s.round, off); }
 
 inline Net raisedOnce(const Net& n) { Space s = spaceOf(n); ++s.deg; for (int& m : s.m) ++m; return onto(n, s); }
 inline Net insertedNet(const Net& n, double t, int times) {
-  Space s = spaceOf(n); t = snapped(n.k, t); if (times < 1 || !(t >= s.t.front() && t <= s.t.back())) throw FastError("input", "a knot outside of the range"); if (!s.round && (t == s.t.front() || t == s.t.back())) throw FastError("input", "the ends of the knots are full already"); size_t i = 0; while (s.t[i] < t) ++i; if (s.t[i] == t) { if (s.m[i] + times > s.deg) throw FastError("input", "a knot as often as the degree already"); s.m[i] += times; if (s.round && (i == 0 || i + 1 == s.t.size())) s.m.front() = s.m.back() = s.m[i]; } else { if (times > s.deg) throw FastError("input", "a knot more often than the degree"); s.t.insert(s.t.begin() + (long long)i, t); s.m.insert(s.m.begin() + (long long)i, times); }
+  Space s = spaceOf(n); t = snapped(n.k, t); if (times < 1 || !(t >= s.t.front() && t <= s.t.back())) throw Error("input", "a knot outside of the range"); if (!s.round && (t == s.t.front() || t == s.t.back())) throw Error("input", "the ends of the knots are full already"); size_t i = 0; while (s.t[i] < t) ++i; if (s.t[i] == t) { if (s.m[i] + times > s.deg) throw Error("input", "a knot as often as the degree already"); s.m[i] += times; if (s.round && (i == 0 || i + 1 == s.t.size())) s.m.front() = s.m.back() = s.m[i]; } else { if (times > s.deg) throw Error("input", "a knot more often than the degree"); s.t.insert(s.t.begin() + (long long)i, t); s.m.insert(s.m.begin() + (long long)i, times); }
   return onto(n, s); }
 // [a, b] of it, clamped. on: a, b may lie outside, where the end pieces go on
 inline Net partNet(const Net& in, double a, double b, bool on = false) {
-  Net n = in; const double lo = n.k.lo(), hi = n.k.hi(), T = hi - lo; if (!std::isfinite(a) || !(b - a > 1e-12 * T)) throw FastError("input", "a piece of no length"); const double e = 1e-12 * T; if (std::fabs(a - lo) <= e) a = lo; if (std::fabs(b - hi) <= e) b = hi;
-  if (!on && (a < lo || b > hi)) { if (!closed(n)) throw FastError("input", "a piece outside of the range"); if (b - a > T + e) throw FastError("input", "a piece of more than once round"); const double k = T * std::floor((a - lo) / T + 1e-12); a -= k; b -= k; if (std::fabs(a - lo) <= e) a = lo; if (std::fabs(b - lo - T) <= e) b = hi; if (std::fabs(b - lo - 2 * T) <= e) b = lo + 2 * T; Net r = n; if (b > hi) r = twice(n); r = partNet(r, a, b); if (k != 0) for (double& t : r.k.t) t += k; return r; }
+  Net n = in; const double lo = n.k.lo(), hi = n.k.hi(), T = hi - lo; if (!std::isfinite(a) || !(b - a > 1e-12 * T)) throw Error("input", "a piece of no length"); const double e = 1e-12 * T; if (std::fabs(a - lo) <= e) a = lo; if (std::fabs(b - hi) <= e) b = hi;
+  if (!on && (a < lo || b > hi)) { if (!closed(n)) throw Error("input", "a piece outside of the range"); if (b - a > T + e) throw Error("input", "a piece of more than once round"); const double k = T * std::floor((a - lo) / T + 1e-12); a -= k; b -= k; if (std::fabs(a - lo) <= e) a = lo; if (std::fabs(b - lo - T) <= e) b = hi; if (std::fabs(b - lo - 2 * T) <= e) b = lo + 2 * T; Net r = n; if (b > hi) r = twice(n); r = partNet(r, a, b); if (k != 0) for (double& t : r.k.t) t += k; return r; }
   a = snapped(n.k, a); b = snapped(n.k, b); const Space s = spaceOf(n); Space z; z.deg = s.deg; z.t = {a}; z.m = {1}; for (size_t i = 0; i < s.t.size(); ++i) { const bool end = i == 0 || i + 1 == s.t.size(); if (s.t[i] > a && s.t[i] < b && !end) { z.t.push_back(s.t[i]); z.m.push_back(s.m[i]); } } z.t.push_back(b); z.m.push_back(1); const Knots k = knotsOf(z); if (k.t == n.k.t) return n; return onto(n, k); }
 // the place t is as smooth as it is written or smoother: its knots away as far as nothing moves
 inline Net tidied(const Net& n, double t, double eps) { Net r = n; for (;;) { const Space s = spaceOf(r); size_t i = 0; while (i < s.t.size() && s.t[i] != t) ++i; if (i == 0 || i + 1 >= s.t.size()) return r; double off = 0; const Net q = lessKnot(r, i, 1, &off); if (!(off <= eps)) return r; r = q; } }
 inline Net seamNet(const Net& n, double t) {
-  if (!closed(n)) throw FastError("input", "only a closed one has a seam to move"); const double lo = n.k.lo(), hi = n.k.hi(), T = hi - lo; t -= T * std::floor((t - lo) / T); t = snapped(n.k, t); if (t == lo || t == hi) return n; const Space s = spaceOf(n);
+  if (!closed(n)) throw Error("input", "only a closed one has a seam to move"); const double lo = n.k.lo(), hi = n.k.hi(), T = hi - lo; t -= T * std::floor((t - lo) / T); t = snapped(n.k, t); if (t == lo || t == hi) return n; const Space s = spaceOf(n);
   if (s.round) { Space z; z.deg = s.deg; z.round = true; std::vector<std::pair<double, int>> v; for (size_t i = 0; i + 1 < s.t.size(); ++i) v.push_back({s.t[i] < t ? s.t[i] + T : s.t[i], s.m[i]}); std::sort(v.begin(), v.end()); if (v[0].first != t) v.insert(v.begin(), {t, 1}); for (const auto& q : v) { z.t.push_back(q.first); z.m.push_back(q.second); } z.t.push_back(t + T); z.m.push_back(z.m[0]);
     // (t put in first, as a knot of the curve as it is: then every piece of the new one has its knots among those of the old, and its points are copied. Asked of the
     // old net at once, a narrow piece beside a wide one is gone through far outside itself, and the last digits grow: 1e-10 of the size, seen on a curve of 1e4)
     return onto(twice(v[0].first == t && !std::count(s.t.begin(), s.t.end(), t) ? insertedNet(n, t, 1) : n), z); }
   return tidied(partNet(n, t, t + T), hi, 1e-11 * extent(n)); }
 inline Net reversedNet(const Net& n) { Net r = n; const double s = n.k.lo() + n.k.hi(); for (size_t i = 0; i < n.k.t.size(); ++i) r.k.t[i] = s - n.k.t[n.k.t.size() - 1 - i]; for (int i = 0; i < n.rows(); ++i) for (int j = 0; j < n.wide; ++j) r.at(i, j) = n.at(n.rows() - 1 - i, j); return r; }
-inline void rerange(Knots& k, double a, double b) { if (!(b > a) || !std::isfinite(b - a)) throw FastError("input", "a range of no length"); const double lo = k.lo(), hi = k.hi(), f = (b - a) / (hi - lo); for (double& t : k.t) t = t == lo ? a : t == hi ? b : a + (t - lo) * f; }
+inline void rerange(Knots& k, double a, double b) { if (!(b > a) || !std::isfinite(b - a)) throw Error("input", "a range of no length"); const double lo = k.lo(), hi = k.hi(), f = (b - a) / (hi - lo); for (double& t : k.t) t = t == lo ? a : t == hi ? b : a + (t - lo) * f; }
 // about how far the points would move if one of the knots t went (Tiller: from both sides inwards, and how far the two are apart). Only to tell which goes first
 inline double apartAt(const Net& n, double t, bool round) {
   const int p = n.k.deg, N = round ? n.rows() - p : 0; const double T = n.k.hi() - n.k.lo(); int r = (int)(std::upper_bound(n.k.t.begin(), n.k.t.end(), t) - n.k.t.begin()) - 1, s = 0; auto K = [&](int i) { double q = 0; if (round) { while (i < p) { i += N; q -= T; } while (i >= p + N) { i -= N; q += T; } } return n.k.t[(size_t)i] + q; }; auto P = [&](int i, int j) -> const P4& { return n.at(round ? (i >= 0 && i < N ? i : ((i % N) + N) % N) : i, j); }; while (K(r - s) == n.k.t[(size_t)r] && s <= p) ++s;
@@ -193,7 +193,7 @@ inline Net fewerNet(const Net& n, double tol, double* off) {
   Net r = n; const Space all = spaceOf(n); Space s = all; const Knots was = knotsOf(all); Net from = n; if (was.t != n.k.t) from = onto(n, all); double now = 0; std::vector<double> kept; size_t many = s.t.size(); Fewer F(from, was, all.round); std::vector<double> cost;  // (cost: of each place, while r stands)
   for (;;) { struct Try { size_t i; double cost; }; std::vector<Try> c; for (size_t i = s.round ? 0 : 1; i + 1 < s.t.size(); ++i) { if (std::find(kept.begin(), kept.end(), s.t[i]) != kept.end() || (s.round && i == 0 && s.m[0] < 2)) continue; if (cost.empty()) cost.assign(s.t.size(), -1); if (cost[i] < 0) cost[i] = apartAt(r, s.t[i], s.round); c.push_back({i, cost[i]}); } if (c.empty()) break;
     std::stable_sort(c.begin(), c.end(), [](const Try& a, const Try& b) { return a.cost < b.cost; }); std::vector<char> taken(s.t.size() + 1, 0); std::vector<size_t> go; for (const Try& x : c) { if (go.size() >= std::max<size_t>(1, many)) break; if (!go.empty() && (x.cost > tol || taken[x.i ? x.i - 1 : s.t.size() - 2] || taken[x.i + 1])) continue; go.push_back(x.i); taken[x.i] = 1; }
-    Space z = s; for (size_t i : go) --z.m[i]; if (s.round) z.m.back() = z.m[0]; Space y; y.deg = z.deg; y.round = z.round; for (size_t i = 0; i < z.t.size(); ++i) if (z.m[i] > 0) { y.t.push_back(z.t[i]); y.m.push_back(z.m[i]); } double o = 1e300; Net q; if (!s.round || y.t.size() > (size_t)s.deg + 1) try { const Knots k = knotsOf(y); q = F.best(from, k, &o, tol); } catch (const FastError&) { o = 1e300; }
+    Space z = s; for (size_t i : go) --z.m[i]; if (s.round) z.m.back() = z.m[0]; Space y; y.deg = z.deg; y.round = z.round; for (size_t i = 0; i < z.t.size(); ++i) if (z.m[i] > 0) { y.t.push_back(z.t[i]); y.m.push_back(z.m[i]); } double o = 1e300; Net q; if (!s.round || y.t.size() > (size_t)s.deg + 1) try { const Knots k = knotsOf(y); q = F.best(from, k, &o, tol); } catch (const Error&) { o = 1e300; }
     if (o <= tol) { r = std::move(q); s = y; F.take(); cost.clear(); now = o; many = go.size() * 2; continue; } if (go.size() == 1) { kept.push_back(s.t[go[0]]); many = 1; } else many = go.size() / 2; }
   if (off) *off = now; return r; }
 
@@ -202,15 +202,15 @@ inline Curve insertKnot(const Curve& c, double t, int times = 1) { return curveO
 inline Curve part(const Curve& c, double a, double b) { return curveOf(partNet(netOf(c), a, b)); }
 inline Curve extend(const Curve& c, double a, double b) { return curveOf(partNet(netOf(c), a, b, true)); }
 inline Curve clamped(const Curve& c) { return curveOf(clampedNet(netOf(c))); }
-inline Curve raise(const Curve& c, int deg) { if (deg > 24 || deg < c.k.deg) throw FastError("input", "the degree goes up, to 24 at most"); if (deg == c.k.deg) return c; Net n = netOf(c); while (n.k.deg < deg) n = raisedOnce(n); return curveOf(n); }
+inline Curve raise(const Curve& c, int deg) { if (deg > 24 || deg < c.k.deg) throw Error("input", "the degree goes up, to 24 at most"); if (deg == c.k.deg) return c; Net n = netOf(c); while (n.k.deg < deg) n = raisedOnce(n); return curveOf(n); }
 inline Curve reversed(const Curve& c) { return curveOf(reversedNet(netOf(c))); }
 inline Curve onRange(Curve c, double a, double b) { netOf(c); rerange(c.k, a, b); return c; }
 inline bool closed(const Curve& c) { return c.kind == Curve::BSpline && closed(netOf(c)); }
 inline bool periodic(const Curve& c) { return c.kind == Curve::BSpline && periodic(netOf(c)); }
 inline Curve seamAt(const Curve& c, double t) { return curveOf(seamNet(netOf(c), t)); }
-inline size_t placeOf(const Net& n, double t, int times) { const Space s = spaceOf(n); t = snapped(n.k, t); for (size_t i = 0; i < s.t.size(); ++i) if (s.t[i] == t) { if (!s.round && (i == 0 || i + 1 == s.t.size())) break; if (times < 1 || s.m[i] < times) throw FastError("input", "a knot is not there so often"); return i; } throw FastError("input", "there is no knot to take away here"); }
+inline size_t placeOf(const Net& n, double t, int times) { const Space s = spaceOf(n); t = snapped(n.k, t); for (size_t i = 0; i < s.t.size(); ++i) if (s.t[i] == t) { if (!s.round && (i == 0 || i + 1 == s.t.size())) break; if (times < 1 || s.m[i] < times) throw Error("input", "a knot is not there so often"); return i; } throw Error("input", "there is no knot to take away here"); }
 inline Curve removeKnot(const Curve& c, double t, int times = 1, double* off = nullptr) { const Net n = netOf(c); return curveOf(lessKnot(n, placeOf(n, t, times), times, off)); }
-inline Curve lower(const Curve& c, int deg, double* off = nullptr) { if (deg < 1 || deg > c.k.deg) throw FastError("input", "the degree goes down, to one at least"); Net n = netOf(c); double all = 0, o = 0; while (n.k.deg > deg) { n = lessDegree(n, &o); all += o; } if (off) *off = all; return curveOf(n); }
+inline Curve lower(const Curve& c, int deg, double* off = nullptr) { if (deg < 1 || deg > c.k.deg) throw Error("input", "the degree goes down, to one at least"); Net n = netOf(c); double all = 0, o = 0; while (n.k.deg > deg) { n = lessDegree(n, &o); all += o; } if (off) *off = all; return curveOf(n); }
 inline Curve fewer(const Curve& c, double tol, double* off = nullptr) { return curveOf(fewerNet(netOf(c), tol, off)); }
 
 // ---- surfaces
@@ -220,13 +220,13 @@ inline Surf partAlong(const Surf& s, int dir, double a, double b, bool on = fals
 inline Surf part(const Surf& s, double u0, double u1, double v0, double v1) { return partAlong(partAlong(s, 0, u0, u1), 1, v0, v1); }
 inline Surf extend(const Surf& s, double u0, double u1, double v0, double v1) { return partAlong(partAlong(s, 0, u0, u1, true), 1, v0, v1, true); }
 inline Surf clamped(const Surf& s) { return along(along(s, 0, clampedNet), 1, clampedNet); }
-inline Surf raise(const Surf& s, int degU, int degV) { if (degU < s.ku.deg || degV < s.kv.deg || degU > 24 || degV > 24) throw FastError("input", "the degree goes up, to 24 at most"); Surf r = s; for (int d = 0; d < 2; ++d) if ((d ? degV : degU) > (d ? s.kv.deg : s.ku.deg)) r = along(r, d, [&](Net n) { while (n.k.deg < (d ? degV : degU)) n = raisedOnce(n); return n; }); return r; }
+inline Surf raise(const Surf& s, int degU, int degV) { if (degU < s.ku.deg || degV < s.kv.deg || degU > 24 || degV > 24) throw Error("input", "the degree goes up, to 24 at most"); Surf r = s; for (int d = 0; d < 2; ++d) if ((d ? degV : degU) > (d ? s.kv.deg : s.ku.deg)) r = along(r, d, [&](Net n) { while (n.k.deg < (d ? degV : degU)) n = raisedOnce(n); return n; }); return r; }
 inline Surf reversed(const Surf& s, int dir) { return along(s, dir, reversedNet); }
 inline Surf swapped(const Surf& s) { const Net n = netOf(s, 0); Surf t = s; std::swap(t.ku, t.kv); std::swap(t.closedU, t.closedV); return surfOf(n, 1, t); }
 inline Surf onRange(const Surf& s, int dir, double a, double b) { return along(s, dir, [&](Net n) { rerange(n.k, a, b); return n; }); }
 inline Surf seamAt(const Surf& s, int dir, double t) { return along(s, dir, [&](const Net& n) { return seamNet(n, t); }); }
 inline Surf removeKnot(const Surf& s, int dir, double t, int times = 1, double* off = nullptr) { return along(s, dir, [&](const Net& n) { return lessKnot(n, placeOf(n, t, times), times, off); }); }
-inline Surf lower(const Surf& s, int degU, int degV, double* off = nullptr) { if (degU < 1 || degV < 1 || degU > s.ku.deg || degV > s.kv.deg) throw FastError("input", "the degree goes down, to one at least"); double all = 0, o = 0; Surf r = s; for (int d = 0; d < 2; ++d) r = along(r, d, [&](Net n) { while (n.k.deg > (d ? degV : degU)) { n = lessDegree(n, &o); all += o; } return n; }); if (off) *off = all; return r; }
+inline Surf lower(const Surf& s, int degU, int degV, double* off = nullptr) { if (degU < 1 || degV < 1 || degU > s.ku.deg || degV > s.kv.deg) throw Error("input", "the degree goes down, to one at least"); double all = 0, o = 0; Surf r = s; for (int d = 0; d < 2; ++d) r = along(r, d, [&](Net n) { while (n.k.deg > (d ? degV : degU)) { n = lessDegree(n, &o); all += o; } return n; }); if (off) *off = all; return r; }
 inline Surf fewer(const Surf& s, double tol, double* off = nullptr) { double a = 0, b = 0; Surf r = along(s, 0, [&](const Net& n) { return fewerNet(n, 0.5 * tol, &a); }); r = along(r, 1, [&](const Net& n) { return fewerNet(n, tol - a, &b); }); if (off) *off = a + b; return r; }
 
 // ---- alike
@@ -239,4 +239,4 @@ inline void alikeNets(std::vector<Net>& n, double eps = 1e-9) {
 inline std::vector<Curve> alike(const std::vector<Curve>& c) { std::vector<Net> n; for (const Curve& x : c) n.push_back(netOf(x)); alikeNets(n); std::vector<Curve> r; for (const Net& x : n) { Curve q = curveOf(x); if (x.rat && q.w.empty()) q.w.assign(q.cp.size(), x.c[0][3]); r.push_back(q); } return r; }
 
 }  // namespace nurbs
-}  // namespace fb
+}  // namespace geonel

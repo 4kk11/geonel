@@ -16,14 +16,14 @@
 //   TbJudge j; tbJudgeCut(j, T, n, d, parts, nRandom, nNear, seed, "name");   CHECK(j.wrong == 0);
 // (a result that was refused: pass nullptr.)  TB_JUDGE_POINTS=<percent> in the environment scales every count (0: off).
 #pragma once
-#include "tb_boolean.hpp"
-#include "tb_mesh.hpp"
+#include "geonel/exact/tb_boolean.hpp"
+#include "geonel/exact/tb_mesh.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
 
-namespace ek {
+namespace geonel::exact {
 
 struct TbJudge {
   int asked = 0, told = 0, wrong = 0, refusedPts = 0, nearSites = 0, noMesh = 0; double sec = 0;
@@ -112,9 +112,9 @@ inline void tbJudgeReport(const char* name, const TbJudge& j) {
   std::printf("  %-44s points: %d asked (%d near faces), %d told, %d not told, %d WRONG%s  (%.1f s)%c", name, j.asked, 2 * j.nearSites, j.told, j.refusedPts, j.wrong, j.noMesh ? "; a solid without a mesh" : "", j.sec, 10); std::fflush(stdout);
 }
 
-}  // namespace ek
+}  // namespace geonel::exact
 
-namespace ek {
+namespace geonel::exact {
 inline bool TbJudgeSuite::ops(const TbSolid& A, const TbSolid& B, const TbSolid* U, const TbSolid* N, const TbSolid* D, const char* what, int nRandom, int nNear) {
   TbJudge j; bool ok = true;
   try { tbJudgeOps(j, A, B, U, N, D, nRandom, nNear, ++seed, what); } catch (const BoolError& e) { ok = false; std::printf("    %s, the points: %s%c", what, e.what(), 10); }
@@ -126,4 +126,4 @@ inline bool TbJudgeSuite::cut(const TbSolid& T, const V3& n, const Q& d, const s
   all.add(j); ++judged; return ok && j.wrong == 0;
 }
 inline void TbJudgeSuite::end() const { if (all.asked) { std::printf("%c[the referee by points, where nothing else judged: %d operations and cuts]%c", 10, judged, 10); tbJudgeReport("points", all); } }
-}  // namespace ek
+}  // namespace geonel::exact

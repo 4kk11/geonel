@@ -22,17 +22,17 @@
 | Linux（Ubuntu 24.04 など） | `sudo apt install g++ cmake ninja-build` | `cmake --workflow --preset linux`（clang++ なら、`sudo apt install clang` のあと最初の 1 回だけ頭に `CXX=clang++` を付ける。重い演算が g++ より速い） |
 | WebAssembly（上のどれかの上で） | 上に加えて git・Python・Node と、`python tools/setup_emsdk.py`（Emscripten 7.0.5 を `~/.gk-tools/` に入れる。管理者権限は要らない） | `cmake --workflow --preset wasm` |
 
-- CMake は 3.25 以上。できるものは `build/<環境>/` に入る。Windows・macOS・Linux は `geonel`（速いエンジンだけの版。使い方は 2 節と同じで、`--engine exact` と `classify` は使えない）。wasm は `ek_fast.mjs` と `ek_fast.wasm`（1.0 MB）、それに複数のスレッドで動く版の `ek_fast_mt.mjs` と `ek_fast_mt.wasm`（1.2 MB）。
+- CMake は 3.25 以上。できるものは `build/<環境>/` に入る。Windows・macOS・Linux は `geonel`（速いエンジンだけの版。使い方は 2 節と同じで、`--engine exact` と `classify` は使えない）。wasm は `geonel.mjs` と `geonel.wasm`（1.0 MB）、それに複数のスレッドで動く版の `geonel_mt.mjs` と `geonel_mt.wasm`（1.2 MB）。
 - macOS で最初の設定が `tapi error: malformed file` で止まるときは、Xcode と Command Line Tools の版が食い違っている。`export SDKROOT=$(xcrun --sdk macosx --show-sdk-path)` を先に打ち、`build/mac` を消してやり直す。
 - 確かめた環境と、まだの環境は `docs/LIMITS.md` の「速いエンジンの環境」。
-- 厳密なエンジンとの突き合わせ（`tests_fast_exact`）は既定では外してある。足すには `cmake --preset <環境> -DEK_EXACT_TEST=ON` を先に打つ。
+- 厳密なエンジンとの突き合わせ（`tests_exact`）は既定では外してある。足すには `cmake --preset <環境> -DGEONEL_EXACT_TEST=ON` を先に打つ。
 - 実部品で 2 つの環境の答えを比べるには、両方で `cmake --build --preset <環境> --target corpus` のあと `python tools/fb/fb_port_compare.py both build/win build/wasm`。別の機械どうしなら `run` で記録を作り、`diff` で比べる。
 
-**JavaScript から使う**: `bindings/js/ek_fast_api.mjs`。STEP の文字列を渡すと、STEP の文字列が返る。
+**JavaScript から使う**: `bindings/js/geonel_api.mjs`。STEP の文字列を渡すと、STEP の文字列が返る。
 
 ```js
-import { loadEkFast } from "./bindings/js/ek_fast_api.mjs";
-const ek = await loadEkFast(new URL("./build/wasm/ek_fast.mjs", import.meta.url));
+import { loadGeonel } from "./bindings/js/geonel_api.mjs";
+const ek = await loadGeonel(new URL("./build/wasm/geonel.mjs", import.meta.url));
 const r = await ek.boolean(textA, textB, "difference");        // "union" / "intersection" も
 const m = await ek.many("union", [textA, textB, textC]);       // まとめて
 const s = await ek.split([textA], [cutter], { keep: "all" });  // 切断
@@ -54,9 +54,9 @@ make npm-publish            # ビルド・試験・公開。ワンタイムコ�
 
 **複数のスレッドで動かす（wasm）**: 呼び方は同じ。使える環境では並列版を自動で選び、使えなければ 1 スレッド版で動く。答えはどちらも同じ（STEP の文字まで）。
 
-- 置き方: `ek_fast_mt.mjs` と `ek_fast_mt.wasm` を `ek_fast.mjs` の隣に置く。別の場所や別の名前なら `loadEkFast(url, { threadsUrl })` で教える（まとめて 1 つにする道具で名前が変わるときも）。無ければ 1 スレッド版になる。
+- 置き方: `geonel_mt.mjs` と `geonel_mt.wasm` を `geonel.mjs` の隣に置く。別の場所や別の名前なら `loadGeonel(url, { threadsUrl })` で教える（まとめて 1 つにする道具で名前が変わるときも）。無ければ 1 スレッド版になる。
 - **ブラウザでは 2 つの条件が要る。**
-  1. サーバーが、ページと、ページの読むファイル（worker と `ek_fast_mt.mjs` も）に、次の 2 つのヘッダーを付ける。ほかのサイトから読む画像やスクリプトは、相手が許していないと表示されなくなるので、付ける前に確かめる。
+  1. サーバーが、ページと、ページの読むファイル（worker と `geonel_mt.mjs` も）に、次の 2 つのヘッダーを付ける。ほかのサイトから読む画像やスクリプトは、相手が許していないと表示されなくなるので、付ける前に確かめる。
 
      ```
      Cross-Origin-Opener-Policy: same-origin
@@ -64,10 +64,10 @@ make npm-publish            # ビルド・試験・公開。ワンタイムコ�
      ```
   2. **worker の中で呼ぶ。** ページ本体のスレッドは待つことを許されないので、そこで呼ぶと 1 スレッド版になる（計算の間は画面も止まる）。
 - Node では何も要らない。
-- 選ぶ: `loadEkFast(url, { threads: 1 })` で 1 スレッド版、`{ threads: 4 }` で 4 本（64 まで）。書かなければコアの数で、8 まで。
+- 選ぶ: `loadGeonel(url, { threads: 1 })` で 1 スレッド版、`{ threads: 4 }` で 4 本（64 まで）。書かなければコアの数で、8 まで。
 - 確かめる: `ek.threads` が本数、`ek.why` が 1 本になった理由、`ek.memory` が使っているメモリ（バイト）。並列版が始まらないとき（ファイルが無い、worker を作れない、`loadSeconds`（既定 30 秒）を過ぎた）は、1 スレッド版に替わる。
 - 使い終わったら `ek.close()`。スレッドを終わらせ、メモリを放す。ブラウザでは、呼ばないと worker がページを閉じるまで残る。閉じたあとに呼ぶと、新しく始まる。
-- ブラウザで確かめる: `node bindings/js/browser/serve.mjs build/wasm` のあと `http://localhost:8781`（ヘッダーあり）・`8782`（なし）・`8783`（`ek_fast_mt.mjs` にだけ無い）を開く。「threads: 8」「threads: 1」「threads: 1」と出る。
+- ブラウザで確かめる: `node bindings/js/browser/serve.mjs build/wasm` のあと `http://localhost:8781`（ヘッダーあり）・`8782`（なし）・`8783`（`geonel_mt.mjs` にだけ無い）を開く。「threads: 8」「threads: 1」「threads: 1」と出る。
 
 **ブラウザの小さな CAD**: `cmake --preset wasm` のあと `cmake --build --preset wasm --target app` で `build/wasm/geonel-app.html` ができる。ダブルクリックで開く。できること・操作・制約は `app/README.md`。
 
@@ -84,14 +84,14 @@ node tools/cad.mjs
 - ダブルクリックで開いたときは、記録はページの中にあり、閉じると消える。「おかしい」の欄の「ファイルに保存」で残し、`node tools/app/reports.mjs add <ファイル>` で上の場所に入れる。
 - 記録をもう一度試す・試験にする方法は `tests/reports/README.md`。
 
-**スイープ（C++ から）**: `include/ek/fast/fb_sweep.hpp`。断面をレール 1 本、または 2 本に沿って動かす。閉じた断面は立体、開いた断面は面（`fastSplit` にそのまま渡せる）になる。
+**スイープ（C++ から）**: `include/geonel/sweep.hpp`。断面をレール 1 本、または 2 本に沿って動かす。閉じた断面は立体、開いた断面は面（`split` にそのまま渡せる）になる。
 
 ```cpp
-#include "fast/fb_sweep.hpp"
-using namespace fb;
+#include "geonel/sweep.hpp"
+using namespace geonel;
 Path rail = splinePath({{0,0,0}, {0,0,20}, {15,0,30}, {30,10,30}});             // 制御点。線・円弧・Curve もつなげられる
-Solid pipe = fastSweep1(rail, circlePath(frameZ({0,0,0}, {0,0,1}), 3));          // 解けなければ FastError（kind と理由）
-Solid sheet = fastSweep2(railA, railB, section);                                 // 断面は片方のレールからもう片方へ届くこと
+Solid pipe = sweep1(rail, circlePath(frameZ({0,0,0}, {0,0,1}), 3));          // 解けなければ Error（kind と理由）
+Solid sheet = sweep2(railA, railB, section);                                 // 断面は片方のレールからもう片方へ届くこと
 ```
 
 `SweepOptions` で許容差・ねじり・上向きの固定（`up`）・高さの固定（`keepHeight`）を選べる。`geonel` のコマンドにはまだ無い。
@@ -108,7 +108,7 @@ make geonel            # → build/geonel.exe（静的リンク。この 1 個�
 make test-geonel       # geonel のテスト（2026-12-22 の実測で 37〜40 秒。初回は 2 つのコンパイルに 4 分ほど）
 ```
 
-make が無ければ: `clang++ -std=c++17 -O2 -Iinclude/ek cli/geonel.cpp -o build/geonel.exe -static -Wl,--stack,8388608`
+make が無ければ: `clang++ -std=c++17 -O2 -Iinclude cli/geonel.cpp -o build/geonel.exe -static -Wl,--stack,8388608`
 
 ## 2. `geonel` の使い方
 
@@ -193,8 +193,8 @@ rhino8_ball_mm.step: 1 solid(s), unit of length: millimetre
 
 ### スレッドの数
 
-速いエンジンは、演算（交線・交点・面の切り分け）・体積の計算・読み込み・書き出し・検査に、最大 8 スレッドを使う。環境変数 `EK_FB_THREADS=1` で 1 本に、`EK_FB_THREADS=4` で 4 本までにできる。何本でも答えは同じ。多数の `geonel` を同時に走らせるときは、1 本にすると無駄が少ない。
-ヘッダとして使うなら `fb::par::most(n)`。スレッドを使わずにビルドするには `-DEK_FB_NO_THREADS`。
+速いエンジンは、演算（交線・交点・面の切り分け）・体積の計算・読み込み・書き出し・検査に、最大 8 スレッドを使う。環境変数 `GEONEL_THREADS=1` で 1 本に、`GEONEL_THREADS=4` で 4 本までにできる。何本でも答えは同じ。多数の `geonel` を同時に走らせるときは、1 本にすると無駄が少ない。
+ヘッダとして使うなら `geonel::par::most(n)`。スレッドを使わずにビルドするには `-DGEONEL_NO_THREADS`。
 
 ### 終了コード
 
@@ -230,7 +230,7 @@ geonel: REFUSED [unsupported_config] two faces of the result touch without cross
 
 ## 3. 断りの分類の読み方
 
-次の分類は、速いエンジンが答えず、厳密なエンジンも断ったときのものです。核の断りの文（英語）は細かいので、利用者向けに数種類に分けています。表は 1 か所（`include/ek/ek_entry.hpp` の `ekClassify`）。
+次の分類は、速いエンジンが答えず、厳密なエンジンも断ったときのものです。核の断りの文（英語）は細かいので、利用者向けに数種類に分けています。表は 1 か所（`include/geonel/exact/entry.hpp` の `classify`）。
 
 | `kind` | 意味 | どうするか |
 |---|---|---|
@@ -244,7 +244,7 @@ geonel: REFUSED [unsupported_config] two faces of the result touch without cross
 | `internal` | 核の内部の検査が通らない（結果は出さない） | 報告してください |
 | `other` | 表に無い理由（隠さずに数える） | 報告してください |
 
-記録（`samples/realcorpus_v1_records/` の `tb_pairs.jsonl`・`tb_tools.jsonl`・`kernel.jsonl`）の解けなかった 2,124 件を全部この表に通した件数は、`python tools/corpus/ek_refusal_census.py`（`docs/DECISIONS.md` の 2026-12-22 に表）。
+記録（`samples/realcorpus_v1_records/` の `tb_pairs.jsonl`・`tb_tools.jsonl`・`kernel.jsonl`）の解けなかった 2,124 件を全部この表に通した件数は、`python tools/corpus/geonel_refusal_census.py`（`docs/DECISIONS.md` の 2026-12-22 に表）。
 
 ## 4. Rhino 8 から使う
 
@@ -254,9 +254,9 @@ geonel: REFUSED [unsupported_config] two faces of the result touch without cross
 2. Rhino 8 でコマンド `RunPythonScript` を実行し、`tools/rhino/geonel_rhino.py` を選ぶ（または `ScriptEditor` で開いて実行）。
 3. A（元の立体。いくつでも）を選んで Enter、B（相手。いくつでも）を選んで Enter、`Union` / `Intersection` / `Difference`（A − B）/ `Split`（B で切り分け）を選ぶ。A が 2 つ以上なら、B を選ばずに Enter で A どうしの和。
    B には閉じていないサーフェスも選べる。そのときは切断だけで、`Split`（全部の部分）/ `Front`（面の法線の側だけ）/ `Back`（反対側だけ）を選ぶ。
-4. 解けたら、結果がレイヤ `ek::result` に新しいオブジェクトとして入り、Rhino 自身の同じ演算と体積を比べた行が出る。
-   「一致」= 相対差 1e-5 以下。「ほぼ一致」= それより大きいが、モデルの絶対許容差 × Rhino の結果の表面積の範囲内（Rhino の演算は許容差つきなので、曲面どうしの結果はここに入ることがある）。それ以外は「食い違い」。「一致」でなければ Rhino の結果も `ek::rhino` に入る。
-   断ったら、分類（上の表の日本語）と理由の原文が出て、Rhino 自身の結果を `ek::rhino` に置くかを聞かれる。
+4. 解けたら、結果がレイヤ `geonel::exact::result` に新しいオブジェクトとして入り、Rhino 自身の同じ演算と体積を比べた行が出る。
+   「一致」= 相対差 1e-5 以下。「ほぼ一致」= それより大きいが、モデルの絶対許容差 × Rhino の結果の表面積の範囲内（Rhino の演算は許容差つきなので、曲面どうしの結果はここに入ることがある）。それ以外は「食い違い」。「一致」でなければ Rhino の結果も `geonel::exact::rhino` に入る。
+   断ったら、分類（上の表の日本語）と理由の原文が出て、Rhino 自身の結果を `geonel::exact::rhino` に置くかを聞かれる。
 5. 元のオブジェクトは変えない・消さない。足したものは 1 回の元に戻す（Undo）で消える。
 
 - **単位**: モデルの単位のまま STEP に書き、結果は mm の STEP で受け取って、スクリプトがモデルの単位に直す（mm・m・cm・inch のモデルで確かめた）。単位なし・カスタム単位のモデルは扱わない。
@@ -266,7 +266,7 @@ geonel: REFUSED [unsupported_config] two faces of the result touch without cross
 - **Rhino が何も返さないとき**: 面が交わらない 2 立体（離れている・一方が他方の中）では Rhino の演算は何も返さない。そのときは、点の内外から決めた期待値（和 = 両方、差 = A のまま など）と比べ、その旨を表示する。
 - **一時ファイル**: 利用者の一時フォルダの下の `geonel_…` フォルダ（このスクリプトが作る）だけに置き、終わったら消す。残すには環境変数 `GEONEL_KEEP=1`。
 - **時間の上限**: 既定 120 秒。環境変数 `GEONEL_TIMEOUT`（秒）で変える。環境変数は Rhino を起動する前に設定する。
-- 対話なしで呼ぶには `ek_boolean(brep_a, brep_b, op, unit, tol)`と、いくつもの立体・切断の `ek_many([A...], [B...], op, unit, tol)`（同じファイル。`tools/rhino/geonel_rhino_test.py` が例）。
+- 対話なしで呼ぶには `geonel_boolean(brep_a, brep_b, op, unit, tol)`と、いくつもの立体・切断の `geonel_many([A...], [B...], op, unit, tol)`（同じファイル。`tools/rhino/geonel_rhino_test.py` が例）。
 
 ## 5. いまの限界
 

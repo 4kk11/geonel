@@ -1,10 +1,10 @@
-// tests_fast_iso — lines of surfaces and control points (include/ek/fast/fb_iso.hpp).
+// tests_iso — lines of surfaces and control points (include/geonel/iso.hpp).
 //   FBI_N=n   random ones (default 60)   FBI_SEED=s   FBI_ONLY="lines 7"   that one alone
-// The referees: formulas; the surface at the parameter itself; the formula of the body (tests_fast_shapes.hpp): a point of the whole line belongs
+// The referees: formulas; the surface at the parameter itself; the formula of the body (tests_shapes.hpp): a point of the whole line belongs
 // to the face where it is on the skin of the body and in no other face; the hull of the control points; the surface made of them again.
-#include "fast/fb_iso.hpp"
-#include "fast/fb_mesh.hpp"
-#include "tests_fast_shapes.hpp"
+#include "geonel/iso.hpp"
+#include "geonel/mesh.hpp"
+#include "tests_shapes.hpp"
 #include <cstdio>
 #include <cstdlib>
 static int g_n = 0, g_bad = 0; static unsigned g_seed = 7; static const char* g_only = std::getenv("FBI_ONLY");
@@ -12,7 +12,7 @@ static bool turn(const char* kind, int i) { rng.seed(g_seed * 1000003u + (unsign
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e = 1e-9) { ok(std::fabs(a - b) <= e * std::max(1.0, std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static P3 any3(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
 static P3 way3() { for (;;) { const P3 p = any3(1); if (norm(p) > 0.1 && norm(p) < 1) return unit(p); } }
 static double total(const std::vector<Path>& l) { double s = 0; for (const Path& w : l) s += wireLength(w); return s; }
@@ -27,7 +27,7 @@ static void known() {
     near("a ring, round", total(isoLines(tor, f, 0, 0)), 26 * PI); near("a ring, across", total(isoLines(tor, f, 1, 1)), 6 * PI); near("the wireframe of a ring", total(wireframe(tor)), 2 * PI * (13 + 10 + 7 + 10) + 4 * 6 * PI); f = faceOf(cone_, Surf::Cone); near("a cone, to its tip" + w, total(isoLines(cone_, f, 1, 0.7)), std::sqrt(125)); }
   // as many lines, and as long, as Rhino 8 gives (Brep.GetWireframe, 2026-12-24; the rod and the ball there have a seam, 10 and 5 PI long)
   { const Solid s[5] = {makeBox({0, 0, 0}, {20, 20, 16}), makeCylinder(F, 5, 10, true), makeSphere(F, 5, true), makeTorus(F, 10, 3, true), makeCone(F, 5, 0, 10, true)}; const char* n[5] = {"box", "rod", "ball", "ring", "cone"}; const double want[5][4] = {{224, 224, 448, 448}, {72.83185, 102.83185, 174.24778, 214.24778}, {15.70796, 94.24778, 94.24778, 201.50846}, {100.53096, 326.72564, 326.72564, 653.45127}, {42.59627, 76.13729, 111.84525, 156.56661}}; const size_t many[5][4] = {{12, 12, 24, 24}, {3, 6, 11, 15}, {1, 5, 5, 11}, {2, 8, 8, 16}, {2, 5, 8, 12}}; for (int i = 0; i < 5; ++i) for (int d = -1; d < 3; ++d) { WireOptions o; o.density = d; const auto l = wireframe(s[i], o); const std::string w = std::string("as Rhino: a ") + n[i] + ", density " + std::to_string(d); ok(l.size() == many[i][d + 1], w + ": " + std::to_string(l.size()) + " lines"); near(w, total(l), want[i][d + 1], 1e-6); } }
-  { const Solid rod = makeCylinder(F, 5, 10), box_ = makeBox({0, 0, 0}, {20, 20, 16}), plate = fastBoolean(box_, makeCylinder(frameZ({10, 10, -1}, {0, 0, 1}), 4, 20), Op::Difference); int f = -1; for (size_t i = 0; i < plate.f.size(); ++i) if (plate.f[i].s.kind == Surf::Plane && plate.f[i].rings.size() == 2) f = (int)i; const P3 p = P3{10, 3, 0}; const P3 q = {10, 10 + 4 - 1e-9, 0}; (void)q;
+  { const Solid rod = makeCylinder(F, 5, 10), box_ = makeBox({0, 0, 0}, {20, 20, 16}), plate = boolean(box_, makeCylinder(frameZ({10, 10, -1}, {0, 0, 1}), 4, 20), Op::Difference); int f = -1; for (size_t i = 0; i < plate.f.size(); ++i) if (plate.f[i].s.kind == Surf::Plane && plate.f[i].rings.size() == 2) f = (int)i; const P3 p = P3{10, 3, 0}; const P3 q = {10, 10 + 4 - 1e-9, 0}; (void)q;
     double both = 0; for (int d = 0; d < 2; ++d) both += total(isoThrough(plate, f, p, d)); near("a plate with a hole, over the hole and beside it", both, 20 + 12); IsoOptions o; o.trims = false; both = 0; for (int d = 0; d < 2; ++d) both += total(isoThrough(plate, f, p, d, o)); near("not cut", both, 40); int n = 0; for (int d = 0; d < 2; ++d) n += (int)isoThrough(plate, f, p, d).size(); ok(n == 3, "in two pieces");
     both = 0; for (int d = 0; d < 2; ++d) both += total(isoThrough(plate, f, {10, 6, 0}, d)); near("touching the hole", both, 20 + 12, 1e-6); both = 0; for (int d = 0; d < 2; ++d) both += total(isoThrough(plate, f, {10, 0, 0}, d)); near("along the border", both, 20 + 12);
     refused("no such face", "input", [&] { isoLines(rod, 9, 0, 0); }); refused("not a number", "input", [&] { isoLines(rod, 0, 0, NAN); }); ok(controlPoints(box_).size() == 8, "a box: its corners"); ok(controlPoints(circlePath(F, 3)).size() == 8 && controlPoints(linePath({{0, 0, 0}, {1, 0, 0}, {1, 1, 0}})).size() == 3, "a circle and a polyline"); ok(controlPoints(Path{strandOf(circleCurve(F, 3), 0, PI / 2)}).size() == 3, "a quarter: three"); }
@@ -37,7 +37,7 @@ static void known() {
 // edges that lie off their faces, as files have them (NIST): the lines end where the edge is, not where its tolerance ends
 static void loose() { Solid S = makeCylinder(Frame(), 5, 10); for (Edge& E : S.e) if (E.c.kind == Curve::Circle) E.tol = 1e-2; const int f = faceOf(S, Surf::Cylinder); for (double u : {0.3, 2.0, 5.0}) near("a line between loose edges", total(isoLines(S, f, 1, u)), 10, 1e-7); }
 
-static Shape someone(int i) { const Shape a = any(i % 9, frameZ(any3(0.4), way3(), way3()), 0, rng() % 2 != 0); if (i % 3 == 0) return a; const Shape b = any((int)(rng() % 9), frameZ(any3(0.7), way3(), way3()), 0, rng() % 2 != 0); const Op o = (Op)(rng() % 3); try { Shape r; r.s = fastBoolean(a.s, b.s, o); const auto f = a.f, g = b.f; r.f = o == Op::Union ? std::function<double(const P3&)>([f, g](const P3& p) { return std::min(f(p), g(p)); }) : o == Op::Intersection ? std::function<double(const P3&)>([f, g](const P3& p) { return std::max(f(p), g(p)); }) : std::function<double(const P3&)>([f, g](const P3& p) { return std::max(f(p), -g(p)); }); r.name = a.name + " " + std::to_string((int)o) + " " + b.name; if (!r.s.f.empty()) return r; } catch (const FastError&) {} return a; }
+static Shape someone(int i) { const Shape a = any(i % 9, frameZ(any3(0.4), way3(), way3()), 0, rng() % 2 != 0); if (i % 3 == 0) return a; const Shape b = any((int)(rng() % 9), frameZ(any3(0.7), way3(), way3()), 0, rng() % 2 != 0); const Op o = (Op)(rng() % 3); try { Shape r; r.s = boolean(a.s, b.s, o); const auto f = a.f, g = b.f; r.f = o == Op::Union ? std::function<double(const P3&)>([f, g](const P3& p) { return std::min(f(p), g(p)); }) : o == Op::Intersection ? std::function<double(const P3&)>([f, g](const P3& p) { return std::max(f(p), g(p)); }) : std::function<double(const P3&)>([f, g](const P3& p) { return std::max(f(p), -g(p)); }); r.name = a.name + " " + std::to_string((int)o) + " " + b.name; if (!r.s.f.empty()) return r; } catch (const Error&) {} return a; }
 
 static void lines(int N) {
   for (int i = 0; i < N; ++i) { if (!turn("lines", i)) continue; const Shape S = someone(i); const double size = fmeet::boxOfAll(S.s).size(), tol = S.s.tol; const std::string w = "lines " + std::to_string(i) + " of " + S.name;
@@ -52,4 +52,4 @@ static void points(int N) {
   for (int i = 0; i < N; ++i) { if (!turn("points", i)) continue; const Shape S = any(i % 9, frameZ(any3(0.4), way3(), way3()), 0, false); const auto p = controlPoints(S.s); const std::string w = "points " + std::to_string(i) + " of " + S.name; const P3 d = way3(); double hi = -1e300, top = -1e300; for (const P3& x : p) hi = std::max(hi, dot(x, d)); for (const FaceMesh& m : meshSolid(S.s).f) for (const P3& x : m.p) top = std::max(top, dot(x, d)); ok(hi >= top - 1e-6, w + ": the hull holds the body: " + num(top - hi));
     double apart = 1e300; for (size_t a = 0; a < p.size(); ++a) for (size_t b = a + 1; b < p.size(); ++b) apart = std::min(apart, dist(p[a], p[b])); ok(apart > 1e-9, w + ": each once"); const int f = (int)(rng() % S.s.f.size()); for (int dir = 0; dir < 2; ++dir) { const P3 q = p[rng() % p.size()]; const ControlRow r = controlRow(S.s, f, q, dir); bool all = r.p.size() >= 2 && r.p.size() == r.w.size(); for (const P3& x : r.p) { double e = 1e300; for (const P3& y : p) e = std::min(e, dist(x, y)); all = all && e < 1e-9; } ok(all, w + ": a row is of them"); } } }
 
-int main() { if (const char* s = std::getenv("FBI_SEED")) g_seed = (unsigned)std::atoi(s); const char* n = std::getenv("FBI_N"); const int N = n ? std::atoi(n) : 60; if (!g_only) { known(); loose(); } lines(N); points(N); std::printf("tests_fast_iso: %d checks, %d failed\n", g_n, g_bad); return g_bad != 0; }
+int main() { if (const char* s = std::getenv("FBI_SEED")) g_seed = (unsigned)std::atoi(s); const char* n = std::getenv("FBI_N"); const int N = n ? std::atoi(n) : 60; if (!g_only) { known(); loose(); } lines(N); points(N); std::printf("tests_iso: %d checks, %d failed\n", g_n, g_bad); return g_bad != 0; }

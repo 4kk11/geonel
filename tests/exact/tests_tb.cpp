@@ -5,13 +5,13 @@
 // (3) independent referees for families and random planes: the kernel's other ways for the same shapes - the cut of
 // a whole NURBS solid (nurbs_cut.hpp) and the Boolean of whole solids (nurbs_csg.hpp) -, the closed formula for a
 // box and a half-space, and identities between the volumes of different cuts.
-#include "tb.hpp"
-#include "nurbs_csg.hpp"
-#include "nurbs_cut.hpp"
+#include "geonel/exact/tb.hpp"
+#include "geonel/exact/nurbs_csg.hpp"
+#include "geonel/exact/nurbs_cut.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 #ifndef RANDOM_N
 #define RANDOM_N 12  // how many random planes per solid (the suite's own measure; `make test-fast` and `make sanitize` give a smaller one)
 #endif
@@ -20,7 +20,7 @@ static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
 // (2026-12-20) the referee by points (tb_judge.hpp) where a cut or an operation is judged by nothing but sums of the kernel's own volumes
 #include "tb_judge.hpp"
-static ek::TbJudgeSuite g_pts;
+static geonel::exact::TbJudgeSuite g_pts;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static V3 v3(Q x, Q y, Q z) { return V3(x, y, z); }
 static bool near(double a, double b, double eps = 1e-9) { return std::fabs(a - b) <= eps * std::max(1.0, std::fabs(b)); }

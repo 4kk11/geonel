@@ -2,12 +2,12 @@
 // judged by (1) known volumes, (2) the kernel's Booleans of the same shapes as analytic solids (mixed.hpp /
 // generic.hpp: volume, shells, genus - nothing shared), (3) for free-form solids of revolution that have no analytic
 // twin, a count of grid points judged from the profile curves alone, and the identities between the volumes.
-#include "nurbs_boolean.hpp"
-#include "patch_solid.hpp"
+#include "geonel/exact/nurbs_boolean.hpp"
+#include "geonel/exact/patch_solid.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

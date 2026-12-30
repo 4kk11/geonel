@@ -1,4 +1,4 @@
-// fast/fb_fillet_ridge.hpp — two edges with a face between them that is narrower than both blends together.
+// geonel/fillet_ridge.hpp — two edges with a face between them that is narrower than both blends together.
 //
 //   ffil::ridged(A, picks, options, &report, out)     false: no such pair among the edges asked for, or not solved
 //
@@ -10,9 +10,9 @@
 // last, on the solid that the others left, as they do elsewhere. Where that does not do (the corner of a tube, whose blend would end on the ridge at its mouth), they go into both groups: that is the same as long as the blends of the
 // one group do not reach where the balls of the hollow edges rest on the solid of the other, and that is looked at.
 #pragma once
-#include "fb_fillet.hpp"
+#include "fillet.hpp"
 
-namespace fb {
+namespace geonel {
 namespace ffil {
 
 struct Pair { int a, b; P3 at; };  // of picks
@@ -50,18 +50,18 @@ inline bool hollowsRest(const Solid& S, const std::vector<char>& blend, const So
 
 // R is what the two have in common: asked of places close about every corner of R that A has not (at those of A nothing was cut) and about the ridges, inside R or not and inside the two or not. (A place that lies right on a border is told by its neighbours: three beside one another have to be wrong)
 inline bool sharedRight(const Solid& A, const Solid& X, const Solid& Y, const Solid& R, const std::vector<Pair>& pairs, const std::vector<FilletPick>& picks) {
-  FastInside x(X), y(Y), z(R); double r = 1e300; for (const FilletPick& p : picks) r = std::min(r, p.r); std::vector<P3> at; for (const Vertex& v : R.v) if (std::none_of(A.v.begin(), A.v.end(), [&](const Vertex& w) { return dist(v.p, w.p) <= 2 * R.tol; })) at.push_back(v.p); for (const Pair& p : pairs) at.push_back(p.at); static const double g = 0.61803398874989485; long long n = 0;
-  for (const P3& p : at) for (int k = 0; k < 8; ++k) { ++n; const double c = 1 - 2 * std::fmod(n * g, 1.0), s = std::sqrt(std::max(0.0, 1 - c * c)), f = TWO_PI * std::fmod(n * g * g * 1.7, 1.0); const P3 d{s * std::cos(f), s * std::sin(f), c}; bool wrong = true; for (double q : {.1, .102, .104}) { if (!wrong) break; const P3 w = p + d * (q * r); try { wrong = z(w) != (x(w) && y(w)); } catch (const FastError&) { wrong = false; } } if (wrong) return false; }
+  Inside x(X), y(Y), z(R); double r = 1e300; for (const FilletPick& p : picks) r = std::min(r, p.r); std::vector<P3> at; for (const Vertex& v : R.v) if (std::none_of(A.v.begin(), A.v.end(), [&](const Vertex& w) { return dist(v.p, w.p) <= 2 * R.tol; })) at.push_back(v.p); for (const Pair& p : pairs) at.push_back(p.at); static const double g = 0.61803398874989485; long long n = 0;
+  for (const P3& p : at) for (int k = 0; k < 8; ++k) { ++n; const double c = 1 - 2 * std::fmod(n * g, 1.0), s = std::sqrt(std::max(0.0, 1 - c * c)), f = TWO_PI * std::fmod(n * g * g * 1.7, 1.0); const P3 d{s * std::cos(f), s * std::sin(f), c}; bool wrong = true; for (double q : {.1, .102, .104}) { if (!wrong) break; const P3 w = p + d * (q * r); try { wrong = z(w) != (x(w) && y(w)); } catch (const Error&) { wrong = false; } } if (wrong) return false; }
   return true; }
 
 // What two have in common. Two blends that end at one place touch there without crossing, and that is had with every place of touch looked for: asked for at once then, and not after the tries with other tolerances, which only tell the same again
 inline Solid shared(const Solid& X, const Solid& Y, Options o) {
-  o.retry = false; bool touch = false; try { return fastBoolean(X, Y, Op::Intersection, o); } catch (const FastError& e) { touch = e.kind == "config" && std::string(e.what()).find("touch without crossing") != std::string::npos; }
-  if (touch) { std::vector<Contact> l; bool two = false; Options c = o; c.contacts = &l; c.apart = &two; try { Solid R = fastBoolean(X, Y, Op::Intersection, c); if (l.empty() && !two) return R; } catch (const FastError&) {} }
-  o.retry = true; return fastBoolean(X, Y, Op::Intersection, o); }
+  o.retry = false; bool touch = false; try { return boolean(X, Y, Op::Intersection, o); } catch (const Error& e) { touch = e.kind == "config" && std::string(e.what()).find("touch without crossing") != std::string::npos; }
+  if (touch) { std::vector<Contact> l; bool two = false; Options c = o; c.contacts = &l; c.apart = &two; try { Solid R = boolean(X, Y, Op::Intersection, c); if (l.empty() && !two) return R; } catch (const Error&) {} }
+  o.retry = true; return boolean(X, Y, Op::Intersection, o); }
 
 inline bool ridged(const Solid& A, const std::vector<FilletPick>& picks, const FilletOptions& opt, FilletReport* rep, Solid& out) {
-  if (!opt.ridge || picks.size() < 2 || picks.size() > 4000) return false; const double tol = opt.tol > 0 ? opt.tol : A.tol; if (!(tol > 0)) return false; const auto E = filletEdges(A); std::vector<Pair> pairs; if (!ridgePairs(A, picks, E, tol, pairs) || pairs.empty() || !fastCheck(A)) return false;
+  if (!opt.ridge || picks.size() < 2 || picks.size() > 4000) return false; const double tol = opt.tol > 0 ? opt.tol : A.tol; if (!(tol > 0)) return false; const auto E = filletEdges(A); std::vector<Pair> pairs; if (!ridgePairs(A, picks, E, tol, pairs) || pairs.empty() || !check(A)) return false;
   const size_t n = picks.size(); std::vector<char> in(n, 0); for (const Pair& p : pairs) in[(size_t)p.a] = in[(size_t)p.b] = 1; fbool::UF uf; uf.init(n); std::vector<std::vector<int>> chain(n); { Body Z; Z.s = A; for (size_t f = 0; f < A.f.size(); ++f) Z.from.push_back((int)f); Work V(Z, {}, tol, nullptr); for (size_t i = 0; i < n; ++i) for (const Link& l : V.chainOf(picks[i].edge, picks[i].r).l) chain[i].push_back(l.e); }
   { std::map<int, std::vector<int>> at; for (size_t i = 0; i < n; ++i) if (in[i]) for (int e : chain[i]) for (int v : {A.e[(size_t)e].v0, A.e[(size_t)e].v1}) at[v].push_back((int)i); for (const auto& x : at) for (int i : x.second) uf.join(x.second[0], i); }
   // two groups, one after the other from pair to pair
@@ -73,7 +73,7 @@ inline bool ridged(const Solid& A, const std::vector<FilletPick>& picks, const F
   auto go = [&](bool both) { std::vector<FilletPick> g[2], last; for (size_t i = 0; i < n; ++i) { if (E[(size_t)picks[i].edge].kind < 0) { if (both) { g[0].push_back(picks[i]); g[1].push_back(picks[i]); } else last.push_back(picks[i]); continue; } for (int k = 0; k < 2; ++k) if (!in[i] || side[(size_t)uf.find((int)i)] == k) g[k].push_back(picks[i]); }
   FilletOptions o = opt; o.kept = nullptr; FilletReport q[2], w; Solid S[2], R; try { for (int k = 0; k < 2; ++k) S[k] = ofSolid(A, g[k], o, &q[k]); apart = false;
       if (!last.empty()) { std::vector<FilletPick> then; if (!pickedIn(A, E, last, S[0], tol, then)) return false; ofSolid(S[0], then, o, nullptr); }  // (where the hollow edges do not go with the one group rounded they do not go with both: told before the two solids are cut, which takes longest)
-      Options b; b.tol = tol; R = shared(S[0], S[1], b); } catch (const FastError&) { return false; } if (R.f.empty()) return false;
+      Options b; b.tol = tol; R = shared(S[0], S[1], b); } catch (const Error&) { return false; } if (R.f.empty()) return false;
   if (!sharedRight(A, S[0], S[1], R, pairs, picks)) return false;
   // whose every face is: the one of the two solids that it lies on, by a point well within it
   std::vector<int> from; std::vector<char> blend; for (int k = 0; k < 2; ++k) D[k].clear(), B[k].clear(); for (int k = 0; k < 2; ++k) for (size_t f = 0; f < S[k].f.size(); ++f) { D[k].push_back(faceDomain(S[k], (int)f)); B[k].push_back(faceBox(S[k], (int)f)); B[k].back().grow(4 * tol); }
@@ -83,9 +83,9 @@ inline bool ridged(const Solid& A, const std::vector<FilletPick>& picks, const F
     int own = -2; bool bl = false; for (int k = 0; k < 2; ++k) for (size_t h = 0; h < S[k].f.size(); ++h) { const Face& G = S[k].f[h]; if (G.s.kind != F.s.kind) continue; bool all = true; for (const P3& p : in) { Box b; b.add(p); if (!B[k][h].meets(b)) { all = false; break; } const UV u = G.s.nearest(p); all = all && dist(G.s.eval(u.u, u.v), p) <= 4 * tol && D[k][h].where(p, 2 * tol) >= 0; } if (!all) continue; if (q[k].blend[h]) { bl = true; own = -1; } else if (own == -2) own = q[k].from[h]; } if (own == -2) return false; from.push_back(own); blend.push_back(bl); }
   { std::vector<int> along = q[0].along; along.insert(along.end(), q[1].along.begin(), q[1].along.end()); std::sort(along.begin(), along.end()); along.erase(std::unique(along.begin(), along.end()), along.end()); FilletReport z = q[0]; z.chains += q[1].chains; z.blends = (int)std::count(blend.begin(), blend.end(), 1); z.splines += q[1].splines; z.creases += q[1].creases; z.tool += q[1].tool; z.off = std::max(q[0].off, q[1].off); z.corner = std::max(q[0].corner, q[1].corner); z.stretched = q[0].stretched || q[1].stretched; z.along = along; z.edges = (int)along.size(); z.from = from; z.blend = blend; z.sewn = 0; z.old = nf; z.made = nullptr; w = z; }
   if (both) { std::vector<double> radii; for (const FilletPick& p : picks) if (E[(size_t)p.edge].kind < 0 && std::find(radii.begin(), radii.end(), p.r) == radii.end()) radii.push_back(p.r); for (int k = 0; k < 2; ++k) if (!hollowsRest(S[k], q[k].blend, R, radii, tol)) return false; }
-  if (!last.empty()) { std::vector<FilletPick> then; if (!pickedIn(A, E, last, R, tol, then)) return false; FilletReport z; Solid T; try { T = ofSolid(R, then, o, &z); } catch (const FastError&) { return false; } for (size_t f = 0; f < z.from.size(); ++f) { const int h = z.from[f]; if (h >= 0) { z.blend[f] = w.blend[(size_t)h]; z.from[f] = w.from[(size_t)h]; } } std::vector<int> along = w.along; for (size_t i = 0; i < n; ++i) if (E[(size_t)picks[i].edge].kind < 0) along.insert(along.end(), chain[i].begin(), chain[i].end()); std::sort(along.begin(), along.end()); along.erase(std::unique(along.begin(), along.end()), along.end());
+  if (!last.empty()) { std::vector<FilletPick> then; if (!pickedIn(A, E, last, R, tol, then)) return false; FilletReport z; Solid T; try { T = ofSolid(R, then, o, &z); } catch (const Error&) { return false; } for (size_t f = 0; f < z.from.size(); ++f) { const int h = z.from[f]; if (h >= 0) { z.blend[f] = w.blend[(size_t)h]; z.from[f] = w.from[(size_t)h]; } } std::vector<int> along = w.along; for (size_t i = 0; i < n; ++i) if (E[(size_t)picks[i].edge].kind < 0) along.insert(along.end(), chain[i].begin(), chain[i].end()); std::sort(along.begin(), along.end()); along.erase(std::unique(along.begin(), along.end()), along.end());
     z.along = along; z.edges = (int)along.size(); z.chains += w.chains; z.blends += w.blends; z.splines += w.splines; z.creases += w.creases; z.tool += w.tool; z.off = std::max(z.off, w.off); z.corner = std::max(z.corner, w.corner); z.stretched = z.stretched || w.stretched; z.sewn = 0; z.old = nf; z.turns = std::max(z.turns, 1) + 1; w = z; R = std::move(T); }
-  Body Z; Z.s = R; Z.from = w.from; for (int& f : Z.from) if (f < 0) f = nf; try { gone(A, Z, w.along, tol); } catch (const FastError&) { return false; } if (!fastCheck(R) || (hollow && !cornersRight(A, picks, E, od, R))) return false; w.ridges = (int)pairs.size(); w.ridgeAt.clear(); for (const Pair& p : pairs) w.ridgeAt.push_back(p.at); if (rep) *rep = w; out = std::move(R); return true; };
+  Body Z; Z.s = R; Z.from = w.from; for (int& f : Z.from) if (f < 0) f = nf; try { gone(A, Z, w.along, tol); } catch (const Error&) { return false; } if (!check(R) || (hollow && !cornersRight(A, picks, E, od, R))) return false; w.ridges = (int)pairs.size(); w.ridgeAt.clear(); for (const Pair& p : pairs) w.ridgeAt.push_back(p.at); if (rep) *rep = w; out = std::move(R); return true; };
   // (hollow edges after the others only where that is the order at every corner they share with one of them: at the mouth of a tube it is not, and what came out that way was another shape, and sound)
   bool lastly = true; if (hollow) { std::vector<char> l; for (const FilletPick& p : picks) l.push_back(E[(size_t)p.edge].kind < 0); lastly = inOrder(A, E, od, l); }
   if (lastly && go(false)) return true;
@@ -98,4 +98,4 @@ inline bool ridged(const Solid& A, const std::vector<FilletPick>& picks, const F
   return (meet || !lastly) && go(true); }
 
 }  // namespace ffil
-}  // namespace fb
+}  // namespace geonel

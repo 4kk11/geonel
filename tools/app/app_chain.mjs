@@ -1,11 +1,11 @@
 // app_chain.mjs - commands of the app one after the other, drawn by lot, each working on what those before it made (the module in node, no browser).
-//   node tools/app/app_chain.mjs <build/wasm/ek_app.js> [--n 200] [--seed 1] [--len 8] [--jobs 2] [--only Name,Name] [--out build/chain] [--quiet]   the heavy run: children of its own, 10 s a step
-//   node tools/app/app_chain.mjs <ek_app.js> --light                                                                       a short one in this process (ctest: wasm_chain)
-//   node tools/app/app_chain.mjs <ek_app.js> --steps steps.txt --n 300 --seed 1                                            the questions only, for tools/app/app_replay.cpp with the sanitizers
-//   node tools/app/app_chain.mjs <ek_app.js> --one 21001469                                                                one chain by its number, in this process
-//   node tools/app/app_chain.mjs <ek_app.js> --replay file.json                                                            one that was written down, and whether it still fails
+//   node tools/app/app_chain.mjs <build/wasm/geonel_app.js> [--n 200] [--seed 1] [--len 8] [--jobs 2] [--only Name,Name] [--out build/chain] [--quiet]   the heavy run: children of its own, 10 s a step
+//   node tools/app/app_chain.mjs <geonel_app.js> --light                                                                       a short one in this process (ctest: wasm_chain)
+//   node tools/app/app_chain.mjs <geonel_app.js> --steps steps.txt --n 300 --seed 1                                            the questions only, for tools/app/app_replay.cpp with the sanitizers
+//   node tools/app/app_chain.mjs <geonel_app.js> --one 21001469                                                                one chain by its number, in this process
+//   node tools/app/app_chain.mjs <geonel_app.js> --replay file.json                                                            one that was written down, and whether it still fails
 // What a command needs is read off app/commands.js (flow, pick, vals), so that a new command takes part by itself. A tenth of the things are of a kind that does not fit: those have to be refused.
-// A failure: the module stops; a step longer than 10 s; an answer without a reason ("internal", or no words); a thing that is not sound (ek_audit); a volume of the wrong sign, larger than its box or
+// A failure: the module stops; a step longer than 10 s; an answer without a reason ("internal", or no words); a thing that is not sound (geonel_audit); a volume of the wrong sign, larger than its box or
 // than its surface can hold; triangles that hold something else; a thing that was put in and is changed after; a STEP file that comes back as something else, an STL file that is not closed;
 // and where the answer is known (moved, set out, in a mirror, cut in parts, united, taken off, taken apart and joined again), another volume.
 // Each failure is made shorter: a step is left out as long as it still fails in the same way. The steps keep their numbers, so that all others are the same questions as before.
@@ -14,12 +14,12 @@ import { fork, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
-const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; }, has = (k) => process.argv.includes(`--${k}`), root = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".."), glue = resolve(process.argv[2] ?? "build/wasm/ek_app.js");
+const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; }, has = (k) => process.argv.includes(`--${k}`), root = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".."), glue = resolve(process.argv[2] ?? "build/wasm/geonel_app.js");
 const LIMIT = 10000;
 
 // ---- one module and what is done with it
 async function open() {
-  const m = await createRequire(import.meta.url)(glue)(); if (!globalThis.COMMANDS) new Function(readFileSync(`${root}/app/commands.js`, "utf8"))(); const ask = new Function(`${readFileSync(`${root}/app/kernel.js`, "utf8")}\nreturn ekApp;`)()(m); return { m, ask }; }
+  const m = await createRequire(import.meta.url)(glue)(); if (!globalThis.COMMANDS) new Function(readFileSync(`${root}/app/commands.js`, "utf8"))(); const ask = new Function(`${readFileSync(`${root}/app/kernel.js`, "utf8")}\nreturn geonelApp;`)()(m); return { m, ask }; }
 const lot = (seed) => { let a = seed >>> 0; const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; return { r, u: (x, y) => x + (y - x) * r(), n: (k) => Math.floor(r() * k), of: (l) => l[Math.floor(r() * l.length)], yes: (p) => r() < p }; };
 const near = (x, y, e) => Math.abs(x - y) <= e * Math.max(1e-6, Math.abs(x), Math.abs(y)), sum = (l, f) => l.reduce((a, x) => a + f(x), 0), kindOf = (x) => (x.dot ? "dot" : x.wire ? "wire" : x.poly ? "poly" : x.sheet ? "sheet" : "solid");
 const held = ({ p, t }) => { let v = 0; for (let i = 0; i < t.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => 3 * t[i + k]); v += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) + p[a + 1] * (p[b + 2] * p[c] - p[b] * p[c + 2]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]); } return v / 6; };

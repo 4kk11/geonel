@@ -1,10 +1,10 @@
 // tests_nurbs_mesh.cpp — display meshes of NURBS solids (nurbs_mesh.hpp): closed, outward, and of the volume that the
 // exact computation gives (whole solids: volume(); cut solids: splitByPlane()).
-#include "nurbs_mesh.hpp"
-#include "nurbs_sphere.hpp"
-#include "nurbs_cylinder.hpp"
+#include "geonel/exact/nurbs_mesh.hpp"
+#include "geonel/exact/nurbs_sphere.hpp"
+#include "geonel/exact/nurbs_cylinder.hpp"
 #include <cstdio>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

@@ -11,7 +11,7 @@
 #include "mixed.hpp"
 #include "nurbs_solid.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 namespace patch_detail {
 // the parameters on the patch of the point at w (0..1) along side k, run in the side's own direction (nurbs_solid.hpp)
@@ -105,4 +105,4 @@ inline MixedSolid toMixed(const NurbsSolid& s, int samples = 64) {
   return m;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

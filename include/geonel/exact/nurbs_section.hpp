@@ -13,7 +13,7 @@
 #include "nurbs_vertex.hpp"
 #include "nurbs_cut2.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 struct SectionEdge {
   int kind = 0, owner = -1, piece = -1;  // as OutlinePiece: 0 an arc on patch `owner` (piece of its arrangement), 1 a piece of a line s = const,
@@ -101,4 +101,4 @@ inline SectionRings sectionRings(const NurbsSolid& A, const V3& n, const Q& d) {
   return R;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

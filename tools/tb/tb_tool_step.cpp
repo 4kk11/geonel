@@ -32,14 +32,14 @@
 //   ("status": "tool timeout": a moved copy of a large solid is built and proved anew). Writing files and the referee are not counted.
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_tool_step.cpp -o build/tb_tool_step.exe -Wl,--stack,8388608
-#include "tb_step_out.hpp"
-#include "step_tb_tangent.hpp"
-#include "tb_boolean.hpp"
-#include "tb_any.hpp"
-#include "ops.hpp"
-#include "nurbs_csg.hpp"
-#include "tb_mesh.hpp"
+//   clang++ -std=c++17 -O2 -Iinclude tools/tb/tb_tool_step.cpp -o build/tb_tool_step.exe -Wl,--stack,8388608
+#include "geonel/exact/tb_step_out.hpp"
+#include "geonel/exact/step_tb_tangent.hpp"
+#include "geonel/exact/tb_boolean.hpp"
+#include "geonel/exact/tb_any.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/nurbs_csg.hpp"
+#include "geonel/exact/tb_mesh.hpp"
 #include <atomic>
 #include <chrono>
 #include <cstring>
@@ -52,7 +52,7 @@ namespace pairout {  // (readSolid, sizeOf, moveOf, readMoved, samePlanes, measu
 #include "tb_pair_out.cpp"
 }
 #pragma GCC diagnostic pop
-using namespace ek;
+using namespace geonel::exact;
 namespace pairtool = pairout::pairtool;
 using pairtool::esc; using pairtool::now; using pairout::writeOne;
 
@@ -72,7 +72,7 @@ static void watch() {
     if (s >= 0 && g_used + (now() - s) > g_limit) { std::printf(", \"status\": \"timeout\", \"limit\": %g}\n", (double)g_limit); std::fflush(stdout); std::_Exit(0); } }
 }
 
-// ---- the solids of the tools (as tools/tb/tb_attack37.cpp and tests/tests_tb_boolean.cpp make them)
+// ---- the solids of the tools (as tools/tb/tb_attack37.cpp and tests/exact/tests_tb_boolean.cpp make them)
 static NurbsCurve circleAt(const V3& c, const V3& e1, const V3& e2, const Q& r) {
   const long long X[9] = {1, 1, 0, -1, -1, -1, 0, 1, 1}, Y[9] = {0, 1, 1, 1, 0, -1, -1, -1, 0}, W[9] = {1, 1, 2, 2, 4, 4, 8, 8, 16};
   std::vector<V3> p; std::vector<Q> w; for (int i = 0; i < 9; ++i) { p.push_back(c + e1 * (r * q(X[i])) + e2 * (r * q(Y[i]))); w.push_back(q(W[i])); }
@@ -161,13 +161,13 @@ static int probe(const LooseBrep& b, bool flatToo) {
   std::set<int> withFace; for (const TbFace& Fc : T.faces) withFace.insert(Fc.surf);
   const double t2 = now(); int tried = 0; bool found = false;
   for (int s : withFace) { if (found || tried >= 8 || !flatToo) break; const auto& S = T.surfaces[(size_t)s]; if (S.empty()) continue;
-    const ek::nbool_detail::FlatPatch fp = ek::nbool_detail::flatPatch(S[0]); bool flat = fp.flat; for (const BezierPatch& bp : S) if (!ek::nbool_detail::flatPatch(bp).flat) flat = false;
+    const geonel::exact::nbool_detail::FlatPatch fp = geonel::exact::nbool_detail::flatPatch(S[0]); bool flat = fp.flat; for (const BezierPatch& bp : S) if (!geonel::exact::nbool_detail::flatPatch(bp).flat) flat = false;
     if (!flat) continue; const int k = axisOf(fp.n); if (k < 0) continue; ++tried;
     const double P = (fp.d / fp.n[k]).toDouble(), dl = snap(F, F.m / 64.0);
     for (int i = 0; i < 6 && !found; ++i) { double x[3] = {tableAt(F, i, 0), tableAt(F, i, 1), tableAt(F, i, 2)}; x[k] = P + dl; const int up = inSolid(T, x); x[k] = P - dl; const int dn = inSolid(T, x);
       if (up < 0 || dn < 0 || up == dn) continue; found = true; std::printf(", \"flat\": {\"surf\": %d, \"axis\": %d, \"cand\": %d, \"sign\": %d, \"at\": %.17g}", s, k, i, up ? 1 : -1, P); } }
   std::printf(", \"flat_seconds\": %.2f", now() - t2);
-  for (int s : withFace) { const auto& S = T.surfaces[(size_t)s]; if (S.empty()) continue; const ek::tbf_detail::TbQuadric qd = ek::tbf_detail::quadricOf(S); ek::tbf_detail::TbAxis cy; if (!qd.ok || !ek::tbf_detail::cylinderOf(qd, cy)) continue;
+  for (int s : withFace) { const auto& S = T.surfaces[(size_t)s]; if (S.empty()) continue; const geonel::exact::tbf_detail::TbQuadric qd = geonel::exact::tbf_detail::quadricOf(S); geonel::exact::tbf_detail::TbAxis cy; if (!qd.ok || !geonel::exact::tbf_detail::cylinderOf(qd, cy)) continue;
     const int k = axisOf(cy.a); if (k < 0) continue; const double r = std::sqrt(cy.r2.toDouble()); const Q rq = Q::fromDouble(r);
     std::printf(", \"cyl\": {\"surf\": %d, \"axis\": %d, \"r\": %.17g, \"r_exact\": %s}", s, k, r, rq * rq == cy.r2 ? "true" : "false"); break; }
   std::printf(", \"status\": \"probed\"}\n"); return 0;
@@ -202,13 +202,13 @@ static bool makeTool(const std::string& tool, const LooseBrep& b, const TbSolid&
   if (tool == "m0" || tool == "m1") { const pairtool::Move m = pairtool::moveOf(tool[1] - '0', F.lo, F.hi); M.params = "[]";
     if (!pairtool::readMoved(b, 1e-5 * F.diag, tangent, m, M.B, why)) return false; return true; }
   if (tool == "fb0" || tool == "fb1") { const int s = f[0], cand = f[1], sign = f[2]; if (s < 0 || (size_t)s >= T.surfaces.size() || T.surfaces[(size_t)s].empty() || cand < 0 || cand >= 16 || !sign) { why = "no flat face told"; return false; }
-    const ek::nbool_detail::FlatPatch fp = ek::nbool_detail::flatPatch(T.surfaces[(size_t)s][0]); const int k = fp.flat ? axisOf(fp.n) : -1; if (k < 0) { why = "the surface is no plane across an axis"; return false; }
+    const geonel::exact::nbool_detail::FlatPatch fp = geonel::exact::nbool_detail::flatPatch(T.surfaces[(size_t)s][0]); const int k = fp.flat ? axisOf(fp.n) : -1; if (k < 0) { why = "the surface is no plane across an axis"; return false; }
     const Q P = fp.d / fp.n[k]; const Q depth = Q::fromDouble(snap(F, F.m * 21 / 64.0)); const int dir = tool == "fb0" ? sign : -sign;
     V3 x0(Q(0), Q(0), Q(0)), x1(Q(0), Q(0), Q(0));
     for (int c = 0; c < 3; ++c) { if (c == k) { x0[c] = dir > 0 ? P : P - depth; x1[c] = dir > 0 ? P + depth : P; } else { const double m = tableAt(F, cand, c); x0[c] = Q::fromDouble(m - snap(F, F.e[c] * 9 / 64.0)); x1[c] = Q::fromDouble(m + snap(F, F.e[c] * 11 / 64.0)); } }
     M.B = tbBox(x0, x1); const P3 l = d3(x0), h = d3(x1); M.formula = (h[0] - l[0]) * (h[1] - l[1]) * (h[2] - l[2]); M.params = nums({l[0], l[1], l[2], h[0], h[1], h[2], (double)k}); return true; }
   if (tool == "fc0" || tool == "fc1" || tool == "fc2") { const int s = f[0]; if (s < 0 || (size_t)s >= T.surfaces.size()) { why = "no cylinder told"; return false; }
-    const ek::tbf_detail::TbQuadric qd = ek::tbf_detail::quadricOf(T.surfaces[(size_t)s]); ek::tbf_detail::TbAxis cy; if (!qd.ok || !ek::tbf_detail::cylinderOf(qd, cy)) { why = "the surface is no cylinder"; return false; }
+    const geonel::exact::tbf_detail::TbQuadric qd = geonel::exact::tbf_detail::quadricOf(T.surfaces[(size_t)s]); geonel::exact::tbf_detail::TbAxis cy; if (!qd.ok || !geonel::exact::tbf_detail::cylinderOf(qd, cy)) { why = "the surface is no cylinder"; return false; }
     const int ax = axisOf(cy.a); if (ax < 0) { why = "the axis is along no coordinate axis"; return false; }
     const Q r0 = Q::fromDouble(std::sqrt(cy.r2.toDouble())); const bool exact = r0 * r0 == cy.r2; if (tool == "fc2" && !exact) { why = "the radius of the cylinder is no rational number"; return false; }
     const Q r = tool == "fc0" ? r0 * q(3, 2) : tool == "fc1" ? r0 * q(1, 2) : r0;
@@ -221,7 +221,7 @@ static bool makeTool(const std::string& tool, const LooseBrep& b, const TbSolid&
 
 int main(int argc, char** argv) {
   if (argc < 4) { std::printf("{\"status\": \"usage\"}\n"); return 2; }
-  ek::tbProfFromEnv(); if (const char* l = std::getenv("TB_TOOL_LIMIT")) g_limit = std::atof(l);
+  geonel::exact::tbProfFromEnv(); if (const char* l = std::getenv("TB_TOOL_LIMIT")) g_limit = std::atof(l);
   std::thread(watch).detach();
   const std::string mode = argv[1]; std::ifstream f(argv[2], std::ios::binary); if (!f) { std::printf("{\"status\": \"no file\"}\n"); return 2; }
   std::stringstream ss; ss << f.rdbuf();
@@ -252,16 +252,16 @@ int main(int argc, char** argv) {
     if (!pa.empty()) std::printf("%s", writeOne("a", T, pa, length, true).c_str());
     if (!pb.empty()) std::printf("%s", writeOne("b", M.B, pb, length, true).c_str());
     std::fflush(stdout);
-    t0 = now(); TbSolid R; ek::tbFlushContact() = -1; arm();
+    t0 = now(); TbSolid R; geonel::exact::tbFlushContact() = -1; arm();
     try { R = tbBoolean(T, M.B, op); }
     catch (const BoolError& e) { disarm(); std::printf(", \"status\": \"%s\", \"stage\": \"%s\", \"seconds\": %.3f, \"why\": \"%s\"}\n", e.stage == "internal" ? "error" : "refused", esc(e.stage).c_str(), now() - t0, esc(e.what()).c_str()); return 0; }
     disarm();
-    std::printf(", \"seconds\": %.3f, \"contact\": %d", now() - t0, ek::tbFlushContact()); pairtool::measure("result", R); std::printf(", \"solved\": true"); std::fflush(stdout);
+    std::printf(", \"seconds\": %.3f, \"contact\": %d", now() - t0, geonel::exact::tbFlushContact()); pairtool::measure("result", R); std::printf(", \"solved\": true"); std::fflush(stdout);
     if (!pr.empty()) { std::printf("%s", writeOne("written", R, pr, length, true).c_str()); std::fflush(stdout); }
     if (const char* pe = std::getenv("TB_POINTS")) {  // (the referee of tools/tb/tb_bool_step.cpp runOp, with a limit of time)
       const int n = std::max(1, std::atoi(pe)); const double tp = now(); int asked = 0, told = 0, wrong = 0; double l6[6], h6[6], small = 1e300; bool have = false;
       for (int i = 0; i < 6; ++i) { l6[i] = 1e300; h6[i] = -1e300; }
-      for (const TbSolid* S : {&T, &M.B}) { ek::tb_detail::Ctx C(*S); double l[3], h[3]; if (!ek::tbb_detail::solidBox(C, l, h)) continue; have = true; for (int c = 0; c < 3; ++c) { l6[c] = std::min(l6[c], l[c]); h6[c] = std::max(h6[c], h[c]); }
+      for (const TbSolid* S : {&T, &M.B}) { geonel::exact::tb_detail::Ctx C(*S); double l[3], h[3]; if (!geonel::exact::tbb_detail::solidBox(C, l, h)) continue; have = true; for (int c = 0; c < 3; ++c) { l6[c] = std::min(l6[c], l[c]); h6[c] = std::max(h6[c], h[c]); }
         const double sz = (h[0] - l[0]) * (h[1] - l[1]) * (h[2] - l[2]); if (sz < small) { small = sz; for (int c = 0; c < 3; ++c) { l6[3 + c] = l[c]; h6[3 + c] = h[c]; } } }
       unsigned long long seed = 88172645463325252ULL; auto rnd = [&]() { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; return (double)(seed % 4095 + 1) / 4096.0; };
       bool cut = false; const double plim = std::getenv("TB_POINTS_LIMIT") ? std::atof(std::getenv("TB_POINTS_LIMIT")) : 20;

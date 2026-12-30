@@ -1,6 +1,6 @@
-// fast/fb_volume.hpp — volume, area and box of a solid of the fast engine (fb.hpp), in doubles.
+// geonel/volume.hpp — volume, area and box of a solid of the fast engine (core.hpp), in doubles.
 //
-//   fastVolume(S)    fastArea(S)    fastBox(S)    measureSolid(S) -> all of them, and each face's own part
+//   volume(S)    area(S)    box(S)    measureSolid(S) -> all of them, and each face's own part
 //
 // The volume is a third of the integral of (x - c) . n over the faces, and every face's integral is taken along its
 // edges only: with H(u, v) = the integral of the density from v0 to v at fixed u (a closed formula on a plane, a
@@ -13,16 +13,16 @@
 // An edge is taken in pieces of nine points (Chebyshev - Lobatto). The parameters come from Surf::nearest, followed
 // along the edge; no derivative of the curve is needed (that of the interpolant is integrated). Five of the nine
 // points give the error; a piece that is not good is halved.
-// This is a second way to get at (u, v), apart from fb_face.hpp on purpose: the two judge each other.
+// This is a second way to get at (u, v), apart from face.hpp on purpose: the two judge each other.
 #pragma once
-#include "fb_par.hpp"
-#include "fb.hpp"
+#include "par.hpp"
+#include "core.hpp"
 #include <array>
 #include <type_traits>
 #include <cstring>
 #include <unordered_map>
 
-namespace fb {
+namespace geonel {
 
 namespace fvol {
 
@@ -266,7 +266,7 @@ inline bool polygon(const Solid& S, const Face& F, const P3& c, double size, Fac
 
 // one face. c: the point the volume is taken from; size: the size of the solid
 // fine: how far it is refined, of the cube of the size
-// FormT, all: other densities than those (fb_moments.hpp); the integrals of all of them are given in `all`
+// FormT, all: other densities than those (moments.hpp); the integrals of all of them are given in `all`
 template <class FormT = Form> inline FaceMeasure measureAnew(const Solid& S, const Face& F, const P3& c, double size, bool wantArea, double fine = 1e-13, double* all = nullptr) {
   if constexpr (std::is_same<FormT, Form>::value) { FaceMeasure M; if (!all && polygon(S, F, c, size, M)) return M; }
   constexpr int N = FormT::N;
@@ -559,7 +559,7 @@ inline FaceMeasure measureFace(const Solid& S, const Face& F, const P3& c, doubl
 // about how long measureAnew takes, in units of roughly a microsecond (only to share the work out: nothing depends on it)
 inline double effort(const Solid& S, const Face& F) { double n = 1; for (const Ring& r : F.rings) for (const Half& h : r.h) { const Curve& c = S.e[(size_t)h.e].c; n += c.kind == Curve::Chain ? 0.5 * (double)c.pts.size() + 4 : c.kind == Curve::BSpline ? 4 + 0.5 * (double)c.cp.size() : c.kind == Curve::Line ? 0.5 : 2; } return n * (F.s.kind == Surf::BSpline ? 8 : F.s.kind == Surf::Plane ? 0.5 : 1.5); }
 
-// the faces of a solid measured from one point, by several threads (fb_par.hpp): at(i) is what measureFace(S, S.f[i], c, size, wantArea)
+// the faces of a solid measured from one point, by several threads (par.hpp): at(i) is what measureFace(S, S.f[i], c, size, wantArea)
 // gives, to the last bit, when the faces are asked for in order. Only measureAnew is done ahead; the Memo is asked and filled in at(),
 // so that the order is that of a plain loop. With Known (the keys of the Memo at one time, and of what is measured since) the Memo is
 // not looked at before at(): then the Ahead may be made on another thread than the one whose Memo it is, while that one goes on. What could not be done ahead (it threw) is done, and throws, in at().
@@ -590,7 +590,7 @@ inline SolidMeasure measureSolid(const Solid& S, bool wantArea = true) {
 // not a number where a face cannot be measured
 // without the strips between the edges and their surfaces: for a check that has to see a gap (a face left out, a part that does not close)
 inline double bareVolume(const Solid& S) { const SolidMeasure M = measureSolid(S, false); if (!M.ok) return std::numeric_limits<double>::quiet_NaN(); double v = 0; for (const fvol::FaceMeasure& m : M.faces) v += m.bare() / 3; return v; }
-inline double fastVolume(const Solid& S) { const SolidMeasure M = measureSolid(S, false); return M.ok ? M.volume : std::numeric_limits<double>::quiet_NaN(); }
+inline double volume(const Solid& S) { const SolidMeasure M = measureSolid(S, false); return M.ok ? M.volume : std::numeric_limits<double>::quiet_NaN(); }
 // the volume as measured from one point c. Where edges lie a little off their faces (files do that) the volume depends on
 // the point; volumes that are compared or added up are measured from the same one
 inline double volumeFrom(const Solid& S, fvol::Ahead& A) { double v = 0; for (size_t i = 0; i < S.f.size(); ++i) { const fvol::FaceMeasure m = A.at(i); if (!m.ok) return std::numeric_limits<double>::quiet_NaN(); v += m.vol3 / 3; } return v; }
@@ -599,7 +599,7 @@ inline double volumeFrom(const Solid& S, const P3& c, double size) { fvol::Ahead
 inline double roughVolume(const Solid& S, double fine) { const Box b = fvol::edgeBox(S); const P3 c = (b.lo + b.hi) * 0.5; double v = 0; for (const Face& f : S.f) { const fvol::FaceMeasure m = fvol::measureAnew(S, f, c, b.size(), false, std::max(fine, 1e-13)); if (!m.ok) return std::numeric_limits<double>::quiet_NaN(); v += m.vol3; } return v / 3; }
 struct Middle { P3 c; double size = 0; };
 inline Middle middle(std::initializer_list<const Solid*> L) { Box b; for (const Solid* s : L) { const Box q = fvol::edgeBox(*s); if (!s->f.empty()) { b.add(q.lo); b.add(q.hi); } } return {(b.lo + b.hi) * 0.5, b.size()}; }
-inline double fastArea(const Solid& S) { const SolidMeasure M = measureSolid(S, true); return M.ok ? M.area : std::numeric_limits<double>::quiet_NaN(); }
-inline Box fastBox(const Solid& S) { return measureSolid(S, false).box; }  // (holds the solid; on a curved face it may be larger than the face)
+inline double area(const Solid& S) { const SolidMeasure M = measureSolid(S, true); return M.ok ? M.area : std::numeric_limits<double>::quiet_NaN(); }
+inline Box box(const Solid& S) { return measureSolid(S, false).box; }  // (holds the solid; on a curved face it may be larger than the face)
 
-}  // namespace fb
+}  // namespace geonel

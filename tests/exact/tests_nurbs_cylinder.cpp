@@ -2,15 +2,15 @@
 // outside. Referees: closed formulas (a ball with a hole drilled through its centre, a box crossed by a cylinder), the
 // kernel's own Boolean of the same shapes given as analytic solids, and the display mesh (triangles clipped by the
 // cylinder + ray casting from points of the cylinder).
-#include "nurbs_cylinder.hpp"
-#include "nurbs_mesh.hpp"
+#include "geonel/exact/nurbs_cylinder.hpp"
+#include "geonel/exact/nurbs_mesh.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
 #include <map>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

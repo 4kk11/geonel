@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """fb_split_corpus.py - the solids of the corpus cut by five sheets each (tools/fb/fb_split_step.cpp): a plane, a plane along the faces, the
 side of a cylinder, a free-form face, two planes that cross. The parts must add up to the solid; the parts on either side of
-the first four have the volume and the number of lumps of A n B and A - B by fastBoolean.
+the first four have the volume and the number of lumps of A n B and A - B by boolean.
 
   python tools/fb/fb_split_corpus.py [--out samples/fast_v1_records/split.jsonl] [--exe build/fb_split_step.exe] [--jobs 3] [--table] [--keep folder]
         --keep: every part as a STEP file, and <folder>/facts.jsonl for tools/fb/fb_rhino.py compare

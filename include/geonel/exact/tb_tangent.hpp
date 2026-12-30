@@ -38,7 +38,7 @@
 #include <functional>
 #include "tb.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 struct TtForm {  // a surface with an equation; kind 0 plane, 1 cylinder, 2 sphere, 3 cone (both nappes), 4 torus; -1: none
   int kind = -1; Plane pl; Cylinder cy; Sphere sp; Cone co; Torus to;
@@ -209,7 +209,7 @@ inline bool isoTouchOnly(const std::vector<BezierPatch>& S, int iso, const Q& at
           for (int r = 0; r <= l; ++r) { lo[(size_t)m][(size_t)r] = c[0]; hi[(size_t)m][(size_t)(l - r)] = c[(size_t)(l - r)]; for (int k = 0; k + r < l; ++k) c[(size_t)k] = (c[(size_t)k] + c[(size_t)k + 1]) * half; } } }
       else return false;
       return oneSign(lo, sg, depth + 1) && oneSign(hi, sg, depth + 1); };
-    if (std::getenv("EK_TBDBG")) { std::fprintf(stderr, "dbg: isoTouchOnly: patch %dx%d iso %d at %g, nA %d (of %d), corners %g %g %g %g\n", B.du, B.dv, iso, at.toDouble(), nA, iso == 0 ? nU : nV, a[0][0].toDouble(), a[(size_t)nA][0].toDouble(), a[0][(size_t)nL].toDouble(), a[(size_t)nA][(size_t)nL].toDouble()); }
+    if (std::getenv("GEONEL_TBDBG")) { std::fprintf(stderr, "dbg: isoTouchOnly: patch %dx%d iso %d at %g, nA %d (of %d), corners %g %g %g %g\n", B.du, B.dv, iso, at.toDouble(), nA, iso == 0 ? nU : nV, a[0][0].toDouble(), a[(size_t)nA][0].toDouble(), a[0][(size_t)nL].toDouble(), a[(size_t)nA][(size_t)nL].toDouble()); }
     const int sg0 = a[0][0].sign(); if (sg0 == 0 || !oneSign(a, sg0, 0)) return false;
   }
   return true;
@@ -827,4 +827,4 @@ inline std::vector<BezierPatch> ttSphere(const V3& o, const TtFrame& f, const Q&
 // the plane n . x = d as one patch (tbPlane)
 inline BezierPatch ttPlane(const V3& n, const Q& d, const V3& mid, double reach, int salt, TtForm& form) { form = TtForm(); form.kind = 0; form.pl = Plane{n, d}; return tbPlane(n, d, mid, reach, salt); }
 
-}  // namespace ek
+}  // namespace geonel::exact

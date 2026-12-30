@@ -1,7 +1,7 @@
 // geonel: the fast engine as WebAssembly. index.d.ts says what there is.
 // (the two imports are written out so that a bundler finds the modules and their .wasm)
-import { loadEkFast } from "./ek_fast_api.mjs";
+import { loadGeonel } from "./geonel_api.mjs";
 
 export function load(options = {}) {
-  return loadEkFast(() => import("./ek_fast.mjs"), { threadsUrl: () => import("./ek_fast_mt.mjs"), ...options });
+  return loadGeonel(() => import("./geonel.mjs"), { threadsUrl: () => import("./geonel_mt.mjs"), ...options });
 }

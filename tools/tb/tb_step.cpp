@@ -11,11 +11,11 @@
 //   tb_step cut2  <file> <k> <axis> <frac> <axis2> <frac2> [reltol]
 //                                            the part below of the first cut, cut again
 // reltol: the tolerance of reading as a part of the size of the solid (default 1e-5). The volumes are in the file's units.
-#include "step_tb.hpp"
+#include "geonel/exact/step_tb.hpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
-using namespace ek;
+using namespace geonel::exact;
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static std::string esc(const std::string& s) { std::string o; for (char c : s) { if (c == '"' || c == 92) o += (char)92; if ((unsigned char)c >= 32) o += c; } return o; }
 static void volume(const char* name, const TbSolid& T) {

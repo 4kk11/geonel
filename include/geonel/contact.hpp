@@ -1,5 +1,5 @@
-// fast/fb_contact.hpp — the places where a solid touches itself, or two solids of one result each other, without
-// hanging together there: a point, or a stretch of a line (fb.hpp: Contact, Solid::contacts).
+// geonel/contact.hpp — the places where a solid touches itself, or two solids of one result each other, without
+// hanging together there: a point, or a stretch of a line (core.hpp: Contact, Solid::contacts).
 //
 // A Boolean gives them only where it is asked to (Options::contacts); not asked, it refuses such a result as before.
 //
@@ -15,8 +15,8 @@
 // It is smallest where its slope is nothing; how it bends says whether it opens every way (a point) or stays shut one
 // way (a line, then followed step by step). A saddle is no touch: there the surfaces go through one another.
 #pragma once
-#include "fb_face.hpp"
-#include "fb_fit.hpp"
+#include "face.hpp"
+#include "fit.hpp"
 #include <algorithm>
 #include <array>
 #include <functional>
@@ -24,7 +24,7 @@
 #include <memory>
 #include <set>
 
-namespace fb {
+namespace geonel {
 namespace ftouch {
 
 inline double between(const Curve& a, double a0, double a1, const Curve& b, double b0, double b1, int starts, const std::function<void(double, double, double)>& tell) {  // where two curves come nearest, from several places of b: tell(ta, tb, distance)
@@ -121,16 +121,16 @@ inline void follow(const Solid& was, const Solid& R, std::vector<Contact>& l, do
     // (two that share an edge there belong together: no touch between those)
     auto joined = [&](int x, int y) { if (c.line) return false; std::set<int> e; for (const Ring& r : R.f[(size_t)x].rings) for (const Half& h : r.h) { double d; const Edge& q = R.e[(size_t)h.e]; closestOnCurve(q.c, q.t0, q.t1, c.p, &d); if (d <= band) e.insert(h.e); } for (const Ring& r : R.f[(size_t)y].rings) for (const Half& h : r.h) if (e.count(h.e)) return true; return false; };
     int a = -1, b = -1; for (int strict = 1; strict >= 0 && a < 0; --strict) for (int x : cand[0]) { for (int y : cand[1]) if (x != y && a < 0 && (!strict || !joined(x, y))) { a = x; b = y; } }
-    if (a < 0) throw FastError("config", "a place where the solid touches itself is not there any more as a whole"); c.fa = a; c.fb = b; } }
+    if (a < 0) throw Error("config", "a place where the solid touches itself is not there any more as a whole"); c.fa = a; c.fb = b; } }
 
 // an operation that knows nothing of the places. edges: those it works on; none of them may come near one
 template <class F> Solid keeping(const Solid& S, const std::vector<int>& edges, F f) {
-  Solid A = S; std::vector<Contact> l = std::move(A.contacts); A.contacts.clear(); for (int e : edges) if (e >= 0 && e < (int)S.e.size()) for (const Contact& c : l) { const Edge& q = S.e[(size_t)e]; const double near = 10 * std::max({S.tol, q.tol, c.tol}); double d; if (c.line) d = between(c.c, c.t0, c.t1, q.c, q.t0, q.t1, 12, nullptr); else closestOnCurve(q.c, q.t0, q.t1, c.p, &d); if (d <= near) throw FastError("config", "the edge runs into a place where the solid touches itself"); }
+  Solid A = S; std::vector<Contact> l = std::move(A.contacts); A.contacts.clear(); for (int e : edges) if (e >= 0 && e < (int)S.e.size()) for (const Contact& c : l) { const Edge& q = S.e[(size_t)e]; const double near = 10 * std::max({S.tol, q.tol, c.tol}); double d; if (c.line) d = between(c.c, c.t0, c.t1, q.c, q.t0, q.t1, 12, nullptr); else closestOnCurve(q.c, q.t0, q.t1, c.p, &d); if (d <= near) throw Error("config", "the edge runs into a place where the solid touches itself"); }
   Solid R = f(A); follow(S, R, l, S.tol); R.contacts = std::move(l); return R; }
 // the places of S over the parts it fell into: each goes to the one that has it whole. false: one of them is in none
-inline bool share(const Solid& S, const std::vector<Solid*>& parts) { bool all = true; for (Solid* p : parts) p->contacts.clear(); for (const Contact& c : S.contacts) { bool had = false; for (Solid* p : parts) { if (had) break; std::vector<Contact> one{c}; try { follow(S, *p, one, S.tol); } catch (const FastError&) { continue; } p->contacts.push_back(one[0]); had = true; } all = all && had; } return all; }
+inline bool share(const Solid& S, const std::vector<Solid*>& parts) { bool all = true; for (Solid* p : parts) p->contacts.clear(); for (const Contact& c : S.contacts) { bool had = false; for (Solid* p : parts) { if (had) break; std::vector<Contact> one{c}; try { follow(S, *p, one, S.tol); } catch (const Error&) { continue; } p->contacts.push_back(one[0]); had = true; } all = all && had; } return all; }
 // for those that do not carry the places on
-inline void none(const Solid& S, const char* what) { if (!S.contacts.empty()) throw FastError("config", std::string(what) + ": the solid touches itself in a line or a point, which this operation does not carry on"); }
+inline void none(const Solid& S, const char* what) { if (!S.contacts.empty()) throw Error("config", std::string(what) + ": the solid touches itself in a line or a point, which this operation does not carry on"); }
 
 }  // namespace ftouch
-}  // namespace fb
+}  // namespace geonel

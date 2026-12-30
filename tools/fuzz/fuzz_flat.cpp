@@ -14,10 +14,10 @@
 // boolean(boolean(A, B, op1), C, op2) on the planar solids.
 // Prints every WRONG result, and at the end: solved / refused / wrong, and the reasons of the refusals ranked.
 // The exit status is the number of wrong results.
-#include "display.hpp"
-#include "generic.hpp"
-#include "ops.hpp"
-#include "patch_boolean.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/patch_boolean.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -25,7 +25,7 @@
 #include <map>
 #include <random>
 #include <string>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static V3 v3(Q x, Q y, Q z) { return V3(x, y, z); }
 static NurbsCurve polyline(const std::vector<V3>& p) {

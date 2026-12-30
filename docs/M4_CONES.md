@@ -4,7 +4,7 @@
 
 ## いまあるもの（2026-11-28、第七歩の入口。**ブーリアンにはまだ入っていない**）
 
-`include/ek/curved.hpp` の代数だけ。検証は `tests/tests_curved.cpp` の `testCone`。
+`include/geonel/exact/curved.hpp` の代数だけ。検証は `tests/exact/tests_curved.cpp` の `testCone`。
 
 - `Cone{v, a, k}`: 頂点 v、軸の向き a（有理ベクトル、長さは自由）、k = 半頂角の正接の2乗（有理数）。
   二重円錐（頂点の両側）。X が面の上 ⇔ `E(X − v) = 0`、`E(w) = (a·a)(w·w) − (1+k)(w·a)²`。E<0 が内側（円柱と同じ符号の約束）。

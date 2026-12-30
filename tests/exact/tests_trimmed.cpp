@@ -12,15 +12,15 @@
 // (2) the flux of (0, 0, z) through the part of the surface the file shows, by Gauss quadrature on this file's own
 // evaluation of the surface in doubles (the two flat faces lie in z = 0 and add nothing; the end cap is an ellipse);
 // (3) for the cuts by a plane along z, the same flux over the part on one side (a midpoint sum).
-#include "display.hpp"
-#include "generic.hpp"
-#include "ops.hpp"
-#include "step.hpp"
-#include "step_trimmed.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/step.hpp"
+#include "geonel/exact/step_trimmed.hpp"
 #include <cstdio>
 #include <functional>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

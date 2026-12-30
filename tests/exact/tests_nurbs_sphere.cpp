@@ -1,14 +1,14 @@
 // tests_nurbs_sphere.cpp — a NURBS solid and a ball (nurbs_sphere.hpp): the volume inside and outside the ball.
 // Referees: the lens formula for two balls, fractions of a ball at a face / an edge of a box, the kernel's own Boolean
 // of the same shapes given as analytic solids, and the display mesh (triangles clipped by the ball + ray casting).
-#include "nurbs_sphere.hpp"
-#include "nurbs_mesh.hpp"
+#include "geonel/exact/nurbs_sphere.hpp"
+#include "geonel/exact/nurbs_mesh.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <functional>
 #include <map>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

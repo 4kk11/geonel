@@ -1,19 +1,19 @@
-// tests_fast_through — a face that runs through another one far from every edge they share (include/ek/fast/fb_through.hpp, fb_cross.hpp), and what must not be told so.
+// tests_through — a face that runs through another one far from every edge they share (include/geonel/through.hpp, cross.hpp), and what must not be told so.
 //   FBL_N=n   random ones of each kind (default 40)   FBL_SEED=s
 // The referees: two solids laid into one another as they are, where a formula for each says how deep a point lies in it: a surface with places well inside the other solid and places well outside goes
-// through its surface; one with neither does not. fastCheck, which has to be content with what is broken so. For the inside of a face of a torus: the rectangle in (u, v) that it is.
-#include "fast/fb_boolean.hpp"
-#include "fast/fb_fillet.hpp"
-#include "fast/fb_place.hpp"
-#include "fast/fb_make.hpp"
-#include "fast/fb_sweep.hpp"
-#include "fast/fb_wire.hpp"
+// through its surface; one with neither does not. check, which has to be content with what is broken so. For the inside of a face of a torus: the rectangle in (u, v) that it is.
+#include "geonel/boolean.hpp"
+#include "geonel/fillet.hpp"
+#include "geonel/place.hpp"
+#include "geonel/make.hpp"
+#include "geonel/sweep.hpp"
+#include "geonel/wire.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
 #include <numeric>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::mt19937 g;
@@ -45,28 +45,28 @@ static void broken(int N) {
       const double size = i % 7 == 6 ? 1e-3 : i % 7 == 5 ? 100 : 1; const Frame f = somewhere(size * (i % 7 == 4 ? 1000 : 1)); Frame h = somewhere(1); h.o = f.o + any(1.6 * size); const Body A = body(a, f, size), B = body(b, h, size); std::vector<P3> p, q; places(A.S, p); places(B.S, q); double lo[2] = {1e300, 1e300}, hi[2] = {-1e300, -1e300}; for (const P3& x : p) { const double d = B.deep(x); lo[0] = std::min(lo[0], d); hi[0] = std::max(hi[0], d); } for (const P3& x : q) { const double d = A.deep(x); lo[1] = std::min(lo[1], d); hi[1] = std::max(hi[1], d); }
       const double m = 0.02 * size; const bool in = (lo[0] < -m && hi[0] > m) || (lo[1] < -m && hi[1] > m), out = !in && ((hi[0] < -m && hi[1] < -m) || lo[0] > m || lo[1] > m); if (!in && !out) continue; std::vector<int> from; const Solid R = beside(A.S, B.S, from); Crossing c; const bool t = through(R, from, &c); const std::string w = std::string(KIND[a]) + " and " + KIND[b] + " " + std::to_string(i);
       if (out) { ++clear; ok(!t, w + ": apart, or one in the other, and told to run through"); continue; }
-      std::string why; const bool s = fastCheck(R, &why); sound += s; ok(s, w + ": fastCheck by itself sees it: " + why); ++cross; told += t; if (t) ok(std::fabs(A.deep(c.p)) < 1e-6 * size && std::fabs(B.deep(c.p)) < 1e-6 * size, w + ": the place told is on both");
+      std::string why; const bool s = check(R, &why); sound += s; ok(s, w + ": check by itself sees it: " + why); ++cross; told += t; if (t) ok(std::fabs(A.deep(c.p)) < 1e-6 * size && std::fabs(B.deep(c.p)) < 1e-6 * size, w + ": the place told is on both");
       // no edge of the one with places on both sides of the skin of the other: only the insides of faces meet
       bool edge = false; for (int k = 0; k < 2; ++k) for (const Edge& e : (k ? B : A).S.e) { double u = 1e300, v = -1e300; for (int j = 0; j <= 60; ++j) { const double d = (k ? A : B).deep(e.c.eval(e.t0 + (e.t1 - e.t0) * j / 60)); u = std::min(u, d); v = std::max(v, d); } if (v > -0.2 * m && u < 0.2 * m) edge = true; }
       if (!edge) { ++flank; saw += t; } }
     std::printf("%-8s and %-8s: %3d through, %3d told (in the midst of faces %d of %d); %d not, none told\n", KIND[a], KIND[b], cross, told, saw, flank, clear); ok(cross >= N / 2, "enough that run through"); ok((cross - told) * (a == 4 ? 10 : 40) <= cross, std::string(KIND[a]) + " and " + KIND[b] + ": " + std::to_string(cross - told) + " not told");  } }
 
-// 2  the Boolean itself, made blind for the faces that meet: what it puts together then passes fastCheck, and is refused all the same
+// 2  the Boolean itself, made blind for the faces that meet: what it puts together then passes check, and is refused all the same
 static void blind(int N) {
   int put = 0, refused = 0; for (int i = 0; i < N; ++i) { const Frame f = somewhere(1); const Solid A = makeBox(f, 4, 4, 1); Frame h = f; h.o = f.o + f.x * U(1, 3) + f.y * U(1, 3) - f.z * U(0.5, 3); const Solid B = i % 3 == 0 ? makeCylinder(h, U(0.2, 0.7), 5) : i % 3 == 1 ? makeCone(h, 0.7, 0.2, 5) : (h.o = h.o + f.z * (dot(f.o - h.o, f.z) + 0.8), makeSphere(h, U(0.3, 0.7)));
-    for (Op op : {Op::Union, Op::Intersection, Op::Difference}) { fbool::Job j; j.op = op; j.S[0] = &A; j.S[1] = &B; j.tol = std::max(A.tol, B.tol); try { j.boxes(); if (!j.pairUp()) continue; j.pairs.clear(); for (int s = 0; s < 2; ++s) { j.candE[s].clear(); j.candV[s].clear(); } j.vertices(); j.edgesFaces(); j.edgePieces(); j.sections(); j.splitFaces(); j.classify(); const Solid R = j.assemble(); if (R.f.size() <= std::max(A.f.size(), B.f.size())) continue; ++put; } catch (const FastError& e) { if (std::string(e.what()).find("runs through") != std::string::npos) ++refused; } } }
+    for (Op op : {Op::Union, Op::Intersection, Op::Difference}) { fbool::Job j; j.op = op; j.S[0] = &A; j.S[1] = &B; j.tol = std::max(A.tol, B.tol); try { j.boxes(); if (!j.pairUp()) continue; j.pairs.clear(); for (int s = 0; s < 2; ++s) { j.candE[s].clear(); j.candV[s].clear(); } j.vertices(); j.edgesFaces(); j.edgePieces(); j.sections(); j.splitFaces(); j.classify(); const Solid R = j.assemble(); if (R.f.size() <= std::max(A.f.size(), B.f.size())) continue; ++put; } catch (const Error& e) { if (std::string(e.what()).find("runs through") != std::string::npos) ++refused; } } }
   std::printf("a Boolean made blind: %d refused for it, %d given\n", refused, put); ok(refused >= N / 4, "the Boolean asks: " + std::to_string(refused)); ok(put == 0, "nothing broken is given"); }
 
 // 3  what must not be told: touching, and walls that go on in one another over an edge they share
 static std::vector<std::pair<std::string, Solid>> rounded() {
-  std::vector<std::pair<std::string, Solid>> l; auto top = [](const Solid& a, double r) { std::vector<FilletPick> p; double z = -1e300; for (const Edge& e : a.e) z = std::max(z, e.c.eval(0.5 * (e.t0 + e.t1)).z); for (int e = 0; e < (int)a.e.size(); ++e) if (a.e[(size_t)e].c.eval(0.5 * (a.e[(size_t)e].t0 + a.e[(size_t)e].t1)).z > z - 1e-6) { FilletPick q; q.edge = e; q.r = r; p.push_back(q); } return fastFillet(a, p); }; const Path up = linePath({{0, 0, 0}, {0, 0, 5}});
-  l.push_back({"a can", top(makeCylinder(Frame{}, 3, 4), 1)}); l.push_back({"an L", top(fastSweep1(up, filletCorners(linePath({{0, 0, 0}, {10, 0, 0}, {10, 4, 0}, {4, 4, 0}, {4, 10, 0}, {0, 10, 0}}, true), 1.9)), 0.7)}); l.push_back({"a step", top(fastSweep1(up, filletCorners(linePath({{0, 0, 0}, {10, 0, 0}, {10, 3, 0}, {7, 3, 0}, {7, 6, 0}, {0, 6, 0}}, true), 1.5)), 0.7)});
-  l.push_back({"a pipe", fastSweep1(filletCorners(linePath({{0, 0, 0}, {0, 0, 9}, {9, 0, 9}, {9, 9, 9}}), 3), circlePath(Frame{}, 1))}); { const Solid b = makeBox(Frame{}, 6, 5, 4); std::vector<FilletPick> p; for (int e = 0; e < (int)b.e.size(); ++e) { FilletPick q; q.edge = e; q.r = 1; p.push_back(q); } l.push_back({"a pebble", fastFillet(b, p)}); }
+  std::vector<std::pair<std::string, Solid>> l; auto top = [](const Solid& a, double r) { std::vector<FilletPick> p; double z = -1e300; for (const Edge& e : a.e) z = std::max(z, e.c.eval(0.5 * (e.t0 + e.t1)).z); for (int e = 0; e < (int)a.e.size(); ++e) if (a.e[(size_t)e].c.eval(0.5 * (a.e[(size_t)e].t0 + a.e[(size_t)e].t1)).z > z - 1e-6) { FilletPick q; q.edge = e; q.r = r; p.push_back(q); } return fillet(a, p); }; const Path up = linePath({{0, 0, 0}, {0, 0, 5}});
+  l.push_back({"a can", top(makeCylinder(Frame{}, 3, 4), 1)}); l.push_back({"an L", top(sweep1(up, filletCorners(linePath({{0, 0, 0}, {10, 0, 0}, {10, 4, 0}, {4, 4, 0}, {4, 10, 0}, {0, 10, 0}}, true), 1.9)), 0.7)}); l.push_back({"a step", top(sweep1(up, filletCorners(linePath({{0, 0, 0}, {10, 0, 0}, {10, 3, 0}, {7, 3, 0}, {7, 6, 0}, {0, 6, 0}}, true), 1.5)), 0.7)});
+  l.push_back({"a pipe", sweep1(filletCorners(linePath({{0, 0, 0}, {0, 0, 9}, {9, 0, 9}, {9, 9, 9}}), 3), circlePath(Frame{}, 1))}); { const Solid b = makeBox(Frame{}, 6, 5, 4); std::vector<FilletPick> p; for (int e = 0; e < (int)b.e.size(); ++e) { FilletPick q; q.edge = e; q.r = 1; p.push_back(q); } l.push_back({"a pebble", fillet(b, p)}); }
   return l; }
 static void touching(int N) {
   long asked = 0; for (const auto& t : rounded()) { ok(t.second.f.size() >= 4, t.first + ": faces"); const double size = boxOf(t.second).size(); for (double eps : {0.0, 1e-9, 1e-7, 1e-6}) for (int i = 0; i < N; ++i) { Solid T = moved(t.second, somewhere(size)); const std::string w = t.first + ", loose by " + std::to_string(eps * 1e9) + "e-9, " + std::to_string(i);
       if (eps > 0) { for (Face& f : T.f) { f.s.f.o = f.s.f.o + unit(any(1)) * (eps * size); if (f.s.kind != Surf::Plane) (f.s.kind == Surf::Torus ? f.s.r2 : f.s.r) += U(-1, 1) * eps * size; } for (Edge& e : T.e) e.tol = std::max(e.tol, 2.2 * eps * size); for (Vertex& v : T.v) v.tol = std::max(v.tol, 3 * eps * size); }
-      std::string why; ok(fastCheck(T, &why), w + ": sound: " + why); std::vector<int> l(T.f.size()); std::iota(l.begin(), l.end(), 0); try { Crossing c; const bool x = facesCross(T, l, &c); ok(!x, w + ": facesCross: kinds " + std::to_string(x ? (int)T.f[(size_t)c.a].s.kind : -1) + " and " + std::to_string(x ? (int)T.f[(size_t)c.b].s.kind : -1)); } catch (const FastError& e) { ok(false, w + ": facesCross gives up: " + e.what()); }
+      std::string why; ok(check(T, &why), w + ": sound: " + why); std::vector<int> l(T.f.size()); std::iota(l.begin(), l.end(), 0); try { Crossing c; const bool x = facesCross(T, l, &c); ok(!x, w + ": facesCross: kinds " + std::to_string(x ? (int)T.f[(size_t)c.a].s.kind : -1) + " and " + std::to_string(x ? (int)T.f[(size_t)c.b].s.kind : -1)); } catch (const Error& e) { ok(false, w + ": facesCross gives up: " + e.what()); }
       std::vector<int> from; for (size_t f = 0; f < T.f.size(); ++f) from.push_back((int)(g() % 2)); ok(!through(T, from), w + ": runsThrough"); ++asked; } }
   // on one another without crossing: a ball on a wall, a cylinder along a wall, two cylinders side by side, a ball in the hollow of a ring, a cone on its side
   for (int i = 0; i < N; ++i) { const Frame f = somewhere(3); std::vector<std::pair<Solid, Solid>> l; const Solid wall = makeBox(f, 6, 6, 1); auto at = [&](double x, double y, double z, const P3& up) { return frameZ(f.o + f.x * x + f.y * y + f.z * z, f.x * up.x + f.y * up.y + f.z * up.z, f.x * 0.3 + f.y * 0.8 + f.z * 0.4); }; const double r = U(0.3, 1);
@@ -90,10 +90,10 @@ static void rims(int N) {
 static void holedBar(int N) {
   int told = 0; for (int i = 0; i < N; ++i) { const Frame f = somewhere(3); const double r = U(0.05, 0.12), deep = U(0.1, 0.4), gap = U(0.5, 0.8); const int n = 9 + i % 4; const double L = 2 * n * gap + 6, m = L / 2; Solid pins; auto at = [&](double x, double y, double z) { return f.o + f.x * x + f.y * y + f.z * z; };
     for (int s = 0; s < 4; ++s) for (int e = 0; e < 2; ++e) for (int j = 0; j < n; ++j) for (int k = 0; k < 2; ++k) { const double c[4] = {1, 0, -1, 0}, d[4] = {0, 1, 0, -1}, z = e ? m + 2.5 + j * gap : m - 2.5 - j * gap, w = k ? 0.45 : -0.45, h = 1 - deep; const Frame q = frameZ(at(c[s] * h - d[s] * w, d[s] * h + c[s] * w, z), f.x * c[s] + f.y * d[s]); const Solid P = makeCylinder(q, r, deep + 0.5); if (pins.f.empty()) pins = P; else { std::vector<int> from; pins = beside(pins, P, from); } }
-    Frame b = f; b.o = at(-1, -1, 0); const std::string w = "a bar with holes " + std::to_string(i); try { const Solid B = fastBoolean(makeBox(b, 2, 2, L), pins, Op::Difference); size_t many = 0; for (const Face& x : B.f) { size_t c = 0; for (const Ring& q : x.rings) c += q.h.size(); many += c > 32; } ok(many == 4, w + ": sides with many edges: " + std::to_string(many));
+    Frame b = f; b.o = at(-1, -1, 0); const std::string w = "a bar with holes " + std::to_string(i); try { const Solid B = boolean(makeBox(b, 2, 2, L), pins, Op::Difference); size_t many = 0; for (const Face& x : B.f) { size_t c = 0; for (const Ring& q : x.rings) c += q.h.size(); many += c > 32; } ok(many == 4, w + ": sides with many edges: " + std::to_string(many));
       Frame h = f; h.o = at(-3, -3, m - 0.5); const double t = U(-0.2, 0.2); h.z = unit(f.z + f.x * t); h.x = unit(f.x - f.z * t); h.y = f.y; const Solid slab = makeBox(h, 6, 6, 0.6); std::vector<int> from; Crossing c; const Solid R = beside(B, slab, from); const bool x = through(R, from, &c); told += x; ok(x, w + ": through a slab, and not told"); { const Solid Q = beside(slab, B, from); ok(through(Q, from), w + ": the slab first, and not told"); }
-      Frame o = f; o.o = at(-1 - 1e-3, -1 - 1e-3, -1); const Solid ring = fastBoolean(makeBox(h, 6, 6, 0.6), makeBox(o, 2 + 2e-3, 2 + 2e-3, L + 2), Op::Difference); const Solid T = beside(B, ring, from); ok(!through(T, from), w + ": through the window of a slab, and told"); Frame a = h; a.o = at(-3, -3, L + 1.5); const Solid V = beside(B, makeBox(a, 6, 6, 0.6), from); ok(!through(V, from), w + ": a slab beyond the end, and told");
-    } catch (const FastError& e) { ok(false, w + ": " + e.what()); } }
+      Frame o = f; o.o = at(-1 - 1e-3, -1 - 1e-3, -1); const Solid ring = boolean(makeBox(h, 6, 6, 0.6), makeBox(o, 2 + 2e-3, 2 + 2e-3, L + 2), Op::Difference); const Solid T = beside(B, ring, from); ok(!through(T, from), w + ": through the window of a slab, and told"); Frame a = h; a.o = at(-3, -3, L + 1.5); const Solid V = beside(B, makeBox(a, 6, 6, 0.6), from); ok(!through(V, from), w + ": a slab beyond the end, and told");
+    } catch (const Error& e) { ok(false, w + ": " + e.what()); } }
   std::printf("a bar with holes in all its sides through a slab: %d of %d told\n", told, N); }
 
-int main() { std::setvbuf(stdout, nullptr, _IOLBF, 0); auto env = [](const char* n, int d) { const char* e = std::getenv(n); return e && *e ? std::atoi(e) : d; }; const int N = env("FBL_N", 40); g.seed((unsigned)env("FBL_SEED", 1)); broken(N); blind(N); touching(N / 4); rims(N); holedBar(std::max(4, N / 4)); std::printf("tests_fast_through: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+int main() { std::setvbuf(stdout, nullptr, _IOLBF, 0); auto env = [](const char* n, int d) { const char* e = std::getenv(n); return e && *e ? std::atoi(e) : d; }; const int N = env("FBL_N", 40); g.seed((unsigned)env("FBL_SEED", 1)); broken(N); blind(N); touching(N / 4); rims(N); holedBar(std::max(4, N / 4)); std::printf("tests_through: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

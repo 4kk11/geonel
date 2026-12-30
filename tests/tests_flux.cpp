@@ -1,7 +1,7 @@
 // The independent judge of volumes (tools/fb/flux_judge.hpp) itself: shapes whose volume a formula tells, built here by hand without the engine, laid and looked at from anywhere; with edges that lie beside their faces too.
 // Last, solids of the engine go through tools/fb/flux_dump.hpp, and both have to say the same.
 #include "../tools/fb/flux_judge.hpp"
-#include "fast/fb_fillet.hpp"
+#include "geonel/fillet.hpp"
 #include "../tools/fb/flux_dump.hpp"
 #include <limits>
 #include <random>
@@ -65,9 +65,9 @@ static void known() { for (int turn = 0; turn < 6; ++turn) { const flux::Frame F
   { Make m; const flux::Frame F; flux::Frame a = F, b = F; a.y = {0, 0, 1}; a.z = {0, -1, 0}; b.x = {0, 0, 1}; b.y = {1, 0, 0}; b.z = {0, 1, 0}; std::swap(b.x, b.y); b.o = P(); flux::Frame g; g.x = {0, 0, 1}; g.y = {0, 1, 0}; g.z = {-1, 0, 0}; const int e0 = m.circle(F, 1, 1, 0, PI / 2), e1 = m.circle(g, 1, 1, 0, PI / 2), e2 = m.circle(a, 1, 1, 0, PI / 2); flux::Surf s; s.k = flux::Sphere; s.r = 1; m.face(s, false, {{{e0, 0}, {e1, 1}, {e2, 1}}}); const flux::Answer x = flux::face(m.S, 0, P()); ok(!x.ok || std::fabs(x.volume - PI / 6) < 1e-14L, "an eighth of a ball: wrong, and it is not told"); }
   { Make m; const int l = m.circle(flux::Frame(), 1, 1), t = m.circle(up(flux::Frame(), 1), 1, 1); m.round(flux::Cylinder, flux::Frame(), 1, 0, t, l); ok(!flux::face(m.S, 0, P()).ok, "a wall with its rings the wrong way round is not told"); } }
 
-static void engine() { using namespace fb; const char* const t = std::getenv("TMPDIR"); const std::string file = std::string(t && *t ? t : ".") + "/tests_fast_flux.tmp.txt"; std::mt19937 g(3); auto V = [&](double a, double b) { return std::uniform_real_distribution<double>(a, b)(g); };
-  for (int turn = 0; turn < 4; ++turn) { const Frame F = turn ? frameZ({V(-5, 5), V(-5, 5), V(-5, 5)}, fb::unit(P3{V(-1, 1), V(-1, 1), 1}), fb::unit(P3{1, V(-1, 1), V(-1, 1)})) : Frame(); Solid A = makeBox(F, 6, 5, 4); std::vector<FilletPick> p; const auto E = filletEdges(A); for (size_t e = 0; e < E.size(); ++e) if (turn == 0 ? e == 0 : std::fabs(fb::dot(E[e].b - E[e].a, F.z)) > 1) p.push_back({(int)e, .7}); const Solid S = fastFillet(A, p); ok(fluxDump(S, file), "the solid is not written"); const P3 c = fluxFrom(S); const SolidMeasure M = measureSolid(S, false); const flux::Solid T = flux::read(file); ok(T.f.size() == S.f.size() && T.e.size() == S.e.size(), "read back, another number of faces or edges");
+static void engine() { using namespace geonel; const char* const t = std::getenv("TMPDIR"); const std::string file = std::string(t && *t ? t : ".") + "/tests_flux.tmp.txt"; std::mt19937 g(3); auto V = [&](double a, double b) { return std::uniform_real_distribution<double>(a, b)(g); };
+  for (int turn = 0; turn < 4; ++turn) { const Frame F = turn ? frameZ({V(-5, 5), V(-5, 5), V(-5, 5)}, geonel::unit(P3{V(-1, 1), V(-1, 1), 1}), geonel::unit(P3{1, V(-1, 1), V(-1, 1)})) : Frame(); Solid A = makeBox(F, 6, 5, 4); std::vector<FilletPick> p; const auto E = filletEdges(A); for (size_t e = 0; e < E.size(); ++e) if (turn == 0 ? e == 0 : std::fabs(geonel::dot(E[e].b - E[e].a, F.z)) > 1) p.push_back({(int)e, .7}); const Solid S = fillet(A, p); ok(fluxDump(S, file), "the solid is not written"); const P3 c = fluxFrom(S); const SolidMeasure M = measureSolid(S, false); const flux::Solid T = flux::read(file); ok(T.f.size() == S.f.size() && T.e.size() == S.e.size(), "read back, another number of faces or edges");
     for (size_t i = 0; i < T.f.size() && i < S.f.size(); ++i) { const flux::Answer a = flux::face(T, (int)i, {c.x, c.y, c.z}); ok(a.ok && std::fabs((double)a.volume - M.faces[i].vol3 / 3) < 1e-12 * M.volume, "box rounded, laid " + std::to_string(turn) + ", face " + std::to_string(i) + ": the engine and the judge differ, " + std::to_string((double)a.volume) + " and " + std::to_string(M.faces[i].vol3 / 3) + a.why); } }
   std::remove(file.c_str()); }
-int main() { if (std::numeric_limits<R>::digits < 64) { std::printf("tests_fast_flux: not run, long double is no finer than double here\n"); return 0; }
-  known(); parted(); hair(); engine(); std::printf("tests_fast_flux: %lld checks, %lld failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+int main() { if (std::numeric_limits<R>::digits < 64) { std::printf("tests_flux: not run, long double is no finer than double here\n"); return 0; }
+  known(); parted(); hair(); engine(); std::printf("tests_flux: %lld checks, %lld failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

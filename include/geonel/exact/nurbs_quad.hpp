@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace ek {
+namespace geonel::exact {
 namespace nquad_detail {
 // The integral over a slab of a vector of n functions, f(g, out) adding to
 // out[0 .. n) their values at the fraction g of the slab (0 at the left wall, 1 at the right; the caller scales by the
@@ -68,4 +68,4 @@ inline Q slabNode(const Q& A, const Q& B, double g, double gc) {
   return g <= gc ? A + Q::fromDouble(width * g) : B - Q::fromDouble(width * gc);
 }
 }  // namespace nquad_detail
-}  // namespace ek
+}  // namespace geonel::exact

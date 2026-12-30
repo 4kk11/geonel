@@ -1,9 +1,9 @@
 // tests_heal.cpp — taking in solids that are not exact (heal.hpp): planar faces with corners in doubles, each face with
 // its own copy of the corners. Known answers (the exact solid the data was made from must come back, to the last digit),
 // data that must be refused, and random solids with noise.
-#include "heal.hpp"
+#include "geonel/exact/heal.hpp"
 #include <cstdio>
-using namespace ek;
+using namespace geonel::exact;
 static int g_checks = 0, g_fail = 0;
 #define CHECK(c) do { ++g_checks; if (!(c)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #c); } } while (0)
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }

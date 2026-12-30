@@ -9,15 +9,15 @@
 // engine so far and by the B-rep of trimmed faces, must agree to 1e-9 (a difference is a mistake of one of the two).
 // The mesh: closed (every edge in two triangles, in opposite directions), its volume against the solid's within what
 // the number of parts allows and nearer with more parts, at sizes from 2^-20 to 2^20.
-#include "tb_any.hpp"
-#include "tb_mesh.hpp"
-#include "tb_step_out.hpp"
-#include "ops.hpp"
+#include "geonel/exact/tb_any.hpp"
+#include "geonel/exact/tb_mesh.hpp"
+#include "geonel/exact/tb_step_out.hpp"
+#include "geonel/exact/ops.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
 
-using namespace ek;
+using namespace geonel::exact;
 #ifndef RANDOM_N
 #define RANDOM_N 24 // how many random solids (`make test-fast` and `make sanitize` give a smaller number)
 #endif
@@ -26,7 +26,7 @@ static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
 // (2026-12-20) the referee by points (tb_judge.hpp) where a cut or an operation is judged by nothing but sums of the kernel's own volumes
 #include "tb_judge.hpp"
-static ek::TbJudgeSuite g_pts;
+static geonel::exact::TbJudgeSuite g_pts;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static const double PI = std::acos(-1.0);
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
@@ -869,7 +869,7 @@ static void kissRings(bool grid) {
 }
 static void testKissJoin() {
   std::printf("[the point in which two edges of a face touch stays a vertex of the result (a plate with a boss and a box in planes of it)]\n"); const double t0 = now();
-  // (TB_ANY_JOIN_AT=k: that one alone - to look at it with EK_TBDBG)
+  // (TB_ANY_JOIN_AT=k: that one alone - to look at it with GEONEL_TBDBG)
   if (const char* only = std::getenv("TB_ANY_JOIN_AT")) { if (*only == 'd') { kissRings(true); return; } const int k = std::atoi(only); if (k >= 0 && k < (int)(sizeof kissAt / sizeof kissAt[0])) { std::string why; const int n = kissBoxOps(kissAt[k], why); std::printf("  at a point %d: solved %d of 3; %.300s\n", k, n, why.c_str()); } return; }
   // (a) known: boxes that do not come near the four points
   const KissBox known[] = {

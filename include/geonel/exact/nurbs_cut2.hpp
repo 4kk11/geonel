@@ -11,7 +11,7 @@
 #pragma once
 #include "nurbs_cut.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 struct WedgeSplit {
   // part k: bit 0 set = above the first plane (n1.X > d1), bit 1 set = above the second
@@ -370,4 +370,4 @@ inline WedgeClosure wedgeClosure(const NurbsSolid& A, const V3& n1, const Q& d1,
   return C;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

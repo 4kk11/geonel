@@ -1,5 +1,5 @@
-// fast/fb_affine.hpp — solids, sheets and curves as rational B-splines, mirrored, stretched by a different amount each way, sheared
-// (Rhino: ToNURBS, Mirror, Scale1D, Scale2D, ScaleNU, ScaleByPlane, Shear). An even scale and a rigid move: moved() of fb_make.hpp.
+// geonel/affine.hpp — solids, sheets and curves as rational B-splines, mirrored, stretched by a different amount each way, sheared
+// (Rhino: ToNURBS, Mirror, Scale1D, Scale2D, ScaleNU, ScaleByPlane, Shear). An even scale and a rigid move: moved() of make.hpp.
 //
 //   nurbsOf(s, u0, u1, v0, v1)     that part of a plane, a cylinder, a cone, a ball, a ring as a rational B-spline: the same points at the ends of the ranges and the same
 //                                  outer side; exact. All the way round where a range is a whole turn. nurbsOf(S, face): as much as the face needs
@@ -10,16 +10,16 @@
 //   mirrorMap(p, n), scaleMap(frame, a, b, c), shearMap(frame, k)   the maps: the plane through p square to n; a, b, c times along x, y, z of the frame from its origin;
 //                                  what is at the height z of the frame moves by k z along its x
 //   mapped(path, m)                a curve
-// Refused (FastError "input"): a map that makes everything flat; "config": a face whose part of its surface is not told.
+// Refused (Error "input"): a map that makes everything flat; "config": a face whose part of its surface is not told.
 #pragma once
-#include "fb_nurbs.hpp"
-#include "fb_wire.hpp"
+#include "nurbs.hpp"
+#include "wire.hpp"
 
-namespace fb {
+namespace geonel {
 
 typedef fsweep::Aff Affine;                                                                 // o: where the origin goes; x, y, z: where the axes go
 inline double turnOf(const Affine& m) { return dot(cross(m.x, m.y), m.z); }                  // the volume it makes of 1; below 0: right becomes left
-inline Affine mirrorMap(const P3& p, const P3& normal) { if (!(norm(normal) > 0) || !std::isfinite(norm(normal) + norm(p))) throw FastError("input", "a mirror needs a direction"); const P3 n = unit(normal); auto d = [&](const P3& a) { return a - n * (2 * dot(a, n)); }; Affine m; m.x = d({1, 0, 0}); m.y = d({0, 1, 0}); m.z = d({0, 0, 1}); m.o = n * (2 * dot(p, n)); return m; }
+inline Affine mirrorMap(const P3& p, const P3& normal) { if (!(norm(normal) > 0) || !std::isfinite(norm(normal) + norm(p))) throw Error("input", "a mirror needs a direction"); const P3 n = unit(normal); auto d = [&](const P3& a) { return a - n * (2 * dot(a, n)); }; Affine m; m.x = d({1, 0, 0}); m.y = d({0, 1, 0}); m.z = d({0, 0, 1}); m.o = n * (2 * dot(p, n)); return m; }
 inline Affine inFrame(const Frame& f, const P3& X, const P3& Y, const P3& Z) {  // what x, y, z of the frame become, told in the frame; its origin stays
   auto D = [&](const P3& a) { const P3 l{dot(a, f.x), dot(a, f.y), dot(a, f.z)}, q = X * l.x + Y * l.y + Z * l.z; return f.x * q.x + f.y * q.y + f.z * q.z; }; Affine m; m.x = D({1, 0, 0}); m.y = D({0, 1, 0}); m.z = D({0, 0, 1}); m.o = f.o - (m.x * f.o.x + m.y * f.o.y + m.z * f.o.z); return m; }
 inline Affine scaleMap(const Frame& f, double a, double b, double c) { return inFrame(f, {a, 0, 0}, {0, b, 0}, {0, 0, c}); }
@@ -36,7 +36,7 @@ inline bool even(const P3& a, const P3& b) { return std::fabs(norm(a) - norm(b))
 // how much of its surface a face takes: from its edges, a little more where one of them bends past the points looked at. whole: all the way round
 struct Range { double u0 = 0, u1 = 0, v0 = 0, v1 = 0; };
 inline Range rangeOf(const Solid& S, const Face& F, const Surf& s, double more = 0.03, double size = 0) {  // size: that of S, where it is known already
-  Range r; const fvol::FaceMeasure M = [&] { Face G = F; G.s = s; return fvol::measureAnew(S, G, s.f.o, std::max(1e-300, size > 0 ? size : boxOf(S).size()), false, 1e-6); }(); if (!M.ok) throw FastError("config", std::string("a face whose part of its surface is not told: ") + M.why); double q[4] = {M.ulo, M.uhi, M.vlo, M.vhi}; bool held[4] = {false, false, false, false}; double lo[2] = {1e300, 1e300}, hi[2] = {-1e300, -1e300};
+  Range r; const fvol::FaceMeasure M = [&] { Face G = F; G.s = s; return fvol::measureAnew(S, G, s.f.o, std::max(1e-300, size > 0 ? size : boxOf(S).size()), false, 1e-6); }(); if (!M.ok) throw Error("config", std::string("a face whose part of its surface is not told: ") + M.why); double q[4] = {M.ulo, M.uhi, M.vlo, M.vhi}; bool held[4] = {false, false, false, false}; double lo[2] = {1e300, 1e300}, hi[2] = {-1e300, -1e300};
   const bool pu = s.periodicU(), pv = s.periodicV(); for (const Ring& g : F.rings) for (const Half& h : g.h) { const Edge& e = S.e[(size_t)h.e]; const int n = e.c.kind == Curve::Line ? 8 : e.c.kind == Curve::Chain ? std::max(16, 2 * (int)(e.t1 - e.t0)) : e.c.kind == Curve::BSpline ? 8 * std::max(2, e.c.k.count()) : 32; UV was; double a[2] = {1e300, 1e300}, b[2] = {-1e300, -1e300}; for (int i = 0; i <= n; ++i) { UV w = s.nearest(e.c.eval(e.t0 + (e.t1 - e.t0) * i / n), i ? &was : nullptr); was = w; if (pu) w.u += TWO_PI * std::round((0.5 * (q[0] + q[1]) - w.u) / TWO_PI); if (pv) w.v += TWO_PI * std::round((0.5 * (q[2] + q[3]) - w.v) / TWO_PI); a[0] = std::min(a[0], w.u); b[0] = std::max(b[0], w.u); a[1] = std::min(a[1], w.v); b[1] = std::max(b[1], w.v); }
     for (int d = 0; d < 2; ++d) { lo[d] = std::min(lo[d], a[d]); hi[d] = std::max(hi[d], b[d]); } for (int d = 0; d < 2; ++d) { const double w = 1e-9 * std::max(1e-300, q[2 * d + 1] - q[2 * d]); for (int k = 0; k < 2; ++k) if (b[d] - a[d] <= w && std::fabs(a[d] - q[2 * d + k]) <= w) held[2 * d + k] = true; } }
   if (!pu || q[1] - q[0] < TWO_PI) { q[0] = std::min(q[0], lo[0]); q[1] = std::max(q[1], hi[0]); } if (!pv || q[3] - q[2] < TWO_PI) { q[2] = std::min(q[2], lo[1]); q[3] = std::max(q[3], hi[1]); }
@@ -45,11 +45,11 @@ inline Range rangeOf(const Solid& S, const Face& F, const Surf& s, double more =
 
 // u0 < u1, v0 < v1. A plane: a parallelogram; a ball: v within its poles; a cone: on one side of its apex
 inline Surf nurbsOf(const Surf& s, double u0, double u1, double v0, double v1) {
-  if (s.kind == Surf::BSpline) return s; if (!(u1 > u0) || !(v1 > v0) || !std::isfinite(u1 - u0) || !std::isfinite(v1 - v0)) throw FastError("input", "a part of a surface needs two ranges");
+  if (s.kind == Surf::BSpline) return s; if (!(u1 > u0) || !(v1 > v0) || !std::isfinite(u1 - u0) || !std::isfinite(v1 - v0)) throw Error("input", "a part of a surface needs two ranges");
   Surf r; r.kind = Surf::BSpline; const Frame& f = s.f; if (s.kind == Surf::Plane) { r.ku.deg = r.kv.deg = 1; r.ku.t = {u0, u0, u1, u1}; r.kv.t = {v0, v0, v1, v1}; for (double u : {u0, u1}) for (double v : {v0, v1}) r.cp.push_back(s.eval(u, v)); return r; }
   const double turn = TWO_PI * (1 - 1e-12); r.closedU = u1 - u0 >= turn; if (r.closedU) u1 = u0 + TWO_PI;
   // the profile in the half plane (distance from the axis, height), then turned
-  std::vector<std::array<double, 2>> p; std::vector<double> w; if (s.kind == Surf::Cylinder || s.kind == Surf::Cone) { const double k = s.kind == Surf::Cone ? std::tan(s.r2) : 0; r.kv.deg = 1; r.kv.t = {v0, v0, v1, v1}; for (double v : {v0, v1}) { double q = s.r + k * v; if (std::fabs(q) <= 1e-12 * (std::fabs(s.r) + std::fabs(k * (v1 - v0)))) q = 0; p.push_back({q, v}); w.push_back(1); } if (p[0][0] * p[1][0] < 0) throw FastError("input", "a part of a cone on both sides of its apex"); }
+  std::vector<std::array<double, 2>> p; std::vector<double> w; if (s.kind == Surf::Cylinder || s.kind == Surf::Cone) { const double k = s.kind == Surf::Cone ? std::tan(s.r2) : 0; r.kv.deg = 1; r.kv.t = {v0, v0, v1, v1}; for (double v : {v0, v1}) { double q = s.r + k * v; if (std::fabs(q) <= 1e-12 * (std::fabs(s.r) + std::fabs(k * (v1 - v0)))) q = 0; p.push_back({q, v}); w.push_back(1); } if (p[0][0] * p[1][0] < 0) throw Error("input", "a part of a cone on both sides of its apex"); }
   else { const bool ball = s.kind == Surf::Sphere; const double m = ball ? s.r : s.r2, R = ball ? 0 : s.r; if (ball) { v0 = std::max(v0, -0.5 * PI); v1 = std::min(v1, 0.5 * PI); } r.closedV = !ball && v1 - v0 >= turn; if (r.closedV) v1 = v0 + TWO_PI; const fin::Spline a = faff::arcOf({R, 0, 0}, {m, 0, 0}, {0, 0, m}, v0, v1); r.kv = a.k; w = a.w; for (const P3& q : a.cp) p.push_back({q.x, q.z}); if (ball) for (int k = 0; k < 2; ++k) if (std::fabs(std::fabs(k ? v1 : v0) - 0.5 * PI) < 1e-12) (k ? p.back() : p.front())[0] = 0; }
   const fin::Spline a = faff::arcOf({}, {1, 0, 0}, {0, 1, 0}, u0, u1); r.ku = a.k; for (size_t i = 0; i < a.cp.size(); ++i) for (size_t j = 0; j < p.size(); ++j) { r.cp.push_back(f.at(p[j][0] * a.cp[i].x, p[j][0] * a.cp[i].y, p[j][1])); r.w.push_back(a.w[i] * w[j]); } return r; }
 
@@ -66,7 +66,7 @@ inline Surf nurbsOf(const Solid& S, int face) {
 namespace faff {
 inline double most(const Affine& m) {  // how many times as long the longest becomes
   P3 v = unit(m.x + m.y * 0.618 + m.z * 0.377 + P3{1e-3, 2e-3, 3e-3}); double l = 0; for (int i = 0; i < 60; ++i) { const P3 a{dot(m.x, v), dot(m.y, v), dot(m.z, v)}; l = norm(a); if (!(l > 0)) break; v = unit(m.dir(unit(a))); } return std::max({l, norm(m.x), norm(m.y), norm(m.z)}); }
-inline void sane(const Affine& m) { const double a = std::max({norm(m.x), norm(m.y), norm(m.z)}), v = std::fabs(turnOf(m)); if (!std::isfinite(a + norm(m.o)) || !(a > 0) || !(v > 1e-9 * a * a * a)) throw FastError("input", "this would make everything flat"); }
+inline void sane(const Affine& m) { const double a = std::max({norm(m.x), norm(m.y), norm(m.z)}), v = std::fabs(turnOf(m)); if (!std::isfinite(a + norm(m.o)) || !(a > 0) || !(v > 1e-9 * a * a * a)) throw Error("input", "this would make everything flat"); }
 
 // a surface that stays what it is; false: it does not
 inline bool kept(Surf& s, const Affine& m) {
@@ -106,11 +106,11 @@ inline Solid through(const Solid& S, const Affine& m, bool own, bool planes) {  
 // the same, looked at: the faces that got another kind of surface have to be sound where they were before. A border that runs to the tip of a cone and ends a hair beside it is one that
 // goes over to the other side of the tip; the side of a B-spline that is drawn together there is no place to tell the two apart. Such a corner is put on the tip itself
 inline Solid through(const Solid& S, const Affine& m, bool own, bool planes, const char* what) {
-  auto bad = [&](const Solid& R, std::string& why) { std::vector<char> look(R.f.size(), 0); bool any = false; for (size_t i = 0; i < R.f.size(); ++i) if (R.f[i].s.kind != S.f[i].s.kind) { look[i] = 1; any = true; } if (!any) return false; std::vector<int> use(R.e.size(), 0); for (const Face& f : R.f) for (const Ring& r : f.rings) for (const Half& h : r.h) ++use[(size_t)h.e]; CheckOptions o; o.faces = &look; for (int k : use) if (k == 1) o.sheet = true; if (fastCheck(R, &why, o)) return false; std::string was; return fastCheck(S, &was, o); };
+  auto bad = [&](const Solid& R, std::string& why) { std::vector<char> look(R.f.size(), 0); bool any = false; for (size_t i = 0; i < R.f.size(); ++i) if (R.f[i].s.kind != S.f[i].s.kind) { look[i] = 1; any = true; } if (!any) return false; std::vector<int> use(R.e.size(), 0); for (const Face& f : R.f) for (const Ring& r : f.rings) for (const Half& h : r.h) ++use[(size_t)h.e]; CheckOptions o; o.faces = &look; for (int k : use) if (k == 1) o.sheet = true; if (check(R, &why, o)) return false; std::string was; return check(S, &was, o); };
   Solid R = through(S, m, own, planes); std::string why; if (!bad(R, why)) return R;
   Solid T = S; bool moved_ = false; for (const Face& f : S.f) { if (f.s.kind != Surf::Cone) continue; const P3 tip = f.s.f.at(0, 0, -f.s.r / std::tan(f.s.r2)); for (const Ring& r : f.rings) for (const Half& h : r.h) for (int v : {S.e[(size_t)h.e].v0, S.e[(size_t)h.e].v1}) { const double d = dist(S.v[(size_t)v].p, tip); if (d > 0 && d <= 4 * std::max({S.tol, S.v[(size_t)v].tol, S.e[(size_t)h.e].tol}) && dist(T.v[(size_t)v].p, S.v[(size_t)v].p) == 0) { T.v[(size_t)v].p = tip; T.v[(size_t)v].tol = std::max(T.v[(size_t)v].tol, 2 * d); moved_ = true; } } }
   if (moved_) { for (size_t e = 0; e < T.e.size(); ++e) { Edge& x = T.e[e]; const P3 a = T.v[(size_t)x.v0].p, b = T.v[(size_t)x.v1].p; const double d = std::max(dist(a, S.v[(size_t)x.v0].p), dist(b, S.v[(size_t)x.v1].p)); if (d == 0) continue; x.tol = std::max(x.tol, 2 * d); if (x.c.kind == Curve::Line) { x.c = lineCurve(a, b); x.t0 = 0; x.t1 = dist(a, b); } } R = through(T, m, own, planes); if (!bad(R, why)) return R; }
-  throw FastError("check", std::string(what) + ": " + why); }
+  throw Error("check", std::string(what) + ": " + why); }
 }  // namespace faff
 
 // a free form carried on past its sides by that share of its range, the same polynomials; not past a side that is drawn together to a point, nor round a closed one. The others: as they are.
@@ -118,7 +118,7 @@ inline Solid through(const Solid& S, const Affine& m, bool own, bool planes, con
 inline Surf carriedOn(const Surf& s, double more) {
   if (s.kind != Surf::BSpline || !(more > 0) || (s.closedU && s.closedV)) return s; Box own; double all = 0; for (const P3& p : s.cp) { own.add(p); all = std::max(all, dist(p, s.cp[0])); } bool tip[4]; fvol::degenerateSides(s, 1e-7 * all, tip);
   for (int k = 0; k < 7; ++k, more *= 0.5) { const double u = more * s.periodU(), v = more * s.periodV();
-    try { Surf x = nurbs::extend(s, s.ku.lo() - (s.closedU || tip[0] ? 0 : u), s.ku.hi() + (s.closedU || tip[1] ? 0 : u), s.kv.lo() - (s.closedV || tip[2] ? 0 : v), s.kv.hi() + (s.closedV || tip[3] ? 0 : v)); x.closedU = s.closedU; x.closedV = s.closedV; bool good = true; for (double w : x.w) good = good && w > 0; Box now; for (const P3& p : x.cp) now.add(p); if (good && now.size() <= (1 + 10 * more) * own.size()) return x; } catch (const FastError&) {} }
+    try { Surf x = nurbs::extend(s, s.ku.lo() - (s.closedU || tip[0] ? 0 : u), s.ku.hi() + (s.closedU || tip[1] ? 0 : u), s.kv.lo() - (s.closedV || tip[2] ? 0 : v), s.kv.hi() + (s.closedV || tip[3] ? 0 : v)); x.closedU = s.closedU; x.closedV = s.closedV; bool good = true; for (double w : x.w) good = good && w > 0; Box now; for (const P3& p : x.cp) now.add(p); if (good && now.size() <= (1 + 10 * more) * own.size()) return x; } catch (const Error&) {} }
   return s; }
 
 inline Solid mapped(const Solid& S, const Affine& m) { faff::sane(m); return faff::through(S, m, false, false, "what comes out is not sound"); }
@@ -126,4 +126,4 @@ inline Path mapped(Path p, const Affine& m) { faff::sane(m); for (Strand& s : p)
 inline Solid mirrored(const Solid& S, const P3& p, const P3& normal) { return mapped(S, mirrorMap(p, normal)); }
 inline Solid nurbsSolid(const Solid& S, bool planes = true) { Affine m; m.x = {1, 0, 0}; m.y = {0, 1, 0}; m.z = {0, 0, 1}; return faff::through(S, m, true, planes, "what comes out is not sound"); }
 
-}  // namespace fb
+}  // namespace geonel

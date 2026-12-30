@@ -19,7 +19,7 @@
 #pragma once
 #include "nurbs.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 struct SideOnPlane {
   bool on = false;        // the whole side lies in the plane
@@ -69,4 +69,4 @@ inline SideOnPlane sideOnPlane(const BezierPatch& P, int k, const V3& n, const Q
   return R;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

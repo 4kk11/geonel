@@ -1,4 +1,4 @@
-// fast/fb_sew.hpp — sheets joined along free edges that lie together within a tolerance (Rhino: Join, JoinEdge).
+// geonel/sew.hpp — sheets joined along free edges that lie together within a tolerance (Rhino: Join, JoinEdge).
 //
 //   joinSheets(sheets, options, &report) -> sheets and solids    everything that meets, each lot that hangs together by itself. A lot with no free edge left is
 //                                                                 a solid that looks outwards; else it looks as the first of its sheets does
@@ -10,10 +10,10 @@
 // Three edges in one place: two of them are joined, the nearest ones, the rest stay free (report.crowded). A band with one side only keeps a free edge where it
 // would join on to itself (report.twisted). What is closed and runs through itself is refused ("cross"); also "input", "check".
 #pragma once
-#include "fb_boolean.hpp"
-#include "fb_cap.hpp"
+#include "boolean.hpp"
+#include "cap.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct SewOptions { double tol = 0; bool cross = true, check = true; };                          // tol 0: 2e-6 of the size
 struct SewReport { int joined = 0, left = 0, crowded = 0, twisted = 0, solids = 0; double gap = 0; };  // joined: pairs of edges. left: free edges that stay. gap: the largest distance that was closed
@@ -65,23 +65,23 @@ struct Sewer {
   std::vector<Solid> lots(const SewOptions& opt) {
     const std::vector<int> part = fcap::partsOf(S); std::map<int, std::vector<int>> l; for (size_t f = 0; f < part.size(); ++f) l[part[f]].push_back((int)f); std::vector<Solid> out;
     for (const auto& q : l) { Solid T; T.tol = S.tol; T.unit = S.unit; T.unitInMetres = S.unitInMetres; T.v = S.v; T.e = S.e; for (int f : q.second) T.f.push_back(S.f[(size_t)f]); ftidy::compact(T); std::vector<int> n(T.e.size(), 0); for (const Face& f : T.f) for (const Ring& r : f.rings) for (const Half& h : r.h) ++n[(size_t)h.e]; int open = 0; for (int k : n) open += k == 1; rep.left += open;
-      if (!open) { const SolidMeasure M = measureSolid(T, false); if (!M.ok) throw FastError("check", "what is joined cannot be measured: " + M.why); if (M.volume < 0) for (Face& f : T.f) fcap::turn(f); ++rep.solids; }
-      if (opt.check) { std::string why; CheckOptions o; o.sheet = open > 0; if (!fastCheck(T, &why, o)) throw FastError("check", "what is joined is not sound: " + why); } if (!open && opt.cross && l.size() <= 1000) { std::vector<int> all(T.f.size()); std::iota(all.begin(), all.end(), 0); if (facesCross(T, all)) throw FastError("cross", "what is joined is closed and runs through itself"); }
+      if (!open) { const SolidMeasure M = measureSolid(T, false); if (!M.ok) throw Error("check", "what is joined cannot be measured: " + M.why); if (M.volume < 0) for (Face& f : T.f) fcap::turn(f); ++rep.solids; }
+      if (opt.check) { std::string why; CheckOptions o; o.sheet = open > 0; if (!check(T, &why, o)) throw Error("check", "what is joined is not sound: " + why); } if (!open && opt.cross && l.size() <= 1000) { std::vector<int> all(T.f.size()); std::iota(all.begin(), all.end(), 0); if (facesCross(T, all)) throw Error("cross", "what is joined is closed and runs through itself"); }
       out.push_back(std::move(T)); }
     return out; } };
 
 }  // namespace fsew
 
 inline std::vector<Solid> joinSheets(const std::vector<Solid>& in, const SewOptions& opt = {}, SewReport* report = nullptr) {
-  if (in.empty()) throw FastError("input", "no sheet is given"); fsew::Sewer W; for (const Solid& s : in) { if (s.f.empty()) throw FastError("input", "there is no face"); if (W.S.f.empty()) W.S = s; else W.S = beside(std::move(W.S), s); } W.tol = opt.tol > 0 ? opt.tol : 2e-6 * fcap::sizeOf(W.S); if (!(W.S.tol > 0)) W.S.tol = 1e-7 * fcap::sizeOf(W.S);
-  auto rim = [&] { const auto n = W.count(); std::vector<int> r; for (size_t e = 0; e < n.size(); ++e) { if (n[e] > 2) throw FastError("input", "an edge has more than two faces"); if (n[e] == 1) r.push_back((int)e); } return r; };
+  if (in.empty()) throw Error("input", "no sheet is given"); fsew::Sewer W; for (const Solid& s : in) { if (s.f.empty()) throw Error("input", "there is no face"); if (W.S.f.empty()) W.S = s; else W.S = beside(std::move(W.S), s); } W.tol = opt.tol > 0 ? opt.tol : 2e-6 * fcap::sizeOf(W.S); if (!(W.S.tol > 0)) W.S.tol = 1e-7 * fcap::sizeOf(W.S);
+  auto rim = [&] { const auto n = W.count(); std::vector<int> r; for (size_t e = 0; e < n.size(); ++e) { if (n[e] > 2) throw Error("input", "an edge has more than two faces"); if (n[e] == 1) r.push_back((int)e); } return r; };
   W.corners(rim()); W.divide(rim()); W.g.resize(W.S.v.size()); W.join(W.pairs(2 * W.tol)); std::vector<Solid> r = W.lots(opt); if (report) *report = W.rep; return r; }
 
 inline Solid joinEdges(const Solid& in, int a, int b, SewReport* report = nullptr) {
-  fsew::Sewer W; W.S = in; const auto n = W.count(); for (int e : {a, b}) if (e < 0 || e >= (int)n.size() || n[(size_t)e] != 1) throw FastError("input", "no free edge"); if (a == b) throw FastError("input", "one edge cannot be joined to itself"); W.g.resize(W.S.v.size()); std::iota(W.g.begin(), W.g.end(), 0); const Edge &A = in.e[(size_t)a], &B = in.e[(size_t)b]; const bool shut = A.v0 == A.v1; if (shut != (B.v0 == B.v1)) throw FastError("input", "a closed edge and an open one"); const P3 a0 = A.c.eval(A.t0), a1 = A.c.eval(A.t1), b0 = B.c.eval(B.t0), b1 = B.c.eval(B.t1); const bool same = dist(a0, b0) + dist(a1, b1) <= dist(a0, b1) + dist(a1, b0);
-  auto one = [&](int x, int y) { x = W.root(x); y = W.root(y); if (x != y) W.g[(size_t)std::max(x, y)] = std::min(x, y); }; one(A.v0, same ? B.v0 : B.v1); one(A.v1, same ? B.v1 : B.v0); fsew::Sewer::Pair p{0, std::min(a, b), std::max(a, b), same}; if (!W.together(W.S.e[(size_t)p.a], W.S.e[(size_t)p.b], 1e300, p.d, p.same)) throw FastError("input", "the edges cannot be compared"); for (const Face& f : in.f) { int both = 0; for (const Ring& r : f.rings) for (const Half& h : r.h) both += h.e == a || h.e == b; if (both == 2 && p.d > 0.1 * std::min(edgeBox(A).size(), edgeBox(B).size())) throw FastError("folded", "two sides of one face, far from one another: it would lie folded"); } W.join({p}); if (!W.rep.joined) throw FastError("twisted", "joined there, the sheet would have one side only");
+  fsew::Sewer W; W.S = in; const auto n = W.count(); for (int e : {a, b}) if (e < 0 || e >= (int)n.size() || n[(size_t)e] != 1) throw Error("input", "no free edge"); if (a == b) throw Error("input", "one edge cannot be joined to itself"); W.g.resize(W.S.v.size()); std::iota(W.g.begin(), W.g.end(), 0); const Edge &A = in.e[(size_t)a], &B = in.e[(size_t)b]; const bool shut = A.v0 == A.v1; if (shut != (B.v0 == B.v1)) throw Error("input", "a closed edge and an open one"); const P3 a0 = A.c.eval(A.t0), a1 = A.c.eval(A.t1), b0 = B.c.eval(B.t0), b1 = B.c.eval(B.t1); const bool same = dist(a0, b0) + dist(a1, b1) <= dist(a0, b1) + dist(a1, b0);
+  auto one = [&](int x, int y) { x = W.root(x); y = W.root(y); if (x != y) W.g[(size_t)std::max(x, y)] = std::min(x, y); }; one(A.v0, same ? B.v0 : B.v1); one(A.v1, same ? B.v1 : B.v0); fsew::Sewer::Pair p{0, std::min(a, b), std::max(a, b), same}; if (!W.together(W.S.e[(size_t)p.a], W.S.e[(size_t)p.b], 1e300, p.d, p.same)) throw Error("input", "the edges cannot be compared"); for (const Face& f : in.f) { int both = 0; for (const Ring& r : f.rings) for (const Half& h : r.h) both += h.e == a || h.e == b; if (both == 2 && p.d > 0.1 * std::min(edgeBox(A).size(), edgeBox(B).size())) throw Error("folded", "two sides of one face, far from one another: it would lie folded"); } W.join({p}); if (!W.rep.joined) throw Error("twisted", "joined there, the sheet would have one side only");
   // (two edges that follow one another: with their ends made one, an edge between them would begin and end in one place and still have a length)
-  for (const Edge& e : in.e) if (e.v0 != e.v1 && W.root(e.v0) == W.root(e.v1) && &e != &A && &e != &B && dist(in.v[(size_t)e.v0].p, in.v[(size_t)e.v1].p) > 4 * std::max(in.tol, e.tol)) throw FastError("folded", "the ends of another edge would fall into one: these two edges do not lie beside one another"); if (!shut && W.root(A.v0) == W.root(A.v1)) throw FastError("folded", "the two edges follow one another: joined, their ends would fall into one");
+  for (const Edge& e : in.e) if (e.v0 != e.v1 && W.root(e.v0) == W.root(e.v1) && &e != &A && &e != &B && dist(in.v[(size_t)e.v0].p, in.v[(size_t)e.v1].p) > 4 * std::max(in.tol, e.tol)) throw Error("folded", "the ends of another edge would fall into one: these two edges do not lie beside one another"); if (!shut && W.root(A.v0) == W.root(A.v1)) throw Error("folded", "the two edges follow one another: joined, their ends would fall into one");
   SewOptions o; o.cross = false; std::vector<Solid> r = W.lots(o); Solid R = r[0]; for (size_t i = 1; i < r.size(); ++i) R = beside(std::move(R), r[i]); if (report) *report = W.rep; return R; }
 
-}  // namespace fb
+}  // namespace geonel

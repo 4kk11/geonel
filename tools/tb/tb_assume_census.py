@@ -3,7 +3,7 @@
 A MEASUREMENT. Nothing here is a reading: the library is not changed, and what the patched copy "reads" is not proved.
 
   tb_assume_census.py build [--out build/assume]
-        copies include/ek to <out>/ek, puts the assumptions into the COPY (exact replacements of text: when a header
+        copies include/geonel to <out>/ek, puts the assumptions into the COPY (exact replacements of text: when a header
         has changed there, this stops and says where), and builds tools/corpus/realcorpus_step.cpp against the copy.
   tb_assume_census.py run <kernel.jsonl> <rhino.jsonl> <result.jsonl> [--assume 1234F] [--match <regex>] [--only <regex>]
                           [--out build/assume] [--data ../corpus-data] [--jobs 3]
@@ -12,7 +12,7 @@ A MEASUREMENT. Nothing here is a reading: the library is not changed, and what t
         tool (`tbread`, its own limit of 60 s) with the assumptions of --assume, and the last reason is recorded.
   tb_assume_census.py table <result.jsonl>
 
-The assumptions (EK_TRIAL_RAIL in the patched copy only; a letter each):
+The assumptions (GEONEL_TRIAL_RAIL in the patched copy only; a letter each):
   1 2 3 4   a tangent edge along a border of a free-form surface that is no line and no circle, on a cylinder (1), a
             sphere (2), a cone (3), a torus (4): taken as a rail (the reader's own second reading for such a border in
             a PLANE) - the rows of the file are left as they are (the surface does not touch exactly), the wall is ruled
@@ -25,7 +25,7 @@ What the numbers mean: a solid that is still refused shows the next thing in its
 that kind of edge would bring). A solid that reaches tbBuild meets surfaces that do not touch exactly, which the real
 reading would not give it: what happens after that (a refusal, the limit of time) says little. A solid that is "read"
 here is NOT read - its volume against Rhino's says only that nothing else stood in the way.
-(EK_TRIAL_VOID=1 in the environment: the tangent reader does not refuse a solid with a void at once.)
+(GEONEL_TRIAL_VOID=1 in the environment: the tangent reader does not refuse a solid with a void at once.)
 The files of the corpus are only read; nothing in them is run.
 """
 import argparse, collections, glob, io, json, os, re, shutil, subprocess, sys
@@ -45,11 +45,11 @@ def patch(d):
     rep('step_tb_tangent.hpp',
      "if (inPlane && !ttNoRails()) { if (stt_detail::railPass()) { ft.rail = true; return true; } stt_detail::railSeen() = true; }",
      "if (inPlane && !ttNoRails()) { if (stt_detail::railPass()) { ft.rail = true; return true; } stt_detail::railSeen() = true; }\n"
-     "        if (!inPlane && std::getenv(\"EK_TRIAL_RAIL\") && bs.kind >= 1 && std::strchr(std::getenv(\"EK_TRIAL_RAIL\"), '0' + bs.kind)) { if (stt_detail::railPass()) { ft.rail = true; return true; } stt_detail::railSeen() = true; }")
+     "        if (!inPlane && std::getenv(\"GEONEL_TRIAL_RAIL\") && bs.kind >= 1 && std::strchr(std::getenv(\"GEONEL_TRIAL_RAIL\"), '0' + bs.kind)) { if (stt_detail::railPass()) { ft.rail = true; return true; } stt_detail::railSeen() = true; }")
     # 2: the rows stay as the file has them
     rep('step_tb_tangent_free.hpp',
      "      if (fr.form.kind != 0 || G.m < 3 || G.n < 2) {",
-     "      if (fr.form.kind != 0 && std::getenv(\"EK_TRIAL_RAIL\")) continue;\n      if (fr.form.kind != 0 || G.m < 3 || G.n < 2) {")
+     "      if (fr.form.kind != 0 && std::getenv(\"GEONEL_TRIAL_RAIL\")) continue;\n      if (fr.form.kind != 0 || G.m < 3 || G.n < 2) {")
     # 3: the wall along the gradient of the other surface at every control point
     rep('step_tb_tangent.hpp',
      "const V3 n = fr->form.pl.n; const double nl = std::sqrt(dot(n, n).toDouble());",
@@ -61,10 +61,10 @@ def patch(d):
     # 4: nothing is proved of such a rail
     rep('tb_tangent.hpp',
      "if (freeA == (sp.forms[(size_t)sm.sb].kind < 0) || sp.forms[(size_t)sm.aux].kind >= 0",
-     "const bool bothFreeT = std::getenv(\"EK_TRIAL_RAIL\") && sp.forms[(size_t)sm.sa].kind < 0 && sp.forms[(size_t)sm.sb].kind < 0;\n      if ((!bothFreeT && freeA == (sp.forms[(size_t)sm.sb].kind < 0)) || sp.forms[(size_t)sm.aux].kind >= 0")
+     "const bool bothFreeT = std::getenv(\"GEONEL_TRIAL_RAIL\") && sp.forms[(size_t)sm.sa].kind < 0 && sp.forms[(size_t)sm.sb].kind < 0;\n      if ((!bothFreeT && freeA == (sp.forms[(size_t)sm.sb].kind < 0)) || sp.forms[(size_t)sm.aux].kind >= 0")
     rep('tb_tangent.hpp',
      "const TtForm& fG = sp.forms[(size_t)sG]; if (fG.kind != 0) throw bad(\"it runs along a border of a surface without an equation that is no line and no circle, on a surface that is no plane (not yet)\");",
-     "const TtForm& fG = sp.forms[(size_t)sG]; if (fG.kind != 0 && !std::getenv(\"EK_TRIAL_RAIL\")) throw bad(\"it runs along a border of a surface without an equation that is no line and no circle, on a surface that is no plane (not yet)\");\n"
+     "const TtForm& fG = sp.forms[(size_t)sG]; if (fG.kind != 0 && !std::getenv(\"GEONEL_TRIAL_RAIL\")) throw bad(\"it runs along a border of a surface without an equation that is no line and no circle, on a surface that is no plane (not yet)\");\n"
      "      if (fG.kind != 0) {  // TRIAL: nothing is proved\n"
      "        const auto tcT = T.touch.find({std::min(sm.sa, sm.sb), std::max(sm.sa, sm.sb)});\n"
      "        if (tcT == T.touch.end() || tcT->second.aux != sm.aux || tcT->second.cross) throw BoolError(\"input\", \"TRIAL: what is said of two surfaces that touch is not what is seen\");\n"
@@ -77,7 +77,7 @@ def patch(d):
     rep('step_tb_tangent.hpp',
      "if (fa && fb) { why = \"a tangent edge between two free-form surfaces (not yet)\"; return false; }",
      "if (fa && fb) { why = \"a tangent edge between two free-form surfaces (not yet)\";\n"
-     "      if (std::getenv(\"EK_TRIAL_RAIL\") && std::strchr(std::getenv(\"EK_TRIAL_RAIL\"), 'F')) { const size_t m = pts[e].size();\n"
+     "      if (std::getenv(\"GEONEL_TRIAL_RAIL\") && std::strchr(std::getenv(\"GEONEL_TRIAL_RAIL\"), 'F')) { const size_t m = pts[e].size();\n"
      "        for (int which = 0; which < 2; ++which) { const int sF = which ? sb : sa; if (!freeMates.count(sF)) freeMates[sF] = tb_detail::seamsOf(freeP.at(sF)); bool can[4] = {true, true, true, true};\n"
      "          for (int k = 0; k < 3; ++k) { const SFoot f = footOn(freeD.at(sF), pts[e][m * (size_t)(k + 1) / 4]); const double ee = 1e-6; bool on[4] = {false, false, false, false};\n"
      "            if (f.patch >= 0) { on[0] = f.v < ee; on[1] = f.u > 1 - ee; on[2] = f.v > 1 - ee; on[3] = f.u < ee; for (int sd = 0; sd < 4; ++sd) if (on[sd] && freeMates.at(sF)[(size_t)f.patch][(size_t)sd].patch >= 0) on[sd] = false; }\n"
@@ -90,12 +90,12 @@ def patch(d):
     rep('step_tb_tangent.hpp', "for (const auto& kv : freeTan) if (kindOf(kv.second.sB) != 2) ok[dirOf.at(kv.second.sB).first] = false;", "for (const auto& kv : freeTan) if (kindOf(kv.second.sB) != 2 && kindOf(kv.second.sB) >= 0) ok[dirOf.at(kv.second.sB).first] = false;")
     rep('step_tb_tangent.hpp', "for (const auto& kv : freeTan) touch.insert(kv.second.sB);", "for (const auto& kv : freeTan) if (kindOf(kv.second.sB) >= 0) touch.insert(kv.second.sB);")
     rep('step_tb_tangent.hpp', "for (const auto& kv : freeTan) touching.insert(kv.second.sB);", "for (const auto& kv : freeTan) if (kindOf(kv.second.sB) >= 0) touching.insert(kv.second.sB);")
-    # 7: a void is not refused at once (EK_TRIAL_VOID)
-    rep('step_tb_tangent.hpp', "for (const LooseBFace& f : in0.faces) if (f.shell != 0) { why = \"a void (not yet)\"; return false; }", "for (const LooseBFace& f : in0.faces) if (f.shell != 0 && !std::getenv(\"EK_TRIAL_VOID\")) { why = \"a void (not yet)\"; return false; }")
+    # 7: a void is not refused at once (GEONEL_TRIAL_VOID)
+    rep('step_tb_tangent.hpp', "for (const LooseBFace& f : in0.faces) if (f.shell != 0) { why = \"a void (not yet)\"; return false; }", "for (const LooseBFace& f : in0.faces) if (f.shell != 0 && !std::getenv(\"GEONEL_TRIAL_VOID\")) { why = \"a void (not yet)\"; return false; }")
     # 8: three rows between a rail in a plane and a rail on another surface: the plane's rail takes the middle row
     rep('step_tb_tangent_free.hpp',
      "      if (other && !other->rail) { why = \"a free-form surface of three rows that touches a plane along a border that is no line and no circle, and another surface along the border across (not yet)\"; return false; }",
-     "      if (other && other->form.kind != 0 && std::getenv(\"EK_TRIAL_RAIL\")) other = nullptr;\n      if (other && !other->rail) { why = \"a free-form surface of three rows that touches a plane along a border that is no line and no circle, and another surface along the border across (not yet)\"; return false; }")
+     "      if (other && other->form.kind != 0 && std::getenv(\"GEONEL_TRIAL_RAIL\")) other = nullptr;\n      if (other && !other->rail) { why = \"a free-form surface of three rows that touches a plane along a border that is no line and no circle, and another surface along the border across (not yet)\"; return false; }")
 
 
 def build(a):
@@ -133,7 +133,7 @@ def run(a):
         key, k, why = j; p = path_of(a.data, key); rec = {'file': key, 'k': k, 'before': why.split(' | ')[-1][-200:], 'assume': a.assume}
         if not p:
             rec['status'] = 'no file'; return rec
-        env = dict(os.environ); env['EK_TBDBG'] = '1'; env['EK_TRIAL_RAIL'] = a.assume
+        env = dict(os.environ); env['GEONEL_TBDBG'] = '1'; env['GEONEL_TRIAL_RAIL'] = a.assume
         try:
             o = subprocess.run([exe, 'tbread', p, str(k)], capture_output=True, timeout=150, env=env).stdout.decode('utf-8', 'replace').strip().splitlines()
             t = [x for x in o if x.startswith('{')]

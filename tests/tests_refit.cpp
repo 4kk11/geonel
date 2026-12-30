@@ -1,17 +1,17 @@
-// tests_fast_refit — curves made anew within a tolerance (include/ek/fast/fb_refit.hpp).
+// tests_refit — curves made anew within a tolerance (include/geonel/refit.hpp).
 //   FBQ_N=n   random ones (default 150)   FBQ_SEED=s
 // The referees: distances measured here, by many points of both curves; a row of lines and arcs turned into B-splines has to come back as that row;
 // tangents and lengths by formula; how much the bending goes up and down, before and after.
-#include "fast/fb_refit.hpp"
+#include "geonel/refit.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.12g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(std::fabs(a), std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 template <class F> static void run(const std::string& w, F f) { try { f(w); } catch (const std::exception& x) { ok(false, w + ": " + x.what()); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
@@ -66,16 +66,16 @@ static void spread() {
   // where it bends there: nearer than evenly laid ones of the same number
   { const Path b = interpPath({{0, 0, 0}, {10, 0, 0}, {20, 0, 0}, {21, 1, 0}, {22, 0, 0}, {32, 0, 0}, {42, 0, 0}}); RefitReport e, c; std::vector<P3> even, close; for (int i = 0; i <= 10; ++i) even.push_back(wireAt(b, i / 10.0)); for (double x : {0.0, 0.3, 0.42, 0.455, 0.48, 0.5, 0.52, 0.545, 0.58, 0.7, 1.0}) close.push_back(wireAt(b, x)); fittedAt(b, even, {}, &e); fittedAt(b, close, {}, &c); ok(c.off < 0.5 * e.off, "pieces where it bends help: " + std::to_string(c.off) + " beside " + std::to_string(e.off)); }
   { const Path o = ellipsePath(Frame(), 6, 3); std::vector<P3> p; for (int i = 0; i < 12; ++i) p.push_back(wireAt(o, i / 12.0)); const Path r = fittedAt(o, p, {}, &q); ok(wireClosed(r) && nurbs::periodic(r[0].c) && q.off < 0.02, "a closed one: " + std::to_string(q.off)); ok(spreadPlaces(r).size() == 12, "and its places: " + std::to_string(spreadPlaces(r).size())); }
-  auto no = [&](const std::string& what, const std::string& kind, const Path& c, const std::vector<P3>& p) { try { fittedAt(c, p); ok(false, what); } catch (const FastError& e) { ok(e.kind == kind, what + ": " + e.kind); } }; no("one place", "input", w, at({0.5})); no("a corner", "corners", linePath({{0, 0, 0}, {1, 0, 0}, {1, 1, 0}}), {{0, 0, 0}, {1, 1, 0}}); }
+  auto no = [&](const std::string& what, const std::string& kind, const Path& c, const std::vector<P3>& p) { try { fittedAt(c, p); ok(false, what); } catch (const Error& e) { ok(e.kind == kind, what + ": " + e.kind); } }; no("one place", "input", w, at({0.5})); no("a corner", "corners", linePath({{0, 0, 0}, {1, 0, 0}, {1, 1, 0}}), {{0, 0, 0}, {1, 1, 0}}); }
 
 // several closed curves that begin side by side: rings and ovals with starts and ways of their own, moved and turned
 static void seams() {
   auto start = [](const Path& p) { return wireAt(p, 0); }; auto runs = [](const Path& p, const Frame& f) { double a = 0; const int N = 64; for (int i = 0; i < N; ++i) { const P3 x = f.local(wireAt(p, (double)p.size() * i / N)), y = f.local(wireAt(p, (double)p.size() * ((i + 1) % N) / N)); a += x.x * y.y - x.y * y.x; } return a > 0; };
   for (int round = 0; round < 8; ++round) { const Frame f = frameZ({3, -2, 5}, {0.2 * round, 1, 2}); std::vector<Path> l; for (int k = 0; k < 4; ++k) { Frame g = f; g.o = f.at(0, 0, 3.0 * k); Path p = round % 2 ? ellipsePath(g, 5 + k, 3) : linePath({g.at(-4, -2 - k, 0), g.at(4, -2 - k, 0), g.at(4, 2 + k, 0), g.at(-4, 2 + k, 0)}, true); p = seamMoved(p, std::fmod(0.37 * (k + 1) * (round + 1), 1.0) * (double)p.size()); if (k) { if ((k + round) % 2) p = fsweep::backwards(p); } l.push_back(p); }
     const P3 at = round % 2 ? f.at(5, 0, 0) : f.at(4, 2, 0); const std::vector<Path> r = seamsAligned(l, &at); const std::string w = "seams " + std::to_string(round); ok(r.size() == 4, w); double off = 0; bool same = true; for (int k = 0; k < 4; ++k) { const P3 want = round % 2 ? f.at(5 + k, 0, 3.0 * k) : f.at(4, 2 + k, 3.0 * k); off = std::max(off, dist(start(r[(size_t)k]), want)); same = same && runs(r[(size_t)k], f) == runs(r[0], f); ok(std::fabs(wireLength(r[(size_t)k]) - wireLength(l[(size_t)k])) < 1e-9 * wireLength(l[(size_t)k]), w + ": as long as before"); } ok(off < (round % 2 ? 0.2 : 1e-9), w + ": side by side: " + std::to_string(off)); ok(same, w + ": the same way round"); }
-  bool no = false; try { seamsAligned({linePath({{0, 0, 0}, {1, 0, 0}})}); } catch (const FastError& e) { no = e.kind == "input"; } ok(no, "an open curve has no seam"); }
+  bool no = false; try { seamsAligned({linePath({{0, 0, 0}, {1, 0, 0}})}); } catch (const Error& e) { no = e.kind == "input"; } ok(no, "an open curve has no seam"); }
 
 // a curve with a point that is no number is refused (before 2026-12-25 fitting it went on for ever)
 static void ends() { for (double v : {(double)NAN, (double)INFINITY, 1e300}) { std::vector<P3> p{{0, 0, 0}, {1, 2, 0}, {3, 1, 0}, {4, 3, 0}, {6, 0, 0}}; p[2].x = v; const Path b = splinePath(p, 3); refused("fitted, with a point at " + std::to_string(v), "input", [&] { fitted(b, {}); }); refused("as lines, with a point at " + std::to_string(v), "input", [&] { asLines(b, {}); }); } }
 
-int main() { const char *n = std::getenv("FBQ_N"), *s = std::getenv("FBQ_SEED"); known(); spread(); seams(); random(n ? std::atoi(n) : 150, s ? (unsigned)std::atoi(s) : 1); ends(); std::printf("tests_fast_refit: %d checks, %d failed\n", g_n, g_bad); return g_bad != 0; }
+int main() { const char *n = std::getenv("FBQ_N"), *s = std::getenv("FBQ_SEED"); known(); spread(); seams(); random(n ? std::atoi(n) : 150, s ? (unsigned)std::atoi(s) : 1); ends(); std::printf("tests_refit: %d checks, %d failed\n", g_n, g_bad); return g_bad != 0; }

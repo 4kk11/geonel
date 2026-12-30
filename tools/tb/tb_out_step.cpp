@@ -13,7 +13,7 @@
 // file read back by tbSolidsOfStepAny (how many solids, faces, the volume against the solid's own); the volume taken
 // from the file's surfaces and curves alone (rv2 of tools/tb/tb_tangent_step.cpp: shares readStep with the readers and
 // nothing else); and for `solid`, the three cuts of the solid read back against the same cuts of the solid written.
-#include "tb_step_out.hpp"
+#include "geonel/exact/tb_step_out.hpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -25,7 +25,7 @@ namespace rvtool {
 #undef main
 }
 #pragma GCC diagnostic pop
-using namespace ek;
+using namespace geonel::exact;
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static std::string esc(const std::string& s) { std::string o; for (char c : s) { if (c == '"' || c == 92) o += (char)92; if ((unsigned char)c >= 32 && (unsigned char)c < 127) o += c; } return o; }
 static void stage(const char* s) { std::printf("# %s\n", s); std::fflush(stdout); }

@@ -40,7 +40,7 @@
 #include "step_tb.hpp"
 #include "tb_tangent.hpp"
 
-namespace ek {
+namespace geonel::exact {
 namespace sttf_detail {
 using namespace steptrim_detail;
 using tb_detail::PatchD;
@@ -419,7 +419,7 @@ inline bool freePatchesTouchingAt(const LooseBrep& in, int si, const std::vector
     }
     else for (int i = 0; i <= gu; ++i) for (int j = 0; j <= gv; ++j) { double a[3], b[3]; const double u = u0 + (u1 - u0) * i / gu, v = v0 + (v1 - v0) * j / gv; A.eval(u, v, a); B.eval(u, v, b); worst = std::max(worst, std::sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]))); }
     if (!chain) for (size_t i = 0; i < cp.size(); ++i) { double d = 0; for (int k = 0; k < 3; ++k) d += (cp[i][k] - cp0[i][k]).toDouble() * (cp[i][k] - cp0[i][k]).toDouble(); worst = std::max(worst, std::sqrt(d)); }
-    if (std::getenv("EK_TBDBG")) std::printf("dbg: free-form file surface %d: %zu borders put to touch, moved by %.3g (tolerance %.3g)\n", si, rows.size(), worst, tol);
+    if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: free-form file surface %d: %zu borders put to touch, moved by %.3g (tolerance %.3g)\n", si, rows.size(), worst, tol);
     if (!(worst <= tol)) { char buf[200]; std::snprintf(buf, sizeof buf, "a free-form surface would have to move by %.3g to touch exactly along its border (the tolerance is %.3g)", worst, tol); why = buf; movedTooFar = true; return false; }
   }
   try { P = NurbsSurface::make(du, dv, ku, kv, cp, rational ? w : std::vector<Q>()).patches(); }
@@ -431,4 +431,4 @@ inline bool freePatchesTouching(const LooseBrep& in, int si, const std::vector<s
   for (int split = 0;; ++split) { bool far = false, chained = false; std::string w; if (freePatchesTouchingAt(in, si, pts, tol, rows, P, w, split, far, chained, unit)) return true; if (!far || !chained || split == 2) { why = w; return false; } }
 }
 }  // namespace sttf_detail
-}  // namespace ek
+}  // namespace geonel::exact

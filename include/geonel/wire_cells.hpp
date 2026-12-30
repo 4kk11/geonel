@@ -1,6 +1,6 @@
-// fast/fb_wire_cells.hpp — the areas that flat curves enclose, all of them at once (Rhino: CurveBoolean).
+// geonel/wire_cells.hpp — the areas that flat curves enclose, all of them at once (Rhino: CurveBoolean).
 //
-//   WireMap m = wireMap(paths, options)     the curves cut wherever they meet (fb_wire_cross.hpp), and the cells between them. All in one plane, else
+//   WireMap m = wireMap(paths, options)     the curves cut wherever they meet (wire_cross.hpp), and the cells between them. All in one plane, else
 //                                           refused ("flat"). What encloses nothing (loose ends) belongs to no cell
 //     m.path       the curves; where one of them turns back within a piece of it, in two pieces.    m.f: the plane
 //     m.piece[i]   a part of path[path] from u0 to u1, between two knots of the net
@@ -17,9 +17,9 @@
 // what they share counts once and is a loose end. At last it is counted over: every group has one outside; and how often the closed curves go round the
 // cells is the same from whichever side it is told, and gives their own areas. What does not come out so is refused ("check").
 #pragma once
-#include "fb_wire_cross.hpp"
+#include "wire_cross.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct WirePiece { int path = 0; double u0 = 0, u1 = 0; int a = 0, b = 0; Path w; int on = -1; };  // a, b: its knots. on: the piece it lies on, which stands for it
 struct WireCell { double area = 0; std::vector<std::vector<int>> border; };
@@ -42,9 +42,9 @@ inline int turnsRound(const Path& p, const Frame& f, const P3& x) {
 
 // the plane of curves: square to what they go round, or to any two directions in them
 inline Frame planeOfWires(const std::vector<Path>& l, double tol) {
-  std::vector<P3> q; for (const Path& p : l) for (const Strand& s : p) for (int i = 0; i <= 16; ++i) q.push_back(s.c.eval(s.t0 + (s.t1 - s.t0) * i / 16)); P3 c; for (const P3& p : q) c = c + p * (1.0 / (double)q.size()); P3 a, n; for (const P3& p : q) if (norm(p - c) > norm(a)) a = p - c; for (const P3& p : q) { const P3 k = cross(a, p - c); if (norm(k) > norm(n)) n = k; } if (!(norm(n) > 0)) throw FastError("input", "the curves enclose nothing"); n = unit(n);
+  std::vector<P3> q; for (const Path& p : l) for (const Strand& s : p) for (int i = 0; i <= 16; ++i) q.push_back(s.c.eval(s.t0 + (s.t1 - s.t0) * i / 16)); P3 c; for (const P3& p : q) c = c + p * (1.0 / (double)q.size()); P3 a, n; for (const P3& p : q) if (norm(p - c) > norm(a)) a = p - c; for (const P3& p : q) { const P3 k = cross(a, p - c); if (norm(k) > norm(n)) n = k; } if (!(norm(n) > 0)) throw Error("input", "the curves enclose nothing"); n = unit(n);
   // (upwards; a plane that stands: to the front)
-  if (n.z < -1e-9 || (std::fabs(n.z) <= 1e-9 && (n.y > 1e-9 || (std::fabs(n.y) <= 1e-9 && n.x < 0)))) n = n * -1; for (const P3& p : q) if (std::fabs(dot(p - c, n)) > 10 * tol) throw FastError("flat", "the curves do not lie in one plane"); return frameZ(c, n, a); }
+  if (n.z < -1e-9 || (std::fabs(n.z) <= 1e-9 && (n.y > 1e-9 || (std::fabs(n.y) <= 1e-9 && n.x < 0)))) n = n * -1; for (const P3& p : q) if (std::fabs(dot(p - c, n)) > 10 * tol) throw Error("flat", "the curves do not lie in one plane"); return frameZ(c, n, a); }
 
 // which way a piece sets out from its start, or comes from at its end (seen from there). {}: of no length
 inline P3 legOf(const Strand& s, bool end) {
@@ -74,7 +74,7 @@ inline void recount(const WireMap& m, const std::vector<char>& live, size_t outs
 }  // namespace fwx
 
 inline WireMap wireMap(const std::vector<Path>& in, const CrossOptions& opt = {}) {
-  WireMap m; Box all; for (const Path& p : in) { if (p.empty()) throw FastError("input", "no curve is given"); m.path.push_back(fwx::unfolded(plainWire(p))); const Box b = wireBox(m.path.back()); all.add(b.lo); all.add(b.hi); } if (in.empty()) throw FastError("input", "no curve is given"); m.size = all.size(); m.tol = opt.tol > 0 ? opt.tol : 1e-6 * m.size; m.f = fwx::planeOfWires(m.path, m.tol); CrossOptions o; o.tol = m.tol;
+  WireMap m; Box all; for (const Path& p : in) { if (p.empty()) throw Error("input", "no curve is given"); m.path.push_back(fwx::unfolded(plainWire(p))); const Box b = wireBox(m.path.back()); all.add(b.lo); all.add(b.hi); } if (in.empty()) throw Error("input", "no curve is given"); m.size = all.size(); m.tol = opt.tol > 0 ? opt.tol : 1e-6 * m.size; m.f = fwx::planeOfWires(m.path, m.tol); CrossOptions o; o.tol = m.tol;
   // cut everywhere
   const size_t n = m.path.size(); std::vector<std::vector<double>> at(n); std::vector<char> folds(n, 0); std::vector<Box> bx; for (const Path& p : m.path) { Box b; for (const Strand& s : p) { const Box c = curveBox(s.c, s.t0, s.t1); b.add(c.lo); b.add(c.hi); } b.grow(m.tol); bx.push_back(b); }
   for (size_t i = 0; i < n; ++i) { folds[i] = fwx::foldsOf(m.path[i], o, at[i]); for (const WireCross& c : crossSelf(m.path[i], o)) for (double x : {c.u0, c.u1, c.v0, c.v1}) at[i].push_back(x); for (size_t j = i + 1; j < n; ++j) if (bx[i].meets(bx[j])) for (const WireCross& c : crossWires(m.path[i], m.path[j], o)) { at[i].push_back(c.u0); at[j].push_back(c.v0); if (c.overlap) { at[i].push_back(c.u1); at[j].push_back(c.v1); } } }
@@ -107,7 +107,7 @@ inline WireMap wireMap(const std::vector<Path>& in, const CrossOptions& opt = {}
 
 // the map held against what it was made of
 inline void fwx::recount(const WireMap& m, const std::vector<char>& live, size_t outsides) {
-  auto bad = [](const char* w) { throw FastError("check", w); }; std::vector<int> up(m.knot.size()); std::vector<char> there(up.size(), 0); for (size_t k = 0; k < up.size(); ++k) up[k] = (int)k; auto root = [&](int k) { while (up[(size_t)k] != k) k = up[(size_t)k] = up[(size_t)up[(size_t)k]]; return k; };
+  auto bad = [](const char* w) { throw Error("check", w); }; std::vector<int> up(m.knot.size()); std::vector<char> there(up.size(), 0); for (size_t k = 0; k < up.size(); ++k) up[k] = (int)k; auto root = [&](int k) { while (up[(size_t)k] != k) k = up[(size_t)k] = up[(size_t)up[(size_t)k]]; return k; };
   for (size_t i = 0; i < live.size(); ++i) if (live[i]) { there[(size_t)m.piece[i].a] = there[(size_t)m.piece[i].b] = 1; up[(size_t)root(m.piece[i].a)] = root(m.piece[i].b); } size_t groups = 0; for (size_t k = 0; k < up.size(); ++k) groups += there[k] && root((int)k) == (int)k; if (groups != outsides) bad("the areas do not fit together round the curves");
   // (Euler: one that is taken in the wrong order round a knot runs two areas into one)
   if ((size_t)std::count(live.begin(), live.end(), 1) + 2 * groups != (size_t)std::count(there.begin(), there.end(), 1) + m.cell.size() + outsides) bad("the areas are not as many as the curves make");
@@ -133,13 +133,13 @@ inline Path tidyWire(const Path& p) {
   Path r; for (Strand s : q) { if (!r.empty()) { Strand& l = r.back(); if (round(l) && l.rev == s.rev && fwx::oneCurve(l.c, s.c)) { const double k = TWO_PI * std::round(((l.rev ? l.t0 : l.t1) - (s.rev ? s.t1 : s.t0)) / TWO_PI); s.t0 += k; s.t1 += k; } if (on(l, s) && (!round(l) || l.t1 - l.t0 + s.t1 - s.t0 <= TWO_PI * (1 + 1e-9))) { if (l.rev) l.t0 = s.t0; else l.t1 = s.t1; if (round(l) && l.t1 - l.t0 > TWO_PI) l.t1 = l.t0 + TWO_PI; continue; } } r.push_back(s); } return r; }
 
 inline std::vector<Path> cellOutline(const WireMap& m, const std::vector<int>& chosen, bool combine = true) {
-  if (chosen.empty()) throw FastError("input", "no area is chosen"); for (int c : chosen) if (c < 0 || c >= (int)m.cell.size()) throw FastError("input", "no such area"); std::vector<Path> r; if (!combine) { for (int c : chosen) for (const auto& b : m.cell[(size_t)c].border) r.push_back(tidyWire(fwx::borderOf(m, b))); return r; }
+  if (chosen.empty()) throw Error("input", "no area is chosen"); for (int c : chosen) if (c < 0 || c >= (int)m.cell.size()) throw Error("input", "no such area"); std::vector<Path> r; if (!combine) { for (int c : chosen) for (const auto& b : m.cell[(size_t)c].border) r.push_back(tidyWire(fwx::borderOf(m, b))); return r; }
   std::vector<char> in(m.cell.size() + 1, 0); for (int c : chosen) in[(size_t)c] = 1; auto edge = [&](int h) { const int a = m.side[(size_t)h], b = m.side[(size_t)(h ^ 1)]; return a >= 0 && in[(size_t)a] && !(b >= 0 && in[(size_t)b]); }; std::vector<char> seen(m.side.size(), 0);
-  for (size_t h = 0; h < m.side.size(); ++h) { if (seen[h] || !edge((int)h)) continue; std::vector<int> b; int x = (int)h; while (!seen[(size_t)x]) { seen[(size_t)x] = 1; b.push_back(x); const WirePiece& p = m.piece[(size_t)x / 2]; const auto& l = m.round[(size_t)(x % 2 ? p.a : p.b)]; size_t i = 0; while (l[i] != (x ^ 1)) ++i; size_t k = 1; while (k <= l.size() && !edge(l[(i + l.size() - k % l.size()) % l.size()])) ++k; if (k > l.size()) throw FastError("check", "an outline that does not close"); x = l[(i + l.size() - k % l.size()) % l.size()]; } r.push_back(tidyWire(fwx::borderOf(m, b))); }
+  for (size_t h = 0; h < m.side.size(); ++h) { if (seen[h] || !edge((int)h)) continue; std::vector<int> b; int x = (int)h; while (!seen[(size_t)x]) { seen[(size_t)x] = 1; b.push_back(x); const WirePiece& p = m.piece[(size_t)x / 2]; const auto& l = m.round[(size_t)(x % 2 ? p.a : p.b)]; size_t i = 0; while (l[i] != (x ^ 1)) ++i; size_t k = 1; while (k <= l.size() && !edge(l[(i + l.size() - k % l.size()) % l.size()])) ++k; if (k > l.size()) throw Error("check", "an outline that does not close"); x = l[(i + l.size() - k % l.size()) % l.size()]; } r.push_back(tidyWire(fwx::borderOf(m, b))); }
   return r; }
 
 inline std::vector<Path> cellRest(const WireMap& m, const std::vector<int>& used, bool combine = true) {
   std::vector<char> in(m.cell.size(), 0); for (int c : used) in[(size_t)c] = 1; std::vector<Path> r; for (size_t i = 0; i < m.path.size(); ++i) { const Path& p = m.path[i]; std::vector<const WirePiece*> l; std::vector<char> gone; for (size_t k = 0; k < m.piece.size(); ++k) if (m.piece[k].path == (int)i) { const size_t z = m.piece[k].on < 0 ? k : (size_t)m.piece[k].on; const int a = m.side[2 * z], b = m.side[2 * z + 1]; const bool x = a >= 0 && in[(size_t)a], y = b >= 0 && in[(size_t)b]; l.push_back(&m.piece[k]); gone.push_back(combine ? x != y : x || y); }
     std::vector<double> cut, away; bool any = false, every = true; for (size_t k = 0; k < l.size(); ++k) { cut.push_back(l[k]->u0); cut.push_back(l[k]->u1); if (gone[k]) { any = true; away.push_back(0.5 * (l[k]->u0 + l[k]->u1)); } else every = false; } if (!any) { r.push_back(p); continue; } if (every) continue; for (Path& q : trimWire(p, cut, away)) r.push_back(std::move(q)); } return r; }
 
-}  // namespace fb
+}  // namespace geonel

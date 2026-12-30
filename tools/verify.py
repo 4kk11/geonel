@@ -42,7 +42,7 @@ RECORDS = os.path.join(ROOT, "samples", "realcorpus_v1_records")
 STAGES = ["build", "suites", "tb", "cmp", "pairs", "tools", "again", "diff", "sanitize", "stepout"]
 QUICK = ["build", "suites", "pairs", "tools", "again", "diff"]
 SAN_SUITES = ["tests_nurbs_ssi", "tests_tb", "tests_tb_step", "tests_tb_tangent", "tests_tb_boolean", "tests_tb_any", "tests_tb_out"]
-SAN_CXXFLAGS = "-std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude/ek"
+SAN_CXXFLAGS = "-std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude"
 SAN_EXTRA = "-DFLUSH_N=3 -DRANDOM_N=2 -DCHAIN_N=1 -DMULTI_N=2 -DSPHERE_N=2 -DAXES_N=2 -DCROSS_N=2 -DEQUAL_N=2 -DSPHCYL_N=2 -DTRIPLE_N=1 -DCONE_N=2 -DCONEPAIR_N=1 -DGENERIC_FAST"
 # the sizes of the samples of `quick` (units: a pair of solids = 3 operations; a solid and a tool = 3 operations)
 PAIR_SAMPLE = {"timeout": 4, "near": 6, "refused": 40, "overlap": 40, "solved": 60}
@@ -90,7 +90,7 @@ def closure(src):
         seen.add(p)
         text = open(os.path.join(ROOT, p), encoding="utf-8", errors="replace").read()
         for inc in INCLUDE.findall(text):
-            for base in (os.path.dirname(p), "include/ek", "tests", "tools", "."):
+            for base in (os.path.dirname(p), "include/geonel", "tests", "tools", "."):
                 q = os.path.normpath(os.path.join(base, inc)).replace("\\", "/")
                 if os.path.isfile(os.path.join(ROOT, q)): todo.append(q); break
     return seen
@@ -268,7 +268,7 @@ class Run:
 
     def compile_tool(self, name):
         cxx = os.environ.get("CXX") or ("clang++" if WINDOWS else "g++")
-        args = [cxx, "-std=c++17", "-O2", "-Iinclude/ek"] + (["-Wl,--stack,8388608"] if WINDOWS else []) + ["-o", os.path.join("build", name + (".exe" if WINDOWS else "")), "tools/%s/%s.cpp" % ({"tb": "tb", "realcorpus": "corpus"}[name.split("_")[0]], name)]
+        args = [cxx, "-std=c++17", "-O2", "-Iinclude"] + (["-Wl,--stack,8388608"] if WINDOWS else []) + ["-o", os.path.join("build", name + (".exe" if WINDOWS else "")), "tools/%s/%s.cpp" % ({"tb": "tb", "realcorpus": "corpus"}[name.split("_")[0]], name)]
         return self.call(args, self.p("compile_%s.log" % name))
 
     # -- the stages
@@ -385,7 +385,7 @@ def make_plan(a, write=True):
         changed = [c.strip() for c in a.changed.split(",") if c.strip()] if a.changed else (changed_since(a.since) if a.since else None)
         if changed is None: sys.exit("quick: give --since <git ref of the base version> or --changed <file,file>")
         plan["suites"], plan["changed"] = suites_for(changed, table); plan["stages"] = list(QUICK)
-        if any(re.search(r"step|heal", os.path.basename(c)) for c in plan["changed"] if c.startswith("include/ek/")): plan["stages"] = ["build", "suites", "tb", "cmp"] + QUICK[2:]
+        if any(re.search(r"step|heal", os.path.basename(c)) for c in plan["changed"] if c.startswith("include/geonel/")): plan["stages"] = ["build", "suites", "tb", "cmp"] + QUICK[2:]
     if a.suites:
         want = a.suites.split(",")
         for s in want:
@@ -614,7 +614,7 @@ def main():
     a = ap.parse_args()
     if a.step == "selftest": sys.exit(selftest())
     if a.step == "table":
-        table = suite_table(); headers = sorted({f for fs in table.values() for f in fs if f.startswith("include/ek/")}); sec = suite_seconds()
+        table = suite_table(); headers = sorted({f for fs in table.values() for f in fs if f.startswith("include/geonel/")}); sec = suite_seconds()
         if a.md: print("| ヘッダ | スイートの数 | 記録の秒の合計 | スイート |\n|---|---|---|---|")
         for h in headers:
             ss = [s for s in table if h in table[s]]; t = round(sum(sec.get(s, 0) for s in ss)); name = h.split("/")[-1]; short = " ".join(x.replace("tests_", "") if x != "tests" else x for x in ss)

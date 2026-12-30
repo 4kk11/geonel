@@ -1,4 +1,4 @@
-// tests_fast_bool_stress — the Boolean of two (fb_boolean.hpp) and the cut by a sheet (fb_split.hpp) on placings made to be
+// tests_bool_stress — the Boolean of two (boolean.hpp) and the cut by a sheet (split.hpp) on placings made to be
 // awkward: faces flush, an edge on a face, a corner on a face, touching, nearly touching, very thin walls, very small parts left
 // over, the same solid turned. Each case is asked again moved, turned and scaled, and with the two the other way round.
 //   FBS_N=n        cases of each random family (default 60)       FBS_ONLY=name   only the families whose name has this in it
@@ -9,20 +9,20 @@
 // after a rigid move and a scale. A refusal is never a failure here, but it is counted; a wrong answer is.
 // Random numbers: std::mt19937 only, turned into doubles by hand (the distributions of the standard library are not the
 // same in libstdc++ and libc++), one call per statement (the order in which arguments are evaluated is free).
-#include "fast/fb_boolean.hpp"
-#include "fast/fb_fillet.hpp"
-#include "fast/fb_deform.hpp"
-#include "fast/fb_multi.hpp"
-#include "fast/fb_extrude.hpp"
-#include "fast/fb_cap.hpp"
-#include "fast/fb_wire.hpp"
-#include "fast/fb_make.hpp"
-#include "fast/fb_mesh.hpp"
-#include "fast/fb_many.hpp"
-#include "fast/fb_split.hpp"
-#include "fast/fb_trim.hpp"
-#include "fast/fb_volume.hpp"
-#include "tests_fast_shapes.hpp"
+#include "geonel/boolean.hpp"
+#include "geonel/fillet.hpp"
+#include "geonel/deform.hpp"
+#include "geonel/multi.hpp"
+#include "geonel/extrude.hpp"
+#include "geonel/cap.hpp"
+#include "geonel/wire.hpp"
+#include "geonel/make.hpp"
+#include "geonel/mesh.hpp"
+#include "geonel/many.hpp"
+#include "geonel/split.hpp"
+#include "geonel/trim.hpp"
+#include "geonel/volume.hpp"
+#include "tests_shapes.hpp"
 #include <chrono>
 #include <cstring>
 #include <memory>
@@ -58,7 +58,7 @@ static double ringBelow(double R, double q, double c) {
 struct Tally { int cases = 0, solved = 0, wrongs = 0, measure = 0; std::map<std::string, int> refused; double worst = 0, ms = 0, slowest = 0; std::string slow; };
 static std::map<std::string, Tally> g_t;
 
-// the volume of the triangles (fb_mesh.hpp, which lifts the faces as fb_face.hpp does): a second measure, apart from fb_volume.hpp
+// the volume of the triangles (mesh.hpp, which lifts the faces as face.hpp does): a second measure, apart from volume.hpp
 static double meshVolumeNow(const Solid& S) { if (S.f.empty()) return 0; MeshOptions o; o.sag = 2e-5 * boxOf(S).size(); const SolidMesh M = meshSolid(S, o); double v = 0; for (const FaceMesh& f : M.f) { if (!f.ok) return std::nan(""); for (size_t i = 0; i + 2 < f.tri.size(); i += 3) { const P3 &a = f.p[(size_t)f.tri[i]], &b = f.p[(size_t)f.tri[i + 1]], &c = f.p[(size_t)f.tri[i + 2]]; v += dot(a, cross(b, c)) / 6; } } return v; }
 // meshFace may not end on a ring face with a very small hole (an area of less than 1e-11 of the whole ring in (u, v): a ring cut off at its outer
 // equator by 1e-10 of the tube; 1e-9, about 7e-11 of the ring, still ends; more than 40 s, mesh lane told, 2026-12-25). Such a solid is not given to the triangles: NaN, and the case counts as
@@ -74,21 +74,21 @@ struct Answer { bool solved[3] = {false, false, false}; double v[3] = {0, 0, 0};
 
 // all three operations, checked against the formulas. want: |A n B| by formula (< 0: not known). Returns what was solved
 static Answer three(Tally& T, const std::string& nm, const Shape& A, const Shape& B, double want, double rel, bool points = true) {
-  Answer a; const double va = fastVolume(A.s), vb = fastVolume(B.s), sum = va + vb; Box q = boxOf(A.s); { const Box w = boxOf(B.s); q.add(w.lo); q.add(w.hi); }
+  Answer a; const double va = volume(A.s), vb = volume(B.s), sum = va + vb; Box q = boxOf(A.s); { const Box w = boxOf(B.s); q.add(w.lo); q.add(w.hi); }
   if (A.vol > 0) ok(std::fabs(va - A.vol) <= 1e-7 * A.vol, nm + ": the volume of A " + num(va) + " not " + num(A.vol));
   if (B.vol > 0) ok(std::fabs(vb - B.vol) <= 1e-7 * B.vol, nm + ": the volume of B " + num(vb) + " not " + num(B.vol));
   const double eps = 20 * std::max({A.s.tol, B.s.tol, 1e-9 * q.size()}); std::vector<P3> ps; if (points) for (int i = 0; i < 60; ++i) { const double x = RU(q.lo.x, q.hi.x); const double y = RU(q.lo.y, q.hi.y); const double z = RU(q.lo.z, q.hi.z); ps.push_back({x, y, z}); }
   bool wrong = false; Solid keep[3];
   for (int k = 0; k < 3; ++k) { Solid& R = keep[k]; const auto t0 = std::chrono::steady_clock::now();
-    try { R = fastBoolean(A.s, B.s, (Op)k, g_opt); a.solved[k] = true; } catch (const FastError& e) { a.why[k] = e.kind + ": " + e.what(); ++T.refused[a.why[k]]; if (g_verbose) std::printf("  %s op %d refused: %s\n", nm.c_str(), k, a.why[k].c_str()); }
+    try { R = boolean(A.s, B.s, (Op)k, g_opt); a.solved[k] = true; } catch (const Error& e) { a.why[k] = e.kind + ": " + e.what(); ++T.refused[a.why[k]]; if (g_verbose) std::printf("  %s op %d refused: %s\n", nm.c_str(), k, a.why[k].c_str()); }
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); T.ms += ms; if (ms > T.slowest) { T.slowest = ms; T.slow = nm + " op " + std::to_string(k); }
-    if (!a.solved[k]) continue; std::string why; if (!R.f.empty() && !fastCheck(R, &why)) { ok(false, nm + " op " + std::to_string(k) + ": check " + why); wrong = true; }
-    a.v[k] = R.f.empty() ? 0 : fastVolume(R); if (!std::isfinite(a.v[k])) { ok(false, nm + " op " + std::to_string(k) + ": no volume"); wrong = true; continue; }
+    if (!a.solved[k]) continue; std::string why; if (!R.f.empty() && !check(R, &why)) { ok(false, nm + " op " + std::to_string(k) + ": check " + why); wrong = true; }
+    a.v[k] = R.f.empty() ? 0 : volume(R); if (!std::isfinite(a.v[k])) { ok(false, nm + " op " + std::to_string(k) + ": no volume"); wrong = true; continue; }
     // points by formula
-    int bad = 0; std::string where; if (!R.f.empty()) { FastInside in(R); for (const P3& p : ps) { const double fa = A.f(p), fb_ = B.f(p); if (std::fabs(fa) < eps || std::fabs(fb_) < eps) continue; const bool ia = fa < 0, ib = fb_ < 0, w = k == 0 ? ia || ib : k == 1 ? ia && ib : ia && !ib; bool g; try { g = in(p); } catch (const FastError&) { continue; } if (g != w) { ++bad; where = "(" + num(p.x) + " " + num(p.y) + " " + num(p.z) + ")"; } } }
+    int bad = 0; std::string where; if (!R.f.empty()) { Inside in(R); for (const P3& p : ps) { const double fa = A.f(p), fb_ = B.f(p); if (std::fabs(fa) < eps || std::fabs(fb_) < eps) continue; const bool ia = fa < 0, ib = fb_ < 0, w = k == 0 ? ia || ib : k == 1 ? ia && ib : ia && !ib; bool g; try { g = in(p); } catch (const Error&) { continue; } if (g != w) { ++bad; where = "(" + num(p.x) + " " + num(p.y) + " " + num(p.z) + ")"; } } }
     else for (const P3& p : ps) { const double fa = A.f(p), fb_ = B.f(p); if (k == 0 ? std::min(fa, fb_) < -eps : k == 1 ? std::max(fa, fb_) < -eps : fa < -eps && fb_ > eps) { ++bad; where = "(" + num(p.x) + " " + num(p.y) + " " + num(p.z) + ")"; } }
     if (bad) { ok(false, nm + " op " + std::to_string(k) + ": " + std::to_string(bad) + " points on the wrong side, e.g. " + where); wrong = true; } }
-  // the volumes: by fb_volume.hpp; where they miss, once more by triangles. What the triangles find right is a fault of the measure, not of the
+  // the volumes: by volume.hpp; where they miss, once more by triangles. What the triangles find right is a fault of the measure, not of the
   // Boolean: told apart (MEASURE), and not a failure of this file
   auto miss = [&](const double* v, double xa, double xb, double r, std::string& why) { const double s2 = xa + xb; bool m = false; const double e0 = (v[0] + v[1] - s2) / s2, e1 = (v[2] + v[1] - xa) / s2;
     if (a.solved[0] && a.solved[1] && std::fabs(e0) > r) { m = true; why += " u + n - a - b = " + num(e0) + " of a + b (u " + num(v[0]) + " n " + num(v[1]) + " a " + num(xa) + " b " + num(xb) + ")"; }
@@ -96,7 +96,7 @@ static Answer three(Tally& T, const std::string& nm, const Shape& A, const Shape
     if (want >= 0) { const double w = want; if (a.solved[1] && std::fabs(v[1] - w) > r * s2) { m = true; why += " n " + num(v[1]) + " not " + num(w); } if (a.solved[0] && std::fabs(v[0] - (s2 - w)) > r * s2) { m = true; why += " u " + num(v[0]) + " not " + num(s2 - w); } if (a.solved[2] && std::fabs(v[2] - (xa - w)) > r * s2) { m = true; why += " d " + num(v[2]) + " not " + num(xa - w); } }
     return m; };
   { std::string why; if (miss(a.v, va, vb, rel, why)) { double mv[3] = {0, 0, 0}; for (int k = 0; k < 3; ++k) if (a.solved[k]) mv[k] = meshVolume(keep[k]); std::string w2; const bool also = miss(mv, meshVolume(A.s), meshVolume(B.s), 2e-3, w2) || !std::isfinite(mv[0] + mv[1] + mv[2]);
-      if (also) { ok(false, nm + ":" + why); wrong = true; } else { ++T.measure; std::printf("MEASURE %s: fb_volume.hpp%s; the triangles: u %s n %s d %s\n", nm.c_str(), why.c_str(), num(mv[0]).c_str(), num(mv[1]).c_str(), num(mv[2]).c_str()); } } }
+      if (also) { ok(false, nm + ":" + why); wrong = true; } else { ++T.measure; std::printf("MEASURE %s: volume.hpp%s; the triangles: u %s n %s d %s\n", nm.c_str(), why.c_str(), num(mv[0]).c_str(), num(mv[1]).c_str(), num(mv[2]).c_str()); } } }
   const double e0 = (a.v[0] + a.v[1] - sum) / sum, e1 = (a.v[2] + a.v[1] - va) / sum;
   if (a.solved[0] && a.solved[1]) T.worst = std::max(T.worst, std::fabs(e0)); if (a.solved[2] && a.solved[1]) T.worst = std::max(T.worst, std::fabs(e1));
   ++T.cases; if (a.solved[0] && a.solved[1] && a.solved[2]) ++T.solved; if (wrong) ++T.wrongs; ++g_n; return a; }
@@ -114,9 +114,9 @@ static void caseOf(const std::string& fam, const std::string& nm, const Shape& A
   // moved and scaled (the formulas go with them)
   const double ks[3] = {1e-3, 1, 1e3}; const double k = ks[idx % 3]; const Frame m = RF(5 * k);
   const Shape A2 = movedShape(A, m, k), B2 = movedShape(B, m, k); const Answer b = three(T, id + " [moved, k " + num(k) + "]", A2, B2, want < 0 ? -1 : want * k * k * k, rel, points);
-  const double k3 = k * k * k; for (int o = 0; o < 3; ++o) if (a.solved[o] && b.solved[o]) { const double s = (fastVolume(A.s) + fastVolume(B.s)); if (std::fabs(b.v[o] / k3 - a.v[o]) > rel * s) ok(false, id + " op " + std::to_string(o) + ": moved and scaled, " + num(b.v[o] / k3) + " not " + num(a.v[o])); }
+  const double k3 = k * k * k; for (int o = 0; o < 3; ++o) if (a.solved[o] && b.solved[o]) { const double s = (volume(A.s) + volume(B.s)); if (std::fabs(b.v[o] / k3 - a.v[o]) > rel * s) ok(false, id + " op " + std::to_string(o) + ": moved and scaled, " + num(b.v[o] / k3) + " not " + num(a.v[o])); }
   // the other way round: union and common part the same
-  for (Op o : {Op::Union, Op::Intersection}) { const int i = (int)o; if (!a.solved[i]) continue; try { const Solid R = fastBoolean(B.s, A.s, o, g_opt); const double v = R.f.empty() ? 0 : fastVolume(R); const double s = fastVolume(A.s) + fastVolume(B.s); if (std::fabs(v - a.v[i]) > rel * s) ok(false, id + " op " + std::to_string(i) + ": B, A gives " + num(v) + " not " + num(a.v[i])); } catch (const FastError& e) { ++T.refused["(B, A only) " + e.kind + ": " + e.what()]; } } }
+  for (Op o : {Op::Union, Op::Intersection}) { const int i = (int)o; if (!a.solved[i]) continue; try { const Solid R = boolean(B.s, A.s, o, g_opt); const double v = R.f.empty() ? 0 : volume(R); const double s = volume(A.s) + volume(B.s); if (std::fabs(v - a.v[i]) > rel * s) ok(false, id + " op " + std::to_string(i) + ": B, A gives " + num(v) + " not " + num(a.v[i])); } catch (const Error& e) { ++T.refused["(B, A only) " + e.kind + ": " + e.what()]; } } }
 
 // ---------------------------------------------------------------- the families
 static const double G = 0.25;  // the grid
@@ -210,11 +210,11 @@ static void ringPlane(int n) {
     caseOf("ring and plane", w + " e " + num(e), movedShape(ring(Frame(), R, q, seam), m, 1), movedShape(box(at(c - 2 * L, -L, -L), 2 * L, 2 * L, 2 * L), m, 1), want, std::fabs(e) < 1e-3 && e != 0 ? 1e-5 : 2e-6);
     // and cut by a sheet: the plane itself
     if (!skip()) { Tally& T = g_t["ring split"]; ++T.cases; Solid sh; { Solid b = makeBox(at(c, -L, -L), 1, 2 * L, 2 * L); std::vector<Face> k{b.f[0]}; for (const Face& F : b.f) if (F.s.kind == Surf::Plane && std::fabs(std::fabs(F.s.f.z.x) - 1) < 1e-12 && std::fabs(F.s.f.o.x - c) < 1e-12) { k = {F}; break; } b.f = k; ftidy::compact(b); sh = moved(b, m, 1); }
-      try { const auto P = fastSplit(moved(ring(Frame(), R, q, seam).s, m, 1), sh); double lo = 0, all = 0; for (const SplitPart& p : P) { const double v = fastVolume(p.s); all += v; const P3 x = m.local(p.s.v.empty() ? p.s.f[0].s.eval(.1, .1) : p.s.v[0].p); (void)x; }
+      try { const auto P = split(moved(ring(Frame(), R, q, seam).s, m, 1), sh); double lo = 0, all = 0; for (const SplitPart& p : P) { const double v = volume(p.s); all += v; const P3 x = m.local(p.s.v.empty() ? p.s.f[0].s.eval(.1, .1) : p.s.v[0].p); (void)x; }
         const double tot = 2 * PI * PI * R * q * q; ok(std::fabs(all - tot) <= 1e-6 * tot, "ring split " + w + " e " + num(e) + ": the parts " + num(all) + " not " + num(tot)); (void)lo; ++T.solved; }
-      catch (const FastError& er) { ++T.refused[er.kind + ": " + er.what()]; if (g_verbose) std::printf("  ring split %s e %s refused: %s\n", w.c_str(), num(e).c_str(), er.what()); } } } }
+      catch (const Error& er) { ++T.refused[er.kind + ": " + er.what()]; if (g_verbose) std::printf("  ring split %s e %s refused: %s\n", w.c_str(), num(e).c_str(), er.what()); } } } }
 
-// 9 random pairs of nine kinds (as tests_fast_boolean), placed by this file's own random numbers
+// 9 random pairs of nine kinds (as tests_boolean), placed by this file's own random numbers
 static Shape pick(int kind, const Frame& f) {
   switch (kind) { case 0: { const double a = RU(.3, 2), b = RU(.3, 2), c = RU(.3, 2); return box(f, a, b, c); } case 1: { const double r = RU(.2, 1), h = RU(.3, 2.5); return cone(f, r, r, h, RI(2) == 1); }
     case 2: { const double a = RU(.3, 1), b = RU(.1, .9), h = RU(.3, 2); return cone(f, a, b, h, RI(2) == 1); } case 3: { const double a = RU(.3, 1), h = RU(.3, 2); return cone(f, a, 0, h, RI(2) == 1); }
@@ -244,15 +244,15 @@ static void manyGrid(int n) {
     for (int j = 0; j < k; ++j) { const int x = RI(5), y = RI(5), z = RI(5); const int a = 1 + RI(3), b = 1 + RI(3), c = 1 + RI(3); L.push_back(moved(makeBox(at(x * G, y * G, z * G), a * G, b * G, c * G), m, 1)); for (int p = x; p < x + a; ++p) for (int q = y; q < y + b; ++q) for (int r = z; r < z + c; ++r) cell[(size_t)((p * N + q) * N + r)] = 1; }
     double want = 0; for (char c : cell) want += c; want *= G * G * G; const std::string id = g_at + " " + std::to_string(k) + " boxes";
     const auto t0 = std::chrono::steady_clock::now();
-    try { const Many M = uniteMany(L); double v = 0; for (const Solid& S : M.s) { std::string why; if (!fastCheck(S, &why)) ok(false, id + ": check " + why); v += fastVolume(S); } if (std::fabs(v - want) > 1e-7 * want) { ok(false, id + ": union " + num(v) + " not " + num(want)); ++T.wrongs; } else ++T.solved; }
-    catch (const FastError& e) { ++T.refused[e.kind + ": " + e.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), e.what()); }
+    try { const Many M = uniteMany(L); double v = 0; for (const Solid& S : M.s) { std::string why; if (!check(S, &why)) ok(false, id + ": check " + why); v += volume(S); } if (std::fabs(v - want) > 1e-7 * want) { ok(false, id + ": union " + num(v) + " not " + num(want)); ++T.wrongs; } else ++T.solved; }
+    catch (const Error& e) { ++T.refused[e.kind + ": " + e.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), e.what()); }
     T.ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); }
   for (int i = 0; i < n; ++i) { at("pins", i); if (skip()) continue; Tally& T = g_t["many"]; ++T.cases; const int cols = 2 + RI(5), rows = 2 + RI(4); const double sp = RU(.3, .6), rr = sp / 2 * (RI(3) == 0 ? 1 : RU(.5, .99)); const Frame m = i % 2 ? RF(1) : Frame();
     const double W = cols * sp, H = rows * sp, th = RU(.2, .6); std::vector<Solid> pins; for (int x = 0; x < cols; ++x) for (int y = 0; y < rows; ++y) pins.push_back(moved(makeCylinder(at(sp / 2 + x * sp, sp / 2 + y * sp, -.5), rr, th + 1, RI(2) == 1), m, 1));
     const double want = W * H * th - cols * rows * PI * rr * rr * th; const std::string id = g_at + " plate " + std::to_string(cols) + "x" + std::to_string(rows) + " r/half " + num(rr / (sp / 2));
     const auto t0 = std::chrono::steady_clock::now();
-    try { const Many M = subtractMany(moved(makeBox(Frame(), W, H, th), m, 1), pins); double v = 0; for (const Solid& S : M.s) v += fastVolume(S); if (std::fabs(v - want) > 1e-7 * W * H * th) { ok(false, id + ": " + num(v) + " not " + num(want)); ++T.wrongs; } else ++T.solved; }
-    catch (const FastError& e) { ++T.refused[e.kind + ": " + e.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), e.what()); }
+    try { const Many M = subtractMany(moved(makeBox(Frame(), W, H, th), m, 1), pins); double v = 0; for (const Solid& S : M.s) v += volume(S); if (std::fabs(v - want) > 1e-7 * W * H * th) { ok(false, id + ": " + num(v) + " not " + num(want)); ++T.wrongs; } else ++T.solved; }
+    catch (const Error& e) { ++T.refused[e.kind + ": " + e.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), e.what()); }
     T.ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); } }
 
 // 12 sheets in awkward places: on a face of the box, through two opposite edges, through a corner, along a cylinder (touching it), a hair inside
@@ -268,13 +268,13 @@ static void sheets(int n) {
       if (e > 1e-7 && e * r < 10 * A.s.tol) want.clear();  // a sliver of 1.5 to 4 tolerances: the two cross at 1e-3 radians and may be taken to touch (then A, uncut); only the sum is asked
       else if (e > 1e-7) { const double d = e * r; const double seg = r * r * std::acos((r - d) / r) - (r - d) * std::sqrt(2 * r * d - d * d); want = {PI * r * r * h - seg * h, seg * h}; } else want = {PI * r * r * h}; }
     const std::string id = g_at + " " + w + " e " + num(e); const auto t0 = std::chrono::steady_clock::now();
-    try { const auto P = fastSplit(moved(A.s, m, 1), moved(sh, m, 1)); std::vector<double> got; double all = 0; for (const SplitPart& p : P) { std::string why; if (!fastCheck(p.s, &why)) ok(false, id + ": check " + why); got.push_back(fastVolume(p.s)); all += got.back(); }
+    try { const auto P = split(moved(A.s, m, 1), moved(sh, m, 1)); std::vector<double> got; double all = 0; for (const SplitPart& p : P) { std::string why; if (!check(p.s, &why)) ok(false, id + ": check " + why); got.push_back(volume(p.s)); all += got.back(); }
       bool bad = std::fabs(all - A.vol) > 1e-6 * A.vol; std::sort(got.begin(), got.end()); std::sort(want.begin(), want.end()); if (!want.empty()) { if (got.size() != want.size()) bad = true; else for (size_t k = 0; k < got.size(); ++k) if (std::fabs(got[k] - want[k]) > 1e-6 * A.vol) bad = true; }
       std::string g; for (double x : got) g += " " + num(x); std::string ww; for (double x : want) ww += " " + num(x); if (bad) { ok(false, id + ": parts" + g + ", not" + ww); ++T.wrongs; } else ++T.solved; ++g_n; }
-    catch (const FastError& er) { ++T.refused[er.kind + ": " + er.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), er.what()); }
+    catch (const Error& er) { ++T.refused[er.kind + ": " + er.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), er.what()); }
     T.ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); } }
 
-// 13 a square sheet cut by a pipe in awkward places (fb_trim.hpp): the circle touching a side from inside or outside, through a corner, round a
+// 13 a square sheet cut by a pipe in awkward places (trim.hpp): the circle touching a side from inside or outside, through a corner, round a
 // corner, touching two sides, a hair off each. The referee: the area of a disc and a rectangle in common, in closed form
 static double quadrant(double x, double y, double r) {  // the area of the disc of radius r round 0 with X < x and Y < y
   auto G = [r](double X) { const double c = std::max(-r, std::min(r, X)), s = std::sqrt(std::max(0.0, r * r - c * c)); return 0.5 * (c * s + r * r * std::asin(c / r)); };
@@ -291,10 +291,10 @@ static void trimOther(Tally& T, int i, int kind, double e, const Frame& m, doubl
     for (size_t k = 0; k < q.size(); ++k) { const auto &a = q[k], &b = q[(k + 1) % q.size()]; const double sa = side(a[0], a[1]), sb = side(b[0], b[1]); if (sa <= 0) c.push_back(a); if ((sa < 0) != (sb < 0) && sa != 0 && sb != 0) { const double t = sa / (sa - sb); c.push_back({a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])}); } }
     double A = 0; for (size_t k = 0; k < c.size(); ++k) { const auto &a = c[k], &b = c[(k + 1) % c.size()]; A += 0.5 * (a[0] * b[1] - a[1] * b[0]); } A = std::fabs(A); want = {A, all - A}; if (std::fabs(e) * L < 1e-5 * L) sure = false; }
   const std::string id = g_at + " " + w + " e " + num(e); const auto t0 = std::chrono::steady_clock::now();
-  try { const auto P = splitSheet(sq, {cut}); std::vector<double> got; double sum = 0; for (const Solid& p : P) { CheckOptions co; co.sheet = true; std::string why; if (!fastCheck(p, &why, co)) ok(false, id + ": check " + why); got.push_back(fastArea(p)); sum += got.back(); }
+  try { const auto P = splitSheet(sq, {cut}); std::vector<double> got; double sum = 0; for (const Solid& p : P) { CheckOptions co; co.sheet = true; std::string why; if (!check(p, &why, co)) ok(false, id + ": check " + why); got.push_back(area(p)); sum += got.back(); }
     bool bad = std::fabs(sum - all) > 1e-7 * all; std::sort(got.begin(), got.end()); std::sort(want.begin(), want.end()); if (sure && got.size() != want.size()) bad = true; else if (got.size() == want.size()) for (size_t k = 0; k < got.size(); ++k) if (std::fabs(got[k] - want[k]) > 1e-7 * all) bad = true;
     std::string g; for (double x : got) g += " " + num(x); std::string ww; for (double x : want) ww += " " + num(x); if (bad) { ok(false, id + ": parts" + g + ", not" + ww); ++T.wrongs; } else ++T.solved; ++g_n; }
-  catch (const FastError& er) { if (want.size() < 2 && er.kind == "miss") { ++T.solved; ++g_n; } else { ++T.refused[er.kind + ": " + er.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), er.what()); } }
+  catch (const Error& er) { if (want.size() < 2 && er.kind == "miss") { ++T.solved; ++g_n; } else { ++T.refused[er.kind + ": " + er.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), er.what()); } }
   T.ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); }
 static void trims(int n) {
   const double es[] = {0, 1e-9, -1e-9, 1e-6, -1e-6, 1e-3};
@@ -309,13 +309,13 @@ static void trims(int n) {
     // a sliver of 1e-12 to 1e-5 may be cut or not; the circle a hair off both sides may be taken to touch them (then the corner is a piece)
     const bool sure = (in > 1e-5 * all || in < 1e-12 * all) && (corner > 1e-5 * all || corner == 0) && !(kind == 4 && e > 0 && e * r < 1e-6 * std::max(W, H));
     const std::string id = g_at + " " + w + " e " + num(e); const auto t0 = std::chrono::steady_clock::now();
-    try { const auto P = splitSheet(sq, {pipe}); std::vector<double> got; double sum = 0; for (const Solid& p : P) { CheckOptions co; co.sheet = true; std::string why; if (!fastCheck(p, &why, co)) ok(false, id + ": check " + why); got.push_back(fastArea(p)); sum += got.back(); }
+    try { const auto P = splitSheet(sq, {pipe}); std::vector<double> got; double sum = 0; for (const Solid& p : P) { CheckOptions co; co.sheet = true; std::string why; if (!check(p, &why, co)) ok(false, id + ": check " + why); got.push_back(area(p)); sum += got.back(); }
       bool bad = std::fabs(sum - all) > 1e-7 * all; std::sort(got.begin(), got.end()); std::sort(want.begin(), want.end()); if (sure && got.size() != want.size()) bad = true; else if (got.size() == want.size()) for (size_t k = 0; k < got.size(); ++k) if (std::fabs(got[k] - want[k]) > 1e-7 * all) bad = true;
       std::string g; for (double x : got) g += " " + num(x); std::string ww; for (double x : want) ww += " " + num(x); if (bad) { ok(false, id + ": parts" + g + ", not" + ww); ++T.wrongs; } else ++T.solved; ++g_n; }
-    catch (const FastError& er) { const bool none = want.size() < 2 && er.kind == "miss"; if (none) { ++T.solved; ++g_n; } else { ++T.refused[er.kind + ": " + er.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), er.what()); } }
+    catch (const Error& er) { const bool none = want.size() < 2 && er.kind == "miss"; if (none) { ++T.solved; ++g_n; } else { ++T.refused[er.kind + ": " + er.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), er.what()); } }
     T.ms += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); } }
 
-// 14 many round solids (fb_many.hpp): balls, cylinders and rings on a coarse grid (so that they touch, are flush and pass through each other's
+// 14 many round solids (many.hpp): balls, cylinders and rings on a coarse grid (so that they touch, are flush and pass through each other's
 // centres), united, and taken off a plate. The referees: points asked of the formulas (inside one of them; inside the plate and in none of the
 // tools), and the same volume in the other order
 static Shape roundOne(const Frame& m) { const int k = RI(3); const double x = grid(-.5, .5), y = grid(-.5, .5), z = grid(-.5, .5), r = G * (1 + RI(3)); const bool seam = RI(2) == 1;
@@ -325,15 +325,15 @@ static void manyRound(int n) {
   for (int i = 0; i < n; ++i) { at("manyround", i); if (skip()) continue; Tally& T = g_t["many round"]; ++T.cases; const Frame m = i % 2 ? RF(1) : Frame(); const int k = 2 + RI(4); std::vector<Shape> L; for (int j = 0; j < k; ++j) L.push_back(roundOne(m)); const bool cut = i % 3 == 2;
     Shape plate; if (cut) plate = movedShape(box(at(-1, -1, -G), 2, 2, 2 * G), m, 1); std::vector<Solid> S; for (const Shape& x : L) S.push_back(x.s); std::string nm; for (const Shape& x : L) nm += " " + x.name;
     const std::string id = g_at + (cut ? " plate minus" : " union of") + nm; const auto t0 = std::chrono::steady_clock::now();
-    if (std::getenv("FBS_PAIRS")) { std::vector<Shape> all = L; if (cut) all.insert(all.begin(), plate); for (size_t a = 0; a < all.size(); ++a) { const P3 o = all[a].s.f[0].s.f.o; for (const Face& F : all[a].s.f) { const Surf& q = F.s; std::printf("  %zu %s kind %d o (%.4g %.4g %.4g) z (%.3g %.3g %.3g) r %.4g r2 %.4g\n", a, all[a].name.c_str(), (int)q.kind, q.f.o.x, q.f.o.y, q.f.o.z, q.f.z.x, q.f.z.y, q.f.z.z, q.r, q.r2); } (void)o; } for (size_t a = 0; a < all.size(); ++a) for (size_t b = a + 1; b < all.size(); ++b) for (int op = 0; op < 3; ++op) try { fastBoolean(all[a].s, all[b].s, (Op)op); } catch (const FastError& e) { std::printf("  pair %zu %zu op %d: %s: %s\n", a, b, op, e.kind.c_str(), e.what()); } }
-    try { const Many M = cut ? subtractMany(plate.s, S) : uniteMany(S); double v = 0; for (const Solid& R : M.s) { std::string why; if (!fastCheck(R, &why)) ok(false, id + ": check " + why); v += fastVolume(R); }
-      int bad = 0; std::string where; std::vector<std::unique_ptr<FastInside>> in; for (const Solid& R : M.s) in.emplace_back(new FastInside(R)); const Box bb = boxOf(cut ? plate.s : S[0]);
+    if (std::getenv("FBS_PAIRS")) { std::vector<Shape> all = L; if (cut) all.insert(all.begin(), plate); for (size_t a = 0; a < all.size(); ++a) { const P3 o = all[a].s.f[0].s.f.o; for (const Face& F : all[a].s.f) { const Surf& q = F.s; std::printf("  %zu %s kind %d o (%.4g %.4g %.4g) z (%.3g %.3g %.3g) r %.4g r2 %.4g\n", a, all[a].name.c_str(), (int)q.kind, q.f.o.x, q.f.o.y, q.f.o.z, q.f.z.x, q.f.z.y, q.f.z.z, q.r, q.r2); } (void)o; } for (size_t a = 0; a < all.size(); ++a) for (size_t b = a + 1; b < all.size(); ++b) for (int op = 0; op < 3; ++op) try { boolean(all[a].s, all[b].s, (Op)op); } catch (const Error& e) { std::printf("  pair %zu %zu op %d: %s: %s\n", a, b, op, e.kind.c_str(), e.what()); } }
+    try { const Many M = cut ? subtractMany(plate.s, S) : uniteMany(S); double v = 0; for (const Solid& R : M.s) { std::string why; if (!check(R, &why)) ok(false, id + ": check " + why); v += volume(R); }
+      int bad = 0; std::string where; std::vector<std::unique_ptr<Inside>> in; for (const Solid& R : M.s) in.emplace_back(new Inside(R)); const Box bb = boxOf(cut ? plate.s : S[0]);
       for (int t = 0; t < 300; ++t) { P3 p = RP(-1.6, 1.6); p = m.at(p.x, p.y, p.z); bool want = false, nearOne = false; for (const Shape& x : L) { const double f = x.f(p); if (std::fabs(f) < 1e-6) nearOne = true; if (f < 0) want = true; } if (cut) { const double f = plate.f(p); if (std::fabs(f) < 1e-6) nearOne = true; want = f < 0 && !want; } if (nearOne) continue;
-        bool got = false; try { for (auto& q : in) if ((*q)(p)) got = true; } catch (const FastError&) { continue; } if (got != want) { ++bad; where = "(" + num(p.x) + " " + num(p.y) + " " + num(p.z) + ")"; } }
+        bool got = false; try { for (auto& q : in) if ((*q)(p)) got = true; } catch (const Error&) { continue; } if (got != want) { ++bad; where = "(" + num(p.x) + " " + num(p.y) + " " + num(p.z) + ")"; } }
       (void)bb; bool wrong = bad > 0; if (wrong) ok(false, id + ": " + std::to_string(bad) + " points on the wrong side, as " + where);
-      { std::vector<Solid> back(S.rbegin(), S.rend()); try { const Many N = cut ? subtractMany(plate.s, back) : uniteMany(back); double w = 0; for (const Solid& R : N.s) w += fastVolume(R); if (std::fabs(v - w) > 1e-7 * std::max(v, 1.0)) { ok(false, id + ": the other order " + num(w) + " not " + num(v)); wrong = true; } else ++g_n; } catch (const FastError&) {} }
+      { std::vector<Solid> back(S.rbegin(), S.rend()); try { const Many N = cut ? subtractMany(plate.s, back) : uniteMany(back); double w = 0; for (const Solid& R : N.s) w += volume(R); if (std::fabs(v - w) > 1e-7 * std::max(v, 1.0)) { ok(false, id + ": the other order " + num(w) + " not " + num(v)); wrong = true; } else ++g_n; } catch (const Error&) {} }
       if (wrong) ++T.wrongs; else ++T.solved; ++g_n; }
-    catch (const FastError& e) { ++T.refused[e.kind + ": " + e.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), e.what()); }
+    catch (const Error& e) { ++T.refused[e.kind + ": " + e.what()]; if (g_verbose) std::printf("  %s refused: %s\n", id.c_str(), e.what()); }
     const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); T.ms += ms; if (ms > T.slowest) { T.slowest = ms; T.slow = id; } } }
 
 // 15 a cone with its apex near a cut (the apex must stay an apex: a lone vertex on a cone far from the apex is read past, 2026-12-25): the top of a box a
@@ -353,7 +353,7 @@ static void apexCuts(int n) {
 // The referee: the common part with the box by sums of areas, not by the engine. The twist and the sweep: in each layer z the rectangle turned by its angle there, cut by
 // the box's rectangle (Sutherland-Hodgman), its area; Simpson over z. The swirl keeps every circle about the axis: at radius r, the angles inside the
 // box's rectangle and, turned back by the swirl's angle there, inside the rectangle of the box that was swirled; their measure from the places where
-// the circle crosses a side, tried in the middle of each piece; Simpson over r. No points by FastInside here: on the twisted box it is wrong at 21
+// the circle crosses a side, tried in the middle of each piece; Simpson over r. No points by Inside here: on the twisted box it is wrong at 21
 // of 31,352 points without any Boolean (lane check)
 static Solid edgesMeasured(Solid S) {
   for (Edge& e : S.e) e.tol = 0;
@@ -382,7 +382,7 @@ static double swirlCommon(const P3& lo, const P3& hi) {
 static void madeBoxes(int n) {
   static Solid bent[3]; static bool have = false; Tally& T = g_t["made"];
   if (!have) { have = true; bent[0] = deformed(makeBox(frameZ({-1, -0.5, 0}, {0, 0, 1}), 2, 1, 1), twistMap({0, 0, 0}, {0, 0, 1}, 2 * TWO_PI, true)); bent[1] = deformed(makeBox(frameZ({-1, -1, 0}, {0, 0, 1}), 2, 2, 0.5), swirlMap({0, 0, 0}, {0, 0, 1}, 2, 0, 4 * PI));
-    SweepOptions so; so.twist = 20 * TWO_PI; bent[2] = fastSweep1(linePath({{0, 0, 0}, {0, 0, 5}}), linePath({{-1, -0.15, 0}, {1, -0.15, 0}, {1, 0.15, 0}, {-1, 0.15, 0}}, true), so); }
+    SweepOptions so; so.twist = 20 * TWO_PI; bent[2] = sweep1(linePath({{0, 0, 0}, {0, 0, 5}}), linePath({{-1, -0.15, 0}, {1, -0.15, 0}, {1, 0.15, 0}, {-1, 0.15, 0}}, true), so); }
   for (int i = 0; i < n; ++i) { at("made", i); if (skip()) continue; int kind = i % 2, place = (i / 2) % 9; bool raw = (i / 18) % 2 == 1;
     if (i >= 36 && i < 39) { kind = 2; place = 4 * (i - 36); raw = true; } else if (i >= 39) { kind = i % 3; place = RI(9); raw = RI(2) == 1; }
     Shape A; A.s = raw ? bent[kind] : edgesMeasured(bent[kind]); A.vol = kind == 2 ? -1 : 2; A.name = kind == 2 ? "bar swept with 20 turns" : kind ? "swirled box" : "twisted box";
@@ -406,67 +406,67 @@ static void found() {
   // ("a region without an inside"; the second try, 4.3 times as coarse, then took the two for one). The common part by Pappus: 2 pi R times a lens
   { const double R = 0.81673313854262231, q = 0.17050912084773515; const Frame m = frameZ({-0.67407115316018462, -0.33269539196044207, -0.37698490172624588}, {0.72106130048632622, -0.4990265928208828, 0.057990603614598513}, {0.064776903484016657, -0.30845788074657321, -0.76133906096220016});
     for (double d : {1e-6, 1e-5, 1e-4}) { Frame f; f.o = {0, 0, d}; const Solid A = moved(makeTorus(Frame(), R, q, false), m), B = moved(makeTorus(f, R, q, false), m); const double lens = 2 * q * q * std::acos(d / (2 * q)) - d / 2 * std::sqrt(4 * q * q - d * d), want = TWO_PI * R * lens, all = 2 * PI * PI * R * q * q;
-      Options o; o.retry = false; for (int k = 0; k < 3; ++k) try { const Solid X = fastBoolean(A, B, (Op)k, o); const double v = X.f.empty() ? 0 : fastVolume(X), w = k == 0 ? 2 * all - want : k == 1 ? want : all - want; ok(std::fabs(v - w) <= 1e-7 * all, "found: rings a hair apart, turned, d " + num(d) + " op " + std::to_string(k) + ": " + num(v) + " not " + num(w)); }
-      catch (const FastError& e) { ok(false, "found: rings a hair apart, turned, d " + num(d) + " op " + std::to_string(k) + " refused at the first tolerance: " + e.what()); } } }
+      Options o; o.retry = false; for (int k = 0; k < 3; ++k) try { const Solid X = boolean(A, B, (Op)k, o); const double v = X.f.empty() ? 0 : volume(X), w = k == 0 ? 2 * all - want : k == 1 ? want : all - want; ok(std::fabs(v - w) <= 1e-7 * all, "found: rings a hair apart, turned, d " + num(d) + " op " + std::to_string(k) + ": " + num(v) + " not " + num(w)); }
+      catch (const Error& e) { ok(false, "found: rings a hair apart, turned, d " + num(d) + " op " + std::to_string(k) + " refused at the first tolerance: " + e.what()); } } }
   // a ring cut off at its outer equator by a hair (less than the tolerance): a part with the sheet in it and its main shell taken for a void, given
-  // as one part without a check (the volume of the main shell is measured wrong, fb_volume.hpp: see the log). Now refused or right, never wrong
+  // as one part without a check (the volume of the main shell is measured wrong, volume.hpp: see the log). Now refused or right, never wrong
   { const double R = 1, q = .3, L = 3 * (R + q); for (double e : {1e-10, 1e-9, 1e-8}) { const double c = R + q - e * q; Solid b = makeBox(at(c, -L, -L), 1, 2 * L, 2 * L); b.f = {b.f[(size_t)[&] { for (size_t k = 0; k < b.f.size(); ++k) if (std::fabs(b.f[k].s.f.z.x + 1) < 1e-12) return (int)k; return 0; }()]}; ftidy::compact(b);
-      const Solid T = makeTorus(Frame(), R, q, false); try { const auto P = fastSplit(T, b); double v = 0; for (const SplitPart& p : P) v += fastVolume(p.s); ok(std::fabs(v - fastVolume(T)) <= 1e-6 * fastVolume(T), "found: a ring cut at its outer equator by a hair, e " + num(e) + ": the parts " + num(v)); } catch (const FastError&) { ++g_n; } } }
+      const Solid T = makeTorus(Frame(), R, q, false); try { const auto P = split(T, b); double v = 0; for (const SplitPart& p : P) v += volume(p.s); ok(std::fabs(v - volume(T)) <= 1e-6 * volume(T), "found: a ring cut at its outer equator by a hair, e " + num(e) + ": the parts " + num(v)); } catch (const Error&) { ++g_n; } } }
   // a rounded frustum whose seam the rounding left reaching past the face (an edge there and back on the cone, taken for its apex, on the rim): "the apex
   // is in no region" for nearly every Boolean with a box (18 of 18 here; lane chain, B1). Now as with the same frustum made without a seam
-  { auto rounded = [](bool seam) { const Solid C = makeCone(Frame(), 0.433, 0.2165, 1.299, seam); std::vector<FilletPick> p; for (size_t e = 0; e < C.e.size(); ++e) if (C.e[e].c.kind != Curve::Line) p.push_back({(int)e, 0.0184}); return fastFillet(C, p); };
-    try { const Solid A = rounded(true), B = rounded(false); const double vb = fastVolume(B); for (int k = 0; k < 6; ++k) { Frame f; f.o = P3{0.1 * k - 0.3, 0.05 * k - 0.2, 0.07 * k + 0.35}; const Solid T = makeBox(f, 0.5, 0.5, 0.5);
-        for (int op = 0; op < 3; ++op) { double w = -1; try { const Solid R = fastBoolean(B, T, (Op)op); w = R.f.empty() ? 0 : fastVolume(R); } catch (const FastError&) { continue; }
-          const std::string nm = "found: a rounded frustum with its seam, box " + std::to_string(k) + " op " + std::to_string(op); try { const Solid R = fastBoolean(A, T, (Op)op); const double v = R.f.empty() ? 0 : fastVolume(R); ok(std::fabs(v - w) <= 1e-7 * vb, nm + ": " + num(v) + " not " + num(w)); } catch (const FastError& er) { ok(false, nm + " refused: " + er.what()); } } } }
-    catch (const FastError& er) { ok(false, std::string("found: a rounded frustum: the rounding was refused: ") + er.what()); } }
+  { auto rounded = [](bool seam) { const Solid C = makeCone(Frame(), 0.433, 0.2165, 1.299, seam); std::vector<FilletPick> p; for (size_t e = 0; e < C.e.size(); ++e) if (C.e[e].c.kind != Curve::Line) p.push_back({(int)e, 0.0184}); return fillet(C, p); };
+    try { const Solid A = rounded(true), B = rounded(false); const double vb = volume(B); for (int k = 0; k < 6; ++k) { Frame f; f.o = P3{0.1 * k - 0.3, 0.05 * k - 0.2, 0.07 * k + 0.35}; const Solid T = makeBox(f, 0.5, 0.5, 0.5);
+        for (int op = 0; op < 3; ++op) { double w = -1; try { const Solid R = boolean(B, T, (Op)op); w = R.f.empty() ? 0 : volume(R); } catch (const Error&) { continue; }
+          const std::string nm = "found: a rounded frustum with its seam, box " + std::to_string(k) + " op " + std::to_string(op); try { const Solid R = boolean(A, T, (Op)op); const double v = R.f.empty() ? 0 : volume(R); ok(std::fabs(v - w) <= 1e-7 * vb, nm + ": " + num(v) + " not " + num(w)); } catch (const Error& er) { ok(false, nm + " refused: " + er.what()); } } } }
+    catch (const Error& er) { ok(false, std::string("found: a rounded frustum: the rounding was refused: ") + er.what()); } }
   // a ball of radius 5 in a cylinder of radius 5 (B2, lane ssi): the point a ray was asked from, in the middle of the side, lay on the ball and was said to be
   // inside; the lids outside: "one part is told to be both inside and outside" for all three. The union is the cylinder, the common part the ball
   { const Solid A = makeSphere(Frame(), 5), B = makeCylinder(frameZ({0, 0, -9}, {0, 0, 1}), 5, 18); const double vb = 4 * PI * 125 / 3, vc = PI * 25 * 18;
     for (int sw = 0; sw < 2; ++sw) for (Op o : {Op::Union, Op::Intersection}) { const std::string nm = std::string("found: a ball in a cylinder of its radius") + (sw ? ", the other way" : "") + (o == Op::Union ? ", union" : ", common part");
-        try { const Solid R = sw ? fastBoolean(B, A, o) : fastBoolean(A, B, o); const double v = fastVolume(R), w = o == Op::Union ? vc : vb; ok(std::fabs(v - w) <= 1e-7 * vc, nm + ": " + num(v) + " not " + num(w)); } catch (const FastError& er) { ok(false, nm + " refused: " + er.what()); } }
-    try { const Solid R = fastBoolean(A, B, Op::Difference); ok(R.f.empty(), "found: a ball less a cylinder of its radius: not empty"); } catch (const FastError& er) { ok(false, std::string("found: a ball less a cylinder of its radius refused: ") + er.what()); } }
-  // FastInside on a box twisted two turns (no Boolean): one ray was believed, and where it ran into a face and out again close by one root was missed, the count
+        try { const Solid R = sw ? boolean(B, A, o) : boolean(A, B, o); const double v = volume(R), w = o == Op::Union ? vc : vb; ok(std::fabs(v - w) <= 1e-7 * vc, nm + ": " + num(v) + " not " + num(w)); } catch (const Error& er) { ok(false, nm + " refused: " + er.what()); } }
+    try { const Solid R = boolean(A, B, Op::Difference); ok(R.f.empty(), "found: a ball less a cylinder of its radius: not empty"); } catch (const Error& er) { ok(false, std::string("found: a ball less a cylinder of its radius refused: ") + er.what()); } }
+  // Inside on a box twisted two turns (no Boolean): one ray was believed, and where it ran into a face and out again close by one root was missed, the count
   // odd outside: 21 of 31,352 points wrong, as far as 0.47 from the box. Here two of them and 6,912 more; the points by the twist turned back. Where six rays did not say two more one way, it was refused: 6,744 answered then, 6,758 with twelve rays more (M7; the rest lay in the band of the edges, 0.08 wide as fb_deform gave them before 313d7e2)
-  { const Solid T = deformed(makeBox(frameZ({-1, -0.5, 0}, {0, 0, 1}), 2, 1, 1), twistMap({0, 0, 0}, {0, 0, 1}, 2 * TWO_PI, true)); FastInside in(T); int bad = 0, asked = 0; std::string where;
-    auto check = [&](const P3& p) { const double a = -2 * TWO_PI * p.z, x = p.x * std::cos(a) - p.y * std::sin(a), y = p.x * std::sin(a) + p.y * std::cos(a), f = std::max({-1 - x, x - 1, -0.5 - y, y - 0.5, -p.z, p.z - 1}); if (std::fabs(f) < 0.01) return; bool g; try { g = in(p); } catch (const FastError&) { return; } ++asked; if (g != (f < 0)) { ++bad; where = num(p.x) + " " + num(p.y) + " " + num(p.z); } };
+  { const Solid T = deformed(makeBox(frameZ({-1, -0.5, 0}, {0, 0, 1}), 2, 1, 1), twistMap({0, 0, 0}, {0, 0, 1}, 2 * TWO_PI, true)); Inside in(T); int bad = 0, asked = 0; std::string where;
+    auto check = [&](const P3& p) { const double a = -2 * TWO_PI * p.z, x = p.x * std::cos(a) - p.y * std::sin(a), y = p.x * std::sin(a) + p.y * std::cos(a), f = std::max({-1 - x, x - 1, -0.5 - y, y - 0.5, -p.z, p.z - 1}); if (std::fabs(f) < 0.01) return; bool g; try { g = in(p); } catch (const Error&) { return; } ++asked; if (g != (f < 0)) { ++bad; where = num(p.x) + " " + num(p.y) + " " + num(p.z); } };
     check({-0.970213653, -0.5407950186, 0.2195228834}); check({-1.1178, 0.1566, 0.5715}); for (int i = 0; i < 24; ++i) for (int j = 0; j < 24; ++j) for (int k = 0; k < 12; ++k) check({-1.2 + 2.4 * (i + 0.37) / 24, -1.2 + 2.4 * (j + 0.61) / 24, (k + 0.43) / 12});
     std::printf("  (inside a twisted box: %d points answered)\n", asked); ok(bad == 0 && asked > 6750, "found: inside a twisted box: " + std::to_string(bad) + " of " + std::to_string(asked) + " points wrong, e.g. " + where); }
   // a cone 1e-6 high (about 3 tolerances) cut by a plane through its middle, tilted (B4, lane surfs): two parts whose volumes, each by itself, were 0.876 of the
   // cone; the sum taken from one point hid it (the gaps of the two parts cancel). Now refused there; from 1e-2 to 1e-5 high it is cut, and the parts add up
   for (double h : {1e-2, 1e-3, 1e-4, 1e-5, 1e-6}) for (int t = 0; t < 4; ++t) {
-    const Solid C = extrudeCurvesTo({circlePath(frameZ({0, 0, 0}, {0, 0, 1}), 1)}, {0, 0, h}).at(0); const Box B = fvol::edgeBox(C); const P3 d = B.hi - B.lo, c = (B.lo + B.hi) * 0.5; const double z = B.size(), V = fastVolume(C);
+    const Solid C = extrudeCurvesTo({circlePath(frameZ({0, 0, 0}, {0, 0, 1}), 1)}, {0, 0, h}).at(0); const Box B = fvol::edgeBox(C); const P3 d = B.hi - B.lo, c = (B.lo + B.hi) * 0.5; const double z = B.size(), V = volume(C);
     Frame f = frameZ(c + P3{(0.03 + 0.005 * t) * d.x, -0.02 * d.y, 0.01 * d.z}, unit(P3{0.2, t % 2 ? 0.35 : 0.3, 1})); f.o = f.o - f.x * (1.5 * z) - f.y * (1.5 * z);
     const std::string nm = "found: a cone " + num(h) + " high cut, plane " + std::to_string(t);
-    try { const auto P = fastSplit(C, planeSheet(f, 3 * z, 3 * z)); double v = 0; for (const SplitPart& q : P) v += fastVolume(q.s); ok(P.size() == 2 && std::fabs(v - V) <= 1e-6 * V, nm + ": " + std::to_string(P.size()) + " parts, " + num(v / V) + " of it"); }
-    catch (const FastError& er) { ok(h < 3e-6, nm + " refused: " + er.what()); } }
+    try { const auto P = split(C, planeSheet(f, 3 * z, 3 * z)); double v = 0; for (const SplitPart& q : P) v += volume(q.s); ok(P.size() == 2 && std::fabs(v - V) <= 1e-6 * V, nm + ": " + std::to_string(P.size()) + " parts, " + num(v / V) + " of it"); }
+    catch (const Error& er) { ok(h < 3e-6, nm + " refused: " + er.what()); } }
   // a box with a long flat hollow in it (a chord 2 wide, the arc over it h high) cut across: in the sheet the hollow is a loop whose arc is one straight piece as well
   // at h = 0.001, a loop with no width where the chord runs along the scan (00000068, 100, 186, 346, 2026-12-26: "two regions of a cut face lie over one another")
   for (double h : {1e-2, 1e-3}) for (int t = 0; t < 6; ++t) {
     const double R = (1 + h * h) / (2 * h), V = 6 * 6 * 4 - 2 * (R * R * std::asin(1 / R) - (R - h)), a = t < 3 ? 0 : 0.1 * (t - 2), c = 0.3 + 0.05 * t; const std::string nm = "found: a flat hollow " + num(h) + " high cut, plane " + std::to_string(t);
-    try { const Solid bar = fastBoolean(makeCylinder(frameZ({0, -1, h - R}, {0, 1, 0}), R, 2), makeBox(frameZ({-1.5, -1.5, 0}, {0, 0, 1}), 3, 3, 1), Op::Intersection), A = fastBoolean(makeBox(frameZ({-3, -3, -2}, {0, 0, 1}), 6, 6, 4), bar, Op::Difference);
-      Frame f = frameZ({0, c, 0}, {std::sin(a), std::cos(a), 0}, t % 2 ? P3{0, 0, 1} : P3{std::cos(a), -std::sin(a), 0}); f.o = f.o - f.x * 6 - f.y * 6; const auto P = fastSplit(A, planeSheet(f, 12, 12)); double v[2] = {0, 0}; for (const SplitPart& q : P) v[q.side > 0] += fastVolume(q.s);
+    try { const Solid bar = boolean(makeCylinder(frameZ({0, -1, h - R}, {0, 1, 0}), R, 2), makeBox(frameZ({-1.5, -1.5, 0}, {0, 0, 1}), 3, 3, 1), Op::Intersection), A = boolean(makeBox(frameZ({-3, -3, -2}, {0, 0, 1}), 6, 6, 4), bar, Op::Difference);
+      Frame f = frameZ({0, c, 0}, {std::sin(a), std::cos(a), 0}, t % 2 ? P3{0, 0, 1} : P3{std::cos(a), -std::sin(a), 0}); f.o = f.o - f.x * 6 - f.y * 6; const auto P = split(A, planeSheet(f, 12, 12)); double v[2] = {0, 0}; for (const SplitPart& q : P) v[q.side > 0] += volume(q.s);
       ok(P.size() == 2 && std::fabs(v[0] + v[1] - V) <= 1e-9 * V, nm + ": " + std::to_string(P.size()) + " parts, " + num(v[0] + v[1]) + ", by the formula " + num(V));
       // the part behind the plane: the hollow is cut at y = c - x tan a, and its section is even about x = 0
       const double back = 6 * 4 * (3 + c) - (R * R * std::asin(1 / R) - (R - h)) * (1 + c); ok(P.size() == 2 && std::fabs(v[0] - back) <= 1e-9 * V, nm + ": behind it " + num(v[0]) + ", by the formula " + num(back)); }
-    catch (const FastError& er) { ok(false, nm + " refused: " + er.what()); } }
+    catch (const Error& er) { ok(false, nm + " refused: " + er.what()); } }
   // two bores that meet in a block, cut by a plane that passes the rim between them at a hair (00000492): the rim is loose (the small bore eps wider than its edges), so
   // whether the plane reaches it is not told by the file, and the parts must be those of the block without the gap. With the rim sharp and just on the plane, two parts do touch
   { Frame x; x.x = {0, 1, 0}; x.y = {0, 0, 1}; x.z = {1, 0, 0}; const double c = std::sqrt(0.5);
-    const Solid sharp = fastBoolean(fastBoolean(makeBox(Frame{{-2, -2, -2}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, 4, 4, 4), makeCylinder(frameZ({0, 0, -3}, {0, 0, 1}), 1, 6), Op::Difference), makeCylinder(x, 0.6, 6), Op::Difference);
-    auto cut = [&](const Solid& A, double d) { Frame f; f.z = {c, 0, c}; f.x = {0, 1, 0}; f.y = cross(f.z, f.x); f.o = f.z * (1.6 * c + d) - f.x * 9 - f.y * 9; std::array<double, 2> v{0, 0}; for (const SplitPart& q : fastSplit(A, planeSheet(f, 18, 18))) v[q.side > 0] += fastVolume(q.s); return v; };
+    const Solid sharp = boolean(boolean(makeBox(Frame{{-2, -2, -2}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}}, 4, 4, 4), makeCylinder(frameZ({0, 0, -3}, {0, 0, 1}), 1, 6), Op::Difference), makeCylinder(x, 0.6, 6), Op::Difference);
+    auto cut = [&](const Solid& A, double d) { Frame f; f.z = {c, 0, c}; f.x = {0, 1, 0}; f.y = cross(f.z, f.x); f.o = f.z * (1.6 * c + d) - f.x * 9 - f.y * 9; std::array<double, 2> v{0, 0}; for (const SplitPart& q : split(A, planeSheet(f, 18, 18))) v[q.side > 0] += volume(q.s); return v; };
     for (double eps : {1e-5, 3e-5}) { Solid A = sharp; for (Face& f : A.f) if (f.s.kind == Surf::Cylinder && f.s.r < 0.7) { f.s.r += eps; for (const Ring& r : f.rings) for (const Half& h : r.h) { Edge& e = A.e[(size_t)h.e]; e.tol = std::max(e.tol, eps); for (int w : {e.v0, e.v1}) A.v[(size_t)w].tol = std::max(A.v[(size_t)w].tol, eps); } }
-      const double d = -0.6 * eps; const std::string nm = "found: two bores " + num(eps) + " apart from their rim, cut beside it"; try { const auto v = cut(A, d), w = cut(sharp, d); ok(std::fabs(v[0] - w[0]) <= 10 * eps && std::fabs(v[1] - w[1]) <= 10 * eps, nm + ": " + num(v[0] - w[0]) + " " + num(v[1] - w[1])); } catch (const FastError& e) { ok(false, nm + ": " + e.what()); } }
-    std::string why; try { cut(sharp, 0); } catch (const FastError& e) { why = e.what(); } ok(why.find("touch at a point") != std::string::npos, "found: two bores with a sharp rim on the plane: " + why); }
+      const double d = -0.6 * eps; const std::string nm = "found: two bores " + num(eps) + " apart from their rim, cut beside it"; try { const auto v = cut(A, d), w = cut(sharp, d); ok(std::fabs(v[0] - w[0]) <= 10 * eps && std::fabs(v[1] - w[1]) <= 10 * eps, nm + ": " + num(v[0] - w[0]) + " " + num(v[1] - w[1])); } catch (const Error& e) { ok(false, nm + ": " + e.what()); } }
+    std::string why; try { cut(sharp, 0); } catch (const Error& e) { why = e.what(); } ok(why.find("touch at a point") != std::string::npos, "found: two bores with a sharp rim on the plane: " + why); }
   // a box whose upper edges lie eps to one side of its walls, as in a loose file: the gaps on the two sides cancel in the whole box and do not in the halves (00000199,
   // 222, 290, 475, 492, 2026-12-26: "a part is not closed"). The halves are right to within the gap, and a gap that A does not have is still told: the cone above
   for (double eps : {1e-3, 1e-4, 1e-5}) for (int t = 0; t < 4; ++t) {
     Solid A = makeBox(frameZ({-1, -1, -1}, {0, 0, 1}), 2, 2, 2); for (Vertex& v : A.v) { v.tol = 2 * eps; if (v.p.z > 0) v.p = v.p + P3{eps, t % 2 ? 0.5 * eps : 0, 0}; }
     for (Edge& e : A.e) { const P3 a = A.v[(size_t)e.v0].p, d = unit(A.v[(size_t)e.v1].p - a); e.c.f = frameZ(a, P3{0.3, 0.5, 0.7}); e.c.f.x = d; e.t0 = 0; e.t1 = dist(a, A.v[(size_t)e.v1].p); e.tol = 2 * eps; }
     const double c = 0.1 + 0.03 * t; Frame f = frameZ({c, 0, 0}, {1, 0.1 * (t / 2), 0}); f.o = f.o - f.x * 4 - f.y * 4; const std::string nm = "found: a box with edges " + num(eps) + " off cut, plane " + std::to_string(t);
-    try { const auto P = fastSplit(A, planeSheet(f, 8, 8)); double v[2] = {0, 0}; for (const SplitPart& q : P) v[q.side > 0] += fastVolume(q.s); ok(P.size() == 2 && std::fabs(v[0] - 4 * (1 + c)) <= 4 * eps && std::fabs(v[1] - 4 * (1 - c)) <= 4 * eps, nm + ": " + std::to_string(P.size()) + " parts, " + num(v[0]) + " and " + num(v[1])); }
-    catch (const FastError& er) { ok(false, nm + " refused: " + er.what()); } }
+    try { const auto P = split(A, planeSheet(f, 8, 8)); double v[2] = {0, 0}; for (const SplitPart& q : P) v[q.side > 0] += volume(q.s); ok(P.size() == 2 && std::fabs(v[0] - 4 * (1 + c)) <= 4 * eps && std::fabs(v[1] - 4 * (1 - c)) <= 4 * eps, nm + ": " + std::to_string(P.size()) + " parts, " + num(v[0]) + " and " + num(v[1])); }
+    catch (const Error& er) { ok(false, nm + " refused: " + er.what()); } }
   // and a part with a gap of its own is not let through by the gaps of A: one of its edges moved off as well, where A's are on
-  { const Solid A = makeBox(frameZ({-1, -1, -1}, {0, 0, 1}), 2, 2, 2); Frame f = frameZ({0.1, 0, 0}, {1, 0, 0}); f.o = f.o - f.x * 4 - f.y * 4; auto P = fastSplit(A, planeSheet(f, 8, 8)); Solid S = P.at(0).s; for (Edge& e : S.e) if (std::fabs(e.c.eval(0.5 * (e.t0 + e.t1)).x - 0.1) < 1e-9 && e.c.eval(0.5 * (e.t0 + e.t1)).z > 0.9) e.c.f.o = e.c.f.o + P3{1e-3, 0, 0};
+  { const Solid A = makeBox(frameZ({-1, -1, -1}, {0, 0, 1}), 2, 2, 2); Frame f = frameZ({0.1, 0, 0}, {1, 0, 0}); f.o = f.o - f.x * 4 - f.y * 4; auto P = split(A, planeSheet(f, 8, 8)); Solid S = P.at(0).s; for (Edge& e : S.e) if (std::fabs(e.c.eval(0.5 * (e.t0 + e.t1)).x - 0.1) < 1e-9 && e.c.eval(0.5 * (e.t0 + e.t1)).z > 0.9) e.c.f.o = e.c.f.o + P3{1e-3, 0, 0};
     const P3 d = splitDrift(S, A), g = fsplit::ownGap(S, A); ok(splitMost(d) > 1e-4 && norm(g) < 1e-12, "found: a gap that the cut made: moves " + num(splitMost(d)) + ", of A's own " + num(norm(g))); }
   std::printf("found: %lld checks, %lld failed\n", g_n, g_bad); }
 

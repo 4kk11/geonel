@@ -1,10 +1,10 @@
-// fast/fb_mesh.hpp — triangles of a solid of the fast B-rep, for the eye (the browser CAD: app/README.md).
+// geonel/mesh.hpp — triangles of a solid of the fast B-rep, for the eye (the browser CAD: app/README.md).
 //
 //   SolidMesh meshSolid(S, options)     triangles with the normals of the surfaces, face by face, and a polyline an edge
 //
 // Nothing of the engine depends on this; what is shown is within `sag` of the solid, no judgement is made with it.
 //   edges      every edge is sampled once, and both of its faces take these very points: the triangles close without a gap
-//   (x, y)     the parameters of a face as fb_face.hpp lifts them (Domain), scaled so that a step of the grid is 1
+//   (x, y)     the parameters of a face as face.hpp lifts them (Domain), scaled so that a step of the grid is 1
 //   periodic   a cylinder, a sphere, a ring is not cut open: the border and the grid are laid out over the period and half a
 //              period on either side, triangulated, and the triangles whose middle lies in the one period are taken. For that
 //              the triangulation has to repeat itself: no ties, so every point is moved by a hair (in the plane only) that depends on the point alone
@@ -12,12 +12,12 @@
 //   inside     Delaunay with the border as constraints; the pieces it is parted into are asked one by one (Domain::odd)
 //   finer      a face that comes out wrong (two edges nearer to one another than the sag cross as they are drawn) is drawn again with a finer one, and its neighbours with it
 #pragma once
-#include "fb_face.hpp"
-#include "fb_volume.hpp"
+#include "face.hpp"
+#include "volume.hpp"
 #include <cstdint>
 #include <map>
 
-namespace fb {
+namespace geonel {
 
 struct MeshOptions { double sag = 0; double turn = 0.2; int most = 96; };                    // sag 0: 4e-4 of the size. turn: radians between neighbours. most: steps of the grid in one direction of a free form
 struct FaceMesh { std::vector<P3> p, n; std::vector<int> tri; bool ok = false; std::string why; int crossed = 0; };  // n: outward. crossed: pieces of the border that ran into one another
@@ -259,4 +259,4 @@ inline MeshReport checkMesh(const SolidMesh& M) {
     for (size_t i = 0; i < f.tri.size(); i += 3) { const P3 a = f.p[(size_t)f.tri[i]] - o, b = f.p[(size_t)f.tri[i + 1]] - o, c = f.p[(size_t)f.tri[i + 2]] - o; r.volume += dot(a, cross(b, c)) / 6; const int v[3] = {of(f.tri[i]), of(f.tri[i + 1]), of(f.tri[i + 2])}; for (int j = 0; j < 3; ++j) { const int x = v[j], y = v[(j + 1) % 3]; if (x != y) side[{std::min(x, y), std::max(x, y)}] += x < y ? 1 : -1; } } }
   for (const auto& s : side) r.open += (size_t)std::abs(s.second); return r; }
 
-}  // namespace fb
+}  // namespace geonel

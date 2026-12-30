@@ -9,15 +9,15 @@
 // Prints the configurations that fail (a wrong result), those that are refused (also those where the twin on the
 // kernel's own surfaces is refused: nothing to compare with) and those that take more than 20 s;
 // the exit status is the number of failures.
-#include "display.hpp"
-#include "generic.hpp"
-#include "ops.hpp"
-#include "patch_boolean.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/patch_boolean.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
 #include <string>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static std::vector<Q> qs(std::initializer_list<long long> v) { std::vector<Q> r; for (long long x : v) r.push_back(q(x)); return r; }
 static V3 v3(Q x, Q y, Q z) { return V3(x, y, z); }

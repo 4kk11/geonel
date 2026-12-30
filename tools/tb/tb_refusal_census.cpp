@@ -10,10 +10,10 @@
 // of the description says when no edge is refused ("" when the description is made: the solid then goes on to
 // tbBuild / tbCheck / ttProve, which this tool does not run). The borders in planes are read as rails (the second
 // reading of ttSolidOfBrep), so that "on a plane" is counted only where a rail is not read either.
-#include "step_tb_tangent.hpp"
+#include "geonel/exact/step_tb_tangent.hpp"
 #include <fstream>
 #include <sstream>
-using namespace ek;
+using namespace geonel::exact;
 using namespace steptrim_detail;
 
 static std::string esc(const std::string& s) { std::string o; for (char c : s) { if (c == '"' || c == 92) o += (char)92; if ((unsigned char)c >= 32) o += c; } return o; }

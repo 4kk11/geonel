@@ -1,17 +1,17 @@
-// tests_fast_wire_extend — curves made longer, and brought together (include/ek/fast/fb_wire_extend.hpp).
+// tests_wire_extend — curves made longer, and brought together (include/geonel/wire_extend.hpp).
 //   FBE_N=n   random ones of each kind (default 150)   FBE_SEED=s
 // The referees: formulas; the old curve has to be part of the new one, place by place; differences across the old end (the direction and the bend go on);
 // lengths by wireLength of the whole; where two lines or a line and a circle meet, by hand.
-#include "fast/fb_wire_extend.hpp"
+#include "geonel/wire_extend.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(1.0, std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static P3 any(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
@@ -38,17 +38,17 @@ static void known() {
 static void chance(int N) {
   for (int i = 0; i < N; ++i) {
     const int k = (int)(g() % 6); const P3 o = any(3), z = any(1) + P3{0, 0, 2}; Path p = k == 0 ? linePath({any(5), any(5), any(5)}) : k == 1 ? arcPath(frameZ(o, z), U(1, 5), U(0, 2), U(2.5, 4)) : k == 2 ? Path{strandOf(ellipsePath(frameZ(o, z), U(2, 5), U(1, 2))[0].c, U(0, 1), U(1.5, 3))} : k == 3 ? interpPath({any(5), any(5), any(5), any(5)}) : k == 4 ? splinePath({any(5), any(5), any(5), any(5), any(5)}, 3, false, {1, 1.2, 0.9, 1.1, 1}) : linePath({any(5), any(5)}); if (g() % 2) p = fsweep::backwards(p); const double s = i % 6 == 0 ? 1e-3 : i % 6 == 1 ? 1e4 : 1; p = movedWire(p, Frame(), s);
-    const bool end = g() % 2; const How how = (How)(g() % 4); const double l = wireLength(p), len = U(0.02, 0.5) * l; const std::string w = "longer " + std::to_string(i) + ", kind " + std::to_string(k) + ", how " + std::to_string((int)how); Path q; try { q = extendWire(p, end, len, how); } catch (const FastError& e) { ok(e.kind == "round" || (e.kind == "input" && k == 4), w + ": " + e.kind + " " + e.what()); continue; }
+    const bool end = g() % 2; const How how = (How)(g() % 4); const double l = wireLength(p), len = U(0.02, 0.5) * l; const std::string w = "longer " + std::to_string(i) + ", kind " + std::to_string(k) + ", how " + std::to_string((int)how); Path q; try { q = extendWire(p, end, len, how); } catch (const Error& e) { ok(e.kind == "round" || (e.kind == "input" && k == 4), w + ": " + e.kind + " " + e.what()); continue; }
     near(w + ": by that much", (wireLength(q) - l) / len, 1, 1e-9); double off = 0; for (int j = 0; j <= 40; ++j) { double d; wireFoot(q, wireAt(p, (double)p.size() * j / 40), &d); off = std::max(off, d); } ok(off < 1e-10 * wireBox(p).size() + 1e-12 * s, w + ": what was there is there: " + num(off)); ok(dist(end ? first(q) : last(q), end ? first(p) : last(p)) < 1e-11 * s * 10, w + ": the other end stays");
     // across the old end: the direction on either side of it, and for all but Line the bend, by three points on each side
     const WireRuler r(q); const double at = end ? l : len, h = 1e-3 * std::min(l, len); auto P = [&](double x) { return wireAt(q, r.place(at + x)); }; const P3 a = unit(P(0) - P(-h)), b = unit(P(h) - P(0)); ok(fsweep::angle(a, b) < 3e-2, w + ": no corner: " + num(fsweep::angle(a, b))); auto bend = [&](double sg) { const P3 x = P(0), y = P(sg * h), v = P(2 * sg * h); return norm(cross(y - x, v - y)) * 2 / (dist(x, y) * dist(y, v) * dist(x, v)); }; if (how != How::Line && k != 0) ok(std::fabs(bend(1) - bend(-1)) <= 0.05 * (std::fabs(bend(1)) + 1 / l) , w + ": it bends on: " + num(bend(1) * l) + " " + num(bend(-1) * l));
     if (i % 3 == 0) { const Path back = extendWire(q, end, -len); near(w + ": and shorter again", wireLength(back) / l, 1, 1e-9); }
     // up to a line across it, made through a place of the extension
-    const double x = U(0.3, 0.95) * len; const P3 c = wireAt(q, r.place(end ? l + x : len - x)); P3 t; wireAt(q, r.place(end ? l + x : len - x), &t); const P3 n = unit(cross(t, any(1) + P3{0.1, 0.2, 2})); const Path bar = linePath({c - n * (1e-3 * l), c + n * (1e-3 * l)}); try { const Path u = extendUntil(p, end, how, with(bar), 3 * l); near(w + ": up to a bar across it", (wireLength(u) - l) / len, x / len, 1e-4); } catch (const FastError& e) { ok(e.kind == "nomeet" && k == 4, w + ": up to a bar: " + e.kind); }
-    const P3 y = any(6) * s; try { const Path u = extendToPoint(p, end, y, g() % 2 != 0); ok(dist(end ? last(u) : first(u), y) < 1e-9 * s * 10 && dist(end ? first(u) : last(u), end ? first(p) : last(p)) < 1e-9 * s, w + ": to a point"); const WireJoin j = joinOf(wireEnd(p, end), wireEnd(Path{end ? u.back() : u[0]}, !end), 1e-6 * s); ok(j.grade >= 1, w + ": to a point without a corner: " + std::to_string(j.grade)); } catch (const FastError& e) { ok(false, w + ": to a point: " + e.what()); } }
+    const double x = U(0.3, 0.95) * len; const P3 c = wireAt(q, r.place(end ? l + x : len - x)); P3 t; wireAt(q, r.place(end ? l + x : len - x), &t); const P3 n = unit(cross(t, any(1) + P3{0.1, 0.2, 2})); const Path bar = linePath({c - n * (1e-3 * l), c + n * (1e-3 * l)}); try { const Path u = extendUntil(p, end, how, with(bar), 3 * l); near(w + ": up to a bar across it", (wireLength(u) - l) / len, x / len, 1e-4); } catch (const Error& e) { ok(e.kind == "nomeet" && k == 4, w + ": up to a bar: " + e.kind); }
+    const P3 y = any(6) * s; try { const Path u = extendToPoint(p, end, y, g() % 2 != 0); ok(dist(end ? last(u) : first(u), y) < 1e-9 * s * 10 && dist(end ? first(u) : last(u), end ? first(p) : last(p)) < 1e-9 * s, w + ": to a point"); const WireJoin j = joinOf(wireEnd(p, end), wireEnd(Path{end ? u.back() : u[0]}, !end), 1e-6 * s); ok(j.grade >= 1, w + ": to a point without a corner: " + std::to_string(j.grade)); } catch (const Error& e) { ok(false, w + ": to a point: " + e.what()); } }
   for (int i = 0; i < N; ++i) {  // two lines that would meet at c
-    const P3 c = any(5), a = unit(any(1)), b = unit(any(1)); if (norm(cross(a, b)) < 0.05) continue; const double a0 = U(1, 9), b0 = U(1, 9), a1 = U(-0.9, 0.9) * a0, b1 = U(-0.9, 0.9) * b0; const Path p = linePath({c + a * a0, c + a * a1}), q = linePath({c + b * b1, c + b * b0}); try { const auto r = connectWires(p, true, q, false, How::Natural, 0.02, 0.98); ok(dist(last(r[0]), c) < 1e-8 && dist(first(r[1]), c) < 1e-8, "two lines together, " + std::to_string(i)); } catch (const FastError& e) { ok(false, std::string("two lines together: ") + e.what()); } } }
+    const P3 c = any(5), a = unit(any(1)), b = unit(any(1)); if (norm(cross(a, b)) < 0.05) continue; const double a0 = U(1, 9), b0 = U(1, 9), a1 = U(-0.9, 0.9) * a0, b1 = U(-0.9, 0.9) * b0; const Path p = linePath({c + a * a0, c + a * a1}), q = linePath({c + b * b1, c + b * b0}); try { const auto r = connectWires(p, true, q, false, How::Natural, 0.02, 0.98); ok(dist(last(r[0]), c) < 1e-8 && dist(first(r[1]), c) < 1e-8, "two lines together, " + std::to_string(i)); } catch (const Error& e) { ok(false, std::string("two lines together: ") + e.what()); } } }
 
 int main() {
   const int N = std::getenv("FBE_N") ? std::atoi(std::getenv("FBE_N")) : 150; g.seed(std::getenv("FBE_SEED") ? (unsigned)std::atoi(std::getenv("FBE_SEED")) : 1u);
-  known(); chance(N); std::printf("tests_fast_wire_extend: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  known(); chance(N); std::printf("tests_wire_extend: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

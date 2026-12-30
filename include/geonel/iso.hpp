@@ -1,4 +1,4 @@
-// fast/fb_iso.hpp — the lines u = const and v = const of faces, and control points (Rhino: ExtractIsocurve, ExtractWireframe, ExtractPt, CurveThroughSrfControlPt).
+// geonel/iso.hpp — the lines u = const and v = const of faces, and control points (Rhino: ExtractIsocurve, ExtractWireframe, ExtractPt, CurveThroughSrfControlPt).
 //
 //   vector<Path>   isoLines(S, face, dir, at, options)       the line of the surface at u = at (dir 1: it runs along v) or v = at (dir 0: along u), as far as it lies in the face
 //   vector<Path>   isoThrough(S, face, p, dir, options)      the one through (the place nearest to) a point
@@ -10,13 +10,13 @@
 //
 // The curves are exact: lines, circles, and a B-spline's own lines with its own knots, cut where the border of the face crosses them.
 // Spans of what is no B-spline: quarter turns from u = 0, a ball from pole to equator, a ring by quarters both ways; planes, rods and cones along v: one.
-// Refused (FastError): input.
+// Refused (Error): input.
 #pragma once
-#include "fb_affine.hpp"
-#include "fb_local.hpp"
-#include "fb_pull.hpp"
+#include "affine.hpp"
+#include "local.hpp"
+#include "pull.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct IsoOptions { bool trims = true; double tol = 0; };                                    // trims: false: over all of the surface (of a plane, a rod, a cone: the box of the face)
 struct WireOptions { int density = 1; bool edges = true, flat = true; double tol = 0; };     // density -1: none but the edges; flat: planes too
@@ -51,12 +51,12 @@ template <class At> std::vector<std::array<double, 2>> inside(const Ready& R, do
   while (t < t1) { const double room = std::max(least, 0.7 * D.clearance(D.xyOf(q))); double e = std::min(t1, t + h); UV z; P3 y = pt(e, z); auto on = [&] { return D.whereUV(z, y, 2 * tol) >= 0; }; bool o = on(); double w = dist(p, y); int c = 0; while ((w > room || o != now) && w > least && e - t > 1e-9 * L && c < 60) { e = t + 0.5 * (e - t); y = pt(e, z); o = on(); w = dist(p, y); ++c; }
     if (o != now) { const double x = half(t, e, now); if (now) put(from, x); else from = x; now = o; } t = e; q = z; p = y; h = std::min(L / 16, c ? std::max(2 * h * std::pow(0.5, c), 1e-7 * L) : 1.7 * h); }
   if (now) put(from, t1); return r; }
-inline const Face& face(const Solid& S, int f, int dir) { if (f < 0 || f >= (int)S.f.size() || dir < 0 || dir > 1) throw FastError("input", "no such face"); return S.f[(size_t)f]; }
+inline const Face& face(const Solid& S, int f, int dir) { if (f < 0 || f >= (int)S.f.size() || dir < 0 || dir > 1) throw Error("input", "no such face"); return S.f[(size_t)f]; }
 inline double lengthOf(const Curve& c, double a, double b) { double l = 0; P3 p = c.eval(a); for (int i = 1; i <= 16; ++i) { const P3 q = c.eval(a + (b - a) * i / 16); l += dist(p, q); p = q; } return l; }
 }  // namespace fiso
 
 inline std::vector<Path> isoLines(const Solid& S, int f, int dir, double at, const IsoOptions& opt = {}, const fiso::Ready* ready = nullptr) {  // ready: the face, where many are asked for
-  const Surf& s = fiso::face(S, f, dir).s; if (!std::isfinite(at)) throw FastError("input", "a parameter is not a number"); const double size = ready && ready->size > 0 ? ready->size : std::max(fpull::sizeOf(S), 1e-300), tol = opt.tol > 0 ? opt.tol : S.tol > 0 ? S.tol : 1e-7 * size; const bool per = dir ? s.periodicV() : s.periodicU(), across = dir ? s.periodicU() : s.periodicV();
+  const Surf& s = fiso::face(S, f, dir).s; if (!std::isfinite(at)) throw Error("input", "a parameter is not a number"); const double size = ready && ready->size > 0 ? ready->size : std::max(fpull::sizeOf(S), 1e-300), tol = opt.tol > 0 ? opt.tol : S.tol > 0 ? S.tol : 1e-7 * size; const bool per = dir ? s.periodicV() : s.periodicU(), across = dir ? s.periodicU() : s.periodicV();
   if (s.kind == Surf::BSpline) { const Knots& O = dir ? s.ku : s.kv; const double T = O.hi() - O.lo(); if (across) at -= T * std::floor((at - O.lo()) / T); else if (at < O.lo() - 1e-9 * T || at > O.hi() + 1e-9 * T) return {}; else at = std::min(std::max(at, O.lo()), O.hi()); }
   if (!dir && s.kind == Surf::Sphere && std::fabs(at) >= PI / 2) return {};
   std::unique_ptr<fiso::Ready> own; if (!ready) { own.reset(new fiso::Ready(S, f)); ready = own.get(); } const fiso::Ready& Q = *ready; if (!dir && s.kind == Surf::Cone && (s.r + at * std::tan(s.r2)) * (s.r + 0.5 * (Q.P.lo.v + Q.P.hi.v) * std::tan(s.r2)) <= 0) return {};  // (the other half of the cone)
@@ -74,7 +74,7 @@ inline std::vector<Path> isoThrough(const Solid& S, int f, const P3& p, int dir,
 
 // dir as for isoLines: 1: values of u, 0: values of v. None on the border
 inline std::vector<double> isoPlaces(const Solid& S, int f, int dir, int density = 1) {
-  const Surf& s = fiso::face(S, f, dir).s; std::vector<double> r; if (density < 0) return r; if (density > 1000) throw FastError("input", "too many lines"); const fiso::Range R = fiso::rangeOf(S, f, 1 - dir); std::vector<double> k; const bool per = dir ? s.periodicU() : s.periodicV();
+  const Surf& s = fiso::face(S, f, dir).s; std::vector<double> r; if (density < 0) return r; if (density > 1000) throw Error("input", "too many lines"); const fiso::Range R = fiso::rangeOf(S, f, 1 - dir); std::vector<double> k; const bool per = dir ? s.periodicU() : s.periodicV();
   if (s.kind == Surf::BSpline) { const Knots& O = dir ? s.ku : s.kv; for (int i = O.deg; i <= O.count(); ++i) if (k.empty() || O.t[(size_t)i] > k.back() + 1e-9 * (O.hi() - O.lo())) k.push_back(O.t[(size_t)i]); }
   else if (per) { for (int i = 0; i <= 4; ++i) k.push_back(i * PI / 2); } else if (s.kind == Surf::Sphere) k = {-PI / 2, 0, PI / 2}; else k = {R.lo, R.hi};
   const int parts = density < 1 ? 1 : k.size() == 2 && !per ? std::max(2, density) : density; const double T = k.back() - k[0]; std::vector<double> all; for (size_t i = 0; i + 1 < k.size(); ++i) for (int j = 0; j < parts; ++j) all.push_back(k[i] + (k[i + 1] - k[i]) * j / parts); all.push_back(k.back());
@@ -100,4 +100,4 @@ inline ControlRow controlRow(const Solid& S, int f, const P3& p, int dir) {
   ControlRow r; const Knots &K = dir ? s.kv : s.ku, &O = dir ? s.ku : s.kv; r.deg = K.deg; const int n = dir ? nv : nu, o = dir ? bi : bj; for (int k = 1; k <= O.deg; ++k) r.at += O.t[(size_t)(o + k)] / O.deg; for (int i = 0; i < n; ++i) { const size_t id = (size_t)(dir ? bi * nv + i : i * nv + bj); r.p.push_back(s.cp[id]); r.w.push_back(s.w.empty() ? 1 : s.w[id]); }
   if (dir ? s.closedV : s.closedU) { r.closed = true; double z = 0; for (const P3& x : r.p) z = std::max(z, dist(x, r.p[0])); int m = 1; for (int k = K.deg; k >= 1; --k) { if (k >= n) continue; bool same = true; for (int i = 0; i < k; ++i) same = same && dist(r.p[(size_t)i], r.p[(size_t)(n - k + i)]) <= 1e-9 * z; if (same) { m = k; break; } } r.p.resize((size_t)(n - m)); r.w.resize((size_t)(n - m)); } return r; }
 
-}  // namespace fb
+}  // namespace geonel

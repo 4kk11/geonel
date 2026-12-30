@@ -1,20 +1,20 @@
-// tests_fast_contacts — results that touch themselves in lines and points, where they are asked for (Options::contacts, fb_contact.hpp).
+// tests_contacts — results that touch themselves in lines and points, where they are asked for (Options::contacts, contact.hpp).
 //   FCT_N=n   random cases (default 400)      FCT_SEED=s      FCT_VERBOSE=1   every case      FCT_ONE=i   only that random case
 // The referees: the volume and the place of touch by formula (not by the engine); the STEP file read back; and, for every
 // case, what the Boolean says that is not asked: it must refuse, or give a solid that touches nothing.
-#include "fast/fb_affine.hpp"
-#include "fast/fb_boolean.hpp"
-#include "fast/fb_entry.hpp"
-#include "fast/fb_fillet.hpp"
-#include "fast/fb_make.hpp"
-#include "fast/fb_offset.hpp"
-#include "fast/fb_split.hpp"
-#include "fast/fb_step_in.hpp"
-#include "fast/fb_step_out.hpp"
-#include "fast/fb_volume.hpp"
+#include "geonel/affine.hpp"
+#include "geonel/boolean.hpp"
+#include "geonel/entry.hpp"
+#include "geonel/fillet.hpp"
+#include "geonel/make.hpp"
+#include "geonel/offset.hpp"
+#include "geonel/split.hpp"
+#include "geonel/step_in.hpp"
+#include "geonel/step_out.hpp"
+#include "geonel/volume.hpp"
 #include <cstdio>
 #include <random>
-using namespace fb;
+using namespace geonel;
 
 static long long g_n = 0, g_bad = 0; static bool g_verbose = false;
 static void ok(bool c, const std::string& what) { ++g_n; if (!c) { ++g_bad; if (g_bad < 200) std::printf("FAILED %s\n", what.c_str()); } }
@@ -33,9 +33,9 @@ static Want pt(const P3& p) { return {false, p, p, p, 0}; }
 static Want seg(const P3& a, const P3& b) { return {true, a, (a + b) * 0.5, b, dist(a, b)}; }
 
 struct Told { bool solved = false, untold = false, apart = false; std::string kind, why; Solid s; std::vector<Contact> c; };
-static Told ask(const Solid& A, const Solid& B, Op op, bool asked, double tol = 0) { Told t; Options o; o.merge = 1; o.tol = tol; if (asked) o.contacts = &t.c; try { t.s = fastBoolean(A, B, op, o); t.solved = true; } catch (const FastError& e) { t.kind = e.kind; t.why = e.what(); } return t; }
+static Told ask(const Solid& A, const Solid& B, Op op, bool asked, double tol = 0) { Told t; Options o; o.merge = 1; o.tol = tol; if (asked) o.contacts = &t.c; try { t.s = boolean(A, B, op, o); t.solved = true; } catch (const Error& e) { t.kind = e.kind; t.why = e.what(); } return t; }
 
-static double vol(const Solid& s) { return s.f.empty() ? 0 : fastVolume(s); }
+static double vol(const Solid& s) { return s.f.empty() ? 0 : volume(s); }
 // each place is on the two faces it names, by the surfaces, and the two look at each other there
 static bool sound(const Solid& S) { ftouch::Faces F(S); for (const Contact& c : S.contacts) { if (c.fa == c.fb || c.fa < 0 || c.fb < 0 || c.fa >= (int)S.f.size() || c.fb >= (int)S.f.size()) return false; for (double k : {0.0, 0.3, 0.5, 0.8, 1.0}) { const P3 p = ftouch::at(c, k); for (int f : {c.fa, c.fb}) if (ftouch::offSurf(S.f[(size_t)f].s, p) > 4 * std::max(S.tol, c.tol)) return false; if (!c.line) break; if (F.on(c.fa, p, 4 * std::max(S.tol, c.tol)) > 0 && F.on(c.fb, p, 4 * std::max(S.tol, c.tol)) > 0 && dot(ftouch::outward(S.f[(size_t)c.fa], p), ftouch::outward(S.f[(size_t)c.fb], p)) > -0.99) return false; } } return true; }
 static bool found(const std::vector<Contact>& l, const std::vector<Want>& w, double near) {
@@ -43,11 +43,11 @@ static bool found(const std::vector<Contact>& l, const std::vector<Want>& w, dou
 
 static Solid asked(const std::string& nm, const Solid& A, const Solid& B, Op op, double want, const std::vector<Want>& w, bool file = true, double rel = 1e-9) {
   const Told t = ask(A, B, op, true), u = ask(A, B, op, false); if (g_verbose) std::printf("%s: %s %s\n", nm.c_str(), t.solved ? "solved" : t.why.c_str(), u.solved ? "(unasked: solved)" : u.why.c_str());
-  ok(t.solved, nm + ": " + t.why); if (!t.solved) return {}; const double v = vol(t.s); ok(std::fabs(v - want) <= rel * std::fabs(want), nm + ": the volume " + str(v) + " and not " + str(want)); std::string why; ok(t.s.f.empty() || fastCheck(t.s, &why), nm + " check: " + why); ok(t.c.size() == t.s.contacts.size(), nm + ": told as often as kept");
+  ok(t.solved, nm + ": " + t.why); if (!t.solved) return {}; const double v = vol(t.s); ok(std::fabs(v - want) <= rel * std::fabs(want), nm + ": the volume " + str(v) + " and not " + str(want)); std::string why; ok(t.s.f.empty() || check(t.s, &why), nm + " check: " + why); ok(t.c.size() == t.s.contacts.size(), nm + ": told as often as kept");
   if (g_verbose) for (const Contact& c : t.c) std::printf("   %s %.9g %.9g %.9g, %.9g %.9g %.9g faces %d %d\n", c.line ? "line" : "point", ftouch::at(c, 0).x, ftouch::at(c, 0).y, ftouch::at(c, 0).z, ftouch::at(c, 1).x, ftouch::at(c, 1).y, ftouch::at(c, 1).z, c.fa, c.fb);
   const double near = std::max(1e-6 * boxOf(A).size(), 20 * t.s.tol); ok(found(t.c, w, near), nm + ": " + std::to_string(t.c.size()) + " places, or not where they should be, for " + std::to_string(w.size())); ok(sound(t.s), nm + ": the places on their faces");
   ok(u.solved ? u.s.contacts.empty() && (w.empty() || op == Op::Union) : u.kind == "config" && !w.empty(), nm + ": not asked " + (u.solved ? "it is solved" : u.why));  // (two solids that touch in a corner came as two before as well)
-  if (file && !t.s.f.empty()) { double back = 0; bool good = true; for (const StepSolid& s : readStepFast(writeStepFast(t.s))) { good = good && s.ok; back += s.volume; } ok(good && std::fabs(back - want) <= 10 * rel * want, nm + ": the file read back"); } return t.s; }
+  if (file && !t.s.f.empty()) { double back = 0; bool good = true; for (const StepSolid& s : readStep(writeStep(t.s))) { good = good && s.ok; back += s.volume; } ok(good && std::fabs(back - want) <= 10 * rel * want, nm + ": the file read back"); } return t.s; }
 static void refused(const std::string& nm, const Solid& A, const Solid& B, Op op) { for (bool a : {false, true}) { const Told t = ask(A, B, op, a); ok(!t.solved && t.kind == "config", nm + (a ? " asked: " : ": ") + (t.solved ? "solved" : t.kind + " " + t.why)); } }
 static std::vector<Want> in(const Frame& f, std::vector<Want> l) { for (Want& w : l) for (P3* p : {&w.a, &w.m, &w.b}) *p = f.at(p->x, p->y, p->z); return l; }
 
@@ -75,7 +75,7 @@ static void known() {
     const Solid one = asked("a pocket" + s, b, m(box(-1, -1, 10, 8, 8, 21)), Op::Difference, 8000 - 640, {}), two = go("two pockets in a corner", one, m(box(8, 8, -1, 21, 21, 10)), Op::Difference, 8000 - 640 - 1440, {pt({8, 8, 10})});
     ok(two.contacts.size() == 1, "one place");
     // the same as some files have it (cad-steps 00066836, 00071195, 00080409): one vertex for both corners, and no place told
-    { Solid file = two; file.contacts.clear(); int a = -1, c = -1; const P3 p = f.at(8, 8, 10); for (size_t i = 0; i < file.v.size(); ++i) if (dist(file.v[i].p, p) < 1e-6) (a < 0 ? a : c) = (int)i; ok(a >= 0 && c >= 0, "two vertices in the corner"); for (Edge& e : file.e) { if (e.v0 == c) e.v0 = a; if (e.v1 == c) e.v1 = a; } std::string why; ok(!fastCheck(file, &why), "a pinched solid does not pass by itself");
+    { Solid file = two; file.contacts.clear(); int a = -1, c = -1; const P3 p = f.at(8, 8, 10); for (size_t i = 0; i < file.v.size(); ++i) if (dist(file.v[i].p, p) < 1e-6) (a < 0 ? a : c) = (int)i; ok(a >= 0 && c >= 0, "two vertices in the corner"); for (Edge& e : file.e) { if (e.v0 == c) e.v0 = a; if (e.v1 == c) e.v1 = a; } std::string why; ok(!check(file, &why), "a pinched solid does not pass by itself");
       go("a pinched solid, a hole beside", file, m(cyl(16, 4, -1, 2, 30)), Op::Difference, 8000 - 640 - 1440 - 80 * PI, {pt({8, 8, 10})}); go("a pinched solid, a pin on it", file, m(cyl(16, 4, 15, 2, 30)), Op::Union, 8000 - 640 - 1440 + 100 * PI, {pt({8, 8, 10})}); go("a pinched solid, the corner cut off", file, m(box(5, 5, 5, 12, 12, 12)), Op::Difference, 8000 - 640 - 1440 - (343 - 3 * 3 * 2 - 4 * 4 * 5), {}); }
     // along edges: both as they are, and the stretches they have both
     const Solid pair = go("two boxes along an edge", b, m(box(20, 20, 0, 25, 25, 20)), Op::Union, 8500, {seg({20, 20, 0}, {20, 20, 20})}); ok(pair.f.size() == 12 && pair.e.size() == 24 && pair.v.size() == 16, "both as they are" + s);
@@ -113,15 +113,15 @@ static void again() {
     // roundings: an edge far from the place, and one that ends on it
     const P3 up = f.at(20, 10, 20), rim = f.at(0, 3, 20); int far = -1, near = -1; for (size_t e = 0; e < w.e.size(); ++e) { double d; closestOnCurve(w.e[e].c, w.e[e].t0, w.e[e].t1, up, &d); if (d < 1e-6) far = (int)e; closestOnCurve(w.e[e].c, w.e[e].t0, w.e[e].t1, rim, &d); if (d < 1e-6) near = (int)e; }
     if (far < 0 || near < 0) { ok(false, "the edges"); continue; }
-    try { const Solid r = fastFillet(w, {{far, 1.0}}); ok(std::fabs(vol(r) - (20 * a - 20 * (1 - PI / 4))) < 1e-5 && r.contacts.size() == 1 && sound(r), "an edge far off rounded" + s); } catch (const FastError& e) { ok(false, "an edge far off rounded" + s + ": " + e.what()); }
-    try { fastFillet(w, {{near, 1.0}}); ok(false, "an edge that runs into the place" + s); } catch (const FastError& e) { ok(e.kind == "config", "an edge that runs into the place" + s + ": " + e.what()); }
-    try { offsetSolid(w, 0.1); ok(false, "an offset"); } catch (const FastError& e) { ok(e.kind == "config", "an offset is refused" + s); }
+    try { const Solid r = fillet(w, {{far, 1.0}}); ok(std::fabs(vol(r) - (20 * a - 20 * (1 - PI / 4))) < 1e-5 && r.contacts.size() == 1 && sound(r), "an edge far off rounded" + s); } catch (const Error& e) { ok(false, "an edge far off rounded" + s + ": " + e.what()); }
+    try { fillet(w, {{near, 1.0}}); ok(false, "an edge that runs into the place" + s); } catch (const Error& e) { ok(e.kind == "config", "an edge that runs into the place" + s + ": " + e.what()); }
+    try { offsetSolid(w, 0.1); ok(false, "an offset"); } catch (const Error& e) { ok(e.kind == "config", "an offset is refused" + s); }
     // cut by a sheet: beside the place, and through it
     const auto sheet = [&](const Frame& q) { Solid x; x.tol = w.tol; Frame z; z.o = f.at(q.o.x, q.o.y, q.o.z); const auto d = [&](const P3& p) { return f.x * p.x + f.y * p.y + f.z * p.z; }; z.x = d(q.x); z.y = d(q.y); z.z = d(q.z); const Solid c = makeBox(z, 60, 60, 1); x = c; x.f = {c.f[0]}; ftidy::compact(x); return x; };
     Frame beside_; beside_.o = {12, -20, -20}; beside_.x = {0, 1, 0}; beside_.y = {0, 0, 1}; beside_.z = {1, 0, 0}; Frame through_; through_.o = {-20, -20, 7}; std::vector<Contact> l; Options o; o.contacts = &l;
-    try { const auto p = fastSplit(w, sheet(beside_), o); size_t n = 0; double v = 0; for (const auto& q : p) { n += q.s.contacts.size(); v += vol(q.s); ok(sound(q.s), "parts" + s); } ok(p.size() == 2 && n == 1 && l.size() == 1 && std::fabs(v - 20 * a) < 1e-6, "split beside" + s); } catch (const FastError& e) { ok(false, "split beside" + s + ": " + e.what()); }
-    try { fastSplit(w, sheet(through_), o); ok(false, "split through" + s); } catch (const FastError& e) { ok(e.kind == "config", "split through" + s + ": " + e.what()); }
-    try { fastSplit(w, sheet(beside_)); ok(false, "split, not asked" + s); } catch (const FastError& e) { ok(e.kind == "config", "split, not asked" + s); }
+    try { const auto p = split(w, sheet(beside_), o); size_t n = 0; double v = 0; for (const auto& q : p) { n += q.s.contacts.size(); v += vol(q.s); ok(sound(q.s), "parts" + s); } ok(p.size() == 2 && n == 1 && l.size() == 1 && std::fabs(v - 20 * a) < 1e-6, "split beside" + s); } catch (const Error& e) { ok(false, "split beside" + s + ": " + e.what()); }
+    try { split(w, sheet(through_), o); ok(false, "split through" + s); } catch (const Error& e) { ok(e.kind == "config", "split through" + s + ": " + e.what()); }
+    try { split(w, sheet(beside_)); ok(false, "split, not asked" + s); } catch (const Error& e) { ok(e.kind == "config", "split, not asked" + s); }
     // a place that is not there
     { Solid bad = w; bad.contacts[0].fa = (bad.contacts[0].fa + 1) % 5; const Told t = ask(bad, m(cyl(15, 10, -1, 2, 30)), Op::Difference, true); ok(!t.solved, "a place that is not there" + s); } } }
 
@@ -171,7 +171,7 @@ static void random(int n, unsigned seed) {
 static void noLess(int n, unsigned seed) {
   int both = 0, more = 0, clean = 0, untold = 0, apart = 0, placed = 0, no = 0; for (int i = 0; i < n; ++i) { std::mt19937 g(seed * 7919u + (unsigned)i); const auto R = [&](int a, int b) { return a + (int)(g() % (unsigned)(b - a + 1)); }; const Frame f = poses()[(size_t)(i % 3)];
     const auto any = [&] { const double x = R(0, 4), y = R(0, 4), z = R(0, 4); switch (R(0, 5)) { case 0: case 1: return box(x, y, z, x + R(1, 4), y + R(1, 4), z + R(1, 4)); case 2: return cyl(x, y, z, R(1, 2), R(1, 4)); case 3: return ball(x, y, z, R(1, 2)); case 4: return makeCone(at(x, y, z), R(1, 2), R(0, 1) ? 0 : 0.5, R(1, 4)); default: { Frame q = at(x, y, z); const double c = std::sqrt(0.5); q.x = {c, c, 0}; q.y = {-c, c, 0}; return makeBox(q, R(1, 3) * c, R(1, 3) * c * 2, R(1, 4)); } } };
-    const Solid A = moved(any(), f), B = moved(any(), f); for (Op op : {Op::Union, Op::Difference, Op::Intersection}) { const auto run = [&](bool a) { Told t; Options o; o.merge = 1; o.apart = &t.apart; if (a) { o.contacts = &t.c; o.untold = &t.untold; } try { t.s = fastBoolean(A, B, op, o); t.solved = true; } catch (const FastError& e) { t.kind = e.kind; t.why = e.what(); } return t; };
+    const Solid A = moved(any(), f), B = moved(any(), f); for (Op op : {Op::Union, Op::Difference, Op::Intersection}) { const auto run = [&](bool a) { Told t; Options o; o.merge = 1; o.apart = &t.apart; if (a) { o.contacts = &t.c; o.untold = &t.untold; } try { t.s = boolean(A, B, op, o); t.solved = true; } catch (const Error& e) { t.kind = e.kind; t.why = e.what(); } return t; };
       const Told u = run(false), t = run(true); const std::string nm = "no less " + std::to_string(i) + " op " + std::to_string((int)op); if (!u.solved && !t.solved) { ++no; continue; } ok(t.solved, nm + ": given, but refused where it is asked for: " + t.why); if (!t.solved) continue; if (g_verbose && t.untold) std::printf("%s: not every place told\n", nm.c_str());
       if (t.untold) ++untold; if (!t.c.empty()) ++placed; ok(sound(t.s), nm + ": the places on their faces"); if (!u.solved) { ++more; // (no place: a touch on an edge that both have in the result, where it hangs together all round: the volumes tell)
         ok(!t.untold, nm + ": more than was given, and not every place told"); if (t.c.empty()) { ++clean; ok(false, nm + ": nothing touches, and it has to be asked for"); const Told x = ask(A, B, op == Op::Intersection ? Op::Difference : Op::Intersection, true); const double w = vol(x.s), v = vol(t.s), a = vol(A), b_ = vol(B); ok(x.solved && std::fabs(op == Op::Union ? v + w - a - b_ : v + w - a) <= 1e-9 * (a + b_), nm + ": the sum of the volumes"); } continue; } ++both; apart += u.apart; ok(std::fabs(vol(t.s) - vol(u.s)) <= 1e-9 * vol(u.s) + 1e-12, nm + ": another volume"); ok(!u.apart || t.untold || !t.c.empty(), nm + ": two that touch, and no place told"); } }
@@ -181,7 +181,7 @@ static void noLess(int n, unsigned seed) {
 // nothing: refused, unless it is asked for
 static void hanging() {
   int k = 0; for (const Frame& f : poses()) { const std::string s = " " + std::to_string(k++); const auto m = [&](const Solid& q) { return moved(q, f); }; const Solid b = m(box(0, 0, 0, 4, 4, 4));
-    const auto both = [&](const std::string& nm, const Solid& t, double in_, double all) { for (int o = 0; o < 3; ++o) { const Op op = o == 0 ? Op::Union : o == 1 ? Op::Difference : Op::Intersection; const double want = o == 0 ? 64 + all - in_ : o == 1 ? 64 - in_ : in_; for (bool a : {false, true}) { const Told r = ask(b, t, op, a); const std::string n = nm + " op " + std::to_string(o) + (a ? " asked" : "") + s; std::string why; ok(r.solved && r.c.empty() && r.s.contacts.empty(), n + ": " + r.why + " places " + std::to_string(r.c.size())); if (r.solved) ok(std::fabs(vol(r.s) - want) < 1e-8 && fastCheck(r.s, &why), n + ": the volume " + str(vol(r.s)) + " and not " + str(want) + " " + why); } } };
+    const auto both = [&](const std::string& nm, const Solid& t, double in_, double all) { for (int o = 0; o < 3; ++o) { const Op op = o == 0 ? Op::Union : o == 1 ? Op::Difference : Op::Intersection; const double want = o == 0 ? 64 + all - in_ : o == 1 ? 64 - in_ : in_; for (bool a : {false, true}) { const Told r = ask(b, t, op, a); const std::string n = nm + " op " + std::to_string(o) + (a ? " asked" : "") + s; std::string why; ok(r.solved && r.c.empty() && r.s.contacts.empty(), n + ": " + r.why + " places " + std::to_string(r.c.size())); if (r.solved) ok(std::fabs(vol(r.s) - want) < 1e-8 && check(r.s, &why), n + ": the volume " + str(vol(r.s)) + " and not " + str(want) + " " + why); } } };
     const double c = 4 * PI / 3, q = 4 * PI / 3; both("a cone with its tip on an edge", m(makeCone(at(4, 2, 0), 1, 0, 4)), c / 2, c); both("a cone with its tip in a corner", m(makeCone(at(4, 4, 0), 1, 0, 4)), c / 4, c);
     both("a ball that touches the floor on its edge", m(ball(4, 2, 1, 1)), q / 2, q); both("a ball that touches the floor in its corner", m(ball(4, 4, 1, 1)), q / 4, q);
     // a ball that touches an upright edge from within: what is left, one lump, is as thin as nothing there. It touches the floor on its edge as well, where nothing is amiss
@@ -197,18 +197,18 @@ static void boxes(int n, unsigned seed) {
 
 // a place that is not a line or a point (two faces on one another, where the whole is no solid for another reason): given as it is without being asked for, and said
 static void untold() {
-  int k = 0; for (const Frame& f : poses()) { const std::string s = "not every place " + std::to_string(k++); const Solid A = makePrism(f, {{0, 0}, {10, 0}, {10, 15}, {20, 15}, {20, 10}, {30, 10}, {30, 20}, {0, 20}}, {}, 0, 5), B = moved(box(10, 0, 0, 20, 10, 5), f); bool apart = false, un = false; std::vector<Contact> l; Options o; o.apart = &apart; const Solid u = fastBoolean(A, B, Op::Union, o); ok(apart, s + ": given without being asked");
-    o.contacts = &l; o.untold = &un; const Solid t = fastBoolean(A, B, Op::Union, o); ok(un && std::fabs(vol(t) - vol(u)) < 1e-9 && found(l, in(f, {seg({20, 10, 0}, {20, 10, 5})}), 1e-4), s + ": said, with those that can be told: " + std::to_string(l.size())); o.untold = nullptr; try { fastBoolean(A, B, Op::Union, o); ok(false, s + ": nobody to tell it to"); } catch (const FastError& e) { ok(e.kind == "config", s + ": " + e.what()); }
-    FastLimits L; L.contacts = true; const FastAnswer r = fastAnswer(writeStepFast(A), writeStepFast(B), 0, 0, Op::Union, false, L); ok(r.ok && r.untold && r.touching, s + ", entrance: " + r.why); } }
+  int k = 0; for (const Frame& f : poses()) { const std::string s = "not every place " + std::to_string(k++); const Solid A = makePrism(f, {{0, 0}, {10, 0}, {10, 15}, {20, 15}, {20, 10}, {30, 10}, {30, 20}, {0, 20}}, {}, 0, 5), B = moved(box(10, 0, 0, 20, 10, 5), f); bool apart = false, un = false; std::vector<Contact> l; Options o; o.apart = &apart; const Solid u = boolean(A, B, Op::Union, o); ok(apart, s + ": given without being asked");
+    o.contacts = &l; o.untold = &un; const Solid t = boolean(A, B, Op::Union, o); ok(un && std::fabs(vol(t) - vol(u)) < 1e-9 && found(l, in(f, {seg({20, 10, 0}, {20, 10, 5})}), 1e-4), s + ": said, with those that can be told: " + std::to_string(l.size())); o.untold = nullptr; try { boolean(A, B, Op::Union, o); ok(false, s + ": nobody to tell it to"); } catch (const Error& e) { ok(e.kind == "config", s + ": " + e.what()); }
+    Limits L; L.contacts = true; const Answer r = answer(writeStep(A), writeStep(B), 0, 0, Op::Union, false, L); ok(r.ok && r.untold && r.touching, s + ", entrance: " + r.why); } }
 
 // the entrance: two texts in, one out, with the places
 static void entrance() {
-  const Solid b = box(0, 0, 0, 20, 20, 20); const std::string a = writeStepFast(b); FastLimits L; L.contacts = true; struct T { Solid s; Op op; double v; size_t n; };
+  const Solid b = box(0, 0, 0, 20, 20, 20); const std::string a = writeStep(b); Limits L; L.contacts = true; struct T { Solid s; Op op; double v; size_t n; };
   for (const T& t : std::vector<T>{{cyl(5, 10, -5, 5, 30), Op::Difference, 8000 - 500 * PI, 1}, {ball(10, 10, 14, 6), Op::Difference, 8000 - 288 * PI, 1}, {ball(10, 10, 26, 6), Op::Union, 8000 + 288 * PI, 1}, {box(20, 20, 0, 25, 25, 20), Op::Union, 8500, 1}, {box(20, 20, 20, 25, 25, 25), Op::Union, 8125, 1}, {cyl(10, 10, -5, 5, 30), Op::Difference, 8000 - 500 * PI, 0}}) {
-    const FastAnswer r = fastAnswer(a, writeStepFast(t.s), 0, 0, t.op, false, L), u = fastAnswer(a, writeStepFast(t.s), 0, 0, t.op); ok(r.ok && std::fabs(r.volume - t.v) < 1e-6 && r.contacts.size() == t.n, "entrance: " + r.why); ok(r.sums >= 0, "entrance: the sum is told"); ok(!r.untold, "entrance: every place told"); if (t.op == Op::Union) ok(u.ok && std::fabs(u.volume - t.v) < 1e-6, "entrance, not asked: both as they are"); ok(u.contacts.empty(), "entrance, not asked"); if (t.n && t.op == Op::Difference) ok(!u.ok && u.kind == "config", "entrance, not asked: refused");
-    Solid whole; size_t n = 0; for (const StepSolid& s : readStepFast(r.text)) { whole = beside(std::move(whole), s.s); ++n; } if (t.n) ok(n == r.facesOf.size(), "entrance: the solids of the file"); for (const Contact& c : r.contacts) ok(ftouch::holds(whole, c, 1e-6), "entrance: the place on the faces of the file"); }
+    const Answer r = answer(a, writeStep(t.s), 0, 0, t.op, false, L), u = answer(a, writeStep(t.s), 0, 0, t.op); ok(r.ok && std::fabs(r.volume - t.v) < 1e-6 && r.contacts.size() == t.n, "entrance: " + r.why); ok(r.sums >= 0, "entrance: the sum is told"); ok(!r.untold, "entrance: every place told"); if (t.op == Op::Union) ok(u.ok && std::fabs(u.volume - t.v) < 1e-6, "entrance, not asked: both as they are"); ok(u.contacts.empty(), "entrance, not asked"); if (t.n && t.op == Op::Difference) ok(!u.ok && u.kind == "config", "entrance, not asked: refused");
+    Solid whole; size_t n = 0; for (const StepSolid& s : readStep(r.text)) { whole = beside(std::move(whole), s.s); ++n; } if (t.n) ok(n == r.facesOf.size(), "entrance: the solids of the file"); for (const Contact& c : r.contacts) ok(ftouch::holds(whole, c, 1e-6), "entrance: the place on the faces of the file"); }
   // two that touch in a point, far from the origin: the check of the shells took the point of touch itself for one inside (2026-12-27)
-  for (const Frame& f : poses()) { const FastAnswer r = fastAnswer(writeStepFast(moved(b, f)), writeStepFast(moved(ball(10, 10, 26, 6), f)), 0, 0, Op::Union); ok(r.ok && r.touching && std::fabs(r.volume - 8000 - 288 * PI) < 1e-6, "a ball on a face, not asked: " + r.why); } }
+  for (const Frame& f : poses()) { const Answer r = answer(writeStep(moved(b, f)), writeStep(moved(ball(10, 10, 26, 6), f)), 0, 0, Op::Union); ok(r.ok && r.touching && std::fabs(r.volume - 8000 - 288 * PI) < 1e-6, "a ball on a face, not asked: " + r.why); } }
 
 int main() {
   const char* v = std::getenv("FCT_VERBOSE"); g_verbose = v && *v && *v != '0'; const char *n = std::getenv("FCT_N"), *s = std::getenv("FCT_SEED");

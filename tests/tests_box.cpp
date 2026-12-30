@@ -1,10 +1,10 @@
-// tests_fast_box — how far a shape goes in a direction (include/ek/fast/fb_box.hpp).
+// tests_box — how far a shape goes in a direction (include/geonel/box.hpp).
 //   FBX_N=n   random ones (default 80)   FBX_SEED=s   FBX_ONLY="tops 7"   that one alone
 // The referees: formulas; many points of the edges and the faces, climbed on from the highest of them: none may be higher than what is told, and what
-// is told has to be a point of the skin of the body (its formula, tests_fast_shapes.hpp) at that height.
-#include "fast/fb_box.hpp"
-#include "fast/fb_mesh.hpp"
-#include "tests_fast_shapes.hpp"
+// is told has to be a point of the skin of the body (its formula, tests_shapes.hpp) at that height.
+#include "geonel/box.hpp"
+#include "geonel/mesh.hpp"
+#include "tests_shapes.hpp"
 #include <cstdio>
 #include <cstdlib>
 static int g_n = 0, g_bad = 0; static unsigned g_seed = 7; static const char* g_only = std::getenv("FBX_ONLY");
@@ -19,12 +19,12 @@ static void is(const std::string& w, const Box& b, const P3& lo, const P3& hi, d
 static void known() {
   const Frame F; for (int s = 0; s < 2; ++s) { const bool m = s != 0; is("a cone 19 wide", exactBox(makeCone(F, 9.5, 0, 12, m)), {-9.5, -9.5, 0}, {9.5, 9.5, 12}); is("a cone on its tip", exactBox(makeCone(F, 0, 4, 5, m)), {-4, -4, 0}, {4, 4, 5}); is("a rod", exactBox(makeCylinder(F, 5, 10, m)), {-5, -5, 0}, {5, 5, 10}); is("a ball", exactBox(makeSphere(F, 5, m)), {-5, -5, -5}, {5, 5, 5}); is("a ring", exactBox(makeTorus(F, 10, 3, m)), {-13, -13, -3}, {13, 13, 3}); }
   const double q = std::sqrt(0.5); const Frame T = frameZ({1, 2, 3}, unit(P3{1, 1, 0})); is("a ring that leans", exactBox(makeTorus(T, 10, 3)), {1 - 10 * q - 3, 2 - 10 * q - 3, -10}, {1 + 10 * q + 3, 2 + 10 * q + 3, 16}); is("a rod that leans", exactBox(makeCylinder(T, 2, 6)), {1 - 2 * q, 2 - 2 * q, 1}, {1 + 8 * q, 2 + 8 * q, 5}); is("in its own frame", exactBox(makeCylinder(T, 2, 6), T), {-2, -2, 0}, {2, 2, 6});
-  const Solid dome = fastBoolean(makeSphere(F, 5), makeBox({-9, -9, -9}, {9, 9, 2}), Op::Difference); is("a dome cut at 2", exactBox(dome), {-std::sqrt(21.0), -std::sqrt(21.0), 2}, {std::sqrt(21.0), std::sqrt(21.0), 5}); is("a ball without its top", exactBox(fastBoolean(makeSphere(F, 5), makeBox({-9, -9, 3}, {9, 9, 12}), Op::Difference)), {-5, -5, -5}, {5, 5, 3});
+  const Solid dome = boolean(makeSphere(F, 5), makeBox({-9, -9, -9}, {9, 9, 2}), Op::Difference); is("a dome cut at 2", exactBox(dome), {-std::sqrt(21.0), -std::sqrt(21.0), 2}, {std::sqrt(21.0), std::sqrt(21.0), 5}); is("a ball without its top", exactBox(boolean(makeSphere(F, 5), makeBox({-9, -9, 3}, {9, 9, 12}), Op::Difference)), {-5, -5, -5}, {5, 5, 3});
   is("a free ball", exactBox(freeBall(F, 5).s), {-5, -5, -5}, {5, 5, 5}); is("a circle", exactBox(circlePath(T, 3)), {1 - 3 * q, 2 - 3 * q, 0}, {1 + 3 * q, 2 + 3 * q, 6}); is("a parabola", exactBox(splinePath({{0, 0, 0}, {1, 2, 0}, {2, 0, 0}}, 2)), {0, 0, 0}, {2, 1, 0}); is("a point-wise line", exactBox(linePath({{1, 1, 1}, {0, 5, 2}, {3, 0, 0}})), {0, 0, 0}, {3, 5, 2});
   { Surf s; s.kind = Surf::BSpline; s.ku.deg = 2; s.ku.t = {0, 0, 0, 1, 1, 1}; s.kv.deg = 1; s.kv.t = {0, 0, 1, 2, 2}; for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) s.cp.push_back({(double)i, (double)j, (i == 1 ? 2.0 : 0.0) + (j == 1 ? 1.0 : 0.0)}); is("a creased roof", exactBox(naturalSheet(s, 0, 1, 0, 2)), {0, 0, 0}, {2, 2, 2}); }
-  try { exactBox(Solid()); ok(false, "nothing: not refused"); } catch (const FastError& e) { ok(e.kind == "input", "nothing"); } }
+  try { exactBox(Solid()); ok(false, "nothing: not refused"); } catch (const Error& e) { ok(e.kind == "input", "nothing"); } }
 
-static Shape someone(int i) { const Shape a = any(i % 9, frameZ(any3(0.4), way3(), way3()), 0, rng() % 2 != 0); if (i % 3 == 0) return a; const Shape b = any((int)(rng() % 9), frameZ(any3(0.7), way3(), way3()), 0, rng() % 2 != 0); const Op o = (Op)(rng() % 3); try { Shape r; r.s = fastBoolean(a.s, b.s, o); const auto f = a.f, g = b.f; r.f = o == Op::Union ? std::function<double(const P3&)>([f, g](const P3& p) { return std::min(f(p), g(p)); }) : o == Op::Intersection ? std::function<double(const P3&)>([f, g](const P3& p) { return std::max(f(p), g(p)); }) : std::function<double(const P3&)>([f, g](const P3& p) { return std::max(f(p), -g(p)); }); r.name = a.name + " " + std::to_string((int)o) + " " + b.name; if (!r.s.f.empty()) return r; } catch (const FastError&) {} return a; }
+static Shape someone(int i) { const Shape a = any(i % 9, frameZ(any3(0.4), way3(), way3()), 0, rng() % 2 != 0); if (i % 3 == 0) return a; const Shape b = any((int)(rng() % 9), frameZ(any3(0.7), way3(), way3()), 0, rng() % 2 != 0); const Op o = (Op)(rng() % 3); try { Shape r; r.s = boolean(a.s, b.s, o); const auto f = a.f, g = b.f; r.f = o == Op::Union ? std::function<double(const P3&)>([f, g](const P3& p) { return std::min(f(p), g(p)); }) : o == Op::Intersection ? std::function<double(const P3&)>([f, g](const P3& p) { return std::max(f(p), g(p)); }) : std::function<double(const P3&)>([f, g](const P3& p) { return std::max(f(p), -g(p)); }); r.name = a.name + " " + std::to_string((int)o) + " " + b.name; if (!r.s.f.empty()) return r; } catch (const Error&) {} return a; }
 
 static void tops(int N) {
   for (int i = 0; i < N; ++i) { if (!turn("tops", i)) continue; const Shape S = someone(i); const std::string w = "tops " + std::to_string(i) + " of " + S.name; const double tol = S.s.tol; const SolidMesh M = meshSolid(S.s);
@@ -37,4 +37,4 @@ static void curves(int N) {
   for (int i = 0; i < N; ++i) { if (!turn("curves", i)) continue; std::vector<P3> p; std::vector<double> q; const int n = 4 + (int)(rng() % 9); for (int k = 0; k < n; ++k) { p.push_back(any3(3)); q.push_back(U(0.3, 3)); } const Path w = splinePath(p, 1 + (int)(rng() % 5) % (n - 1), i % 3 == 0 && n > 5, i % 2 ? q : std::vector<double>()); const std::string s = "curves " + std::to_string(i); for (int k = 0; k < 6; ++k) { const P3 d = way3(); const Extent e = farthest(w, d); const double high = seen(w, d); ok(high <= e.h + 1e-10 && high > e.h - 1e-8, s + ": told " + num(e.h) + ", seen " + num(high)); double off = 1e300; for (const Strand& x : w) { double z; fmeet::nearestOn(x.c, x.t0, x.t1, e.p, &z); off = std::min(off, z); } ok(off < 1e-8, s + ": a point of it, within " + num(off)); }
     const Strand& x = w[0]; const double a = U(0, 0.5), b = U(0.5, 1); const Path part{strandOf(x.c, x.t0 + a * (x.t1 - x.t0), x.t0 + b * (x.t1 - x.t0))}; const P3 d = way3(); const double high = seen(part, d); const Extent e = farthest(part, d); ok(high <= e.h + 1e-10 && high > e.h - 1e-8, s + ": a part of it: told " + num(e.h) + ", seen " + num(high)); } }
 
-int main() { if (const char* s = std::getenv("FBX_SEED")) g_seed = (unsigned)std::atoi(s); const char* n = std::getenv("FBX_N"); const int N = n ? std::atoi(n) : 80; if (!g_only) known(); tops(N); curves(N); std::printf("tests_fast_box: %d checks, %d failed\n", g_n, g_bad); return g_bad != 0; }
+int main() { if (const char* s = std::getenv("FBX_SEED")) g_seed = (unsigned)std::atoi(s); const char* n = std::getenv("FBX_N"); const int N = n ? std::atoi(n) : 80; if (!g_only) known(); tops(N); curves(N); std::printf("tests_box: %d checks, %d failed\n", g_n, g_bad); return g_bad != 0; }

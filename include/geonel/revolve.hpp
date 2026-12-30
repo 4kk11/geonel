@@ -1,9 +1,9 @@
-// fast/fb_revolve.hpp — a profile turned round an axis; it may touch the axis (Rhino: Revolve, RailRevolve).
+// geonel/revolve.hpp — a profile turned round an axis; it may touch the axis (Rhino: Revolve, RailRevolve).
 //
-//   Solid fastRevolve(profile, o, z, angle, options)           round the axis through o along z, by `angle` radians (below 0: the other way), 2 pi at most
-//   Solid fastRailRevolve(profile, rail, o, z, options)        as it turns it grows and shrinks, so that it stays on the rail
+//   Solid revolve(profile, o, z, angle, options)           round the axis through o along z, by `angle` radians (below 0: the other way), 2 pi at most
+//   Solid railRevolve(profile, rail, o, z, options)        as it turns it grows and shrinks, so that it stays on the rail
 //
-// The profile is a Path (fb_wire.hpp) that stands anywhere beside the axis. A closed one gives a solid, with flat ends where it is not turned all the way; so does an
+// The profile is a Path (wire.hpp) that stands anywhere beside the axis. A closed one gives a solid, with flat ends where it is not turned all the way; so does an
 // open one that begins and ends on the axis, turned all the way. Any other open one gives a sheet. Pieces of a profile that lie on the axis make no face.
 //
 // How. A point of the profile is o + x X + y Y + z Z, X from the axis towards the profile. The place v of the rail moves it by an affine map M(v) that is linear in the
@@ -12,15 +12,15 @@
 //                  round has a seam from there, as it has in a STEP file)
 //   exact kinds    a straight piece gives a plane, a cylinder, a cone, an arc round a point of the axis a ball, any other arc a ring
 //   scaleHeight    (a rail that rises and falls) heights grow with those of the rail, measured from o; otherwise the profile moves up and down with it
-// Refused (FastError::kind): input; axis: it crosses the axis, or touches it where it goes on; cross: the profile runs through itself, or touches itself; rails: the rail
+// Refused (Error::kind): input; axis: it crosses the axis, or touches it where it goes on; cross: the profile runs through itself, or touches itself; rails: the rail
 // does not go round the axis one way, or misses the plane of the profile; check.
 #pragma once
-#include "fb_patches.hpp"
-#include "fb_sweep.hpp"
-#include "fb_tidy.hpp"
-#include "fb_wire.hpp"
+#include "patches.hpp"
+#include "sweep.hpp"
+#include "tidy.hpp"
+#include "wire.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct RevolveOptions { double tol = 0; bool scaleHeight = false, check = true; };          // tol 0: 1e-7 of the size: what is nearer than that to the axis is on it
 struct RevolveReport { bool closed = false, sheet = false; int poles = 0; };                // closed: all the way round. poles: vertices on the axis
@@ -44,25 +44,25 @@ struct Turner {
   // ---- the profile: cut where it has corners, what is on the axis marked, turned to have the material on its right side
   void profile(const Path& in) {
     double t = O.tol; const fsweep::Clean c = fsweep::clean(in, "the profile", false, t); shut = c.closed; Path q = c.p;
-    { P3 far, foot; double r = -1; Box b; for (const Strand& s : q) for (double x : places(s)) { const P3 p = s.c.eval(x), l = f.local(p); b.add(p); b.add(f.at(0, 0, l.z)); if (rad(l) > r) { r = rad(l); far = p; foot = f.at(0, 0, l.z); } } size = b.size(); eps = O.tol > 0 ? O.tol : 1e-7 * size; if (!(r > 10 * eps)) throw FastError("axis", "the profile lies on the axis"); f = frameZ(f.o, f.z, far - foot); }
+    { P3 far, foot; double r = -1; Box b; for (const Strand& s : q) for (double x : places(s)) { const P3 p = s.c.eval(x), l = f.local(p); b.add(p); b.add(f.at(0, 0, l.z)); if (rad(l) > r) { r = rad(l); far = p; foot = f.at(0, 0, l.z); } } size = b.size(); eps = O.tol > 0 ? O.tol : 1e-7 * size; if (!(r > 10 * eps)) throw Error("axis", "the profile lies on the axis"); f = frameZ(f.o, f.z, far - foot); }
     if (shut && q.size() == 1) { Strand a = q[0], b = a; const double m = 0.5 * (a.t0 + a.t1); a.t1 = b.t0 = m; if (fsweep::angle(fsweep::way(q[0], true), fsweep::way(q[0], false)) > fsweep::CORNER) { if (a.rev) std::swap(a, b); q = {a, b}; } }
     for (const Strand& s : q) for (double x : places(s)) if (std::fabs(f.local(s.c.eval(x)).y) > eps) plane = false;
     std::vector<P3> l; std::vector<std::pair<size_t, double>> from; for (size_t i = 0; i < q.size(); ++i) { std::vector<double> x = places(q[i]); if (q[i].rev) std::reverse(x.begin(), x.end()); x.pop_back(); for (double y : x) { P3 p = f.local(q[i].c.eval(y)); if (plane) p.y = 0; l.push_back(p); from.push_back({i, y}); } }
     if (!shut) { P3 p = f.local(fsweep::last(q.back())); if (plane) p.y = 0; l.push_back(p); }
-    if (plane) for (const P3& p : l) if (p.x < -eps) throw FastError("axis", "the profile crosses the axis");
+    if (plane) for (const P3& p : l) if (p.x < -eps) throw Error("axis", "the profile crosses the axis");
     // pieces on the axis; corners on it
     std::vector<char> ax; for (const Strand& s : q) { bool all = true; for (double x : places(s)) all = all && rad(f.local(s.c.eval(x))) <= eps; ax.push_back(all); }
-    if (!shut) { size_t a = 0, b = q.size(); while (a < b && ax[a]) ++a; while (b > a && ax[b - 1]) --b; q = Path(q.begin() + (long long)a, q.begin() + (long long)b); ax.assign(ax.begin() + (long long)a, ax.begin() + (long long)b); for (char x : ax) if (x) throw FastError("axis", "the profile runs along the axis on its way"); }
+    if (!shut) { size_t a = 0, b = q.size(); while (a < b && ax[a]) ++a; while (b > a && ax[b - 1]) --b; q = Path(q.begin() + (long long)a, q.begin() + (long long)b); ax.assign(ax.begin() + (long long)a, ax.begin() + (long long)b); for (char x : ax) if (x) throw Error("axis", "the profile runs along the axis on its way"); }
     const size_t n = q.size(); for (size_t i = 0; i < n; ++i) { Piece p; p.s = q[i]; p.axis = ax[i] != 0; p.a = (int)i; p.b = shut ? (int)((i + 1) % n) : (int)i + 1; corner.push_back(f.local(fsweep::first(q[i]))); pc.push_back(p); } if (!shut) corner.push_back(f.local(fsweep::last(q.back())));
     for (P3& p : corner) { if (plane) p.y = 0; on.push_back(rad(p) <= eps); if (on.back()) p.x = p.y = 0; }
     // between its corners it keeps off the axis: the places where it is nearest
-    for (const Piece& p : pc) { if (p.axis) continue; const std::vector<double> x = places(p.s); auto r = [&](double t) { return rad(f.local(p.s.c.eval(t))); }; for (size_t i = 1; i + 1 < x.size(); ++i) if (r(x[i]) <= r(x[i - 1]) && r(x[i]) <= r(x[i + 1])) { double a = x[i - 1], b = x[i + 1]; for (int k = 0; k < 60; ++k) { const double u = a + (b - a) * 0.382, v = a + (b - a) * 0.618; if (r(u) < r(v)) b = v; else a = u; } const double m = 0.5 * (a + b); if (r(m) > eps) continue; const double L = p.s.t1 - p.s.t0; if (on[(size_t)(p.s.rev ? p.b : p.a)] && m - p.s.t0 < 1e-4 * L) continue; if (on[(size_t)(p.s.rev ? p.a : p.b)] && p.s.t1 - m < 1e-4 * L) continue; throw FastError("axis", "the profile touches the axis on its way"); } }
-    if (shut && n == 1 && on[0]) throw FastError("axis", "the profile touches the axis on its way");
-    for (size_t i = 0; i < corner.size(); ++i) { if (!on[i]) continue; const bool in1 = shut || i > 0, out = shut || i + 1 < corner.size(); if (in1 && out && !pc[(i + pc.size() - 1) % pc.size()].axis && !pc[i].axis && (whole || !shut)) throw FastError("axis", "the profile touches the axis at one point: its parts would hang together there"); }
+    for (const Piece& p : pc) { if (p.axis) continue; const std::vector<double> x = places(p.s); auto r = [&](double t) { return rad(f.local(p.s.c.eval(t))); }; for (size_t i = 1; i + 1 < x.size(); ++i) if (r(x[i]) <= r(x[i - 1]) && r(x[i]) <= r(x[i + 1])) { double a = x[i - 1], b = x[i + 1]; for (int k = 0; k < 60; ++k) { const double u = a + (b - a) * 0.382, v = a + (b - a) * 0.618; if (r(u) < r(v)) b = v; else a = u; } const double m = 0.5 * (a + b); if (r(m) > eps) continue; const double L = p.s.t1 - p.s.t0; if (on[(size_t)(p.s.rev ? p.b : p.a)] && m - p.s.t0 < 1e-4 * L) continue; if (on[(size_t)(p.s.rev ? p.a : p.b)] && p.s.t1 - m < 1e-4 * L) continue; throw Error("axis", "the profile touches the axis on its way"); } }
+    if (shut && n == 1 && on[0]) throw Error("axis", "the profile touches the axis on its way");
+    for (size_t i = 0; i < corner.size(); ++i) { if (!on[i]) continue; const bool in1 = shut || i > 0, out = shut || i + 1 < corner.size(); if (in1 && out && !pc[(i + pc.size() - 1) % pc.size()].axis && !pc[i].axis && (whole || !shut)) throw Error("axis", "the profile touches the axis at one point: its parts would hang together there"); }
     crosses(l); int poles = 0; for (char o : on) poles += o; if (shut || (poles == 2 && !shut)) direct(l); }
 
   void direct(const std::vector<P3>& l) {  // round the material so that the surface looks outwards: clockwise in (distance, height)
-    double a = 0, far = 0; for (size_t i = 0; i < l.size(); ++i) { const P3 &p = l[i], &q = l[(i + 1) % l.size()]; a += rad(p) * (q.z - l[0].z) - rad(q) * (p.z - l[0].z); far = std::max(far, dist(p, l[0])); } if (!(std::fabs(a) > 1e-9 * far * far)) throw FastError("input", "the profile has no area"); if (a < 0) return;
+    double a = 0, far = 0; for (size_t i = 0; i < l.size(); ++i) { const P3 &p = l[i], &q = l[(i + 1) % l.size()]; a += rad(p) * (q.z - l[0].z) - rad(q) * (p.z - l[0].z); far = std::max(far, dist(p, l[0])); } if (!(std::fabs(a) > 1e-9 * far * far)) throw Error("input", "the profile has no area"); if (a < 0) return;
     std::vector<Piece> r; for (size_t i = pc.size(); i-- > 0;) { Piece p = pc[i]; std::swap(p.a, p.b); p.s.rev = !p.s.rev; r.push_back(p); } pc = r; }
 
   // in (distance from the axis, height) no two parts of it meet but where they follow one another
@@ -77,25 +77,25 @@ struct Turner {
     auto along = [&](size_t p, size_t k) { p %= n; k %= n; const double d = std::fabs(run[p] - run[k]); return shut ? std::min(d, run[n] - d) : d; };
     auto near = [&](size_t p, size_t i) { return away(p, i) <= 0.5 * eps && std::min(along(p, i), along(p, i + 1)) > 2 * eps; };
     for (size_t a = 0; a < v.size(); ++a) for (size_t b = a + 1; b < v.size() && v[b].x0 <= v[a].x1; ++b) { if (v[a].y1 < v[b].y0 || v[b].y1 < v[a].y0) continue; const size_t i = v[a].i, j = v[b].i; if (i == j || next(i, j) || next(j, i)) continue;
-        const bool x = (side(i, i + 1, j) > 0) != (side(i, i + 1, j + 1) > 0) && (side(j, j + 1, i) > 0) != (side(j, j + 1, i + 1) > 0); if (x || near(i, j) || near(i + 1, j) || near(j, i) || near(j + 1, i)) throw FastError(ax[i] || ax[j] ? "axis" : "cross", ax[i] || ax[j] ? "the profile touches the axis on its way" : "the profile runs through itself, or touches itself"); } }
+        const bool x = (side(i, i + 1, j) > 0) != (side(i, i + 1, j + 1) > 0) && (side(j, j + 1, i) > 0) != (side(j, j + 1, i + 1) > 0); if (x || near(i, j) || near(i + 1, j) || near(j, i) || near(j + 1, i)) throw Error(ax[i] || ax[j] ? "axis" : "cross", ax[i] || ax[j] ? "the profile touches the axis on its way" : "the profile runs through itself, or touches itself"); } }
 
   // ---- the rail: round the axis one way
   void circle(double angle) { round = true; rail = {strandOf(circleCurve(f, 1), 0, whole ? TWO_PI : angle)}; }
   void along(const Path& in) {
     double t = O.tol; const fsweep::Clean c = fsweep::clean(in, "the rail", false, t); rail = c.p; whole = c.closed; if (whole && rail.size() == 1 && fsweep::angle(fsweep::way(rail[0], true), fsweep::way(rail[0], false)) > fsweep::CORNER) { Strand a = rail[0], b = a; const double m = 0.5 * (a.t0 + a.t1); a.t1 = b.t0 = m; if (a.rev) std::swap(a, b); rail = {a, b}; } Box b; for (const Strand& s : rail) for (double x : places(s)) b.add(s.c.eval(x)); int way = 0; const double small = 1e-7 * b.size(); double turn = 0, lo = 1e300, hi = -1e300; P3 was; bool any = false;
     if (whole && rail.size() == 1 && rail[0].c.kind == Curve::Circle) { const P3 c = f.local(rail[0].c.f.o); if (rad(c) <= small && norm(cross(rail[0].c.f.z, f.z)) <= 1e-9) round = true; }  // (a circle about the axis: it does nothing that turning does not)
-    for (const Strand& s : rail) { std::vector<double> x = places(s); if (s.rev) std::reverse(x.begin(), x.end()); for (double y : x) { const fsweep::Jet j = fsweep::jet(s.c, y); const P3 p = f.local(j.p); const double r = rad(p); if (!(r > 10 * small)) throw FastError("rails", "the rail meets the axis"); lo = std::min(lo, p.z); hi = std::max(hi, p.z); const double a = dot(cross(j.p - f.o, j.d), f.z) * (s.rev ? -1 : 1), d = norm(j.d); if (d > 0) { const int w = a > 1e-7 * r * d ? 1 : a < -1e-7 * r * d ? -1 : 0; if (!w || (way && w != way)) throw FastError("rails", "the rail does not go round the axis one way"); way = w; } if (any) turn += std::atan2(was.x * p.y - was.y * p.x, was.x * p.x + was.y * p.y); was = p; any = true; } }
-    if (std::fabs(turn) > TWO_PI * (1 + 1e-9) || (whole && std::fabs(std::fabs(turn) - TWO_PI) > 1e-6)) throw FastError("rails", "the rail goes round the axis more than once, or not at all"); if (way < 0) rail = fsweep::backwards(rail); flatRail = hi - lo <= 1e-9 * b.size(); }
+    for (const Strand& s : rail) { std::vector<double> x = places(s); if (s.rev) std::reverse(x.begin(), x.end()); for (double y : x) { const fsweep::Jet j = fsweep::jet(s.c, y); const P3 p = f.local(j.p); const double r = rad(p); if (!(r > 10 * small)) throw Error("rails", "the rail meets the axis"); lo = std::min(lo, p.z); hi = std::max(hi, p.z); const double a = dot(cross(j.p - f.o, j.d), f.z) * (s.rev ? -1 : 1), d = norm(j.d); if (d > 0) { const int w = a > 1e-7 * r * d ? 1 : a < -1e-7 * r * d ? -1 : 0; if (!w || (way && w != way)) throw Error("rails", "the rail does not go round the axis one way"); way = w; } if (any) turn += std::atan2(was.x * p.y - was.y * p.x, was.x * p.x + was.y * p.y); was = p; any = true; } }
+    if (std::fabs(turn) > TWO_PI * (1 + 1e-9) || (whole && std::fabs(std::fabs(turn) - TWO_PI) > 1e-6)) throw Error("rails", "the rail goes round the axis more than once, or not at all"); if (way < 0) rail = fsweep::backwards(rail); flatRail = hi - lo <= 1e-9 * b.size(); }
   bool flatRail = true;
   // where the rail passes the plane of the profile: how far from the axis it is there, and how high
   void meet() {
     double best = 1e300; P3 hit; const double tolr = 1e-6; for (const Strand& s : rail) { const std::vector<double> x = places(s); auto g = [&](double t) { return f.local(s.c.eval(t)).y; }; auto look = [&](double t) { const P3 p = f.local(s.c.eval(t)); if (p.x > 0 && std::fabs(p.y) < best) { best = std::fabs(p.y); hit = p; } }; for (size_t i = 0; i < x.size(); ++i) { look(x[i]); if (i + 1 < x.size() && (g(x[i]) > 0) != (g(x[i + 1]) > 0)) { double a = x[i], b = x[i + 1]; const bool up = g(a) > 0; for (int k = 0; k < 60; ++k) { const double m = 0.5 * (a + b); ((g(m) > 0) == up ? a : b) = m; } look(0.5 * (a + b)); } } }
-    if (!(best <= tolr * norm(hit) + 1e-300)) throw FastError("rails", "the rail does not pass the plane of the profile"); r0 = hit.x; h0 = hit.z; if (!flatRail && O.scaleHeight && !(std::fabs(h0) > 1e-6 * r0)) throw FastError("rails", "heights cannot grow with the rail: it is as high as the origin of the axis"); }
+    if (!(best <= tolr * norm(hit) + 1e-300)) throw Error("rails", "the rail does not pass the plane of the profile"); r0 = hit.x; h0 = hit.z; if (!flatRail && O.scaleHeight && !(std::fabs(h0) > 1e-6 * r0)) throw Error("rails", "heights cannot grow with the rail: it is as high as the origin of the axis"); }
   Aff map(const P3& p) const {  // M where the rail is at p; linear in p
     const P3 l = f.local(p), X = (f.x * l.x + f.y * l.y) * (1 / r0), Y = (f.y * l.x - f.x * l.y) * (1 / r0); Aff m; m.x = X; m.y = Y; if (round || flatRail) { m.o = f.o; m.z = f.z; return m; } if (O.scaleHeight) { m.o = f.o; m.z = f.z * (l.z / h0); } else { m.o = f.o + f.z * (l.z - h0); m.z = f.z; } return m; }
   void stations() {
     for (const Strand& s : rail) { const fin::Spline q = fsweep::splineOf(s); fsweep::Rows R; R.k = q.k; R.kind = round ? 2 : q.k.deg == 1 && q.cp.size() == 2 ? 1 : 0; for (size_t i = 0; i < q.cp.size(); ++i) R.r.push_back({map(q.cp[i]), q.w.empty() ? 1 : q.w[i]}); rows.push_back(R); st.push_back(map(fsweep::first(s))); } st.push_back(whole ? st[0] : map(fsweep::last(rail.back()))); if (whole) rows.back().r.back().m = st[0];
-    bool any = false; for (char o : on) any = any || o; if (any && !round && !flatRail && !O.scaleHeight) throw FastError("axis", "the profile touches the axis and the rail is not level: heights have to grow with it (scaleHeight)"); }
+    bool any = false; for (char o : on) any = any || o; if (any && !round && !flatRail && !O.scaleHeight) throw Error("axis", "the profile touches the axis and the rail is not level: heights have to grow with it (scaleHeight)"); }
 
   // ---- the parts
   bool straight(const Piece& p) const { return p.q.k.deg == 1 && p.q.cp.size() == 2; }
@@ -133,18 +133,18 @@ struct Turner {
       S.f.push_back(std::move(F)); }
     if (shut && !whole) {  // the two flat ends; what is on the axis is an edge of both
       std::vector<int> ax(np, -1); for (size_t i = 0; i < np; ++i) if (pc[i].axis) { const int a = V[0][(size_t)pc[i].a], b = V[0][(size_t)pc[i].b]; ax[i] = (int)S.e.size(); S.e.push_back(lineEdge(a, b, S.v[(size_t)a].p, S.v[(size_t)b].p)); }
-      P3 n0{0, 1, 0}, mid; if (!plane) { const fsweep::Plane q = fsweep::planeOf(fsweep::Clean{[&] { Path x; for (const Piece& p : pc) x.push_back(p.s); return x; }(), true, 0}); if (!q.is) throw FastError("input", "a closed profile that is not flat has no ends"); n0 = {dot(q.n, f.x), dot(q.n, f.y), dot(q.n, f.z)}; if (std::fabs(n0.y) < 0.02) throw FastError("input", "the profile lies along its way round"); if (n0.y < 0) n0 = n0 * -1; } for (const P3& p : corner) mid = mid + p * (1.0 / (double)nv); P3 h = cross(n0, {0, 0, 1}); if (norm(h) < 0.1) h = {1, 0, 0}; h = unit(h - n0 * dot(h, n0)); const P3 g = cross(n0, h);
+      P3 n0{0, 1, 0}, mid; if (!plane) { const fsweep::Plane q = fsweep::planeOf(fsweep::Clean{[&] { Path x; for (const Piece& p : pc) x.push_back(p.s); return x; }(), true, 0}); if (!q.is) throw Error("input", "a closed profile that is not flat has no ends"); n0 = {dot(q.n, f.x), dot(q.n, f.y), dot(q.n, f.z)}; if (std::fabs(n0.y) < 0.02) throw Error("input", "the profile lies along its way round"); if (n0.y < 0) n0 = n0 * -1; } for (const P3& p : corner) mid = mid + p * (1.0 / (double)nv); P3 h = cross(n0, {0, 0, 1}); if (norm(h) < 0.1) h = {1, 0, 0}; h = unit(h - n0 * dot(h, n0)); const P3 g = cross(n0, h);
       for (int end = 0; end < 2; ++end) { const Aff& m = st[end ? nj : 0]; const size_t j = end ? nj : 0; Face F; F.s.f = frameZ(m.at(mid), cross(m.dir(h), m.dir(g)), m.dir(h)); F.flip = !end; Ring r; for (size_t z = 0; z < np; ++z) { const size_t i = end ? z : np - 1 - z; const bool rv = ax[i] < 0 && curveTurned(pc[i]); r.h.push_back({ax[i] >= 0 ? ax[i] : E[j][i], (!end) != rv}); } F.rings = {r}; S.f.push_back(std::move(F)); } }
-    int poles = 0; for (char o : on) poles += o; rep.closed = whole; rep.sheet = !(shut || (whole && poles == 2)); ftidy::compact(S); setTol(S); if (O.check) for (const Face& f : S.f) if (foldsBack(f.s)) throw FastError("fold", "what is turned turns over"); if (!rep.sheet && O.check) { std::string why; if (!fastCheck(S, &why)) throw FastError("check", "what is turned is no sound solid: " + why); if (!(fastVolume(S) > 0)) throw FastError("check", "what is turned holds nothing"); } return S; }
+    int poles = 0; for (char o : on) poles += o; rep.closed = whole; rep.sheet = !(shut || (whole && poles == 2)); ftidy::compact(S); setTol(S); if (O.check) for (const Face& f : S.f) if (foldsBack(f.s)) throw Error("fold", "what is turned turns over"); if (!rep.sheet && O.check) { std::string why; if (!check(S, &why)) throw Error("check", "what is turned is no sound solid: " + why); if (!(volume(S) > 0)) throw Error("check", "what is turned holds nothing"); } return S; }
 };
 }  // namespace frev
 
-inline Solid fastRevolve(const Path& profile, const P3& o, const P3& z, double angle = TWO_PI, const RevolveOptions& opt = {}, RevolveReport* report = nullptr) {
-  if (!(norm(z) > 0) || !std::isfinite(norm(z) + norm(o))) throw FastError("input", "an axis needs a direction"); if (!(std::fabs(angle) > 1e-9) || !(std::fabs(angle) <= TWO_PI * (1 + 1e-9))) throw FastError("input", "the angle has to be more than nothing and at most once round");
+inline Solid revolve(const Path& profile, const P3& o, const P3& z, double angle = TWO_PI, const RevolveOptions& opt = {}, RevolveReport* report = nullptr) {
+  if (!(norm(z) > 0) || !std::isfinite(norm(z) + norm(o))) throw Error("input", "an axis needs a direction"); if (!(std::fabs(angle) > 1e-9) || !(std::fabs(angle) <= TWO_PI * (1 + 1e-9))) throw Error("input", "the angle has to be more than nothing and at most once round");
   RevolveReport rep; frev::Turner T(opt); T.f = frameZ(o, z); T.whole = std::fabs(angle) > TWO_PI * (1 - 1e-12); if (angle < 0) T.f.z = T.f.z * -1; T.profile(profile); T.circle(std::fabs(angle)); T.stations(); Solid S = T.build(rep); if (report) *report = rep; return S; }
 
-inline Solid fastRailRevolve(const Path& profile, const Path& rail, const P3& o, const P3& z, const RevolveOptions& opt = {}, RevolveReport* report = nullptr) {
-  if (!(norm(z) > 0) || !std::isfinite(norm(z) + norm(o))) throw FastError("input", "an axis needs a direction");
+inline Solid railRevolve(const Path& profile, const Path& rail, const P3& o, const P3& z, const RevolveOptions& opt = {}, RevolveReport* report = nullptr) {
+  if (!(norm(z) > 0) || !std::isfinite(norm(z) + norm(o))) throw Error("input", "an axis needs a direction");
   RevolveReport rep; frev::Turner T(opt); T.f = frameZ(o, z); T.along(rail); T.profile(profile); if (T.round) T.circle(TWO_PI); else T.meet(); T.stations(); Solid S = T.build(rep); if (report) *report = rep; return S; }
 
-}  // namespace fb
+}  // namespace geonel

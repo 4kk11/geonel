@@ -164,9 +164,9 @@ static void testShared() {
   // (the blocks one below the other - the same cylinder, faces in one plane: every operation is solved)
   for (int k = 0; k < 8; ++k) CHECK(knownSolved[k] == 3);
   // (without the list - each solid read by itself in the unit of the file: the cylinders 1e-10 off are two, and so are the turned ones)
-  { int two = 0, n = 0, planes = 0, planesTwo = 0; for (const Known& k : known) { if (k.c.off == 0 && k.c.ang == 0) continue; ++n; struct NoList { NoList() { envSet("EK_TB_NOSHARED", true); } ~NoList() { envSet("EK_TB_NOSHARED", false); } } off;
+  { int two = 0, n = 0, planes = 0, planesTwo = 0; for (const Known& k : known) { if (k.c.off == 0 && k.c.ang == 0) continue; ++n; struct NoList { NoList() { envSet("GEONEL_TB_NOSHARED", true); } ~NoList() { envSet("GEONEL_TB_NOSHARED", false); } } off;
       SharedTally t; bool one = true; std::vector<TbRead> rs; sharedCase(k.c, one, t, false, &rs); if (!one) ++two; if (k.c.ang != 0) { planes += t.planes; planesTwo += t.planes - t.planesOne; } }
-    std::printf("  without the list (EK_TB_NOSHARED): two cylinders in %d of the %d cases that are turned or 1e-10 off; the plane between the turned blocks two planes in %d of %d\n", two, n, planesTwo, planes); CHECK(two == n && planesTwo == planes); }
+    std::printf("  without the list (GEONEL_TB_NOSHARED): two cylinders in %d of the %d cases that are turned or 1e-10 off; the plane between the turned blocks two planes in %d of %d\n", two, n, planesTwo, planes); CHECK(two == n && planesTwo == planes); }
   // ---- a cone: a block with a countersink through it and the plug in it - the same cone in the file, given at two heights of its axis
   for (int off = 0; off < 2; ++off) { SfK F; const double hx = gx + 0.83, hy = gy + 0.71, r0 = 0.21, r1 = 0.47, d = 0.3; F.shell(coneHoleBoxInto(F, at, a, b, h, hx, hy, r0, r1, 0.3));
     const double sl = (r1 - r0) / h, q0 = r0 - sl * d, q1 = r1 + sl * d; F.shell(plugInto(F, P3{hx + (off ? 1e-10 : 0), hy, gz - d}, h + 2 * d, q0, q1, 0.7));

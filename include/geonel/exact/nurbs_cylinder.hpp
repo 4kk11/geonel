@@ -15,7 +15,7 @@
 #include "nurbs_point.hpp"
 #include "nurbs_faces.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 using CylinderCapRim = CapRim;  // (nurbs_point.hpp)
 struct CylinderSplit {
@@ -414,4 +414,4 @@ inline CylinderSolidSplit splitByCylinderSolid(const NurbsSolid& A, const Cylind
   return R;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

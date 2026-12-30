@@ -1,13 +1,13 @@
-// fast/fb_tidy.hpp — a solid of the fast B-rep made simpler, its shape kept.
+// geonel/tidy.hpp — a solid of the fast B-rep made simpler, its shape kept.
 //
 //   dropSpecks(S, len)    shells that fit in a box of the size len are left out; how many
 //   dropSlivers(S, len)   edges shorter than len become one vertex, faces of two edges less than len apart become one edge.
 //                         Nothing moves by more than len; the ends and the edges say in their tol by how much. True: something was
-//                         done, and the solid passed fastCheck (else S stays as it was)
+//                         done, and the solid passed check (else S stays as it was)
 //   mergeFaces(S, tol, planesOnly)    faces that meet in an edge and lie on one surface (the same plane, cylinder, cone, sphere, torus within
 //                         tol; free form: the same numbers) become one face, and the edges that went on in one line or circle
 //                         across a vertex that is no longer needed become one edge. How many faces fewer; a group whose face
-//                         does not pass fastCheck stays as it was. only: at least one of the two faces is marked there. kept: which faces are left.
+//                         does not pass check stays as it was. only: at least one of the two faces is marked there. kept: which faces are left.
 //                         same: only faces that have one number there. A sheet (edges of one face) keeps its rim
 //
 //   piecesOf(S, f)        which piece of its region each ring of the face bounds (-1: a pole): more than one piece where the region
@@ -18,14 +18,14 @@
 // Where a reader has a tolerance of its own that is coarser than the solid's (Rhino 8: 1e-3 mm), an edge or a face below it
 // is not read as one: hence dropSlivers, before the STEP file is written (WriteOptions::sliver).
 #pragma once
-#include "fb_check.hpp"
+#include "check.hpp"
 #include <array>
 #include <cstdlib>
 #include <map>
 #include <numeric>
 #include <set>
 
-namespace fb {
+namespace geonel {
 
 namespace ftidy {
 
@@ -89,7 +89,7 @@ inline bool dropSlivers(Solid& S, double len, std::vector<int>* kept = nullptr) 
   // as a closed edge it is written with no length, or not at all. Then nothing is dropped, and the solid is written as it is
   for (const Edge& e : R.e) { if (e.v0 != e.v1) continue; double run = 0; P3 q = e.c.eval(e.t0); for (int k = 1; k <= 16; ++k) { const P3 n = e.c.eval(e.t0 + (e.t1 - e.t0) * k / 16); run += dist(q, n); q = n; }
     if (dist(e.c.eval(e.t0), e.c.eval(e.t1)) > 0.5 * run) return false; }
-  if (!fastCheck(R)) return false; S = std::move(R); if (kept) *kept = std::move(id); return true; }
+  if (!check(R)) return false; S = std::move(R); if (kept) *kept = std::move(id); return true; }
 
 namespace ftidy {
 
@@ -147,9 +147,9 @@ inline int mergeFaces(Solid& S, double tol, bool planesOnly = false, const std::
     if (joined) for (Face& f : R.f) for (Ring& r : f.rings) r.h.erase(std::remove_if(r.h.begin(), r.h.end(), [&](const Half& z) { return away[(size_t)z.e] != 0; }), r.h.end());
     compact(R); return true; };
   auto sound = [&](const std::vector<const std::vector<int>*>& todo, Solid& R) { if (!make(todo, R)) return false; std::vector<char> look(R.f.size(), 0); int k = 0; std::set<int> first; for (const auto* q : todo) first.insert((*q)[0]); std::set<int> all; for (const auto* q : todo) all.insert(q->begin(), q->end());
-    for (int f = 0; f < nf; ++f) { if (all.count(f) && !first.count(f)) continue; look[(size_t)k++] = first.count(f) ? 1 : 0; } CheckOptions o; o.faces = &look; o.sheet = open; std::string why; const bool ok = fastCheck(R, &why, o); if (!ok && std::getenv("FBG")) std::fprintf(stderr, "merge: %s\n", why.c_str()); return ok; };
+    for (int f = 0; f < nf; ++f) { if (all.count(f) && !first.count(f)) continue; look[(size_t)k++] = first.count(f) ? 1 : 0; } CheckOptions o; o.faces = &look; o.sheet = open; std::string why; const bool ok = check(R, &why, o); if (!ok && std::getenv("FBG")) std::fprintf(stderr, "merge: %s\n", why.c_str()); return ok; };
   Solid R; std::vector<const std::vector<int>*> good = G; if (!sound(G, R)) { good.clear(); if (G.size() > 1) for (const auto* q : G) { auto t = good; t.push_back(q); Solid T; if (sound(t, T)) { good = t; R = std::move(T); } } if (good.empty()) return 0; }
   if (kept) { std::set<int> gone; for (const auto* q : good) gone.insert(q->begin() + 1, q->end()); kept->erase(std::remove_if(kept->begin(), kept->end(), [&](int f) { return gone.count(f) > 0; }), kept->end()); }
   const int fewer = nf - (int)R.f.size(); S = std::move(R); return fewer; }
 
-}  // namespace fb
+}  // namespace geonel

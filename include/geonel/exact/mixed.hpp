@@ -38,7 +38,7 @@
 #include <chrono>
 #include <unordered_map>
 
-namespace ek {
+namespace geonel::exact {
 
 // Points c + h*a + (radial part of length r), h0 <= h <= h1 (h in units of |a|).
 struct CylinderSolid { Cylinder cyl; Q h0, h1; };
@@ -666,8 +666,8 @@ class MixBooler {
         // (Since 2026-12-03 a closed conic gets the box of its disc, not of the ball around it, and a cone's face between two
         // closed conics - each cuts every ruling once, so the face lies between them - does not reach to the apex. With the
         // balls, the flanks of a thread (49 coaxial cones, each a thin band) all met each other: 589 planes of pairs of
-        // cones, each a line in the chart of a plane along the axis. EK_WIDEARCS=1: as before.)
-        const bool tight = !std::getenv("EK_WIDEARCS");
+        // cones, each a line in the chart of a plane along the axis. GEONEL_WIDEARCS=1: as before.)
+        const bool tight = !std::getenv("GEONEL_WIDEARCS");
         bool between = tight && f.cone >= 0 && f.loops.size() == 2; for (const auto& l : f.loops) if (l.size() != 1 || l[0].kind != EKind::Closed) between = false;
         if (f.sph >= 0) { const Sphere& sp = S.sphs.at(f.sph); const double x[3] = {sp.c[0].toDouble(), sp.c[1].toDouble(), sp.c[2].toDouble()}; grow(x, std::sqrt(sp.r2.toDouble()) * 1.000001); }
         else {
@@ -961,7 +961,7 @@ class MixBooler {
                 const double xa = e.ka.x.toDouble(), xb = e.kb.x.toDouble(), ylo = (xa > 0) == (xb > 0) ? std::min(yOf(xa), yOf(xb)) : yOf(0), yhi = std::max(yOf(xa), yOf(xb));
                 for (double x : {xa, xb}) for (double y : {ylo * 0.999999, yhi * 1.000001})
                   for (int c = 0; c < 3; ++c) { double v = k.center[c].toDouble() + k.u[c].toDouble() * x / uu + k.w[c].toDouble() * y / ww; grow(c, v, v); }
-              } else if (e.kind == EKind::Arc && !std::getenv("EK_WIDEARCS")) {
+              } else if (e.kind == EKind::Arc && !std::getenv("GEONEL_WIDEARCS")) {
                 // An arc of a circle or an ellipse: its two ends and the points in between where a coordinate turns round
                 // (the arc runs counter-clockwise from ka to kb in the conic's frame; in doubles, with room - the box is a filter).
                 // Until 2026-12-03 the box of the whole conic was taken: a small face that ends on a large circle then came
@@ -992,7 +992,7 @@ class MixBooler {
           in.loops.push_back(std::move(L));
         }
         for (int c = 0; c < 3; ++c) { double pad = 1e-6 * (1 + std::fabs(in.lo[c]) + std::fabs(in.hi[c])); in.lo[c] -= pad; in.hi[c] += pad; }
-        if (in.surf >= KJ_ && f.loops.size() == 2 && !std::getenv("EK_WIDEARCS")) {
+        if (in.surf >= KJ_ && f.loops.size() == 2 && !std::getenv("GEONEL_WIDEARCS")) {
           const Cone& co = cones_[in.surf - KJ_]; bool round = true, allTor = true; int tor = -1;
           for (const auto& l : f.loops) {
             if (l.size() == 1 && l[0].kind == EKind::Closed) { allTor = false; continue; }
@@ -1026,7 +1026,7 @@ class MixBooler {
       if (!isRuled(qp.i) || !isRuled(qp.j) || hform(qp.i, qp.j).A.sign() != 0) continue;
       for (const auto& pt : breaks(qp.i, qp.j).shared) lines_.push_back(SharedLine{(int)pi, qp.i, qp.j, pt.first, pt.second, {}, -1});
     }
-    const bool times = std::getenv("EK_TIMES") != nullptr; auto tk = std::chrono::steady_clock::now();  // EK_TIMES=1: where the time goes, per stage
+    const bool times = std::getenv("GEONEL_TIMES") != nullptr; auto tk = std::chrono::steady_clock::now();  // GEONEL_TIMES=1: where the time goes, per stage
     auto lap = [&](const char* what) { if (!times) return; const auto now = std::chrono::steady_clock::now(); std::fprintf(stderr, "    [special] %-10s %10.1f ms\n", what, std::chrono::duration<double, std::milli>(now - tk).count()); tk = now; };
     for (size_t p = 0; p < planes_.size(); ++p) plane((int)p);
     lap("planes"); quartics();
@@ -2357,7 +2357,7 @@ class MixBooler {
       for (size_t j = 0; j + 1 < en.size(); ++j) {
         // the classification is constant along a curve piece, so a cell next to an already classified piece is known
         const Piece& lo = P[en[j].piece]; const Piece& up = P[en[j + 1].piece];
-#ifndef EK_PARANOID
+#ifndef GEONEL_PARANOID
         if (lo.seen) { sel.push_back(lo.above); continue; }
         if (up.seen) { sel.push_back(up.below); continue; }
 #endif
@@ -2963,7 +2963,7 @@ class MixBooler {
         try {
           for (size_t j = 0; j + 1 < en.size(); ++j) {
             const Piece& lo = P[en[j].arc]; const Piece& up = P[en[j + 1].arc];
-#ifndef EK_PARANOID
+#ifndef GEONEL_PARANOID
             if (lo.seen) { sel.push_back(lo.above); continue; }
             if (up.seen) { sel.push_back(up.below); continue; }
 #endif
@@ -3186,7 +3186,7 @@ class MixBooler {
         try {
           for (size_t j = 0; j < en.size(); ++j) {
             const Piece& up = P[en[j].arc];
-#ifndef EK_PARANOID
+#ifndef GEONEL_PARANOID
             if (j > 0 && P[en[j - 1].arc].seen) { sel.push_back(P[en[j - 1].arc].above); continue; }
             if (up.seen) { sel.push_back(up.below); continue; }
 #endif
@@ -3420,7 +3420,7 @@ class MixBooler {
         try {
           for (int g = 0; g < m; ++g) {  // the cell after entry g
             const Piece& lo = P[en[g].piece]; const Piece& up = P[en[(g + 1) % m].piece];
-#ifndef EK_PARANOID
+#ifndef GEONEL_PARANOID
             if (lo.seen) { sel[g] = lo.above; continue; }
             if (up.seen) { sel[g] = up.below; continue; }
 #endif
@@ -4404,7 +4404,7 @@ struct EngineStats { unsigned long long calls = 0, fallbacks = 0, solved = 0, ge
 // matter near each face, while the special-purpose arrangements hold every line of every plane (docs/GENERIC_ENGINE.md, J).
 // (Planar faces, because that is what makes the special-purpose code slow: with 25 round holes in a plate - 8 planar
 // faces - it is still three times faster than the generic engine.)
-inline int& largeOperands() { static int v = std::getenv("EK_LARGE") ? std::atoi(std::getenv("EK_LARGE")) : 24; return v; }  // (EK_LARGE=1: everything through the generic engine first)
+inline int& largeOperands() { static int v = std::getenv("GEONEL_LARGE") ? std::atoi(std::getenv("GEONEL_LARGE")) : 24; return v; }  // (GEONEL_LARGE=1: everything through the generic engine first)
 inline EngineStats g_engine;
 MixedSolid booleanGeneric(const MixedSolid& A, const MixedSolid& B, Op op);  // generic.hpp: the generic engine (slower, no special cases)
 bool meshSound(const MixedSolid& m);                                          // display.hpp: the display mesh of the solid closes up along every edge
@@ -4417,7 +4417,7 @@ inline MixedSolid booleanSpecial(const MixedSolid& A, const MixedSolid& B, Op op
       splitPinchedVertices(r);
       if (!analyze(r).closed) throw BoolError("verify", "result failed the closedness check (internal error)");
       // a second net (in doubles, so it can only refuse, never repair): the edges of neighbouring faces must be the same curves
-#ifndef EK_NO_MESHCHECK
+#ifndef GEONEL_NO_MESHCHECK
       if (!meshSound(r)) throw BoolError("verify", "the faces of the result do not meet along their edges (internal error)");
 #endif
       return r;
@@ -4438,7 +4438,7 @@ namespace detail {
 // with Rhino: cylinder against NURBS torus 43.8 s -> 1.1 s, cone against NURBS ball 47.8 s -> 5.7 s. Their result has
 // boxed vertices and keeps its recipe (MixedSolid::recipe), so the exact way stays open behind it.
 inline bool& boxesFirst() {
-#ifdef EK_GENERIC_FIRST
+#ifdef GEONEL_GENERIC_FIRST
   static bool b = false;
 #else
   static bool b = true;
@@ -4572,7 +4572,7 @@ inline MixedSolid booleanCoreOther(const MixedSolid& A, const MixedSolid& B, Op 
     try { MixedSolid r = booleanGeneric(A, B, op); ++g_engine.genericFirst; return r; }
     catch (const BoolError& e) { if (e.stage == "input" || !A.tori.empty() || !B.tori.empty()) throw; ++g_engine.genericRefused; }  // (otherwise the special-purpose code gets its turn, and after it the error below; the count shows holes in the generic engine)
   }
-  const bool times = std::getenv("EK_TIMES") != nullptr; const auto ts = std::chrono::steady_clock::now();
+  const bool times = std::getenv("GEONEL_TIMES") != nullptr; const auto ts = std::chrono::steady_clock::now();
   auto tsMs = [&] { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - ts).count(); };
   try { MixedSolid r = booleanSpecial(A, B, op); if (times) std::fprintf(stderr, "  [special] solved %10.1f ms (%zu + %zu faces)\n", tsMs(), A.faces.size(), B.faces.size()); return r; }
   catch (const BoolError& e) {
@@ -4595,11 +4595,11 @@ namespace detail {
 // (Between two solids on the kernel's own surfaces the forms are not made here: making a ball or a cone as a NURBS
 // solid cost more than the Boolean itself - 2026-12-02, ball against ball: most of the time. The result keeps its
 // recipe instead, and freeformExprOf makes the form from it when a later Boolean asks.)
-#ifdef EK_SELFX_AUDIT
+#ifdef GEONEL_SELFX_AUDIT
 void selfxAudit(const MixedSolid& r, const char* where);  // generic.hpp
 #endif
 inline void tagResult(const MixedSolid& A, const MixedSolid& B, Op op, MixedSolid& r) {
-#ifdef EK_SELFX_AUDIT
+#ifdef GEONEL_SELFX_AUDIT
   selfxAudit(r, "boolean");
 #endif
   if (!r.freeform && freeformTag()) {
@@ -4620,12 +4620,12 @@ bool booleanGenericPair(const MixedSolid& A, const MixedSolid& B, Op op1, Op op2
 // sends the operands to the generic engine first and unconditionally (large operands without NURBS patches, boxed
 // vertices or a budget); everywhere else, and whenever the pair does not come out, the two are made one by one as
 // before - so nothing is refused that was not refused before, and nothing is accepted on other grounds.
-// EK_NOPAIR=1: always one by one.
+// GEONEL_NOPAIR=1: always one by one.
 inline void booleanPair(const MixedSolid& A, const MixedSolid& B, Op op1, Op op2, MixedSolid& r1, MixedSolid& r2) {
   auto curved = [](const MixedSolid& m) { return !m.cyls.empty() || !m.sphs.empty() || !m.cones.empty(); };
   const bool plain = !hasBoxedVertices(A) && !hasBoxedVertices(B) && !hasPatchFaces(A) && !hasPatchFaces(B);
   const bool budget = (!A.tori.empty() && (!B.tori.empty() || curved(B))) || (!B.tori.empty() && curved(A));  // (as booleanCore)
-  if (plain && !budget && !std::getenv("EK_NOPAIR")) {
+  if (plain && !budget && !std::getenv("GEONEL_NOPAIR")) {
     MixedSolid a, b;
     if ((int)(A.faces.size() + B.faces.size()) >= largeOperands()) {
       if (booleanGenericPair(A, B, op1, op2, a, b)) {
@@ -4673,7 +4673,7 @@ inline MixedSolid boolean(const CylinderSolid& A, const ConeSolid& B, Op op) { r
 inline MixedSolid boolean(const ConeSolid& A, const BallSolid& B, Op op) { return boolean(toMixed(A), toMixed(B), op); }
 inline MixedSolid boolean(const BallSolid& A, const ConeSolid& B, Op op) { return boolean(toMixed(A), toMixed(B), op); }
 
-}  // namespace ek
+}  // namespace geonel::exact
 
 #include "display.hpp"
 #include "generic.hpp"

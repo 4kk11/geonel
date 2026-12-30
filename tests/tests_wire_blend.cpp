@@ -1,17 +1,17 @@
-// tests_fast_wire_blend — ends led smoothly into one another (include/ek/fast/fb_wire_blend.hpp).
+// tests_wire_blend — ends led smoothly into one another (include/geonel/wire_blend.hpp).
 //   FBB_N=n   random ones of each kind (default 200)   FBB_SEED=s
 // The referees: place, direction and bend on both sides of every joint from three and four points of the curves themselves (no derivative of the code is
 // used); two arcs by the distance of their points from one middle; a merged curve against the pieces it was made of, place by place.
-#include "fast/fb_wire_blend.hpp"
+#include "geonel/wire_blend.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(1.0, std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static P3 any(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
@@ -33,11 +33,11 @@ static void chance(int N) {
   for (int i = 0; i < N; ++i) {
     const int ka = (int)(g() % 5), kb = (int)(g() % 5); const double s = i % 5 == 0 ? 1e-3 : i % 5 == 1 ? 1e4 : 1; Path a = movedWire(oneOf(ka), Frame(), s), b = movedWire(oneOf(kb), Frame(), s); if (g() % 2) a = fsweep::backwards(a); if (g() % 2) b = fsweep::backwards(b); const bool la = g() % 2, lb = g() % 2; const int ga = (int)(g() % 3), gb = (int)(g() % 3); const std::string w = "chance " + std::to_string(i) + ", kinds " + std::to_string(ka) + std::to_string(kb) + ", " + std::to_string(ga) + std::to_string(gb); const double size = wireBox(a).size() + wireBox(b).size();
     { const Path p = blendWires(wireEnd(a, la), wireEnd(b, lb), ga, gb, U(0.4, 2), U(0.4, 2)); joins(w + ": at the start", a, la, p, false, ga, size); joins(w + ": at the end", p, true, b, lb, gb, size); }
-    try { const Path q = arcBlend(wireEnd(a, la), wireEnd(b, lb), U(0.5, 2)); joins(w + ": arcs, at the start", a, la, q, false, 1, size); joins(w + ": arcs, at the end", q, true, b, lb, 1, size); joins(w + ": arcs, between them", Path{q[0]}, true, Path{q[1]}, false, 1, size); for (const Strand& x : q) { const P3 m = x.c.f.o; double lo = 1e300, hi = 0; if (x.c.kind == Curve::Circle) { for (int k = 0; k <= 10; ++k) { const double d = dist(m, wireAt({x}, k / 10.0)); lo = std::min(lo, d); hi = std::max(hi, d); } ok(hi - lo < 1e-9 * hi, w + ": they are arcs"); } } } catch (const FastError& e) { ok(e.kind == "corner", w + ": arcs: " + e.kind + " " + e.what()); }
+    try { const Path q = arcBlend(wireEnd(a, la), wireEnd(b, lb), U(0.5, 2)); joins(w + ": arcs, at the start", a, la, q, false, 1, size); joins(w + ": arcs, at the end", q, true, b, lb, 1, size); joins(w + ": arcs, between them", Path{q[0]}, true, Path{q[1]}, false, 1, size); for (const Strand& x : q) { const P3 m = x.c.f.o; double lo = 1e300, hi = 0; if (x.c.kind == Curve::Circle) { for (int k = 0; k <= 10; ++k) { const double d = dist(m, wireAt({x}, k / 10.0)); lo = std::min(lo, d); hi = std::max(hi, d); } ok(hi - lo < 1e-9 * hi, w + ": they are arcs"); } } } catch (const Error& e) { ok(e.kind == "corner", w + ": arcs: " + e.kind + " " + e.what()); }
     { const Path m = matchWire(a, la, wireEnd(b, lb), ga); joins(w + ": matched", m, la, b, lb, ga, size); const End x = endOf(a, !la), y = endOf(m, !la); ok(dist(x.p, y.p) < 1e-9 * size && fsweep::angle(x.out, y.out) < 1e-6 && norm(x.bend - y.bend) <= 2e-4 * std::max(norm(x.bend), 1 / size), w + ": the other end stays as it was"); for (size_t k = 0; k + 1 < m.size(); ++k) { const End p = endOf({a[la ? k : k + 1]}, la), q = endOf({m[la ? k : k + 1]}, la); if (a.size() == m.size()) ok(dist(p.p, q.p) < 1e-9 * size, w + ": its pieces stay together"); } }
     { // a curve cut at places, some pieces run the other way as things of their own, put together and merged
       const Path src = ka == 4 ? oneOf(2) : a; std::vector<double> u{U(0.1, 0.45) * (double)src.size(), U(0.55, 0.9) * (double)src.size()}; Path cut; for (const Path& p : splitWire(src, u)) for (const Strand& x : p) { const fin::Spline z = fsweep::splineOf(x); Curve c; c.kind = Curve::BSpline; c.k = z.k; c.cp = z.cp; c.w = z.w; cut.push_back(strandOf(c, c.k.lo(), c.k.hi())); } double off; const Path m = mergeWires(cut, 0, false, &off); double far = 0; for (int k = 0; k <= 60; ++k) { double d; wireFoot(src, wireAt(m, (double)m.size() * k / 60), &d); far = std::max(far, d); wireFoot(m, wireAt(src, (double)src.size() * k / 60), &d); far = std::max(far, d); } ok(m.size() == 1 && far <= 2e-6 * wireBox(src).size(), w + ": merged, the same curve: " + std::to_string(m.size()) + ", off by " + num(far / wireBox(src).size())); } } }
 
 int main() {
   const int N = std::getenv("FBB_N") ? std::atoi(std::getenv("FBB_N")) : 200; g.seed(std::getenv("FBB_SEED") ? (unsigned)std::atoi(std::getenv("FBB_SEED")) : 1u);
-  known(); chance(N); std::printf("tests_fast_wire_blend: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  known(); chance(N); std::printf("tests_wire_blend: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

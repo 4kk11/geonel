@@ -1,9 +1,9 @@
 // tests.cpp — verification suite for the exact planar B-rep Boolean kernel.
-#include "brep.hpp"
+#include "geonel/exact/brep.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

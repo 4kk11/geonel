@@ -88,7 +88,7 @@
 #include <set>
 #include <vector>
 
-namespace ek {
+namespace geonel::exact {
 namespace prismbool_detail {
 
 using Poly = std::vector<Q>;  // Bernstein coefficients over [0, 1]
@@ -1734,4 +1734,4 @@ inline bool prismBoolean(const MixedSolid& A, const MixedSolid& B, Op op, MixedS
   ++solvedCount(); out = std::move(R); return true;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

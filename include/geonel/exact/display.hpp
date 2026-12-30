@@ -7,7 +7,7 @@
 #include <functional>
 #include <map>
 
-namespace ek {
+namespace geonel::exact {
 
 struct DisplayMesh {
   std::vector<double> pos, nrm;  // 9 numbers per triangle (three corners)
@@ -998,4 +998,4 @@ inline std::string toObj(const DisplayMesh& d) {
   return o.str();
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

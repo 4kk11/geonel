@@ -114,16 +114,16 @@ static void testReadTol() {
       if (r.ok) CHECK(r.solid.isTb() && relNear(anyVolume(r.solid), V, 1e-9)); }
     // a length of the caller's own that is fine enough: used as it is
     { const AnyRead r = anyOfBrep(b, 1e-8); CHECK(r.ok && !r.solid.isTb() && r.tol == 1e-8); if (r.ok && !r.solid.isTb()) CHECK(r.solid.mixed().sphs[0].r2 == q(9, 1000000)); }
-    // EK_READ_ABS_TOL: the fixed length as it was (for comparing): the switch works, and is gone again after it
-    { setEnv("EK_READ_ABS_TOL", "1e-5"); const AnyRead r = anyOfBrep(b); setEnv("EK_READ_ABS_TOL", nullptr);
-      CHECK(r.tol == 1e-5); CHECK(std::getenv("EK_READ_ABS_TOL") == nullptr || !*std::getenv("EK_READ_ABS_TOL"));
+    // GEONEL_READ_ABS_TOL: the fixed length as it was (for comparing): the switch works, and is gone again after it
+    { setEnv("GEONEL_READ_ABS_TOL", "1e-5"); const AnyRead r = anyOfBrep(b); setEnv("GEONEL_READ_ABS_TOL", nullptr);
+      CHECK(r.tol == 1e-5); CHECK(std::getenv("GEONEL_READ_ABS_TOL") == nullptr || !*std::getenv("GEONEL_READ_ABS_TOL"));
       // (at that length too the radius is 0.003 now: 0.0030000000001 is the decimal number 0.003 with noise - lengthNear)
       CHECK(r.ok && !r.solid.isTb()); if (r.ok && !r.solid.isTb()) CHECK(r.solid.mixed().sphs.size() == 1 && r.solid.mixed().sphs[0].r2 == q(9, 1000000));
-      // both switches back - EK_HEAL_SIMPLEST too: the reading as it was until 2026-12-22, the radius 2/667
+      // both switches back - GEONEL_HEAL_SIMPLEST too: the reading as it was until 2026-12-22, the radius 2/667
       { struct Off { bool was; Off() : was(heal_detail::fileLengthsKept()) { heal_detail::fileLengthsKept() = false; } ~Off() { heal_detail::fileLengthsKept() = was; } } off;
-        setEnv("EK_READ_ABS_TOL", "1e-5"); const AnyRead o = anyOfBrep(b); setEnv("EK_READ_ABS_TOL", nullptr);
+        setEnv("GEONEL_READ_ABS_TOL", "1e-5"); const AnyRead o = anyOfBrep(b); setEnv("GEONEL_READ_ABS_TOL", nullptr);
         CHECK(o.ok && !o.solid.isTb()); if (o.ok && !o.solid.isTb()) { CHECK(o.solid.mixed().sphs.size() == 1 && o.solid.mixed().sphs[0].r2 == q(4, 667 * 667));
-          std::printf("  the ball of 3 mm in metres as it was read until 2026-12-22 (EK_READ_ABS_TOL=1e-5, EK_HEAL_SIMPLEST): radius %.12g for 0.003, volume %.3g of itself off\n", std::sqrt(o.solid.mixed().sphs[0].r2.toDouble()), std::fabs(anyVolume(o.solid) - V) / V); } }
+          std::printf("  the ball of 3 mm in metres as it was read until 2026-12-22 (GEONEL_READ_ABS_TOL=1e-5, GEONEL_HEAL_SIMPLEST): radius %.12g for 0.003, volume %.3g of itself off\n", std::sqrt(o.solid.mixed().sphs[0].r2.toDouble()), std::fabs(anyVolume(o.solid) - V) / V); } }
       const AnyRead again = anyOfBrep(b); CHECK(again.ok && again.tol == readTolOfBrep(b) && relNear(anyVolume(again.solid), V, 1e-12)); } }
   // ---- degenerate
   // a radius at the border of the rounding: a quarter of the tolerance from 3/1000, a little inside and a little outside
@@ -197,7 +197,7 @@ static void testReadTol() {
     { const double x = 0.0030000001, w = 1e-9; CHECK(std::fabs(lengthNear(x, w).toDouble() - x) <= w); }   // (noise beyond the tolerance: never further than the tolerance)
     CHECK(lengthNear(1e-9, 1e-8) == q(0) && lengthNear(-1e-9, 1e-8) == q(0)); // (within the tolerance of nothing: nothing)
     CHECK(lengthNear(0.1 + 0.2, 1e-9) == q(3, 10));
-    // the switch back: every length the simplest within the tolerance (EK_HEAL_SIMPLEST)
+    // the switch back: every length the simplest within the tolerance (GEONEL_HEAL_SIMPLEST)
     { struct Off { bool was; Off() : was(heal_detail::fileLengthsKept()) { heal_detail::fileLengthsKept() = false; } ~Off() { heal_detail::fileLengthsKept() = was; } } off;
       CHECK(lengthNear(0.011605668, 1e-6) == simplestNear(0.011605668, 1e-6)); }
     CHECK(heal_detail::fileLengthsKept()); }

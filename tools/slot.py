@@ -29,7 +29,7 @@ while not f:
         time.sleep(3)
 if time.time() - t0 > 5: print(f"slot: waited {time.time() - t0:.0f} s", file=sys.stderr)
 f.seek(0); f.truncate(); f.write(f"{time.strftime('%H:%M')} pid {os.getpid()} {os.getcwd()} {' '.join(cmd)[:160]}\n"); f.flush()
-p = subprocess.Popen(cmd, env={"EK_FB_THREADS": "2", **os.environ}, start_new_session=True, pass_fds=[f.fileno()], preexec_fn=lambda: os.nice(10))   # a group of its own, so that the limit ends all of it and nothing else
+p = subprocess.Popen(cmd, env={"GEONEL_THREADS": "2", **os.environ}, start_new_session=True, pass_fds=[f.fileno()], preexec_fn=lambda: os.nice(10))   # a group of its own, so that the limit ends all of it and nothing else
 def end(sig=signal.SIGTERM):
     try: os.killpg(p.pid, sig)
     except (ProcessLookupError, PermissionError): pass   # (macOS: a group whose last one has ended)

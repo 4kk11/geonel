@@ -1,12 +1,12 @@
 // fillet_judge_step — a fillet by any program, told by the judge of tests/fillet_judge.hpp. One job a line on stdin, tab between:
 //   name  A.step  R.step  metres  r  x y z x y z ... (the middles of the edges, in the unit of A)
-// and one JSON line each. JUDGE_MORE=1: also `sound` (fastCheck of R), `volume` of R, and where the ball lies: of `spots` places on the blends, `inside` touch
+// and one JSON line each. JUDGE_MORE=1: also `sound` (check of R), `volume` of R, and where the ball lies: of `spots` places on the blends, `inside` touch
 // two places of faces of A within their borders, `rim` one such place and an edge of A (the ball rests on the far edge of a face), `loose` neither (at the
 // ends, where a face stops before the blend does, that is right too: hold it against fillets known to be right; places where a foot lies beyond the face that ends the edge asked for are not of the spots: `past`), `beyond` a face nobody asked for. Blends: the faces of R that lie on no face of A, less the `lids` that end them (lidsOf). Nothing of the fillet itself is used (no tool, no Boolean).
 // And fj::gapsOf, whether the blend is all there along the edges asked for: arcs places looked at, arcs_away where the ball does not touch both faces within their borders (it says nothing there), broken: so many edges with a gap on the way.
 // And fj::haltsOf, whether a blend stopped on its way because the ball is too wide for a face beside the edge: halts, so many bands (edges that go on into one another) where it did, told by the length of the lines of touch; halt_least the smallest
 // length of touch over what is asked for (below 1: a halt; a halt with more than 1 rests there only within a radius of the two ends of the band). That is the word to go by; `stuck` is the older one, by places drawn at random: it also counts a ball resting on the round at the foot of a low wall, and short patches.
-#include "fast/fb_entry.hpp"
+#include "geonel/entry.hpp"
 #include "fillet_judge.hpp"
 #include "fillet_beyond.hpp"
 #include <fstream>
@@ -14,7 +14,7 @@
 #include <map>
 #include <set>
 #include <sstream>
-using namespace fb;
+using namespace geonel;
 static std::string text(const std::string& p) { std::ifstream f(p, std::ios::binary); std::stringstream s; s << f.rdbuf(); return s.str(); }
 struct Lies { int spots = 0, inside = 0, rim = 0, loose = 0, stuck = 0, past = 0; };  // stuck: blends with more than half of their places loose and beside the middle (0.15 to 0.85) of an edge asked for that is fj::Gaps::over: the ball is too wide there, and the blend was stopped on the way. (Not a patch that closes a corner: that lies at the ends of the edges)
 // the faces that end the edges asked for: where such a face leans, the ball that is still in the solid touches one side only at the last, and rightly
@@ -52,8 +52,8 @@ static Lies lies(const Solid& A, const Solid& R, const std::vector<char>& blend,
   return o; }
 int main() { const bool more = std::getenv("JUDGE_MORE") != nullptr;
   std::string l; std::string last; Solid A; while (std::getline(std::cin, l)) { while (!l.empty() && (l.back() == '\r' || l.back() == '\n')) l.pop_back(); std::vector<std::string> w; { std::stringstream s(l); std::string x; while (std::getline(s, x, '\t')) w.push_back(x); } if (w.size() < 6) continue; std::printf("{\"name\": \"%s\", ", w[0].c_str());
-    try { const double metres = std::atof(w[3].c_str()), r = std::atof(w[4].c_str()); if (w[1] != last) { auto a = readStepFast(text(w[1])); if (a.size() != 1 || !a[0].ok) throw FastError("read", "A"); A = a[0].s; last = w[1]; toUnit(A, metres, "u"); }
-      auto q = readStepFast(text(w[2])); if (q.size() != 1) throw FastError("read", std::to_string(q.size()) + " solids"); if (!q[0].ok) throw FastError("read", q[0].why); Solid R = q[0].s; toUnit(R, metres, "u"); std::string why; const bool sound = !more || fastCheck(R, &why); A.tol = std::min(A.tol, 1e-4 * r); R.tol = 1e-4 * r;  // (20 of these is how near a ball must touch: a five-hundredth of the radius)
+    try { const double metres = std::atof(w[3].c_str()), r = std::atof(w[4].c_str()); if (w[1] != last) { auto a = readStep(text(w[1])); if (a.size() != 1 || !a[0].ok) throw Error("read", "A"); A = a[0].s; last = w[1]; toUnit(A, metres, "u"); }
+      auto q = readStep(text(w[2])); if (q.size() != 1) throw Error("read", std::to_string(q.size()) + " solids"); if (!q[0].ok) throw Error("read", q[0].why); Solid R = q[0].s; toUnit(R, metres, "u"); std::string why; const bool sound = !more || check(R, &why); A.tol = std::min(A.tol, 1e-4 * r); R.tol = 1e-4 * r;  // (20 of these is how near a ball must touch: a five-hundredth of the radius)
       std::vector<std::pair<int, double>> e; const auto E = filletEdges(A); std::vector<double> d; { std::stringstream s(w[5]); double x; while (s >> x) d.push_back(x); } for (size_t i = 0; i + 2 < d.size(); i += 3) { for (int b : fj::edgesAt(A, E, {d[i], d[i + 1], d[i + 2]})) if (std::none_of(e.begin(), e.end(), [&](const std::pair<int, double>& x) { return x.first == b; })) e.push_back({b, r}); }
       std::vector<Box> bx; for (size_t f = 0; f < A.f.size(); ++f) { bx.push_back(faceBox(A, (int)f)); bx.back().grow(4 * r); }
       std::vector<char> blend(R.f.size(), 0); int n = 0; for (size_t f = 0; f < R.f.size(); ++f) { std::vector<P3> p; const Domain D = faceDomain(R, (int)f); double x0 = 1e300, x1 = -1e300, y0 = 1e300, y1 = -1e300; for (const auto& o : D.loops) for (const UV& u : o.q) { x0 = std::min(x0, u.u); x1 = std::max(x1, u.u); y0 = std::min(y0, u.v); y1 = std::max(y1, u.v); }
@@ -63,6 +63,6 @@ int main() { const bool more = std::getenv("JUDGE_MORE") != nullptr;
       const fj::Judged j = fj::judge(A, R, blend, e, 16, true); std::printf("\"blends\": %d, \"places\": %d, \"lone\": %d, \"miss\": %.3g, \"blocked\": %d, \"kept\": %d, \"edges\": %d, \"unseen\": %d, \"taken\": %.6g, \"wanted\": %.6g", n, j.places, j.lone, j.miss, j.blocked, j.kept, j.edges, j.unseen, j.taken, j.wanted);
       std::vector<int> over; if (more) { std::printf(", \"arcs\": %d, \"arcs_whole\": %d, \"arcs_away\": %d, \"arcs_gap\": %d, \"broken\": %d, \"leaning\": %d, \"broken_most\": %.3g, \"over\": %d", g.places, g.whole, g.away, g.gaps, g.broken, g.leaning, g.most, (int)g.over.size()); over = g.over; const fj::Halts h = fj::haltsOf(A, R, blend, e); std::printf(", \"halts\": %d, \"halt_least\": %.3g", (int)h.e.size(), std::min(h.least, 1e9)); }
       if (more) { const Lies l = lies(A, R, blend, r, asked, over); const beyond::Seen b = beyond::look(A, R, blend, asked, r); for (char& c : why) if (c == '"' || c == '\\' || (unsigned char)c < 32) c = ' ';
-        std::printf(", \"sound\": %d, \"unsound\": \"%s\", \"volume\": %.12g, \"spots\": %d, \"inside\": %d, \"rim\": %d, \"loose\": %d, \"stuck\": %d, \"beyond\": %d, \"past\": %d, \"lids\": %d", (int)sound, why.substr(0, 100).c_str(), fastVolume(R), l.spots, l.inside, l.rim, l.loose, l.stuck, b.beyond, l.past, lids); }
+        std::printf(", \"sound\": %d, \"unsound\": \"%s\", \"volume\": %.12g, \"spots\": %d, \"inside\": %d, \"rim\": %d, \"loose\": %d, \"stuck\": %d, \"beyond\": %d, \"past\": %d, \"lids\": %d", (int)sound, why.substr(0, 100).c_str(), volume(R), l.spots, l.inside, l.rim, l.loose, l.stuck, b.beyond, l.past, lids); }
       std::printf("}\n");
     } catch (const std::exception& x) { std::string s = x.what(); for (char& c : s) if (c == '"' || c == '\\' || (unsigned char)c < 32) c = ' '; std::printf("\"error\": \"%s\"}\n", s.substr(0, 120).c_str()); } std::fflush(stdout); } }

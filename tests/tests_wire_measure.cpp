@@ -1,16 +1,16 @@
-// tests_fast_wire_measure — lengths, divisions, ends and distances of curves (include/ek/fast/fb_wire_measure.hpp).
+// tests_wire_measure — lengths, divisions, ends and distances of curves (include/geonel/wire_measure.hpp).
 //   FBM_N=n   random ones of each kind (default 150)   FBM_SEED=s
 // The referees: formulas; lengths and distances over many thousands of chords and places, which know nothing of arcs, Newton or feet.
-#include "fast/fb_wire_measure.hpp"
+#include "geonel/wire_measure.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(1.0, std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static P3 any(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
@@ -33,7 +33,7 @@ static void chance(int N) {
   for (int i = 0; i < N; ++i) {
     const int k = (int)(g() % 8); Path p = oneOf(k); const double far = i % 5 == 0 ? 1e4 : 0, s = i % 7 == 0 ? 1e-3 : i % 7 == 1 ? 1e4 : 1; p = movedWire(p, frameZ(any(1) * far, any(1) + P3{0, 0, 2}), s); if (g() % 2) p = fsweep::backwards(p); const std::string w = "curve " + std::to_string(i) + ", kind " + std::to_string(k); const double l = wireLength(p); const WireRuler r(p); near(w + ": its length", r.length() / s, l / s, far > 0 ? 1e-9 : 1e-11); const double x = U(0, l), u = r.place(x); near(w + ": a place by its length", chords(p, 0, u) / s, x / s, 3e-6); near(w + ": and back", r.upTo(u) / s, x / s, far > 0 ? 1e-9 : 1e-10);
     const int n = 2 + (int)(g() % 9); const std::vector<double> d = divideWire(p, n); bool even = true; for (size_t j = 0; j + 1 < d.size(); ++j) even = even && std::fabs(wireLength(wirePart(p, d[j], d[j + 1])) - l / n) < 1e-9 * l; ok(even && d.size() == (size_t)n + (wireClosed(p) ? 0 : 1), w + ": parts of one length");
-    const double c = U(0.02, 0.2) * wireBox(p).size(); std::vector<double> v; try { v = divideWireByChord(p, c); } catch (const FastError&) { v.clear(); } bool right = true; for (size_t j = 0; j + 1 < v.size(); ++j) { const P3 a = wireAt(p, v[j]); right = right && std::fabs(dist(a, wireAt(p, v[j + 1])) - c) < 1e-9 * wireBox(p).size(); for (int z = 1; z < 200; ++z) right = right && dist(a, wireAt(p, v[j] + (v[j + 1] - v[j]) * z / 200)) < c * (1 + 1e-6); } ok(right, w + ": each as far from the one before, and none sooner"); }
+    const double c = U(0.02, 0.2) * wireBox(p).size(); std::vector<double> v; try { v = divideWireByChord(p, c); } catch (const Error&) { v.clear(); } bool right = true; for (size_t j = 0; j + 1 < v.size(); ++j) { const P3 a = wireAt(p, v[j]); right = right && std::fabs(dist(a, wireAt(p, v[j + 1])) - c) < 1e-9 * wireBox(p).size(); for (int z = 1; z < 200; ++z) right = right && dist(a, wireAt(p, v[j] + (v[j + 1] - v[j]) * z / 200)) < c * (1 + 1e-6); } ok(right, w + ": each as far from the one before, and none sooner"); }
   for (int i = 0; i < N; ++i) {  // a curve and one a little beside it: most and least by looking at thousands of places
     const Path a = oneOf(std::array<int, 4>{2, 3, 4, 6}[g() % 4]); Path b = movedWire(a, frameZ(any(0.2), {U(-0.05, 0.05), U(-0.05, 0.05), 1}), U(0.97, 1.03)); if (g() % 2) b = fsweep::backwards(b); const WireGap r = deviationOf(a, b); const std::string w = "beside, " + std::to_string(i); if (!r.any) { ok(false, w + ": nothing"); continue; } double lo = 1e300, hi = 0; const double ua = wireFoot(a, r.a0), ub = wireFoot(a, r.a1); (void)ua; (void)ub;
     const int n = 3000; std::vector<P3> q; for (int k = 0; k <= 3 * n; ++k) q.push_back(wireAt(b, (double)b.size() * k / (3 * n))); double f0 = std::min(ua, ub), f1 = std::max(ua, ub); if (wireClosed(a)) { f0 = 0; f1 = (double)a.size(); } for (int k = 0; k <= 300; ++k) { const P3 x = wireAt(a, f0 + (f1 - f0) * k / 300); double d = 1e300; for (const P3& y : q) d = std::min(d, dist(x, y)); lo = std::min(lo, d); hi = std::max(hi, d); } ok(r.most >= hi - 2e-2 * hi - 1e-3 && r.most <= hi + 3e-2 * hi + 1e-3, w + ": most " + num(r.most) + ", by looking " + num(hi)); if (r.least < lo - 1e-3) { const double u = wireFoot(a, r.leastA); for (int k = -500; k <= 500; ++k) { const double z = u + k * 1e-5; if (z < 0 || z > (double)a.size()) continue; const P3 x = wireAt(a, z); for (const P3& y : q) lo = std::min(lo, dist(x, y)); } }  // (closer steps where it says)
@@ -47,4 +47,4 @@ static void ends() {
 
 int main() {
   const int N = std::getenv("FBM_N") ? std::atoi(std::getenv("FBM_N")) : 150; g.seed(std::getenv("FBM_SEED") ? (unsigned)std::atoi(std::getenv("FBM_SEED")) : 1u);
-  known(); chance(N); ends(); std::printf("tests_fast_wire_measure: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  known(); chance(N); ends(); std::printf("tests_wire_measure: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

@@ -15,7 +15,7 @@
 #include "brep.hpp"
 #include <memory>
 
-namespace ek {
+namespace geonel::exact {
 // The budget of work boolean() gives the generic engine where another way exists (num.hpp, g_bigBudget; mixed.hpp):
 // checked where nothing is half done - before a system is solved, and while the roots of one polynomial are told
 // apart (only local values there).
@@ -314,7 +314,7 @@ class AlgReal {
     else { long long q = 4; while (q * q < n) q *= 2; b.n = n <= 4 ? 4 : std::max(4LL, q); }
   }
   int cmp(const Q& r) const {  // sign of (this - r), exact, no refinement needed
-    if (isRational()) return ek::cmp(ratValue(), r);
+    if (isRational()) return geonel::exact::cmp(ratValue(), r);
     if (general()) return signAtRoot(gpoly() + Poly({Q(0) - r}));
     int c = rootCmp((r - a0_) / a1_);
     return a1_.sign() > 0 ? c : -c;
@@ -620,7 +620,7 @@ class AlgReal {
   Q ratValue() const { if (!b_) return a0_; return general() ? gpoly().eval(b_->lo) : a0_ + a1_ * b_->lo; }
   int rootCmp(const Q& r) const {  // sign of (root - r)
     const Base& b = *b_;
-    if (b.rat) return ek::cmp(b.lo, r);
+    if (b.rat) return geonel::exact::cmp(b.lo, r);
     if (r <= b.lo) return 1;
     if (r >= b.hi) return -1;
     int s = b.p.signAt(r);
@@ -914,11 +914,11 @@ inline std::vector<RulingPoint> rulingTripleCompute(const Q& gu, const Q& gv, co
 // spent here, nearly all of it on triples computed before). The answer depends on the arguments alone, so the first
 // one is kept, under the arguments written out in full (no hashing of values: equal keys are equal numbers).
 // Numbers that come from one entry share their root, so comparing them needs no polynomial arithmetic.
-// EK_NOTRIPLEMEMO=1: computed every time.
+// GEONEL_NOTRIPLEMEMO=1: computed every time.
 struct TripleMemo { std::map<std::string, std::vector<RulingPoint>> known; unsigned long long asked = 0, found = 0; };
 inline TripleMemo& tripleMemo() { static TripleMemo m; return m; }
 inline std::vector<RulingPoint> rulingTriple(const Q& gu, const Q& gv, const Q& K, const HForm& f2, const HForm& f3) {
-  static const bool off = std::getenv("EK_NOTRIPLEMEMO") != nullptr;
+  static const bool off = std::getenv("GEONEL_NOTRIPLEMEMO") != nullptr;
   if (off) return rulingTripleCompute(gu, gv, K, f2, f3);
   TripleMemo& M = tripleMemo(); ++M.asked;
   std::string key; auto put = [&](const Q& x) { key += x.str(); key += ' '; };
@@ -1352,4 +1352,4 @@ inline FaceCurve conicInFace(const Solid& s, int faceIndex, const Cylinder& cy) 
   return out;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

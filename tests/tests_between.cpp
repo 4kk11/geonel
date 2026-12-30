@@ -1,17 +1,17 @@
-// tests_fast_between — curves out of curves (include/ek/fast/fb_between.hpp).
+// tests_between — curves out of curves (include/geonel/between.hpp).
 //   FBW2_N=n   random ones of each kind (default 100)   FBW2_SEED=s
 // The referees: curves moved or scaled, whose middle is known; circles; the plane and the profiles for a section; and a curve of space looked at from two sides,
 // which has to come back, point by point.
-#include "fast/fb_between.hpp"
+#include "geonel/between.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::fabs(b) + 1e-300, w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static P3 any(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
@@ -30,4 +30,4 @@ static void views(int N) {
   for (int i = 0; i < N; ++i) { std::vector<P3> p; const int n = 4 + (int)(g() % 4); for (int k = 0; k < n; ++k) p.push_back({3.0 * k, U(-1, 1), U(-1, 1)}); const Path c = interpPath(p); auto flat = [&](int axis) { Curve q = c[0].c; for (P3& x : q.cp) (axis ? x.y : x.z) = axis ? -5.0 : 0.0; return Path{strandOf(q, q.k.lo(), q.k.hi())}; }; const Frame w = frameZ(any(3), any(1) + P3{0, 0, 1.5}, any(1)); const std::vector<Path> r = fromTwoViews(movedWire(flat(0), w), movedWire(flat(1), w)); ok(r.size() == 1, "two views " + std::to_string(i) + ": one curve: " + std::to_string(r.size())); ok(far(r[0], movedWire(c, w)) < 5e-6, "two views " + std::to_string(i) + ": the one that was looked at: " + num(far(r[0], movedWire(c, w)))); }
   Frame a, b; b.y = {0, 0, 1}; b.z = {0, -1, 0}; refused("one plane", "flat", [&] { fromTwoViews(circlePath(a, 1), circlePath(a, 2)); }); refused("nothing looks so", "miss", [&] { Frame z = b; z.o = {50, 0, 0}; fromTwoViews(circlePath(a, 1), circlePath(z, 1)); }); }
 
-int main() { const char *n = std::getenv("FBW2_N"), *s = std::getenv("FBW2_SEED"); const int N = n ? std::atoi(n) : 100; g.seed(s ? (unsigned)std::atoi(s) : 1); between(N); sections(N); views(N / 2); std::printf("tests_fast_between: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+int main() { const char *n = std::getenv("FBW2_N"), *s = std::getenv("FBW2_SEED"); const int N = n ? std::atoi(n) : 100; g.seed(s ? (unsigned)std::atoi(s) : 1); between(N); sections(N); views(N / 2); std::printf("tests_between: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

@@ -3,10 +3,10 @@
 // signed area of each ring (a polygon through its points and one more point on every arc, doubles) is positive for an
 // outer rim and negative for a hole, as sectionTopology tells them apart by another route; the areas add up to about
 // the section's.
-#include "nurbs_section.hpp"
+#include "geonel/exact/nurbs_section.hpp"
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

@@ -12,7 +12,7 @@
 #include <functional>
 #include "curved.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 struct BiPoly {
   std::vector<Poly> c;  // c[j] = coefficient of y^j, a polynomial in x
@@ -374,4 +374,4 @@ inline bool withSqrt(const AlgReal& e, int sign, std::vector<AlgReal*> nums, Alg
   throw std::logic_error("withSqrt: the root was not found again");
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

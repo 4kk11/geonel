@@ -17,18 +17,18 @@
 //   TB_REPRO_STEP=<dir>: the two solids of every arrangement are also written as <dir>/<name>_a.step and _b.step
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_ref36_repro.cpp -o build/tb_ref36_repro.exe -Wl,--stack,8388608
-#include "step_tb_tangent.hpp"
-#include "tb_boolean.hpp"
-#include "tb_any.hpp"
-#include "tb_step_out.hpp"
+//   clang++ -std=c++17 -O2 -Iinclude tools/tb/tb_ref36_repro.cpp -o build/tb_ref36_repro.exe -Wl,--stack,8388608
+#include "geonel/exact/step_tb_tangent.hpp"
+#include "geonel/exact/tb_boolean.hpp"
+#include "geonel/exact/tb_any.hpp"
+#include "geonel/exact/tb_step_out.hpp"
 #include <fstream>
-#include "ops.hpp"
-#include "nurbs_csg.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/nurbs_csg.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstring>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static V3 v3(Q x, Q y, Q z) { return V3(x, y, z); }
 static const double PI = std::acos(-1.0);
@@ -36,7 +36,7 @@ static const V3 EX = v3(q(1), q(0), q(0)), EY = v3(q(0), q(1), q(0)), EZ = v3(q(
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 typedef std::array<double, 3> P3;
 static P3 d3(const V3& v) { return {v[0].toDouble(), v[1].toDouble(), v[2].toDouble()}; }
-// (the three helpers below are those of tests/tests_tb_boolean.cpp)
+// (the three helpers below are those of tests/exact/tests_tb_boolean.cpp)
 static NurbsCurve circleAt(const V3& c, const V3& e1, const V3& e2, const Q& r) {
   const long long X[9] = {1, 1, 0, -1, -1, -1, 0, 1, 1}, Y[9] = {0, 1, 1, 1, 0, -1, -1, -1, 0}, W[9] = {1, 1, 2, 2, 4, 4, 8, 8, 16};
   std::vector<V3> p; std::vector<Q> w; for (int i = 0; i < 9; ++i) { p.push_back(c + e1 * (r * q(X[i])) + e2 * (r * q(Y[i]))); w.push_back(q(W[i])); }
@@ -98,7 +98,7 @@ static void three(const char* name, const char* what, const TbSolid& A, const Tb
     std::fflush(stdout); }
 }
 int main(int argc, char** argv) {
-  ek::tbProfFromEnv();  // (EK_TBPROF=1 EK_TBPROF_TREE=1: where the time goes, on stderr)
+  geonel::exact::tbProfFromEnv();  // (GEONEL_TBPROF=1 GEONEL_TBPROF_TREE=1: where the time goes, on stderr)
   const Q h = q(1, 2); const double disc = PI / 4;  // (a cylinder of radius 1/2: the area of its section)
   try {
     // ---- a pin in a hole of its own radius: the cylinder is a surface of both solids (00000253: 1-3, 2-3, 2-5, 2-10; 00000056 0-2)

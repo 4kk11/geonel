@@ -1,22 +1,22 @@
-// tests_fast_corners - corners of a solid taken by the hand, each to its own place (include/ek/fast/fb_corners.hpp).
+// tests_corners - corners of a solid taken by the hand, each to its own place (include/geonel/corners.hpp).
 //   FBC_N=n   random ones (default 60)   FBC_SEED=s
 // The referees: volumes by formula; Rhino 8 (TransformComponent) for the known ones; the volume of the solid by its corners alone (every flat or bilinear face as triangles, by hand); the triangles
-#include "fast/fb_entry.hpp"
-#include "fast/fb_corners.hpp"
-#include "fast/fb_extrude.hpp"
-#include "fast/fb_mesh.hpp"
-#include "fast/fb_prim.hpp"
+#include "geonel/entry.hpp"
+#include "geonel/corners.hpp"
+#include "geonel/extrude.hpp"
+#include "geonel/mesh.hpp"
+#include "geonel/prim.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
 #include <set>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static bool ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); return c; }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.12g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(std::fabs(b), 1e-300), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": " + e.kind + ", " + e.what()); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": " + e.kind + ", " + e.what()); } }
 template <class P> static std::vector<CornerTo> pick(const Solid& S, P take, const std::function<P3(const P3&)>& to) { std::vector<CornerTo> l; for (int v : cornersOf(S).v) if (take(S.v[(size_t)v].p)) l.push_back({v, to(S.v[(size_t)v].p)}); return l; }
 // a solid with straight edges, by its corners alone: a flat face as a fan, one of four corners that do not lie in a plane as the mean of its two ways to be cut (that is what a bilinear one holds)
 static double byCorners(const Solid& S) {
@@ -34,7 +34,7 @@ static bool pierced(const Solid& B, const std::vector<CornerTo>& l, int m = 14, 
   const double near = 1e-9 * boxOf(B).size(); auto cut = [](const P3& p, const P3& q, const T& x) { const P3 d = q - p, e = x.p[1] - x.p[0], f = x.p[2] - x.p[0], h = cross(d, f); const double D = dot(e, h); if (!(std::fabs(D) > 1e-12 * norm(d) * norm(e) * norm(f))) return false; const P3 s = p - x.p[0], g = cross(s, e); const double u = dot(s, h) / D, v = dot(d, g) / D, w = dot(f, g) / D; return u >= 0 && v >= 0 && u + v <= 1 && w >= 0 && w <= 1; };
   for (size_t i = 0; i < t.size(); ++i) for (size_t j = i + 1; j < t.size(); ++j) { const T &x = t[i], &y = t[j]; if (x.f == y.f) continue; bool apart = false; for (int k = 0; k < 3 && !apart; ++k) { auto g = [&](const P3& p) { return k == 0 ? p.x : k == 1 ? p.y : p.z; }; apart = std::max({g(x.p[0]), g(x.p[1]), g(x.p[2])}) < std::min({g(y.p[0]), g(y.p[1]), g(y.p[2])}) || std::max({g(y.p[0]), g(y.p[1]), g(y.p[2])}) < std::min({g(x.p[0]), g(x.p[1]), g(x.p[2])}); } if (apart) continue; bool shared = false; for (const P3& p : x.p) for (const P3& q : y.p) shared = shared || dist(p, q) <= near; if (shared) continue; for (int k = 0; k < 3; ++k) if (cut(x.p[k], x.p[(k + 1) % 3], y) || cut(y.p[k], y.p[(k + 1) % 3], x)) { if (where) *where = "walls " + std::to_string(x.f) + " " + std::to_string(y.f) + " in " + std::to_string(i / 2 % (size_t)(m * m)) + ", " + std::to_string(j / 2 % (size_t)(m * m)); return true; } }
   return false; }
-static void judged(const std::string& w, const Solid& R, double V) { near(w, fastVolume(R), V, 1e-9); const MeshReport m = checkMesh(meshSolid(R)); ok(m.open == 0 && m.failed == 0 && std::fabs(m.volume - V) < 1e-2 * std::fabs(V), w + ", by its triangles: " + num(m.volume)); }
+static void judged(const std::string& w, const Solid& R, double V) { near(w, volume(R), V, 1e-9); const MeshReport m = checkMesh(meshSolid(R)); ok(m.open == 0 && m.failed == 0 && std::fabs(m.volume - V) < 1e-2 * std::fabs(V), w + ", by its triangles: " + num(m.volume)); }
 
 int main() {
   const int N = std::getenv("FBC_N") ? std::atoi(std::getenv("FBC_N")) : 60; std::mt19937 rng(std::getenv("FBC_SEED") ? (unsigned)std::atoi(std::getenv("FBC_SEED")) : 1u); auto U = [&](double a, double b) { return a + (b - a) * (rng() / 4294967296.0); };
@@ -51,13 +51,13 @@ int main() {
       refused(w + "nothing moved", "miss", [&] { moveCorners(B, pick(B, top, [&](const P3& p) { return p; })); }); } }
   { // curved ones: moved alike the circle goes along; each on its own it is refused
     const Solid C = makeCylinder(Frame(), 3, 8); judged("the rim of a rod aside", moveCorners(C, pick(C, [](const P3& p) { return p.z > 7; }, [](const P3& p) { return p + P3{2, 1, 0}; })), 9 * PI * 8);
-    const Solid H = fastBoolean(makeBox({0, 0, 0}, {10, 10, 10}), makeCylinder(frameZ({5, 5, -1}, {0, 0, 1}), 2, 12), Op::Difference); auto out = [](const P3& p) { return p.z > 9.9 && std::max(std::fabs(p.x - 5), std::fabs(p.y - 5)) > 4.9; };
+    const Solid H = boolean(makeBox({0, 0, 0}, {10, 10, 10}), makeCylinder(frameZ({5, 5, -1}, {0, 0, 1}), 2, 12), Op::Difference); auto out = [](const P3& p) { return p.z > 9.9 && std::max(std::fabs(p.x - 5), std::fabs(p.y - 5)) > 4.9; };
     judged("the top scaled round a hole", moveCorners(H, pick(H, out, [](const P3& p) { return P3{5 + 0.7 * (p.x - 5), 5 + 0.7 * (p.y - 5), p.z}; })), 1000 * (1 + 0.7 + 0.49) / 3 - 40 * PI); refused("the top scaled into its hole", "gone", [&] { moveCorners(H, pick(H, out, [](const P3& p) { return P3{5 + 0.3 * (p.x - 5), 5 + 0.3 * (p.y - 5), p.z}; })); });
     judged("the top leans, and its hole is cut again", moveCorners(H, pick(H, out, [](const P3& p) { return p + P3{0, 0, 0.3 * (p.x - 5)}; })), 1000 - 40 * PI);
     refused("a slot, each on its own", "config", [&] { const Solid S = makePrism(Frame(), {{0, -2}, {8, -2}, {8, 2}, {0, 2}}, {0, 1, 0, 1}, 0, 5); moveCorners(S, pick(S, [](const P3& p) { return p.z > 4; }, [](const P3& p) { return P3{0.8 * p.x, 0.8 * p.y, p.z}; })); }); refused("no corner", "input", [&] { moveCorners(C, {}); }); refused("one twice", "input", [&] { moveCorners(C, {{0, {1, 2, 3}}, {0, {1, 2, 4}}}); }); refused("no such one", "input", [&] { moveCorners(C, {{99, {1, 2, 3}}}); }); refused("nowhere", "input", [&] { moveCorners(C, {{0, {std::nan(""), 0, 0}}}); }); }
   { // an open sheet, and there and back
-    const Solid B = makeBox({0, 0, 0}, {10, 10, 10}); const Solid F = faceSheet(B, 0); const std::vector<int> v = cornersOf(F).v; ok(v.size() == 4 && cornersOf(F).line.size() == 4, "a square has four corners"); std::vector<CornerTo> l; const P3 n = unit(cross(F.v[(size_t)v[1]].p - F.v[(size_t)v[0]].p, F.v[(size_t)v[2]].p - F.v[(size_t)v[0]].p)); l = {{v[0], F.v[(size_t)v[0]].p + n * 2}, {v[1], F.v[(size_t)v[1]].p + n}}; const Solid Q = moveCorners(F, l); ok(Q.f.size() == 1 && fastArea(Q) > 100, "a square bent: " + num(fastArea(Q))); ok(cornersOf(B).v.size() == 8 && cornersOf(B).line.size() == 12, "a box has eight, and twelve lines"); }
+    const Solid B = makeBox({0, 0, 0}, {10, 10, 10}); const Solid F = faceSheet(B, 0); const std::vector<int> v = cornersOf(F).v; ok(v.size() == 4 && cornersOf(F).line.size() == 4, "a square has four corners"); std::vector<CornerTo> l; const P3 n = unit(cross(F.v[(size_t)v[1]].p - F.v[(size_t)v[0]].p, F.v[(size_t)v[2]].p - F.v[(size_t)v[0]].p)); l = {{v[0], F.v[(size_t)v[0]].p + n * 2}, {v[1], F.v[(size_t)v[1]].p + n}}; const Solid Q = moveCorners(F, l); ok(Q.f.size() == 1 && area(Q) > 100, "a square bent: " + num(area(Q))); ok(cornersOf(B).v.size() == 8 && cornersOf(B).line.size() == 12, "a box has eight, and twelve lines"); }
   int solved = 0; double slow = 0; for (int i = 0; i < N; ++i) { // boxes and frusta of four sides, some corners anywhere near: by the corners alone
     const double k = i % 7 == 5 ? 1e-3 : i % 7 == 6 ? 1e4 : 1; const Frame f = i % 2 ? frameZ({U(-50, 50) * k, U(-50, 50) * k, U(-50, 50) * k}, {U(-1, 1), U(-1, 1), U(-1, 1)}, {1, 0.31, 0.17}) : Frame(); const Solid B = moved(makeBox({0, 0, 0}, {U(3, 12), U(3, 12), U(3, 12)}), f, k); std::vector<CornerTo> l; for (int v : cornersOf(B).v) if (rng() % 2) { const double r = i % 3 == 2 ? 4 : 2, x = U(-r, r), y = U(-r, r), z = U(-r, r); l.push_back({v, B.v[(size_t)v].p + P3{x, y, z} * k}); } if (l.empty()) continue; const std::string w = "random " + std::to_string(i) + ", " + std::to_string(l.size()) + " corners";
-    try { const auto t = std::chrono::steady_clock::now(); const Solid R = moveCorners(B, l); slow = std::max(slow, std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count()); ++solved; judged(w, R, byCorners(R)); ok(!edgeThrough(B, l) && !(pierced(B, l) && pierced(B, l, 56)), w + ": its walls run through one another"); for (const CornerTo& c : l) ok(dist(R.v[(size_t)c.v].p, c.to) < 1e-9 * k, w + ": stands where it was put"); std::vector<CornerTo> b; for (const CornerTo& c : l) b.push_back({c.v, B.v[(size_t)c.v].p}); const Solid Z = moveCorners(R, b); near(w + ", and back", fastVolume(Z), fastVolume(B), 1e-9); for (const Face& g : Z.f) ok(g.s.kind == Surf::Plane, w + ", and back: flat again"); if (i % 4 == 0) near(w + ", from its file", fastVolume(solidsOfStepFast(writeStepFast([&] { Solid T = R; T.unitInMetres = 0.001; T.unit = "millimetre"; return T; }()))[0]), fastVolume(R), 1e-6); } catch (const FastError& e) { ok(e.kind == "gone" && (edgeThrough(B, l) || pierced(B, l) || pierced(B, l, 56)), w + ": refused, and its walls do not run through one another: " + e.kind + ", " + e.what()); } }
-  std::printf("  random: %d of %d solved, the slowest %.3f s\n", solved, N, slow); std::printf("tests_fast_corners: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+    try { const auto t = std::chrono::steady_clock::now(); const Solid R = moveCorners(B, l); slow = std::max(slow, std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count()); ++solved; judged(w, R, byCorners(R)); ok(!edgeThrough(B, l) && !(pierced(B, l) && pierced(B, l, 56)), w + ": its walls run through one another"); for (const CornerTo& c : l) ok(dist(R.v[(size_t)c.v].p, c.to) < 1e-9 * k, w + ": stands where it was put"); std::vector<CornerTo> b; for (const CornerTo& c : l) b.push_back({c.v, B.v[(size_t)c.v].p}); const Solid Z = moveCorners(R, b); near(w + ", and back", volume(Z), volume(B), 1e-9); for (const Face& g : Z.f) ok(g.s.kind == Surf::Plane, w + ", and back: flat again"); if (i % 4 == 0) near(w + ", from its file", volume(solidsOfStep(writeStep([&] { Solid T = R; T.unitInMetres = 0.001; T.unit = "millimetre"; return T; }()))[0]), volume(R), 1e-6); } catch (const Error& e) { ok(e.kind == "gone" && (edgeThrough(B, l) || pierced(B, l) || pierced(B, l, 56)), w + ": refused, and its walls do not run through one another: " + e.kind + ", " + e.what()); } }
+  std::printf("  random: %d of %d solved, the slowest %.3f s\n", solved, N, slow); std::printf("tests_corners: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

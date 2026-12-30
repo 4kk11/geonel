@@ -7,7 +7,7 @@
 #include "nurbs_chart.hpp"
 #include "mixed.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 // the point of the patch at exact parameters (both rational, or both built on one root)
 inline MVertex vertexOnPatch(const PatchChart& ch, const AlgReal& s, const AlgReal& t) {
@@ -22,4 +22,4 @@ inline MVertex vertexAt(const V3& x) { MVertex v; for (int k = 0; k < 3; ++k) { 
 // exactly the same point?
 inline bool samePoint(const MVertex& a, const MVertex& b) { for (int k = 0; k < 3; ++k) if (AlgReal::cmp(a.c[k], b.c[k]) != 0) return false; return true; }
 
-}  // namespace ek
+}  // namespace geonel::exact

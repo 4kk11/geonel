@@ -1,13 +1,13 @@
-// tests_fast_cross — a border that crosses itself by little: borderCrosses has to say so from some ten times the tolerance on, however rough the border is first drawn, and to
+// tests_cross — a border that crosses itself by little: borderCrosses has to say so from some ten times the tolerance on, however rough the border is first drawn, and to
 // say nothing of one that only comes near to itself, touches itself, or goes through itself by less than the tolerance. The truth is known: each shape is made d deep.
-#include "fast/fb_check.hpp"
-#include "fast/fb_make.hpp"
-#include "fast/fb_affine.hpp"
+#include "geonel/check.hpp"
+#include "geonel/make.hpp"
+#include "geonel/affine.hpp"
 #include <array>
 #include <chrono>
 #include <cstdio>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c) { ++g_bad; std::printf("FAILED %s\n", w.c_str()); } }
 static std::mt19937 g; static double U(double a, double b) { return std::uniform_real_distribution<double>(a, b)(g); }
@@ -74,4 +74,4 @@ int main() {
   // (drawn finer as a whole, as it once was, such a border took from 7 s to more than could be waited for: a tool of a blend, two edges along one another all round a ring and two others that cross)
   { double most = 0; int told = 0; for (int i = 0; i < 10; ++i) { g.seed((unsigned)(i * 7919)); B b = along(1e-9, true); const Domain D = b.dom(1e-9); UV z; const auto t = std::chrono::steady_clock::now(); told += borderCrosses(D, 1e-9, z); most = std::max(most, std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count()); }
     std::printf("the same, and a crossing beside: %.2f s at most\n", most); ok(told == 10, "a crossing beside two edges along one another: told " + std::to_string(told) + " of 10"); ok(most < soon, "a crossing beside two edges along one another takes " + std::to_string(most) + " s"); }
-  std::printf("tests_fast_cross: %d checks, %d failed\n", g_n, g_bad); return g_bad != 0; }
+  std::printf("tests_cross: %d checks, %d failed\n", g_n, g_bad); return g_bad != 0; }

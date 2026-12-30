@@ -1,4 +1,4 @@
-// node tools/app/reports_test.mjs [build/wasm/ek_app.js] - the tools of the reports themselves (tools/app/reports.mjs, tools/app/report_form.mjs): what may go into the repository, what is judged, and a report from its folder to a test. In a folder of its own, with nothing of this computer.
+// node tools/app/reports_test.mjs [build/wasm/geonel_app.js] - the tools of the reports themselves (tools/app/reports.mjs, tools/app/report_form.mjs): what may go into the repository, what is judged, and a report from its folder to a test. In a folder of its own, with nothing of this computer.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -8,7 +8,7 @@ import { form, inGit } from "./report_form.mjs";
 import { formula, held, sane, signOf, wrong } from "./reports.mjs";
 import { packForm } from "../../app/about.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".."), glue = resolve(process.argv[2] ?? join(root, "build/wasm/ek_app.js")); let n = 0, bad = 0;
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".."), glue = resolve(process.argv[2] ?? join(root, "build/wasm/geonel_app.js")); let n = 0, bad = 0;
 const ok = (c, what) => { ++n; if (!c) { ++bad; console.log("FAILED", what); } }, no = (f, what) => { let t = null; try { f(); } catch (e) { t = e; } ok(t, `${what} is refused`); };
 
 // ---- values that are worked out

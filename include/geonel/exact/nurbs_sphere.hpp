@@ -15,7 +15,7 @@
 #include "nurbs_point.hpp"
 #include "nurbs_faces.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 struct SphereSplit {
   double volumeInside = 0, volumeOutside = 0;  // of the solid inside / outside the ball
@@ -381,4 +381,4 @@ inline SphereFaces sphereFaces(const NurbsSolid& A, const Sphere& S) {
   throw Unsupported("sphereFaces: with none of the six poles could the meridians be read (the rim passes through the poles, or loops too small for the planes tried)");
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

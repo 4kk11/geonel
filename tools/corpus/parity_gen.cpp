@@ -25,11 +25,11 @@
 // Random numbers: the raw output of std::mt19937 only (the same on every platform; no std::*_distribution), one draw
 // per statement (the order of evaluation of arguments differs between compilers), and integers only (no doubles decide
 // anything). Directions are columns of rotation matrices of small integer quaternions: rational and of length one.
-#include "display.hpp"
-#include "generic.hpp"
-#include "ops.hpp"
-#include "patch_boolean.hpp"
-#include "step.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/patch_boolean.hpp"
+#include "geonel/exact/step.hpp"
 #include <chrono>
 #include <csignal>
 #include <cstdio>
@@ -47,7 +47,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 #endif
-using namespace ek;
+using namespace geonel::exact;
 
 static const unsigned BASE_SEED = 20261202u;
 static const int N_PAIRS[4] = {67, 100, 100, 67};

@@ -1,11 +1,11 @@
-// tests_fast_shapes.hpp — the solids that tests_fast_boolean.cpp and tests_fast_split.cpp cut: each with its volume and with
+// tests_shapes.hpp — the solids that tests_boolean.cpp and tests_split.cpp cut: each with its volume and with
 // a formula for its inside, so that the engine is not its own referee. `any`: one of nine kinds with random sizes.
 #pragma once
-#include "fast/fb_make.hpp"
-#include "fast/fb_volume.hpp"
+#include "geonel/make.hpp"
+#include "geonel/volume.hpp"
 #include <functional>
 #include <random>
-using namespace fb;
+using namespace geonel;
 
 [[maybe_unused]] static std::mt19937 rng(7);
 [[maybe_unused]] static double U(double a, double b) { return std::uniform_real_distribution<double>(a, b)(rng); }
@@ -35,6 +35,6 @@ struct Shape { Solid s; std::function<double(const P3&)> f; double vol = -1; std
   const auto helix = [&](double r, double z) { Curve c; c.kind = Curve::BSpline; c.k.deg = 3; c.k.t.assign(4, 0.0); const int n = 96; const auto P = [&](double x) { const double q = r + grow * x; return P3{q * std::cos(turn * x), q * std::sin(turn * x), z + rise * x}; }; const auto D = [&](double x) { const double q = r + grow * x; return P3{-q * turn * std::sin(turn * x) + grow * std::cos(turn * x), q * turn * std::cos(turn * x) + grow * std::sin(turn * x), rise} * (1.0 / 3 / n); };  // (by cubic pieces, 5e-8 of the radius off at most)
       c.cp.push_back(P(0)); for (int k = 0; k < n; ++k) { const double x = double(k) / n, y = double(k + 1) / n; c.cp.push_back(P(x) + D(x)); c.cp.push_back(P(y) - D(y)); c.k.t.insert(c.k.t.end(), k + 1 < n ? 2 : 4, y); } c.cp.push_back(P(1)); return c; };
     Solid S; S.unitInMetres = 1e-3; const double A[4][2] = {{R - b, 0}, {R, 0}, {R, h}, {R - b, h}}; for (int e = 0; e < 2; ++e) for (const auto& x : A) S.v.push_back({{(x[0] + e * grow) * std::cos(e * turn), (x[0] + e * grow) * std::sin(e * turn), x[1] + e * rise}, 0}); for (int k = 0; k < 4; ++k) { Edge x; x.c = helix(A[k][0], A[k][1]); x.t0 = x.c.k.lo(); x.t1 = x.c.k.hi(); x.v0 = k; x.v1 = k + 4; S.e.push_back(x); } for (int e = 0; e < 2; ++e) for (int k = 0; k < 4; ++k) { const int a = 4 * e + k, c = 4 * e + (k + 1) % 4; Edge x; x.c = lineCurve(S.v[(size_t)a].p, S.v[(size_t)c].p); x.t1 = dist(S.v[(size_t)a].p, S.v[(size_t)c].p); x.v0 = a; x.v1 = c; S.e.push_back(x); }
-    for (int k = 0; k < 4; ++k) { Face F; F.s.kind = Surf::BSpline; F.s.ku.deg = 1; F.s.ku.t = {0, 0, 1, 1}; F.s.kv = S.e[0].c.k; const int n = (k + 1) % 4; if (S.e[(size_t)k].c.cp.size() != S.e[(size_t)n].c.cp.size()) throw FastError("test", "other knots"); for (int g : {k, n}) for (const P3& p : S.e[(size_t)g].c.cp) F.s.cp.push_back(p); F.rings = {Ring{{{4 + k, false}, {n, false}, {8 + k, true}, {k, true}}, -1}}; S.f.push_back(F); }
+    for (int k = 0; k < 4; ++k) { Face F; F.s.kind = Surf::BSpline; F.s.ku.deg = 1; F.s.ku.t = {0, 0, 1, 1}; F.s.kv = S.e[0].c.k; const int n = (k + 1) % 4; if (S.e[(size_t)k].c.cp.size() != S.e[(size_t)n].c.cp.size()) throw Error("test", "other knots"); for (int g : {k, n}) for (const P3& p : S.e[(size_t)g].c.cp) F.s.cp.push_back(p); F.rings = {Ring{{{4 + k, false}, {n, false}, {8 + k, true}, {k, true}}, -1}}; S.f.push_back(F); }
     for (int e = 0; e < 2; ++e) { Face F; const P3 o = S.v[(size_t)(4 * e)].p, u = S.v[(size_t)(4 * e + 1)].p - o, v = S.v[(size_t)(4 * e + 3)].p - o; F.s = planeSurf(o, e ? cross(u, v) : cross(v, u), u); Ring r; for (int k = 0; k < 4; ++k) r.h.push_back({4 + 4 * e + (e ? k : 3 - k), !e}); F.rings = {r}; S.f.push_back(F); }
-    S.tol = 1e-7 * R; if (fastVolume(S) < 0) for (Face& F : S.f) { F.flip = !F.flip; for (Ring& r : F.rings) { std::reverse(r.h.begin(), r.h.end()); for (Half& x : r.h) x.rev = !x.rev; } } return S; }
+    S.tol = 1e-7 * R; if (volume(S) < 0) for (Face& F : S.f) { F.flip = !F.flip; for (Ring& r : F.rings) { std::reverse(r.h.begin(), r.h.end()); for (Half& x : r.h) x.rev = !x.rev; } } return S; }

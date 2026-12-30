@@ -4,12 +4,12 @@
 // rounded, and what goes on from those smoothly, are the asked ones.
 //   beyond   places where it touches another one; faces: which
 #pragma once
-#include "fast/fb_fillet.hpp"
+#include "geonel/fillet.hpp"
 #include <random>
 #include <set>
 
 namespace beyond {
-using namespace fb;
+using namespace geonel;
 struct Seen { int places = 0, beyond = 0; std::set<int> faces; };
 inline Seen look(const Solid& A, const Solid& R, const std::vector<char>& blend, const std::vector<int>& edges, double r, int each = 12) {
   Seen o; const std::vector<EdgeInfo> E = filletEdges(A); std::vector<char> asked(A.f.size(), 0); std::vector<Domain> D; std::vector<Box> B; for (size_t f = 0; f < A.f.size(); ++f) { D.push_back(faceDomain(A, (int)f)); B.push_back(faceBox(A, (int)f)); }

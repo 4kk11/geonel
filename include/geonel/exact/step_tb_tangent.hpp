@@ -30,7 +30,7 @@
 #include "step_tb_tangent_free.hpp"
 #include "step_tb_tangent_join.hpp"
 
-namespace ek {
+namespace geonel::exact {
 // (for tests: with this set, a B-spline surface that IS a plane, a cylinder, ... is not read as one - it stays a
 // free-form surface, so that the same shape can be read both ways)
 inline bool& ttKeepFreeForm() { static bool keep = false; return keep; }
@@ -172,9 +172,9 @@ inline bool& ttKeepFreeFormApart() { static bool k = false; return k; }  // (tes
 // (2026-12-16) A RAIL: a tangent edge along a border of a free-form surface that is no line and no circle, on a PLANE
 // (the border of a free-form rounding on a flat face: a spline in the plane). Read only in a second reading
 // (railPass, set by ttSolidOfBrep when the first reading was refused and such an edge was seen: railSeen) - what was
-// read before is read as before. ttNoRails() = true (or EK_TB_NORAIL): never (tests; the reader as until then).
+// read before is read as before. ttNoRails() = true (or GEONEL_TB_NORAIL): never (tests; the reader as until then).
 namespace stt_detail { inline bool& railPass() { static bool on = false; return on; } inline bool& railSeen() { static bool seen = false; return seen; } }
-inline bool& ttNoRails() { static bool off = std::getenv("EK_TB_NORAIL") != nullptr; return off; }
+inline bool& ttNoRails() { static bool off = std::getenv("GEONEL_TB_NORAIL") != nullptr; return off; }
 // (for measuring only - tools/tb/tb_refusal_census.cpp: when set, the pass that tells which edges are tangent does not stop
 //  at the first edge it cannot read; every reason is counted here, per edge, and the reading is refused after the pass
 //  with the first of them. Null - always, but in that tool - changes nothing.)
@@ -188,8 +188,8 @@ namespace stt_detail { inline std::map<std::string, int>*& edgeCensus() { static
 // on both within the tolerance and be far from that line) has a determinant above it, the three surfaces themselves
 // were given as the corner, and tbBuild could not find their point ("two of the three curves touch").
 // Only in a second reading (touchCornerPass, set by ttSolidOfBrep when a reading has refused the solid and has seen
-// such a corner - touchCornerSeen); EK_TB_NOTOUCHCORNER / ttNoTouchCorners() turns it off.
-inline bool& ttNoTouchCorners() { static bool off = std::getenv("EK_TB_NOTOUCHCORNER") != nullptr; return off; }
+// such a corner - touchCornerSeen); GEONEL_TB_NOTOUCHCORNER / ttNoTouchCorners() turns it off.
+inline bool& ttNoTouchCorners() { static bool off = std::getenv("GEONEL_TB_NOTOUCHCORNER") != nullptr; return off; }
 namespace stt_detail { inline bool& touchCornerPass() { static bool on = false; return on; } inline bool& touchCornerSeen() { static bool seen = false; return seen; } }
 namespace stt_detail { inline bool& wideHints() { static bool w = false; return w; } }  // (set by ttSolidOfBrep for its second reading: the points of spline edges as hints within 16 tolerances - see "the edges" below)
 inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::string& why, int salt0 = 0, int layout = 0, bool allTouches = false, bool oldRounding = false) {  // allTouches: see "the surfaces whose curves bound one face and that touch exactly", below; oldRounding: the numbers as until 2026-12-08 (see ttSolidOfBrep)
@@ -309,7 +309,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
     { bool can[4] = {true, true, true, true};
       for (int k = 0; k < 3; ++k) { const SFoot f = footOn(freeD.at(ft.sF), pts[e][m * (size_t)(k + 1) / 4]); const double ee = 1e-6; bool on[4] = {false, false, false, false};
         if (f.patch >= 0) { on[0] = f.v < ee; on[1] = f.u > 1 - ee; on[2] = f.v > 1 - ee; on[3] = f.u < ee; for (int sd = 0; sd < 4; ++sd) if (on[sd] && freeMates.at(ft.sF)[(size_t)f.patch][(size_t)sd].patch >= 0) on[sd] = false; }
-        if (std::getenv("EK_TBDBG") && !(on[0] || on[1] || on[2] || on[3])) std::printf("dbg: edge %zu on free-form file surface %d (other: %d, kind %d): probe %d at patch %d (u, v) = (%.9g, %.9g), distance %.3g\n", e, ft.sF, ft.sB, bs.kind, k, f.patch, f.u, f.v, f.dist);
+        if (std::getenv("GEONEL_TBDBG") && !(on[0] || on[1] || on[2] || on[3])) std::printf("dbg: edge %zu on free-form file surface %d (other: %d, kind %d): probe %d at patch %d (u, v) = (%.9g, %.9g), distance %.3g\n", e, ft.sF, ft.sB, bs.kind, k, f.patch, f.u, f.v, f.dist);
         for (int sd = 0; sd < 4; ++sd) can[sd] = can[sd] && on[sd]; }
       ft.side = -1; for (int sd = 0; sd < 4 && ft.side < 0; ++sd) if (can[sd]) ft.side = sd;
       if (ft.side < 0) { why = "a tangent edge on a free-form surface, not along a border of it (not yet)"; return false; } }
@@ -341,7 +341,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
         // tolerance) - the border row is put into the exact plane, the row next to it too, and the curve of the tangent
         // edge is the border itself (freeChain; tb_tangent.hpp, "a rail"). Only in the second reading.
         bool inPlane = bs.kind == 0; if (inPlane) { const D3 po = arr(bs.o), pn = unitD(arr(bs.a)); for (const std::vector<D3>* v : {&q, &dense}) for (const D3& x : *v) if (std::fabs(dotD(x - po, pn)) > 0.1 * tol) inPlane = false; }
-        if (std::getenv("EK_TBDBG") && bs.kind == 0) { const D3 po = arr(bs.o), pn = unitD(arr(bs.a)); double w = 0; for (const std::vector<D3>* v : {&q, &dense}) for (const D3& x : *v) w = std::max(w, std::fabs(dotD(x - po, pn))); std::printf("dbg: rail? edge %zu, free-form file surface %d side %d on plane %d: off the plane by %.3g (tolerance %.3g), pass %d%c", e, ft.sF, ft.side, ft.sB, w, tol, (int)stt_detail::railPass(), 10); }
+        if (std::getenv("GEONEL_TBDBG") && bs.kind == 0) { const D3 po = arr(bs.o), pn = unitD(arr(bs.a)); double w = 0; for (const std::vector<D3>* v : {&q, &dense}) for (const D3& x : *v) w = std::max(w, std::fabs(dotD(x - po, pn))); std::printf("dbg: rail? edge %zu, free-form file surface %d side %d on plane %d: off the plane by %.3g (tolerance %.3g), pass %d%c", e, ft.sF, ft.side, ft.sB, w, tol, (int)stt_detail::railPass(), 10); }
         if (inPlane && !ttNoRails()) { if (stt_detail::railPass()) { ft.rail = true; return true; } stt_detail::railSeen() = true; }
         why = std::string("a tangent edge along a border of a free-form surface that is neither a line nor a circle, on a ") + kindName[bs.kind] + " (not yet)"; return false; } }
     // how it lies to the other surface
@@ -357,7 +357,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
       else if (bs.kind == 4) { const D3 w = q[8] - bo; const D3 rad = w - ba * dotD(w, ba); const double l = lenD(rad);
         if (l > 1e-9 * diag) { const D3 u = rad * (1 / l), side = crossD(ba, u); merid = true; for (const D3& x : q) if (std::fabs(dotD(x - bo, side)) >= tol || dotD(x - bo, u) <= 0) merid = false; } }
     }
-    if (std::getenv("EK_TBDBG")) std::printf("dbg: edge %zu: border of free-form file surface %d, a %s (R %.6g) on file surface %d (kind %d): |cos| to its axis %.12g, off its axis %.3g, round the axis %d, in a half plane of the axis %d\n", e, ft.sF, ft.circle ? "circle" : "line", ft.R, ft.sB, bs.kind, par, off, (int)coax, (int)merid);
+    if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: edge %zu: border of free-form file surface %d, a %s (R %.6g) on file surface %d (kind %d): |cos| to its axis %.12g, off its axis %.3g, round the axis %d, in a half plane of the axis %d\n", e, ft.sF, ft.circle ? "circle" : "line", ft.R, ft.sB, bs.kind, par, off, (int)coax, (int)merid);
     if (bs.kind == 0) ok = ft.conic ? par > 1 - 1e-6 : ft.circle || par < 1e-6;
     else if (bs.kind == 1) ok = ft.conic ? par > 0.05 : ft.circle ? coax : par > 1 - 1e-9;
     else if (bs.kind == 2) ok = ft.circle;
@@ -514,7 +514,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
       if (fp.size() >= 2) { V3 c = cross(dirs[(size_t)fp[0]].q, dirs[(size_t)fp[1]].q); Q len; const bool sq = !isZero(c) && rationalSqrt(dot(c, c), len);
         if (!sq && !isZero(c) && unitFirst && skewable.count(next)) { len = Q(1) / heal_detail::simplestNear(1 / std::sqrt(dot(c, c).toDouble()), 1e-12); x.skew = true; x.e1 = dirs[(size_t)fp[0]].q; }
         else if (!sq) {
-        if (std::getenv("EK_TBDBG")) { std::printf("dbg: directions: class %d (%.12g, %.12g, %.12g) is across %zu classes put already\n", next, x.d[0], x.d[1], x.d[2], fp.size());
+        if (std::getenv("GEONEL_TBDBG")) { std::printf("dbg: directions: class %d (%.12g, %.12g, %.12g) is across %zu classes put already\n", next, x.d[0], x.d[1], x.d[2], fp.size());
           for (size_t k = 0; k < dirs.size(); ++k) { std::printf("dbg:   class %zu%s (%.12g, %.12g, %.12g) need %d fixed %d perp:", k, (int)k == next ? "*" : "", dirs[k].d[0], dirs[k].d[1], dirs[k].d[2], (int)need.count((int)k), (int)dirs[k].fixed); for (int p : dirs[k].perp) std::printf(" %d", p); std::printf(" surfaces:"); for (const auto& kv : dirOf) if (kv.second.first == (int)k) std::printf(" %d(kind %d)", kv.first, kindOf(kv.first)); if (dirs[k].fixed) std::printf(" q = %s %s %s", dirs[k].q[0].str().c_str(), dirs[k].q[1].str().c_str(), dirs[k].q[2].str().c_str()); std::printf("\n"); }
           for (const auto& pr : tpairs) std::printf("dbg:   touch %d(kind %d, class %d) - %d(kind %d, class %d)\n", pr.first, kindOf(pr.first), kindOf(pr.first) == 2 ? -1 : dirOf.at(pr.first).first, pr.second, kindOf(pr.second), kindOf(pr.second) == 2 ? -1 : dirOf.at(pr.second).first); }
         why = "the directions of the surfaces that touch cannot all be made rational unit vectors (a plane that touches cylinders of two directions which are not at a right angle: not yet)"; return false; } c = c * (Q(1) / len); x.q = dotD(dOf(c), x.d) > 0 ? c : c * Q(-1); }
@@ -752,12 +752,12 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
       if (k == 1) soft(x.r, sh->rad); else { soft(x.h, dot(sh->c - o, e)); soft(x.R, sh->rad); soft(x.r, sh->rad2); } } }
   for (const auto& order : softOrder) for (int x : order) { Row r; r.c[x] = Q(1); r.rhs = softVal[(size_t)x]; L.add(r); }
   if (!L.solve(val)) throw BoolError("internal", "trimmed B-rep from STEP: the equations of touching leave a number open");
-  if (std::getenv("EK_TBDBG")) { for (const auto& kv : sv) { const SV& x = kv.second; std::printf("dbg: file surface %d (kind %d):", kv.first, kindOf(kv.first)); auto show = [&](const char* n, int i) { if (i >= 0) std::printf(" %s %.9g -> %.9g", n, fileVal[(size_t)i], val[(size_t)i].toDouble()); }; show("d", x.d); show("r", x.r); show("R", x.R); show("h", x.h); for (int k = 0; k < 3; ++k) show("c", x.c[k]); if (x.axis >= 0) for (int k = 0; k < 3; ++k) show("axis", axes[(size_t)x.axis].v[k]); std::printf("\n"); }
+  if (std::getenv("GEONEL_TBDBG")) { for (const auto& kv : sv) { const SV& x = kv.second; std::printf("dbg: file surface %d (kind %d):", kv.first, kindOf(kv.first)); auto show = [&](const char* n, int i) { if (i >= 0) std::printf(" %s %.9g -> %.9g", n, fileVal[(size_t)i], val[(size_t)i].toDouble()); }; show("d", x.d); show("r", x.r); show("R", x.R); show("h", x.h); for (int k = 0; k < 3; ++k) show("c", x.c[k]); if (x.axis >= 0) for (int k = 0; k < 3; ++k) show("axis", axes[(size_t)x.axis].v[k]); std::printf("\n"); }
     for (const auto& kv : touchOf) std::printf("dbg: file surfaces %d %d touch: type %d, sg %d %d\n", kv.first.first, kv.first.second, kv.second.type, kv.second.sg, kv.second.sg2); }
   { double worst = 0; for (size_t x = 0; x < val.size(); ++x) worst = std::max(worst, std::fabs(val[x].toDouble() - fileVal[x]));
     const double lim = (anyRecognised ? 0.9 : 1.0) * tol; if (!(worst > lim)) break;
     if (whyFirst.empty()) { char buf[160]; std::snprintf(buf, sizeof buf, "the surfaces along the tangent edges would have to move by %.3g to touch exactly (the tolerance is %.3g)", worst, tol); whyFirst = buf; }
-    if (std::getenv("EK_TBDBG")) std::printf("dbg: the equations of touching, round %d: worst %.3g (limit %.3g)\n", round, worst, lim);
+    if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: the equations of touching, round %d: worst %.3g (limit %.3g)\n", round, worst, lim);
     if (round >= 1) { why = whyFirst; return false; }
     std::vector<double> weight(val.size(), 1.0); for (int x : softOrder[0]) weight[(size_t)x] = 0.25; for (int x : softOrder[1]) weight[(size_t)x] = 0.5;  // (a plane or a radius is left to the equations only where an axis or a height has a coefficient four times, twice smaller)
     const std::vector<char> pivot = freeByPivoting(Lhard, weight);
@@ -800,7 +800,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
           want.push_back(p); }
         std::vector<V3> X; if (!near || !steptb_detail::sphereCornersInPlane(c, r, n, d, want, X) || std::fabs(r.toDouble() - rD) > 1e-9 * diag) continue;
         for (int v : kv.second) if (tbFileSieves() && steptb_detail::sphereFaceOverEdge(in, pts, keep, s, v)) { why = "a vertex of a sphere and planes: a face of the sphere opens over another edge of the sphere there (the face looks the wrong way, or its bounds run the wrong way round)"; return false; }
-        if (std::getenv("EK_TBDBG")) std::printf("dbg: file surface %d (a sphere) through %zu vertices of planes, in the plane of file surface %d: its radius %.17g -> %.17g%c", s, X.size(), b0, rD, r.toDouble(), 10);
+        if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: file surface %d (a sphere) through %zu vertices of planes, in the plane of file surface %d: its radius %.17g -> %.17g%c", s, X.size(), b0, rD, r.toDouble(), 10);
         val[(size_t)x.r] = r; for (size_t i = 0; i < kv.second.size(); ++i) givenAt[kv.second[i]] = X[i]; } }
     // (2026-12-16) vertices of ONE cone and three or more planes (coneCorners, above): the point of the cone that was
     // chosen for each - with the numbers the equations have given the cone - is GIVEN to the corner, and the planes
@@ -812,7 +812,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
         const V3 X = o + cls * cc.tau + cc.u * rho; D3 p = in.verts[(size_t)cc.v]; std::vector<std::pair<V3, Q>> pls;
         for (int sj : surfsAt.at(cc.v)) if (sj != cc.s) { V3 nj; Q dj; planeNow(sj, nj, dj); pls.push_back({nj, dj}); if (touching.count(sj) && dot(nj, X) != dj) throw BoolError("internal", "trimmed B-rep from STEP: the point of a cone in a plane that touches"); }
         const bool one = steptb_detail::cornerOfPlanesD(pls, p, 1e-9 * diag); const double off = lenD(dOf(X) - p);
-        if (std::getenv("EK_TBDBG")) std::printf("dbg: file vertex %d: a point of the cone (file surface %d) given, %.3g of the size from the point of the planes%s%c", cc.v, cc.s, off / diag, one ? "" : " (which do not pass through one point within 1e-9)", 10);
+        if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: file vertex %d: a point of the cone (file surface %d) given, %.3g of the size from the point of the planes%s%c", cc.v, cc.s, off / diag, one ? "" : " (which do not pass through one point within 1e-9)", 10);
         if (!one || off > 1e-9 * diag) { char buf[240]; std::snprintf(buf, sizeof buf, "a vertex of a cone and planes: the point of the cone is %.3g of the size of the solid from the point of the planes (only a rounding - 1e-9 - is put right)", off / diag); why = buf; return false; }
         givenAt[cc.v] = X; } }
     // (a plane that touches nothing: as step_tb.hpp reads it - its direction as the file has it, lengths in the solid's own unit)
@@ -832,7 +832,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
             dx[(size_t)c] = (M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0])) / det; }
           Pt = Pt + dx; if (lenD(dx) < 1e-15 * diag) break; }
         double worst = 0; for (int sf : kv.second) worst = std::max(worst, std::fabs(dist(sf, Pt)));
-        if (std::getenv("EK_TBDBG")) std::printf("dbg: file vertex %d: %zu surfaces, no tangent edge: the file's surfaces miss one point by %.3g of the size; the vertex of the file is %.3g from it\n", v, kv.second.size(), worst / diag, lenD(Pt - in.verts[(size_t)v]));
+        if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: file vertex %d: %zu surfaces, no tangent edge: the file's surfaces miss one point by %.3g of the size; the vertex of the file is %.3g from it\n", v, kv.second.size(), worst / diag, lenD(Pt - in.verts[(size_t)v]));
         if (lenD(Pt - in.verts[(size_t)v]) > tol) { why = "a vertex where " + std::to_string(kv.second.size()) + " surfaces meet: the surfaces of the file have no common point at the vertex of the file (within the tolerance)"; return false; }
         if (worst > 1e-9 * diag) { char buf[240]; std::snprintf(buf, sizeof buf, "a vertex where %zu surfaces meet: the surfaces of the file do not pass through one point (they miss one by %.3g of the size of the solid; only a rounding - 1e-9 - is put right)", kv.second.size(), worst / diag); why = buf; return false; }
       }
@@ -848,7 +848,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
     }
     if (!pp.corners.empty()) {
       std::vector<V3> Np, cornerPoint; std::vector<Q> Dp; double moved = 0; const int way = putPlanesThroughCorners(pp, lo, hi, 1e-9 * diag + 4 * fixedMoved, Np, Dp, cornerPoint, &moved);
-      if (std::getenv("EK_TBDBG")) { std::printf("dbg: corners: way %d, the planes that touch were put %.3g from the file's; planes (file surface, * = it touches a neighbour):", way, fixedMoved); for (const auto& cv : cornerNo) { std::printf(" [v%d:", cv.first); for (int k : pp.corners[(size_t)cv.second].planes) std::printf(" %d%s", planeOfCol[(size_t)k], pp.fixed[(size_t)k] ? "*" : ""); std::printf("]"); } std::printf("%c", 10); }
+      if (std::getenv("GEONEL_TBDBG")) { std::printf("dbg: corners: way %d, the planes that touch were put %.3g from the file's; planes (file surface, * = it touches a neighbour):", way, fixedMoved); for (const auto& cv : cornerNo) { std::printf(" [v%d:", cv.first); for (int k : pp.corners[(size_t)cv.second].planes) std::printf(" %d%s", planeOfCol[(size_t)k], pp.fixed[(size_t)k] ? "*" : ""); std::printf("]"); } std::printf("%c", 10); }
       if (way == -2) { why = "a vertex where four or more surfaces meet: its planes cannot be put through one point without moving a plane by more than 1e-9 of the size of the solid beyond what touching has moved (five ways tried; planes that touch a neighbour are not moved again)"; return false; }
       for (size_t k = 0; k < planeOfCol.size(); ++k) if (!pp.fixed[k]) planeAt[planeOfCol[k]] = {Np[k], Dp[k]};
     }
@@ -868,7 +868,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
   for (int s : usedSurf) { if (kindOf(s) < 0) continue; const SV& x = sv.at(s); if ((x.r >= 0 && V(x.r).sign() <= 0) || (x.R >= 0 && !(V(x.r) < V(x.R)))) { why = kindOf(s) == 4 ? "a torus that reaches its axis (not yet)" : "a surface without a radius"; return false; } }
   // ---- 3. the surfaces as patches, with their equations (the curved ones first: the planes are made larger than all of them)
   std::map<int, int> surfNo, normalSign; std::vector<std::vector<PatchD>> SD; std::vector<int> fileOf;
-  auto push = [&](const std::vector<BezierPatch>& P, const TtForm& f, int file) { spec.surfaces.push_back(P); if (std::getenv("EK_TBDBG")) std::printf("dbg: surface %zu: file surface %d, kind %d\n", spec.surfaces.size() - 1, file, f.kind); out.forms.push_back(f); fileOf.push_back(file); SD.emplace_back(); for (const BezierPatch& bp : P) SD.back().emplace_back(bp); return (int)spec.surfaces.size() - 1; };
+  auto push = [&](const std::vector<BezierPatch>& P, const TtForm& f, int file) { spec.surfaces.push_back(P); if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: surface %zu: file surface %d, kind %d\n", spec.surfaces.size() - 1, file, f.kind); out.forms.push_back(f); fileOf.push_back(file); SD.emplace_back(); for (const BezierPatch& bp : P) SD.back().emplace_back(bp); return (int)spec.surfaces.size() - 1; };
   const double unit = std::pow(2.0, std::floor(std::log2(diag)) - 6);
   double spanT0 = 0, spanT1 = 0;  // (what the last call of span found: the heights of the faces' own points)
   auto span = [&](int s, const V3& o, const V3& e3, Q& q0, Q& q1) {
@@ -961,7 +961,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
     }
     ch.v1 = closed ? -1 : v;
     if (closed && ch.guide.size() > 1) ch.guide.pop_back();
-    if (!closed && ch.v0 == ch.v1 && std::getenv("EK_TBDBG")) { std::printf("dbg: round to itself: file vertex %d, chain of edges %d..%d between faces %d %d (kinds %d %d)%s; at the vertex:", ch.v0, ch.e0, ch.e1, ch.fa, ch.fb, kindOf(faceGroupSurf[(size_t)ch.fa]), kindOf(faceGroupSurf[(size_t)ch.fb]), ch.tangent ? " tangent" : "");
+    if (!closed && ch.v0 == ch.v1 && std::getenv("GEONEL_TBDBG")) { std::printf("dbg: round to itself: file vertex %d, chain of edges %d..%d between faces %d %d (kinds %d %d)%s; at the vertex:", ch.v0, ch.e0, ch.e1, ch.fa, ch.fb, kindOf(faceGroupSurf[(size_t)ch.fa]), kindOf(faceGroupSurf[(size_t)ch.fb]), ch.tangent ? " tangent" : "");
       for (int x : edgesAt[(size_t)ch.v0]) { const auto fe = facesOfEdge(x); std::printf(" [edge %d%s faces %d %d kinds %d %d]", x, tang[(size_t)x] ? " tangent" : "", fe.first, fe.second, kindOf(faceGroupSurf[(size_t)fe.first]), kindOf(faceGroupSurf[(size_t)fe.second])); } std::printf("%c", 10); }
     if (!closed && ch.v0 == ch.v1) { why = "an edge from a vertex of three surfaces round to itself (not yet)"; return false; }
     chains.push_back(std::move(ch));
@@ -1180,7 +1180,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
     if (it != spec.touch.end()) tc.only = it->second.only;
     else if (ch.iso >= 0) { const bool freeA = out.forms[(size_t)sa].kind < 0; tc.only = tt_detail::isoTouchOnly(spec.surfaces[(size_t)(freeA ? sa : sb)], ch.iso, ch.isoAt, out.forms[(size_t)(freeA ? sb : sa)]); }
     else tc.only = tt_detail::touchOnly(out.forms[(size_t)sa], out.forms[(size_t)sb]);
-    if (std::getenv("EK_TBDBG")) std::fprintf(stderr, "dbg: touch %d (kind %d) %d (kind %d): iso %d only %d\n", sa, out.forms[(size_t)sa].kind, sb, out.forms[(size_t)sb].kind, ch.iso, (int)tc.only);
+    if (std::getenv("GEONEL_TBDBG")) std::fprintf(stderr, "dbg: touch %d (kind %d) %d (kind %d): iso %d only %d\n", sa, out.forms[(size_t)sa].kind, sb, out.forms[(size_t)sb].kind, ch.iso, (int)tc.only);
     spec.touch[key] = tc;
   }
   // ---- the vertices: for every face its corner there - a point of its surface and of the two surfaces its two edges there are curves of
@@ -1188,7 +1188,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
   std::map<std::pair<int, std::array<int, 3>>, int> vertNo; std::vector<int> firstAt(nV, -1);
   auto vertexOfTriple = [&](int v, std::array<int, 3> t) { std::sort(t.begin(), t.end()); const auto key = std::make_pair(v, t); const auto it = vertNo.find(key); if (it != vertNo.end()) return it->second;
     const int id = (int)spec.verts.size(); spec.verts.push_back(in.verts[(size_t)v]); spec.triples.push_back(t);
-    if (std::getenv("EK_TBDBG")) std::printf("dbg: vertex %d of the description: file vertex %d, surfaces %d %d %d%c", id, v, t[0], t[1], t[2], 10); spec.same.push_back(firstAt[(size_t)v] < 0 ? id : firstAt[(size_t)v]); if (firstAt[(size_t)v] < 0) firstAt[(size_t)v] = id; return vertNo[key] = id; };
+    if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: vertex %d of the description: file vertex %d, surfaces %d %d %d%c", id, v, t[0], t[1], t[2], 10); spec.same.push_back(firstAt[(size_t)v] < 0 ? id : firstAt[(size_t)v]); if (firstAt[(size_t)v] < 0) firstAt[(size_t)v] = id; return vertNo[key] = id; };
   // (doubles, to choose only: how far three surfaces are from touching at the vertex v - the determinant of their unit normals)
   std::map<std::pair<int, int>, D3> normalAt;
   auto nrm = [&](int s, int v) { const auto key = std::make_pair(s, v); const auto it = normalAt.find(key); if (it != normalAt.end()) return it->second; return normalAt[key] = unitD(footOn(SD[(size_t)s], in.verts[(size_t)v]).N); };
@@ -1202,16 +1202,16 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
         if (kindOf(kq->second.B) == 1) { const int sb = surfNo.at(kq->second.B), sc = surfNo.at(kq->second.C); joints.insert({std::min(sb, sc), std::max(sb, sc)}); }
         return t[0] != t[1] && t[0] != t[2] && t[1] != t[2]; } }
     int other = -1, cnt = 0; for (int x : edgesAt[(size_t)v]) { const auto fe = facesOfEdge(x); if (fe.first != face && fe.second != face) continue; ++cnt; if (x != e) other = x; }
-    if (cnt != 2 || other < 0) { if (std::getenv("EK_TBDBG")) std::printf("dbg: corner: file vertex %d, face %d, edge %d: the face has %d edges there%c", v, face, e, cnt, 10); return false; }
+    if (cnt != 2 || other < 0) { if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: corner: file vertex %d, face %d, edge %d: the face has %d edges there%c", v, face, e, cnt, 10); return false; }
     t = {spec.faces[(size_t)face].first, otherOf(e, face), otherOf(other, face)}; if (t[0] == t[1] || t[0] == t[2]) return false;
-    if (std::getenv("EK_TBDBG") && (t[1] == t[2] || det3(t[0], t[1], t[2], v) < 1e-6)) { std::printf("dbg: corner: file vertex %d, face %d (surface %d), edges %d %d: surfaces %d %d, det %.3g; candidates:", v, face, t[0], e, other, t[1], t[2], t[1] == t[2] ? 0.0 : det3(t[0], t[1], t[2], v));
+    if (std::getenv("GEONEL_TBDBG") && (t[1] == t[2] || det3(t[0], t[1], t[2], v) < 1e-6)) { std::printf("dbg: corner: file vertex %d, face %d (surface %d), edges %d %d: surfaces %d %d, det %.3g; candidates:", v, face, t[0], e, other, t[1], t[2], t[1] == t[2] ? 0.0 : det3(t[0], t[1], t[2], v));
       for (int x : edgesAt[(size_t)v]) { const Chain& ch = chains[(size_t)chainOf[(size_t)x]]; for (int s : {spec.faces[(size_t)ch.fa].first, spec.faces[(size_t)ch.fb].first, ch.tangent || ch.cross ? ch.aux : -1}) if (s >= 0 && s != t[0] && s != t[1] && s != t[2]) std::printf(" %d (%.3g, %.3g)", s, det3(t[0], t[1], s, v), det3(t[0], t[2], s, v)); } std::printf("%c", 10); }
     // (2026-12-18: a tangent edge between the two other surfaces ends here - they touch in this vertex whatever the
     //  determinant of the file's numbers says. Read so in the second reading only: see touchCornerPass.)
     bool touchHere = false;
     if (t[1] != t[2] && !ttNoTouchCorners()) for (int x : edgesAt[(size_t)v]) { const Chain& cx = chains[(size_t)chainOf[(size_t)x]]; if (!cx.tangent) continue;
       const int sa = spec.faces[(size_t)cx.fa].first, sb = spec.faces[(size_t)cx.fb].first; if ((sa == t[1] && sb == t[2]) || (sa == t[2] && sb == t[1])) touchHere = true; }
-    if (touchHere && !(det3(t[0], t[1], t[2], v) < 1e-6)) { if (touchCornerPass()) { if (std::getenv("EK_TBDBG")) std::printf("dbg: corner: file vertex %d, face %d: surfaces %d %d touch here along a tangent edge (det %.3g)%c", v, face, t[1], t[2], det3(t[0], t[1], t[2], v), 10); } else { touchCornerSeen() = true; touchHere = false; } }
+    if (touchHere && !(det3(t[0], t[1], t[2], v) < 1e-6)) { if (touchCornerPass()) { if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: corner: file vertex %d, face %d: surfaces %d %d touch here along a tangent edge (det %.3g)%c", v, face, t[1], t[2], det3(t[0], t[1], t[2], v), 10); } else { touchCornerSeen() = true; touchHere = false; } }
     if (t[1] == t[2] || touchHere || det3(t[0], t[1], t[2], v) < 1e-6) {
       // The two edges of the face meet here without crossing (a rounding that goes on round a corner: a line into a
       // circle; or one curve in two edges): the corner is the point of the face's surface, this edge's other surface
@@ -1238,7 +1238,7 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
     if (ch.tangent) { if (!corner(v, face, e, t)) { why = "a tangent edge ends where its face has no corner of two edges whose surfaces cross, and no third surface across them (not yet)"; return false; } id = vertexOfTriple(v, t); return true; }
     if (ch.cross) { if (!corner(v, face, e, t)) { why = "a ridge of two roundings ends where its face has no corner of two edges whose surfaces cross, and no third surface across them (not yet)"; return false; } id = vertexOfTriple(v, t); return true; }
     const bool okA = corner(v, ch.fa, e, t), okB = corner(v, ch.fb, e, t2);
-    if (!okA && !okB && std::getenv("EK_TBDBG")) { std::printf("dbg: no corner at file vertex %d (%g %g %g), edge %d between faces %d %d (file surfaces %d %d):", v, in.verts[(size_t)v][0], in.verts[(size_t)v][1], in.verts[(size_t)v][2], e, ch.fa, ch.fb, faceGroupSurf[(size_t)ch.fa], faceGroupSurf[(size_t)ch.fb]);
+    if (!okA && !okB && std::getenv("GEONEL_TBDBG")) { std::printf("dbg: no corner at file vertex %d (%g %g %g), edge %d between faces %d %d (file surfaces %d %d):", v, in.verts[(size_t)v][0], in.verts[(size_t)v][1], in.verts[(size_t)v][2], e, ch.fa, ch.fb, faceGroupSurf[(size_t)ch.fa], faceGroupSurf[(size_t)ch.fb]);
       for (int x : edgesAt[(size_t)v]) { const auto fe = facesOfEdge(x); std::printf(" [edge %d%s faces %d %d kinds %d %d]", x, tang[(size_t)x] ? " tangent" : "", fe.first, fe.second, kindOf(faceGroupSurf[(size_t)fe.first]), kindOf(faceGroupSurf[(size_t)fe.second])); } std::printf("\n"); }
     if (!okA && !okB) { why = "an edge ends where neither of its faces has a corner of two edges whose surfaces cross, and no third surface across them (not yet)"; return false; }
     id = vertexOfTriple(v, okA ? t : t2); if (okA && okB) vertexOfTriple(v, t2);
@@ -1259,13 +1259,13 @@ inline bool ttSpecOfBrep(const LooseBrep& inFile, double tol, TtSpec& out, std::
     const int sA = spec.faces[(size_t)ch.fa].first, sB = spec.faces[(size_t)ch.fb].first; bool on = true;
     for (const D3& x : ch.guide) if (footOn(SD[(size_t)sA], x).dist > tol || footOn(SD[(size_t)sB], x).dist > tol) { on = false; break; }
     if (!on) continue;  // (refused below, with the reason)
-    if (std::getenv("EK_TBDBG")) std::printf("dbg: a tangent edge along a border of a free-form surface: its points in the file are up to %.3g from the exact curve (tolerance %.3g), all on both surfaces - taken to the curve\n", worst, tol);
+    if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: a tangent edge along a border of a free-form surface: its points in the file are up to %.3g from the exact curve (tolerance %.3g), all on both surfaces - taken to the curve\n", worst, tol);
     for (D3& x : ch.guide) { D3 pt, tn; nearOn(x, pt, tn); x = pt; }
     for (int k = 0; k < 3; ++k) { D3 pt, tn; nearOn(ch.probe[k], pt, tn); ch.probe[k] = pt; ch.dir[k] = dotD(tn, ch.dir[k]) < 0 ? tn * -1.0 : tn; }
   }
-  // (EK_TBPREC: a census, printed - for every chain how far the points of the file's edge are from its two surfaces as
+  // (GEONEL_TBPREC: a census, printed - for every chain how far the points of the file's edge are from its two surfaces as
   //  they have been put, and from the same two surfaces as the file gives them (those with an equation); nothing is decided by it)
-  if (std::getenv("EK_TBPREC")) {
+  if (std::getenv("GEONEL_TBPREC")) {
     auto fileDist = [&](int file, const D3& x) -> double { if (file < 0 || file >= (int)in.surfs.size()) return -1; const LooseSurface& ls = in.surfs[(size_t)file]; const D3 o{{ls.o[0], ls.o[1], ls.o[2]}}, ax = unitD(D3{{ls.a[0], ls.a[1], ls.a[2]}}), w = x - o; const double h = dotD(w, ax), rho = lenD(w - ax * h);
       if (ls.kind == 0) return std::fabs(h); if (ls.kind == 1) return std::fabs(rho - ls.r); if (ls.kind == 2) return std::fabs(lenD(w) - ls.r); if (ls.kind == 3) return std::fabs(rho - ls.r - h * std::tan(ls.ang)) * std::cos(ls.ang); if (ls.kind == 4) return std::fabs(std::hypot(rho - ls.r, h) - ls.r2); return -1; };
     for (size_t ci = 0; ci < chains.size(); ++ci) { const Chain& ch = chains[ci]; const int sA = spec.faces[(size_t)ch.fa].first, sB = spec.faces[(size_t)ch.fb].first, fA = sA < (int)fileOf.size() ? fileOf[(size_t)sA] : -1, fB = sB < (int)fileOf.size() ? fileOf[(size_t)sB] : -1;
@@ -1402,7 +1402,7 @@ inline bool ttSolidOfBrep(const LooseBrep& in, double tol, TbSolid& out, std::st
     if (!stt_detail::touchCornerSeen() || ttNoTouchCorners() || stt_detail::touchCornerPass()) return false;
     struct Touch { Touch() { stt_detail::touchCornerPass() = true; } ~Touch() { stt_detail::touchCornerPass() = false; stt_detail::touchCornerSeen() = false; } } touch;
     std::string why2; TbSolid second; if (stt_detail::solidOfBrepJoined(in, tol, second, why2, opt)) { out = std::move(second); why.clear(); return true; }
-    if (std::getenv("EK_TBDBG")) std::printf("dbg: with the corners between two edges whose other surfaces touch there read so: %s%c", why2.c_str(), 10);
+    if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: with the corners between two edges whose other surfaces touch there read so: %s%c", why2.c_str(), 10);
     return false; };
   if (touchAgain()) return true;
   // (2026-12-16, refused, and a tangent edge along a border of a free-form surface that is a curve of a plane - no
@@ -1411,7 +1411,7 @@ inline bool ttSolidOfBrep(const LooseBrep& in, double tol, TbSolid& out, std::st
   if (stt_detail::railSeen() && !ttNoRails() && !stt_detail::railPass() && !steptb_detail::coneCornerPass()) {
     struct Rails { Rails() { stt_detail::railPass() = true; stt_detail::touchCornerSeen() = false; } ~Rails() { stt_detail::railPass() = false; } } rails;
     std::string why2; TbSolid second; if (stt_detail::solidOfBrepJoined(in, tol, second, why2, opt)) { out = std::move(second); why.clear(); return true; }
-    if (std::getenv("EK_TBDBG")) std::printf("dbg: with the borders of free-form surfaces in planes read as rails: %s%c", why2.c_str(), 10);
+    if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: with the borders of free-form surfaces in planes read as rails: %s%c", why2.c_str(), 10);
     if (touchAgain()) return true;
   }
   // (2026-12-16, refused, and the solid has a vertex of one cone and three or more planes: once more, with a rational
@@ -1420,7 +1420,7 @@ inline bool ttSolidOfBrep(const LooseBrep& in, double tol, TbSolid& out, std::st
   if (!steptb_detail::coneCornerSeen() || steptb_detail::tbNoConeCorners() || steptb_detail::coneCornerPass()) return false;
   struct Pass { Pass() { steptb_detail::coneCornerPass() = true; stt_detail::touchCornerSeen() = false; } ~Pass() { steptb_detail::coneCornerPass() = false; } } pass;
   std::string why2; TbSolid second; if (stt_detail::solidOfBrepJoined(in, tol, second, why2, opt)) { out = std::move(second); why.clear(); return true; }
-  if (std::getenv("EK_TBDBG")) std::printf("dbg: with points of the cones given to the vertices of a cone and planes: %s%c", why2.c_str(), 10);
+  if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: with points of the cones given to the vertices of a cone and planes: %s%c", why2.c_str(), 10);
   return touchAgain();
 }
 inline bool stt_detail::solidOfBrepJoined(const LooseBrep& in, double tol, TbSolid& out, std::string& why, const SsiOptions& opt) {
@@ -1451,7 +1451,7 @@ inline bool stt_detail::solidOfBrepStrict(const LooseBrep& in, double tol, TbSol
   //  curves bound one face and that touch exactly said to touch - ttSpecOfBrep, allTouches. The first reason stays.)
   if (why.find("two of the three curves touch") == std::string::npos && !(why.find("the points where two edges of a face could cross") != std::string::npos && why.find("touch") != std::string::npos)) return false;
   std::string why2; if (stt_detail::solidOfBrepWith(in, tol, out, why2, opt, true)) return true;
-  if (std::getenv("EK_TBDBG")) std::printf("dbg: with the surfaces that touch exactly said to touch: %s%c", why2.c_str(), 10);
+  if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: with the surfaces that touch exactly said to touch: %s%c", why2.c_str(), 10);
   // (and refused again: a last time with the numbers rounded as until 2026-12-08 - within 1e-9 of the unit, which moves
   //  two surfaces that all but touch apart. A solid read so is proved like any other, but its planes and cylinders are
   //  NOT the rational numbers the first way (step_tb.hpp) would read from the same file. Measured on the real parts,
@@ -1474,4 +1474,4 @@ inline bool ttKissInBrep(const LooseBrep& in, double tol) {
   return false;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

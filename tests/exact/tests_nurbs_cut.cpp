@@ -1,12 +1,12 @@
 // tests_nurbs_cut.cpp — NURBS solids cut by a plane (nurbs_cut.hpp): the exact classification of the boundary and the
 // volumes of the two parts, against closed formulas and against a clipped fine triangulation.
-#include "nurbs_cut.hpp"
+#include "geonel/exact/nurbs_cut.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
 #include <map>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

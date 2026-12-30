@@ -12,13 +12,13 @@
 //   usage: fuzz_cone [configurations = 100] [seed = 1] [only this one] [most tools per configuration = 1] [tight = 0]
 //   tight = 1: all tools close to the origin (positions in {-1, -1/2, 0, 1/2, 1}): apexes on other surfaces, common
 //   axes, common rulings and tangent positions come up all the time
-#include "display.hpp"
+#include "geonel/exact/display.hpp"
 #include <chrono>
 #include <cstdio>
 #include <map>
 #include <random>
 #include <string>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static const double PI = std::acos(-1.0);
 // A pyramid (r0 = 0) or a truncated pyramid over a regular-looking n-gon: exactly planar faces; the rings at z0 and z1

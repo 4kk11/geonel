@@ -38,7 +38,7 @@
 #include <cstring>
 #include <functional>
 
-namespace ek {
+namespace geonel::exact {
 
 namespace step_detail { struct Nurbs; }
 struct LooseSurface { int kind = -1; double o[3] = {0, 0, 0}, a[3] = {0, 0, 1}; double r = 0, r2 = 0, ang = 0; std::string type; std::vector<std::array<double, 3>> pts, nrm;
@@ -1231,13 +1231,13 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
       // the normal: a rational point of the unit circle at a right angle to the axis
       V3 n; if (!ratUnit(K.a, u, 0.5 * angTol, n) || dot(n, K.a).sign() != 0) continue;
       const Plane cand{n, dot(n, K.v) + (dist > 0 ? rho : Q(0) - rho)};
-      if (!rimPlane.count(p1) && planeNear(cand, p1)) { xs[p1].pl = cand; rimPlane.insert(p1); rimCone.insert(ck); if (std::getenv("EK_STEPDBG")) std::printf("dbg: plane class %d is derived from the rim of a cone that touches it\n", p1); }
+      if (!rimPlane.count(p1) && planeNear(cand, p1)) { xs[p1].pl = cand; rimPlane.insert(p1); rimCone.insert(ck); if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: plane class %d is derived from the rim of a cone that touches it\n", p1); }
       else if (!rimCone.count(ck)) {  // the flat is fixed already (by the cone at the other end of the head): this cone gets the angle for which its rim touches it
         const Plane& P1 = xs[p1].pl; if (dot(P1.n, K.a).sign() != 0) continue;
         const Q e1 = dot(P1.n, K.v) - P1.d, e0 = P0.d - dot(P0.n, K.v); if (e0.sign() == 0) continue;
         const Q k = (e1 * e1 / dot(P1.n, P1.n)) / (e0 * e0 / dot(P0.n, P0.n));
         const LooseSurface& LK = in.surfs[reps[ck]];
-        if (std::fabs(std::sqrt(k.toDouble()) - std::tan(LK.ang)) * std::fabs(e0.toDouble()) / std::sqrt(dot(P0.n, P0.n).toDouble()) <= tol) { xs[ck].co.k = k; rimCone.insert(ck); if (std::getenv("EK_STEPDBG")) std::printf("dbg: cone class %d gets the angle for which its rim touches plane class %d\n", ck, p1); }
+        if (std::fabs(std::sqrt(k.toDouble()) - std::tan(LK.ang)) * std::fabs(e0.toDouble()) / std::sqrt(dot(P0.n, P0.n).toDouble()) <= tol) { xs[ck].co.k = k; rimCone.insert(ck); if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: cone class %d gets the angle for which its rim touches plane class %d\n", ck, p1); }
       }
     }
     // A cylinder whose rim touches an edge of a plane (no edge between the two). If the plane was derived from a cone
@@ -1277,7 +1277,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
           else ok = false;
           if (ok) for (const V3& q : pn) ok = ok && dot(cand.n, q) == cand.d;
           if (ok && planeNear(cand, c)) { xs[c].pl = cand; pn.push_back(x); }
-          else if (std::getenv("EK_STEPDBG")) std::printf("dbg: plane class %d cannot be moved through the corner %zu as well (%zu corners hold it)\n", c, v, pn.size());
+          else if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: plane class %d cannot be moved through the corner %zu as well (%zu corners hold it)\n", c, v, pn.size());
         }
       } }
     std::vector<char> fixed(xs.size(), 0); for (size_t c = 0; c < xs.size(); ++c) fixed[c] = xs[c].kind != 1 || !rel.count((int)c);
@@ -1287,8 +1287,8 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
       if (pick < 0) break;
       std::vector<Rel> R; for (const Rel& r : rel[pick]) if (fixed[r.other]) R.push_back(r);
       const char* why = R.empty() ? nullptr : derive(pick, R); const bool ok = !why; fixed[pick] = 1;
-      if (std::getenv("EK_STEPDBG")) std::printf("dbg: cylinder class %d touches %zu fixed surfaces (of %zu): %s\n", pick, R.size(), rel[pick].size(), R.empty() ? "stays" : ok ? "derived" : (std::string("could not be derived: ") + why).c_str());
-      if (std::getenv("EK_STEPDBG") && !ok) { const LooseSurface& L = in.surfs[reps[pick]]; std::printf("dbg:   it: o (%.9g %.9g %.9g) a (%.6f %.6f %.6f) r %.9g\n", L.o[0], L.o[1], L.o[2], L.a[0], L.a[1], L.a[2], L.r); for (const Rel& r : rel[pick]) { const LooseSurface& O = in.surfs[reps[r.other]]; std::printf("dbg:   %s %s class %d s %d: o (%.9g %.9g %.9g) a (%.6f %.6f %.6f) r %.9g\n", fixed[r.other] ? "fixed" : "later", r.kind ? "cylinder" : "plane", r.other, r.s, O.o[0], O.o[1], O.o[2], O.a[0], O.a[1], O.a[2], O.r); } }
+      if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: cylinder class %d touches %zu fixed surfaces (of %zu): %s\n", pick, R.size(), rel[pick].size(), R.empty() ? "stays" : ok ? "derived" : (std::string("could not be derived: ") + why).c_str());
+      if (std::getenv("GEONEL_STEPDBG") && !ok) { const LooseSurface& L = in.surfs[reps[pick]]; std::printf("dbg:   it: o (%.9g %.9g %.9g) a (%.6f %.6f %.6f) r %.9g\n", L.o[0], L.o[1], L.o[2], L.a[0], L.a[1], L.a[2], L.r); for (const Rel& r : rel[pick]) { const LooseSurface& O = in.surfs[reps[r.other]]; std::printf("dbg:   %s %s class %d s %d: o (%.9g %.9g %.9g) a (%.6f %.6f %.6f) r %.9g\n", fixed[r.other] ? "fixed" : "later", r.kind ? "cylinder" : "plane", r.other, r.s, O.o[0], O.o[1], O.o[2], O.a[0], O.a[1], O.a[2], O.r); } }
     }
     { std::set<int> held; for (const auto& [c, R] : rel) for (const Rel& r : R) if (r.kind == 0) held.insert(r.other);  // planes that a cylinder was derived from stay
       for (const auto& t : planeFollows) {
@@ -1296,7 +1296,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
         { const Q e = dot(P.n, C.c) - P.d; if (dot(P.n, C.a).sign() == 0 && e * e == C.r2 * dot(P.n, P.n)) continue; }  // touches already
         if (dot(P.n, C.a).sign() != 0 || !rationalSqrt(dot(P.n, P.n), l)) { double u[3]; unit(in.surfs[reps[t[0]]].a, u); V3 n; if (!ratUnit(C.a, u, 0.5 * angTol, n) || dot(n, C.a).sign() != 0) continue; P.n = n; l = Q(1); }
         P.d = dot(P.n, C.c) - Q(t[2]) * l * r;
-        if (planeNear(P, t[0])) { xs[t[0]].pl = P; held.insert(t[0]); if (std::getenv("EK_STEPDBG")) std::printf("dbg: plane class %d follows the cylinder whose rim touches it\n", t[0]); }
+        if (planeNear(P, t[0])) { xs[t[0]].pl = P; held.insert(t[0]); if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: plane class %d follows the cylinder whose rim touches it\n", t[0]); }
       } }
     // A ball in a corner of rounded edges. Where rounded edges of one radius meet, the cylinders end on a sphere of
     // that radius about the point in which their axes cross, and the vertex in which two of the cylinders, the
@@ -1325,8 +1325,8 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
         if (got && ok) for (int c : CY) ok = ok && isZero(cross(X - xs[c].cy.c, xs[c].cy.a)) && xs[c].cy.r2 == xs[CY[0]].cy.r2;
         if (got && ok) { double xd[3]; toD(X, xd); const double mv[3] = {xd[0] - L.o[0], xd[1] - L.o[1], xd[2] - L.o[2]}; ok = len3(mv) <= tol && std::fabs(std::sqrt(xs[CY[0]].cy.r2.toDouble()) - L.r) <= tol; }
         if (got && ok) xs[s].sp = Sphere{X, xs[CY[0]].cy.r2};
-        if (std::getenv("EK_STEPDBG") && CY.size() >= 2) std::printf("dbg: sphere class %d ends %zu cylinders: %s\n", s, CY.size(), got && ok ? "derived (the point in which their axes cross, their radius)" : !got && ok ? "stays (their axes are parallel)" : "stays (the axes do not cross in one point, the radii differ, or it would move too far)");
-        if (std::getenv("EK_STEPDBG") && CY.size() >= 2 && !(got && ok)) { std::printf("dbg:   sphere o (%.12g %.12g %.12g) r %.12g\n", L.o[0], L.o[1], L.o[2], L.r); for (int c : CY) { const LooseSurface& O = in.surfs[reps[c]]; std::printf("dbg:   cylinder class %d%s: o (%.12g %.12g %.12g) a (%.9f %.9f %.9f) r %.12g\n", c, rel.count(c) ? " (touches)" : "", O.o[0], O.o[1], O.o[2], O.a[0], O.a[1], O.a[2], O.r); } for (size_t i = 0; i < CY.size(); ++i) for (size_t j = i + 1; j < CY.size(); ++j) { const Cylinder& A = xs[CY[i]].cy; const Cylinder& B = xs[CY[j]].cy; const V3 w = cross(A.a, B.a); std::printf("dbg:   classes %d %d: the axes pass each other at %.3g, radii %.15g %.15g (%s)\n", CY[i], CY[j], isZero(w) ? 0.0 : dot(B.c - A.c, w).toDouble() / std::sqrt(dot(w, w).toDouble()), std::sqrt(A.r2.toDouble()), std::sqrt(B.r2.toDouble()), A.r2 == B.r2 ? "equal" : "not equal"); } }
+        if (std::getenv("GEONEL_STEPDBG") && CY.size() >= 2) std::printf("dbg: sphere class %d ends %zu cylinders: %s\n", s, CY.size(), got && ok ? "derived (the point in which their axes cross, their radius)" : !got && ok ? "stays (their axes are parallel)" : "stays (the axes do not cross in one point, the radii differ, or it would move too far)");
+        if (std::getenv("GEONEL_STEPDBG") && CY.size() >= 2 && !(got && ok)) { std::printf("dbg:   sphere o (%.12g %.12g %.12g) r %.12g\n", L.o[0], L.o[1], L.o[2], L.r); for (int c : CY) { const LooseSurface& O = in.surfs[reps[c]]; std::printf("dbg:   cylinder class %d%s: o (%.12g %.12g %.12g) a (%.9f %.9f %.9f) r %.12g\n", c, rel.count(c) ? " (touches)" : "", O.o[0], O.o[1], O.o[2], O.a[0], O.a[1], O.a[2], O.r); } for (size_t i = 0; i < CY.size(); ++i) for (size_t j = i + 1; j < CY.size(); ++j) { const Cylinder& A = xs[CY[i]].cy; const Cylinder& B = xs[CY[j]].cy; const V3 w = cross(A.a, B.a); std::printf("dbg:   classes %d %d: the axes pass each other at %.3g, radii %.15g %.15g (%s)\n", CY[i], CY[j], isZero(w) ? 0.0 : dot(B.c - A.c, w).toDouble() / std::sqrt(dot(w, w).toDouble()), std::sqrt(A.r2.toDouble()), std::sqrt(B.r2.toDouble()), A.r2 == B.r2 ? "equal" : "not equal"); } }
       } }
     // A curved surface through a corner of three or more planes: the corner is a rational point, and the surface must
     // pass through it exactly. A sphere and a cylinder that touches nothing can: the centre (the axis) moves by the
@@ -1352,7 +1352,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
         if (X.kind == 3) { const V3 w = pn[0] - X.co.v; const Q h = dot(w, X.co.a), aa = dot(X.co.a, X.co.a); if (h.sign() <= 0 || rimCone.count(c)) continue; const V3 cr = cross(w, X.co.a); const Q k = dot(cr, cr) / (h * h);
           const double hd = h.toDouble() / std::sqrt(aa.toDouble()); if (std::fabs(std::sqrt(k.toDouble()) - std::tan(L.ang)) * hd <= tol) X.co.k = k;
           continue; }
-        if (X.kind != 2 && !(X.kind == 1 && !rel.count(c))) { if (std::getenv("EK_STEPDBG")) std::printf("dbg: %s class %d passes through %zu corners of planes: stays (it touches other surfaces, or is a torus)\n", in.surfs[reps[c]].type.c_str(), c, pn.size()); continue; }
+        if (X.kind != 2 && !(X.kind == 1 && !rel.count(c))) { if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: %s class %d passes through %zu corners of planes: stays (it touches other surfaces, or is a torus)\n", in.surfs[reps[c]].type.c_str(), c, pn.size()); continue; }
         const bool cyl = X.kind == 1; const V3 a = cyl ? X.cy.a : V3(Q(0), Q(0), Q(0)); const Q aa = cyl ? dot(a, a) : Q(1);
         auto perp = [&](const V3& w) { return cyl ? w - a * (dot(a, w) / aa) : w; };
         V3 cn = cyl ? X.cy.c : X.sp.c; std::vector<std::pair<V3, Q>> rows; bool ok = true;
@@ -1362,11 +1362,11 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
           if (isZero(g)) { ok = b.sign() == 0; continue; }
           cn = cn - g * ((dot(g, cn) - b) / dot(g, g)); rows.emplace_back(g, b);
         }
-        if (!ok) { if (std::getenv("EK_STEPDBG")) std::printf("dbg: %s class %d passes through %zu corners of planes: stays (the corners are not at one distance from any centre)\n", in.surfs[reps[c]].type.c_str(), c, pn.size()); continue; }
+        if (!ok) { if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: %s class %d passes through %zu corners of planes: stays (the corners are not at one distance from any centre)\n", in.surfs[reps[c]].type.c_str(), c, pn.size()); continue; }
         const V3 w = perp(pn[0] - cn); const Q r2 = dot(w, w);
         double cd[3], c0[3]; toD(cn, cd); toD(cyl ? X.cy.c : X.sp.c, c0); const double mv[3] = {cd[0] - c0[0], cd[1] - c0[1], cd[2] - c0[2]};
-        if (len3(mv) > tol || std::fabs(std::sqrt(r2.toDouble()) - L.r) > tol) { if (std::getenv("EK_STEPDBG")) std::printf("dbg: %s class %d passes through %zu corners of planes: stays (it would move by more than the tolerance)\n", in.surfs[reps[c]].type.c_str(), c, pn.size()); continue; }
-        if (std::getenv("EK_STEPDBG")) std::printf("dbg: %s class %d passes through %zu corners of planes: moved through them\n", in.surfs[reps[c]].type.c_str(), c, pn.size()); 
+        if (len3(mv) > tol || std::fabs(std::sqrt(r2.toDouble()) - L.r) > tol) { if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: %s class %d passes through %zu corners of planes: stays (it would move by more than the tolerance)\n", in.surfs[reps[c]].type.c_str(), c, pn.size()); continue; }
+        if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: %s class %d passes through %zu corners of planes: moved through them\n", in.surfs[reps[c]].type.c_str(), c, pn.size()); 
         if (cyl) { X.cy.c = cn; X.cy.r2 = r2; } else { X.sp.c = cn; X.sp.r2 = r2; }
       } }
     }
@@ -1532,7 +1532,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
       const int ns = (int)work.surfs.size(); work.surfs.push_back(L); cls.push_back((int)xs.size()); opp.push_back(0); reps.push_back(ns); xs.push_back(X);
       for (size_t f = 0; f < NF; ++f) if (ffind((int)f) == g) { chordUndo.push_back({(int)f, work.faces[f].surf, work.faces[f].same}); work.faces[f].surf = ns; work.faces[f].same = newSame; }
       chordRims.push_back({Tn, x[0], y[0], x[1], y[1], d1 > 0, sg > 0});
-      if (std::getenv("EK_STEPDBG")) std::printf("dbg: chord rim: R %.9g r %.9g z0 %.9g, circles (%.9g, %.9g) (%.9g, %.9g), %s, %s; neighbours %d %d\n", R.toDouble(), r.toDouble(), z0.toDouble(), x[0].toDouble(), y[0].toDouble(), x[1].toDouble(), y[1].toDouble(), d1 > 0 ? "ccw" : "cw", sg > 0 ? "added" : "taken away", nb[0].kind, nb[1].kind);
+      if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: chord rim: R %.9g r %.9g z0 %.9g, circles (%.9g, %.9g) (%.9g, %.9g), %s, %s; neighbours %d %d\n", R.toDouble(), r.toDouble(), z0.toDouble(), x[0].toDouble(), y[0].toDouble(), x[1].toDouble(), y[1].toDouble(), d1 > 0 ? "ccw" : "cw", sg > 0 ? "added" : "taken away", nb[0].kind, nb[1].kind);
       return true;
     };
     for (auto& gl : loopsOfTorus) {
@@ -1647,7 +1647,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
     else return false;
     return base->baseRoot().signOf(g) == 0;
   };
-  // (looking into a refusal, EK_STEPDBG: how far the vertex of the file lies from each surface as the file has it, and from the exact one)
+  // (looking into a refusal, GEONEL_STEPDBG: how far the vertex of the file lies from each surface as the file has it, and from the exact one)
   auto looseDist = [&](const LooseSurface& L, const double* p) {
     double u[3]; unit(L.a, u); const double w[3] = {p[0] - L.o[0], p[1] - L.o[1], p[2] - L.o[2]}; const double h = dot3(w, u), rho = crossLen(w, u);
     if (L.kind == 0) return std::fabs(h);
@@ -1675,7 +1675,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
     return looseDist(L, p);
   };
   auto diag = [&](size_t v, double bestd) {
-    if (!std::getenv("EK_STEPDBG")) return;
+    if (!std::getenv("GEONEL_STEPDBG")) return;
     const double* at = in.verts[v].data();
     std::printf("dbg: corner %zu (%.10g %.10g %.10g) tol %.3g ext %.4g best %.4g, %zu edges:", v, at[0], at[1], at[2], tol, ext, bestd, vEdges[v].size());
     for (int c : vSurf[v]) { double worst = 0; for (size_t si = 0; si < NS; ++si) if (cls[si] == c) worst = std::max(worst, looseDist(in.surfs[si], at)); const LooseSurface& L = in.surfs[reps[c]]; double nn[3]; looseNormal(L, at, nn); std::printf(" [%s r=%.9g r2=%.9g ang=%.9g file-dist %.3g exact-dist %.3g n=(%.9f,%.9f,%.9f)]", L.type.c_str(), L.r, L.r2, L.ang, worst, exactDist(xs[c], at), nn[0], nn[1], nn[2]); }
@@ -1739,7 +1739,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
   auto apexNear = [&](size_t v) { const double* at = in.verts[v].data(); for (int c : vSurf[v]) if (xs[c].kind == 3) { double vd[3]; toD(xs[c].co.v, vd); const double d[3] = {vd[0] - at[0], vd[1] - at[1], vd[2] - at[2]}; if (len3(d) <= lim) return true; } return false; };
   auto failCorner = [&](size_t v) {
     const double* at = in.verts[v].data(); const auto& S = vSurf[v];
-    if (std::getenv("EK_STEPDBG")) {  // (the vertices the Booleans made nearest to it, and which of its surfaces each is on)
+    if (std::getenv("GEONEL_STEPDBG")) {  // (the vertices the Booleans made nearest to it, and which of its surfaces each is on)
       std::vector<std::pair<double, size_t>> nearest; for (size_t i = 0; i < pool.size(); ++i) { const double d[3] = {pool[i].mv.p[0] - at[0], pool[i].mv.p[1] - at[1], pool[i].mv.p[2] - at[2]}; nearest.emplace_back(len3(d), i); }
       std::sort(nearest.begin(), nearest.end()); std::printf("dbg: corner %zu (%.10g %.10g %.10g) is none of the %zu vertices of the curves (tolerance %.3g):", v, at[0], at[1], at[2], pool.size(), lim);
       for (size_t i = 0; i < nearest.size() && i < 4; ++i) { std::printf(" [%.3g away, on", nearest[i].first); for (int c : S) std::printf(" %d", (int)onSurfAlg(xs[c], pool[nearest[i].second].mv)); std::printf("]"); }
@@ -1777,7 +1777,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
       return toMixed(ConeSolid{X.co, Q(0), grid(hmax + mg)});
     };
     const double bc[3] = {0.5 * (lo[0] + hi[0]), 0.5 * (lo[1] + hi[1]), 0.5 * (lo[2] + hi[2])}, bd[3] = {hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]}; const double reach = 2 * len3(bd) + 1;
-    // (looking into a slow file, EK_STEPDBG: how long the numbers of an exact surface are - the bits of its longest numerator or denominator)
+    // (looking into a slow file, GEONEL_STEPDBG: how long the numbers of an exact surface are - the bits of its longest numerator or denominator)
     auto bitsOf = [&](int c) { size_t b = 0; auto q = [&](const Q& x) { b = std::max(b, std::max(x.n.bitLen(), x.d.bitLen())); }; auto v = [&](const V3& x) { for (int k = 0; k < 3; ++k) q(x[k]); }; const XSurf& X = xs[c];
       if (X.kind == 0) { v(X.pl.n); q(X.pl.d); } else if (X.kind == 1) { v(X.cy.c); v(X.cy.a); q(X.cy.r2); } else if (X.kind == 2) { v(X.sp.c); q(X.sp.r2); } else if (X.kind == 3) { v(X.co.v); v(X.co.a); q(X.co.k); } return b; };
     std::vector<std::pair<std::pair<int, int>, std::vector<int>>> order(thirds.begin(), thirds.end());
@@ -1794,7 +1794,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
     for (const auto& entry : order) {
       const std::pair<int, int>& pr = entry.first; const std::vector<int>& T = entry.second;  // (named, not bound: the lambdas below use them)
       std::vector<MixedSolid> pcs;
-      if (std::getenv("EK_STEPDBG")) { std::printf("dbg: pair of classes %d (%s, %zu bits) and %d (%s, %zu bits), cut by", pr.first, in.surfs[reps[pr.first]].type.c_str(), bitsOf(pr.first), pr.second, in.surfs[reps[pr.second]].type.c_str(), bitsOf(pr.second)); for (int t : T) std::printf(" %d (%s, %zu bits)", t, in.surfs[reps[t]].type.c_str(), bitsOf(t)); std::printf("\n"); }
+      if (std::getenv("GEONEL_STEPDBG")) { std::printf("dbg: pair of classes %d (%s, %zu bits) and %d (%s, %zu bits), cut by", pr.first, in.surfs[reps[pr.first]].type.c_str(), bitsOf(pr.first), pr.second, in.surfs[reps[pr.second]].type.c_str(), bitsOf(pr.second)); for (int t : T) std::printf(" %d (%s, %zu bits)", t, in.surfs[reps[t]].type.c_str(), bitsOf(t)); std::printf("\n"); }
       // the class of a curved surface of a piece (numbered as its quartics name it: cylinders, spheres, cones); -1: none of the file's
       auto clsIn = [&](const MixedSolid& q, int g) {
         const int nc = (int)q.cyls.size(), ns = (int)q.sphs.size();
@@ -1824,7 +1824,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
           std::vector<MixedSolid> nx;
           for (const MixedSolid& q : pcs) for (Op op : {Op::Intersection, Op::Difference}) { MixedSolid part = boolean(q, tool, op); if (holdsCurve(part)) nx.push_back(std::move(part)); }
           pcs = std::move(nx);
-          if (std::getenv("EK_STEPDBG")) std::printf("dbg: cut by a %s: %zu pieces before, %zu after, %.1f ms\n", in.surfs[reps[t]].type.c_str(), before, pcs.size(), std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
+          if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: cut by a %s: %zu pieces before, %zu after, %.1f ms\n", in.surfs[reps[t]].type.c_str(), before, pcs.size(), std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
         }
       } catch (const BoolError& e) { if (e.stage == "heal") throw; fail("the curve in which a " + in.surfs[reps[pr.first]].type + " and a " + in.surfs[reps[pr.second]].type + " cross could not be built (" + e.what() + ")"); }
       auto& arcs = hardArcs[pr];
@@ -1845,7 +1845,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
           arcs.push_back({toPool(e.from), toPool(e.to), toPool(e.mid), gidOf(c0), gidOf(c1)});
         }
       }
-      if (std::getenv("EK_STEPDBG")) { std::printf("dbg: pair (%s, %s): %zu other surfaces, %zu pieces, %zu arcs\n", in.surfs[reps[pr.first]].type.c_str(), in.surfs[reps[pr.second]].type.c_str(), T.size(), pcs.size(), arcs.size()); for (const PoolArc& A : arcs) std::printf("dbg:   arc (%.5f %.5f %.5f) -> (%.5f %.5f %.5f) mid (%.5f %.5f %.5f)\n", pool[A.a].mv.p[0], pool[A.a].mv.p[1], pool[A.a].mv.p[2], pool[A.b].mv.p[0], pool[A.b].mv.p[1], pool[A.b].mv.p[2], pool[A.mid].mv.p[0], pool[A.mid].mv.p[1], pool[A.mid].mv.p[2]); }
+      if (std::getenv("GEONEL_STEPDBG")) { std::printf("dbg: pair (%s, %s): %zu other surfaces, %zu pieces, %zu arcs\n", in.surfs[reps[pr.first]].type.c_str(), in.surfs[reps[pr.second]].type.c_str(), T.size(), pcs.size(), arcs.size()); for (const PoolArc& A : arcs) std::printf("dbg:   arc (%.5f %.5f %.5f) -> (%.5f %.5f %.5f) mid (%.5f %.5f %.5f)\n", pool[A.a].mv.p[0], pool[A.a].mv.p[1], pool[A.a].mv.p[2], pool[A.b].mv.p[0], pool[A.b].mv.p[1], pool[A.b].mv.p[2], pool[A.mid].mv.p[0], pool[A.mid].mv.p[1], pool[A.mid].mv.p[2]); }
       if (arcs.empty()) fail("a " + in.surfs[reps[pr.first]].type + " and a " + in.surfs[reps[pr.second]].type + " share an edge in the file, but the exact surfaces do not cross");
       for (size_t v = 0; v < in.verts.size(); ++v) {
         if (waits[v] <= 0) continue;
@@ -1950,7 +1950,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
         const LooseEdge& E = in.edges[hEdge[h]]; if (E.curve < 0 || !looseEllipse(in.curves[E.curve])) continue;
         double worst = 0;
         for (const auto& p : looseEllipseArc(in.curves[E.curve], !E.same, in.verts[E.v0].data(), in.verts[E.v1].data(), E.v0 == E.v1, 16)) for (int f : {hFace[h], hFace[twin[h]]}) worst = std::max(worst, looseSurfaceDistance(in.surfs[in.faces[f].surf], p.data()));
-        if (std::getenv("EK_STEPDBG")) std::printf("dbg: ellipse of the file near (%g %g %g): %.3g from the file's two surfaces (limit %g)\n", at[0], at[1], at[2], worst, lim);
+        if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: ellipse of the file near (%g %g %g): %.3g from the file's two surfaces (limit %g)\n", at[0], at[1], at[2], worst, lim);
         if (worst > lim) fail("an edge" + where(at) + " on an ellipse that is not on its two surfaces (the file's ellipse is " + std::to_string(worst) + " away from them)");
       }
       if (g.kind == 4) {  // arcs of a curve of two curved surfaces, taken over from the Boolean
@@ -1981,7 +1981,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
               for (size_t a = 0; a < arcs.size(); ++a) { if (used[a]) continue; const bool fwdA = arcs[a].a == at2; if (!fwdA && arcs[a].b != at2) continue; used[a] = 1; cur.push_back((int)a); curF.push_back(!fwdA); go(fwdA ? arcs[a].b : arcs[a].a); cur.pop_back(); curF.pop_back(); used[a] = 0; }
             };
             go(pa);
-            if (std::getenv("EK_STEPDBG")) std::printf("dbg: chain near (%g %g %g): %zu arcs on the curve, %zu file points, best %g second %g\n", at[0], at[1], at[2], arcs.size(), G.size(), bestScore, second);
+            if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: chain near (%g %g %g): %zu arcs on the curve, %zu file points, best %g second %g\n", at[0], at[1], at[2], arcs.size(), G.size(), bestScore, second);
             if (bestP.empty() || !(bestScore < 0.5 * second || second == 1e300) ) fail("an edge" + where(at) + " on the curve of two curved surfaces: the file does not say clearly which part of the curve it is");
             path = bestP; flipA = bestF;
           } else {
@@ -2039,7 +2039,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
         for (int h : ch) {
           const LooseEdge& E = in.edges[hEdge[h]]; if (E.curve < 0 || !looseEllipse(in.curves[E.curve])) continue; const LooseCurve& c = in.curves[E.curve];
           double off = 0; for (const auto& p : looseEllipseArc(c, !E.same, in.verts[E.v0].data(), in.verts[E.v1].data(), E.v0 == E.v1, 16)) off = std::max(off, conicDist(k, p.data()));
-          if (std::getenv("EK_STEPDBG")) std::printf("dbg: ellipse of the file near (%g %g %g): %.3g from the exact curve (half axes %g %g, limit %g)\n", at[0], at[1], at[2], off, c.ra, c.rb, lim);
+          if (std::getenv("GEONEL_STEPDBG")) std::printf("dbg: ellipse of the file near (%g %g %g): %.3g from the exact curve (half axes %g %g, limit %g)\n", at[0], at[1], at[2], off, c.ra, c.rb, lim);
           if (off > 0.5 * std::min(c.ra, c.rb)) fail("an edge" + where(at) + " on an ellipse of the file that is not the curve of its two surfaces the reader took it for (a loop of parts of two ellipses - a pipe that ends on a pipe of the same radius: not taken in yet)");
         }
         // which way round: the points of the file along the chain (vertices, points of its circles, control points of
@@ -2190,7 +2190,7 @@ inline MixedSolid healBrepOnce(const LooseBrep& in0, double tol, HealReport* rep
       double th = cr.ccw ? a2 - a1 : a1 - a2; while (th <= 0) th += 2 * pi;
       const double mid = cr.ccw ? a1 + th / 2 : a1 - th / 2, area = 0.5 * rr * rr * (th - std::sin(th)), dc = 4 * rr * std::pow(std::sin(th / 2), 3) / (3 * (th - std::sin(th)));
       const double want = 2 * pi * (cr.t.R.toDouble() + dc * std::cos(mid)) * area, vt = volume(tool), v0 = volume(m);
-      if (std::getenv("EK_STEPDBG")) { const MTopo t = analyze(m); std::printf("dbg: chord rim: before the ring F %zu E %zu V %zu closed %d volume %.10g, ring %.10g (Pappus %.10g), tori %zu cyls %zu\n", t.F, t.E, t.V, (int)t.closed, v0, vt, want, m.tori.size(), m.cyls.size()); }
+      if (std::getenv("GEONEL_STEPDBG")) { const MTopo t = analyze(m); std::printf("dbg: chord rim: before the ring F %zu E %zu V %zu closed %d volume %.10g, ring %.10g (Pappus %.10g), tori %zu cyls %zu\n", t.F, t.E, t.V, (int)t.closed, v0, vt, want, m.tori.size(), m.cyls.size()); }
       if (std::fabs(vt - want) > 1e-4 * want) fail("the ring of a rounded circular edge does not have its volume");
       MixedSolid n = boolean(m, tool, cr.add ? Op::Union : Op::Difference); const double v1 = volume(n);
       if (std::fabs((v1 - v0) - (cr.add ? vt : -vt)) > 1e-4 * vt + 1e-9 * std::fabs(v0)) fail("a face on a torus of the file is not a rounding between its two neighbours (the solid changes by " + std::to_string(v1 - v0) + ", the ring is " + std::to_string(vt) + ")");
@@ -2687,4 +2687,4 @@ inline MixedSolid hollowed(const MixedSolid& m, const Q& t, double tol = 0) {
   return boolean(m, offsetSolid(m, Q(0) - t, tol), Op::Difference);
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

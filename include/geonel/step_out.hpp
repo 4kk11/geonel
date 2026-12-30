@@ -1,11 +1,11 @@
-// fast/fb_step_out.hpp — solids of the fast B-rep as a STEP file (AP214).
+// geonel/step_out.hpp — solids of the fast B-rep as a STEP file (AP214).
 //
-//   std::string writeStepFast(S, options, &report)        one solid (every shell of it that is outside: a solid of the file)
-//   std::string writeStepFast({S...}, options, &report)
+//   std::string writeStep(S, options, &report)        one solid (every shell of it that is outside: a solid of the file)
+//   std::string writeStep({S...}, options, &report)
 //
 // Surfaces stay what they are: planes, cylinders, cones, spheres, tori, rational B-splines. Lines, circles and ellipses
 // too; a B-spline curve is cut to the part the edge uses; a chain of points becomes the line or the circle it is, else one
-// cubic B-spline through points of both surfaces, within `fit` of the size as measured (fb_fit.hpp).
+// cubic B-spline through points of both surfaces, within `fit` of the size as measured (fit.hpp).
 //
 // Every face has a surface entity of its own, and its parameters start where the face is NOT: Rhino 8 reads a face that
 // crosses the start of the turn of a torus or of a closed free-form surface as the whole surface, and fails with faces of
@@ -20,11 +20,11 @@
 //
 // A shell that goes round no material (its volume is negative) is a void of the smallest solid whose box holds it.
 #pragma once
-#include "fb_par.hpp"
-#include "fb.hpp"
-#include "fb_fit.hpp"
-#include "fb_tidy.hpp"
-#include "fb_volume.hpp"
+#include "par.hpp"
+#include "core.hpp"
+#include "fit.hpp"
+#include "tidy.hpp"
+#include "volume.hpp"
 #include <array>
 #include <cctype>
 #include <cstdio>
@@ -33,24 +33,24 @@
 #include <numeric>
 #include <set>
 
-namespace fb {
+namespace geonel {
 
 struct WriteOptions { std::string name = "solid"; double fit = 1e-9; bool turn = true; double sliver = 1e-7; bool millimetres = true, toFace = true; double stated = 1e-6, aside = 1e-5; int halves = 1; bool tube = true; };  // fit: of the size; an edge that does not come out within it is tried 10, 100, 1000 times looser. sliver, in metres (at most 2e-5 of the size): edges shorter, faces narrower than this are left out (dropSlivers); 0: none. millimetres: the file is in them whatever the unit of the solid (Rhino 8 joins the faces of a file in metres more loosely). toFace: B-spline surfaces are cut to (or carried on past) their faces. stated, in metres (at most a 1000th of the size): the uncertainty the file states (Rhino 8 closes most with 0.001 mm: tighter, it opens at the gaps of the parts themselves; looser, it takes thin faces for nothing: a 10th of it where a pair of edges with the same ends is thinner than that); 0: what was measured, WriteReport::uncertainty. aside, of the size: how far the edges may be off a B-spline surface that toFace changes. halves: edges that close on themselves or share both ends with another are written in two (2: circles of plain holes too). tube: a face of a torus across the start of the turn of its tube as a rational B-spline
-struct WriteReport { size_t solids = 0, voids = 0, faces = 0, edges = 0, splines = 0; double fitError = 0, uncertainty = 0; int turned = 0, tidied = 0; size_t sheets = 0, wires = 0; int kept = 0; };  // sheets, wires: open faces and curves (fb_step_open.hpp). kept: solids written with their slivers, as without them they were another solid
+struct WriteReport { size_t solids = 0, voids = 0, faces = 0, edges = 0, splines = 0; double fitError = 0, uncertainty = 0; int turned = 0, tidied = 0; size_t sheets = 0, wires = 0; int kept = 0; };  // sheets, wires: open faces and curves (step_open.hpp). kept: solids written with their slivers, as without them they were another solid
 
 namespace fout {
 
 // the part [a, b] of a B-spline curve, its ends clamped (homogeneous points; knots put in by Boehm's rule)
 struct Net { Knots k; std::vector<std::array<double, 4>> c; };  // one direction
 inline void putKnot(Net& n, double u) { const int p = n.k.deg; const int s = (int)(std::upper_bound(n.k.t.begin(), n.k.t.end(), u) - n.k.t.begin()) - 1; std::vector<std::array<double, 4>> q; q.reserve(n.c.size() + 1);
-  for (int i = 0; i <= (int)n.c.size(); ++i) { if (i <= s - p) q.push_back(n.c[(size_t)i]); else if (i > s) q.push_back(n.c[(size_t)i - 1]); else { const double lo = n.k.t[(size_t)i], hi = n.k.t[(size_t)(i + p)], a = hi > lo ? (u - lo) / (hi - lo) : 0; if (i < 1 || (i == (int)n.c.size() && a > 0)) throw FastError("input", "STEP out: a knot outside the B-spline"); if (!(a > 0)) { q.push_back(n.c[(size_t)i - 1]); continue; } std::array<double, 4> x; for (int j = 0; j < 4; ++j) x[(size_t)j] = n.c[(size_t)i - 1][(size_t)j] * (1 - a) + n.c[(size_t)i][(size_t)j] * a; q.push_back(x); } }
+  for (int i = 0; i <= (int)n.c.size(); ++i) { if (i <= s - p) q.push_back(n.c[(size_t)i]); else if (i > s) q.push_back(n.c[(size_t)i - 1]); else { const double lo = n.k.t[(size_t)i], hi = n.k.t[(size_t)(i + p)], a = hi > lo ? (u - lo) / (hi - lo) : 0; if (i < 1 || (i == (int)n.c.size() && a > 0)) throw Error("input", "STEP out: a knot outside the B-spline"); if (!(a > 0)) { q.push_back(n.c[(size_t)i - 1]); continue; } std::array<double, 4> x; for (int j = 0; j < 4; ++j) x[(size_t)j] = n.c[(size_t)i - 1][(size_t)j] * (1 - a) + n.c[(size_t)i][(size_t)j] * a; q.push_back(x); } }
   n.k.t.insert(n.k.t.begin() + s + 1, u); n.c = std::move(q); }
-inline Net part(Net n, double a, double b) { const int p = n.k.deg; if (p < 1 || (int)n.c.size() != n.k.count() || (int)n.c.size() <= p) throw FastError("input", "STEP out: a B-spline whose numbers do not fit"); const double w = n.k.hi() - n.k.lo(); for (double t : n.k.t) { if (std::fabs(t - a) < 1e-12 * w) a = t; if (std::fabs(t - b) < 1e-12 * w) b = t; }
+inline Net part(Net n, double a, double b) { const int p = n.k.deg; if (p < 1 || (int)n.c.size() != n.k.count() || (int)n.c.size() <= p) throw Error("input", "STEP out: a B-spline whose numbers do not fit"); const double w = n.k.hi() - n.k.lo(); for (double t : n.k.t) { if (std::fabs(t - a) < 1e-12 * w) a = t; if (std::fabs(t - b) < 1e-12 * w) b = t; }
   for (double u : {a, b}) { int m = (int)std::count(n.k.t.begin(), n.k.t.end(), u); while (m < p && u > n.k.t.front() && u < n.k.t.back()) { putKnot(n, u); ++m; } }
   Net r; r.k.deg = p; std::vector<double> in; for (double t : n.k.t) if (t > a && t < b) in.push_back(t);
   // the first control point of the part: the one that the curve goes through at a
   const int ia = (int)(std::upper_bound(n.k.t.begin(), n.k.t.end(), a) - n.k.t.begin()) - 1 - p; const int cnt = (int)in.size() + p + 1; r.k.t.assign((size_t)p + 1, a); r.k.t.insert(r.k.t.end(), in.begin(), in.end()); r.k.t.insert(r.k.t.end(), (size_t)p + 1, b);
-  if (ia < 0 || !(b > a) || ia + cnt > (int)n.c.size()) throw FastError("input", "STEP out: a B-spline whose knots do not hold the part that is used"); r.c.assign(n.c.begin() + ia, n.c.begin() + ia + cnt); return r; }
+  if (ia < 0 || !(b > a) || ia + cnt > (int)n.c.size()) throw Error("input", "STEP out: a B-spline whose knots do not hold the part that is used"); r.c.assign(n.c.begin() + ia, n.c.begin() + ia + cnt); return r; }
 
 // what the edges of a face leave of a turn: the middle of the widest part that is not inside the face, or none
 struct Step { double u, v, du, dv; };
@@ -73,13 +73,13 @@ struct Band { Knots k; size_t m = 0; std::vector<double> c; size_t wide() const 
 inline Band bandOf(const Surf& s, bool u) { const size_t nv = (size_t)s.kv.count(), n = u ? (size_t)s.ku.count() : nv; Band b; b.k = u ? s.ku : s.kv; b.m = u ? nv : (size_t)s.ku.count(); b.c.resize(4 * n * b.m); double* o = b.c.data(); for (size_t i = 0; i < n; ++i) for (size_t j = 0; j < b.m; ++j, o += 4) { const size_t id = u ? i * nv + j : j * nv + i; const double q = s.w.empty() ? 1 : s.w[id]; const P3& p = s.cp[id]; o[0] = p.x * q; o[1] = p.y * q; o[2] = p.z * q; o[3] = q; } return b; }
 inline void setBand(Surf& s, bool u, const Band& b) { const size_t n = b.count(), m = b.m; s.cp.resize(n * m); s.w.resize(n * m); const double* h = b.c.data(); for (size_t i = 0; i < n; ++i) for (size_t j = 0; j < m; ++j, h += 4) { const size_t id = u ? i * m + j : j * n + i; s.cp[id] = {h[0] / h[3], h[1] / h[3], h[2] / h[3]}; s.w[id] = h[3]; } (u ? s.ku : s.kv) = b.k; }
 inline void putKnot(Band& b, double u) { const int p = b.k.deg, n = (int)b.count(); const size_t w = b.wide(); const std::vector<double>& t = b.k.t; const int s = (int)(std::upper_bound(t.begin(), t.end(), u) - t.begin()) - 1; std::vector<double> q((size_t)(n + 1) * w);
-  for (int i = 0; i <= n; ++i) { double* o = &q[(size_t)i * w]; const double* c = b.c.data(); if (i <= s - p) { std::copy(c + (size_t)i * w, c + (size_t)(i + 1) * w, o); continue; } double a = 0; if (i <= s) { const double lo = t[(size_t)i], hi = t[(size_t)(i + p)]; a = hi > lo ? (u - lo) / (hi - lo) : 0; if (i < 1 || (i == n && a > 0)) throw FastError("input", "STEP out: a knot outside the B-spline"); }
+  for (int i = 0; i <= n; ++i) { double* o = &q[(size_t)i * w]; const double* c = b.c.data(); if (i <= s - p) { std::copy(c + (size_t)i * w, c + (size_t)(i + 1) * w, o); continue; } double a = 0; if (i <= s) { const double lo = t[(size_t)i], hi = t[(size_t)(i + p)]; a = hi > lo ? (u - lo) / (hi - lo) : 0; if (i < 1 || (i == n && a > 0)) throw Error("input", "STEP out: a knot outside the B-spline"); }
     const double* x = c + (size_t)(i - 1) * w; if (!(a > 0)) { std::copy(x, x + w, o); continue; } const double* y = x + w; for (size_t j = 0; j < w; ++j) o[j] = x[j] * (1 - a) + y[j] * a; }
   b.k.t.insert(b.k.t.begin() + s + 1, u); b.c = std::move(q); }
-inline Band part(Band n, double a, double b) { const int p = n.k.deg; if (p < 1 || (int)n.count() != n.k.count() || (int)n.count() <= p) throw FastError("input", "STEP out: a B-spline whose numbers do not fit"); const double w = n.k.hi() - n.k.lo(); for (double t : n.k.t) { if (std::fabs(t - a) < 1e-12 * w) a = t; if (std::fabs(t - b) < 1e-12 * w) b = t; }
+inline Band part(Band n, double a, double b) { const int p = n.k.deg; if (p < 1 || (int)n.count() != n.k.count() || (int)n.count() <= p) throw Error("input", "STEP out: a B-spline whose numbers do not fit"); const double w = n.k.hi() - n.k.lo(); for (double t : n.k.t) { if (std::fabs(t - a) < 1e-12 * w) a = t; if (std::fabs(t - b) < 1e-12 * w) b = t; }
   for (double u : {a, b}) { int m = (int)std::count(n.k.t.begin(), n.k.t.end(), u); while (m < p && u > n.k.t.front() && u < n.k.t.back()) { putKnot(n, u); ++m; } }
   std::vector<double> t((size_t)p + 1, a); for (double x : n.k.t) if (x > a && x < b) t.push_back(x); t.insert(t.end(), (size_t)p + 1, b);
-  const int ia = (int)(std::upper_bound(n.k.t.begin(), n.k.t.end(), a) - n.k.t.begin()) - 1 - p, cnt = (int)t.size() - p - 1; if (ia < 0 || !(b > a) || ia + cnt > (int)n.count()) throw FastError("input", "STEP out: a B-spline whose knots do not hold the part that is used");
+  const int ia = (int)(std::upper_bound(n.k.t.begin(), n.k.t.end(), a) - n.k.t.begin()) - 1 - p, cnt = (int)t.size() - p - 1; if (ia < 0 || !(b > a) || ia + cnt > (int)n.count()) throw Error("input", "STEP out: a B-spline whose knots do not hold the part that is used");
   const size_t W = n.wide(); n.c.erase(n.c.begin() + (long long)((size_t)(ia + cnt) * W), n.c.end()); n.c.erase(n.c.begin(), n.c.begin() + (long long)((size_t)ia * W)); n.k.t = std::move(t); return n; }
 
 struct Writer {
@@ -97,7 +97,7 @@ struct Writer {
   // a number to 17 digits as "%.17g" has it, and with a point in it always. Most of what a file is made of are these: between 1e-9 and 1e16 the digits are told by whole numbers (the 53 bits of v times a power of five fit into 128, and nothing is
   // lost before the last digit is rounded), the same ones to the last; whatever else goes to printf
   static std::string num(double v) { char b[48]; return std::string(b, digits(v, b)); }
-  static size_t digits(double v, char* b) { if (!std::isfinite(v)) throw FastError("input", "STEP out: a number that is not finite"); if (const size_t n = quick(v, b)) return n; return printed(v, b); }
+  static size_t digits(double v, char* b) { if (!std::isfinite(v)) throw Error("input", "STEP out: a number that is not finite"); if (const size_t n = quick(v, b)) return n; return printed(v, b); }
   static size_t printed(double v, char* b) { std::snprintf(b, 40, "%.17g", v); std::string s = b; if (s.find('.') == std::string::npos) { const size_t e = s.find_first_of("eE"); if (e == std::string::npos) s += '.'; else s.insert(e, "."); } for (char& c : s) if (c == 'e') c = 'E'; std::copy(s.begin(), s.end(), b); return s.size(); }
   static const unsigned long long* fives() { static const std::array<unsigned long long, 28> t = [] { std::array<unsigned long long, 28> a; a[0] = 1; for (size_t i = 1; i < 28; ++i) a[i] = a[i - 1] * 5; return a; }(); return t.data(); }
   static size_t quick(double v, char* b) { char* o = b; if (std::signbit(v)) { *o++ = '-'; v = -v; } if (v == 0) { *o++ = '0'; *o++ = '.'; return (size_t)(o - b); }
@@ -128,7 +128,7 @@ struct Writer {
     const char *const t = "),.UNSPECIFIED.,.F.,.F.", *const n = ",.UNSPECIFIED.";
     return rat ? add("(BOUNDED_CURVE() B_SPLINE_CURVE(", d, ",(", c, t, ") B_SPLINE_CURVE_WITH_KNOTS(", mu, ',', kn, n, ") CURVE() GEOMETRIC_REPRESENTATION_ITEM() RATIONAL_B_SPLINE_CURVE((", ws, ")) REPRESENTATION_ITEM(''))") : add("B_SPLINE_CURVE_WITH_KNOTS('',", d, ",(", c, t, ',', mu, ',', kn, n, ')'); }
 
-  // curveOfSurfaces (fb_fit.hpp) up to where it has found a line or a circle, the same steps one by one: fitted() takes no spline
+  // curveOfSurfaces (fit.hpp) up to where it has found a line or a circle, the same steps one by one: fitted() takes no spline
   // from it, and the spline it would fit after that was the most of the time of writing a solid with chains
   static bool lineOrCircle(const Surf& a, const Surf& b, const Curve& g, double t0, double t1, const P3& from, const P3& to, double move, double eps, Curve& out, double& s0, double& s1) {
     const double least = 0.1; UV ha, hb; bool have = false; const double dt = t1 - t0; auto at = [&](double t, P3& p, P3& d) { P3 gd; const P3 q = t <= t0 ? from : t >= t1 ? to : g.eval(t, &gd); if (t <= t0 || t >= t1) g.eval(t, &gd); if (!have) { ha = a.nearest(q); hb = b.nearest(q); have = true; } p = Curve::onBoth(a, b, q, &ha, &hb); if (!(dist(p, q) <= move)) return false;
@@ -151,8 +151,8 @@ struct Writer {
     std::vector<double> br; const int lo = (int)std::floor(e.t0), hi = (int)std::ceil(e.t1), st = std::max(1, (hi - lo) / 6); br.push_back(e.t0); for (int i = lo + st; i < hi; i += st) if (i > e.t0 + 1e-3 && i < e.t1 - 1e-3) br.push_back(i); br.push_back(e.t1); if (br.size() == 2) br.insert(br.begin() + 1, 0.5 * (e.t0 + e.t1));
     for (double k = 1; k < 2000; k *= 10) { const double eps = std::max(O.fit * size * k, 1e-14 * norm(a)); if (k == 1 && lineOrCircle(g.sa, g.sb, g, e.t0, e.t1, a, b, 1e-6 * size, eps, c, t0, t1)) { F.off = 0.1 * eps; F.ok = true; return F; }
       double off = 0; if (fitCurve(at, br, eps, c, &off, 3000, true) && off <= eps) { t0 = c.k.lo(); t1 = c.k.hi(); F.off = F.error = off; F.ok = true; return F; } }
-    throw FastError("config", "STEP out: an edge that no smooth curve follows"); }
-  // the chains of a solid, fitted ahead by several threads (fb_par.hpp). One that throws is tried again in edge(), and throws there
+    throw Error("config", "STEP out: an edge that no smooth curve follows"); }
+  // the chains of a solid, fitted ahead by several threads (par.hpp). One that throws is tried again in edge(), and throws there
   std::vector<Fit> fits;
   void fitAhead(const Solid& S, double size) { fits.assign(S.e.size(), {}); std::vector<std::pair<double, size_t>> w; std::vector<char> used(S.e.size(), 0); for (const Face& f : S.f) for (const Ring& r : f.rings) for (const Half& h : r.h) used[(size_t)h.e] = 1;
     for (size_t i = 0; i < S.e.size(); ++i) if (used[i] && S.e[i].c.kind == Curve::Chain) w.push_back({S.e[i].t0 - S.e[i].t1, i}); if (w.size() < 2 || par::threads() < 2) return; std::sort(w.begin(), w.end());  // (the long ones first)
@@ -179,9 +179,9 @@ struct Writer {
     else if (c->kind == Curve::Circle) { Frame f = c->f; const P3 x = f.x * std::cos(t0) + f.y * std::sin(t0); f.y = f.y * std::cos(t0) - f.x * std::sin(t0); f.x = x; id = add("CIRCLE('',", Id{place(f)}, ',', c->r * mm, ')'); }
     else if (c->kind == Curve::Ellipse) { Frame f = c->f; double a = c->r, b = c->r2; if (b > a) { std::swap(a, b); const P3 x = f.y; f.y = f.x * -1; f.x = x; } id = add("ELLIPSE('',", Id{place(f)}, ',', a * mm, ',', b * mm, ')'); }
     else { Net n; n.k = c->k; for (size_t i = 0; i < c->cp.size(); ++i) { const double w = c->w.empty() ? 1 : c->w[i]; n.c.push_back({c->cp[i].x * w, c->cp[i].y * w, c->cp[i].z * w, w}); } 
-      if (half[(size_t)ei]) { const double tm = 0.5 * (t0 + t1); auto one = [&](const Net& q) { std::vector<P3> cp; std::vector<double> w; for (const auto& h : q.c) { if (!(std::fabs(h[3]) > 0)) throw FastError("input", "STEP out: a weight of nothing"); cp.push_back({h[0] / h[3], h[1] / h[3], h[2] / h[3]}); w.push_back(h[3]); } return spline(q.k, cp, w); };
+      if (half[(size_t)ei]) { const double tm = 0.5 * (t0 + t1); auto one = [&](const Net& q) { std::vector<P3> cp; std::vector<double> w; for (const auto& h : q.c) { if (!(std::fabs(h[3]) > 0)) throw Error("input", "STEP out: a weight of nothing"); cp.push_back({h[0] / h[3], h[1] / h[3], h[2] / h[3]}); w.push_back(h[3]); } return spline(q.k, cp, w); };
         const int i0 = one(part(n, t0, tm)), i1 = one(part(n, tm, t1)), a = vertex(e.v0), m = add("VERTEX_POINT('',", Id{pt(c->eval(tm))}, ')'), b = vertex(e.v1); R.edges += 2; const int x = add("EDGE_CURVE('',", Id{a}, ',', Id{m}, ',', Id{i0}, ",.T.)"), y = add("EDGE_CURVE('',", Id{m}, ',', Id{b}, ',', Id{i1}, ",.T.)"); return {x, y}; }
-      n = part(std::move(n), t0, t1); std::vector<P3> cp; std::vector<double> w; for (const auto& h : n.c) { if (!(std::fabs(h[3]) > 0)) throw FastError("input", "STEP out: a weight of nothing"); cp.push_back({h[0] / h[3], h[1] / h[3], h[2] / h[3]}); w.push_back(h[3]); } id = spline(n.k, cp, w); }
+      n = part(std::move(n), t0, t1); std::vector<P3> cp; std::vector<double> w; for (const auto& h : n.c) { if (!(std::fabs(h[3]) > 0)) throw Error("input", "STEP out: a weight of nothing"); cp.push_back({h[0] / h[3], h[1] / h[3], h[2] / h[3]}); w.push_back(h[3]); } id = spline(n.k, cp, w); }
     const int a = vertex(e.v0), b = vertex(e.v1); if (half[(size_t)ei]) { const int m = add("VERTEX_POINT('',", Id{pt(c->eval(0.5 * (t0 + t1)))}, ')'); R.edges += 2; const int x = add("EDGE_CURVE('',", Id{a}, ',', Id{m}, ',', Id{id}, ",.T.)"), y = add("EDGE_CURVE('',", Id{m}, ',', Id{b}, ',', Id{id}, ",.T.)"); return {x, y}; }
     ++R.edges; return {add("EDGE_CURVE('',", Id{a}, ',', Id{b}, ',', Id{id}, ",.T.)")}; }
 
@@ -248,7 +248,7 @@ struct Writer {
   // a plane keeps each of these more than r from p, no point of it is within r, whichever the search would find, and there is nothing to search for. Where that cannot be told, the search tells it as ever
   struct Rest { struct Bit { Box b; P3 mid; }; mutable std::vector<Bit> piece; mutable std::vector<P3> c; mutable Surf t; mutable int halved = 0; double big = 0; bool sure = false;
     Rest(const Surf& s, int d, int end) { for (const P3& q : s.cp) big = std::max({big, std::fabs(q.x), std::fabs(q.y), std::fabs(q.z)}); for (double x : s.w) if (!(x > 0)) return; const Knots& k = d ? s.kv : s.ku; const double T = k.hi() - k.lo(), at = end ? k.hi() - (0.1 - 1e-9) * T : k.lo() + (0.1 - 1e-9) * T;
-      try { t.ku = s.ku; t.kv = s.kv; setBand(t, d == 0, part(bandOf(s, d == 0), end ? k.lo() : at, end ? at : k.hi())); } catch (const FastError&) { return; } sure = true; for (double x : t.w) sure = sure && x > 0; if (sure) cut(); sure = sure && !piece.empty(); }
+      try { t.ku = s.ku; t.kv = s.kv; setBand(t, d == 0, part(bandOf(s, d == 0), end ? k.lo() : at, end ? at : k.hi())); } catch (const Error&) { return; } sure = true; for (double x : t.w) sure = sure && x > 0; if (sure) cut(); sure = sure && !piece.empty(); }
     void cut() const { piece.clear(); c.clear(); const int nv = t.kv.count(); for (int i = t.ku.deg; i < t.ku.count(); ++i) { if (!(t.ku.t[(size_t)i] < t.ku.t[(size_t)i + 1])) continue; for (int j = t.kv.deg; j < nv; ++j) { if (!(t.kv.t[(size_t)j] < t.kv.t[(size_t)j + 1])) continue; Bit x; for (int a = i - t.ku.deg; a <= i; ++a) for (int e = j - t.kv.deg; e <= j; ++e) { c.push_back(t.cp[(size_t)a * (size_t)nv + (size_t)e]); x.b.add(c.back()); } x.mid = (x.b.lo + x.b.hi) * 0.5; piece.push_back(x); } } }
     // (long pieces of a bent surface hold much besides it: halved the way they are longer, a few times at most. Only within the parameters of the surface: the knots of a closed one go on past them, and none can be put in there)
     bool finer() const { if (halved == 4 || piece.size() > 100) return false; ++halved; double l[2] = {0, 0}; const size_t m = c.size() / piece.size(), nv = (size_t)t.kv.deg + 1; for (size_t i = 0; i < piece.size(); ++i) { const P3* q = &c[i * m]; l[0] += dist(q[0], q[m - nv]); l[1] += dist(q[0], q[nv - 1]); }
@@ -276,14 +276,14 @@ struct Writer {
         const size_t fi = (size_t)(&F - S.f.data()); if (fi < S.f.size()) { const auto L = faceArcs(S, (int)fi); Box ab; for (const auto& l : L) for (const Arc& a : l) { const Box c = curveBox(*a.c, a.t0, a.t1); ab.add(c.lo); ab.add(c.hi); } const Domain D(s, F.flip, L, std::max(defaultSag(ab), 0.5 * S.tol));
           for (int i = s.closedU ? 2 : 0, n = i + 2; i < n; ++i) { if (!deg[i]) continue; const Knots& K = i < 2 ? s.ku : s.kv, &O = i < 2 ? s.kv : s.ku; const double at = i % 2 ? K.hi() : K.lo(), in = at + (i % 2 ? -1e-7 : 1e-7) * (K.hi() - K.lo()), m = O.lo() + 0.4371 * (O.hi() - O.lo()); const UV w = i < 2 ? UV{in, m} : UV{m, in}; if (D.whereUV(w, s.eval(w.u, w.v), 0) > 0) b[i] = at; } } } }
     // (an open side whose knots go on past the range: ended there first, the same surface. What is carried on is moved by its last knot, and that is not the end of the range otherwise)
-    for (int d = 0; d < 2; ++d) { if (d ? s.closedV : s.closedU) continue; { const Knots& q = d ? s.kv : s.ku; if (q.t.front() < q.lo() || q.t.back() > q.hi()) { try { setBand(s, d == 0, part(bandOf(s, d == 0), q.lo(), q.hi())); } catch (const FastError&) { continue; } } } Knots k = d ? s.kv : s.ku; const double T = k.hi() - k.lo(), more = 0.05 * (b[2 * d + 1] - b[2 * d]); double lo = b[2 * d] - more, hi = b[2 * d + 1] + more; if (!(more > 1e-7 * T)) continue;
+    for (int d = 0; d < 2; ++d) { if (d ? s.closedV : s.closedU) continue; { const Knots& q = d ? s.kv : s.ku; if (q.t.front() < q.lo() || q.t.back() > q.hi()) { try { setBand(s, d == 0, part(bandOf(s, d == 0), q.lo(), q.hi())); } catch (const Error&) { continue; } } } Knots k = d ? s.kv : s.ku; const double T = k.hi() - k.lo(), more = 0.05 * (b[2 * d + 1] - b[2 * d]); double lo = b[2 * d] - more, hi = b[2 * d + 1] + more; if (!(more > 1e-7 * T)) continue;
       for (int end = 0; end < 2; ++end) { const double at = end ? k.hi() : k.lo(); if (std::fabs(b[2 * d + end] - at) > 1e-6 * T) continue; double span = T; for (double t : k.t) if (t != at) span = std::min(span, std::fabs(t - at)); double on = std::min(more, 0.25 * span); const Rest rest(s, d, end); Band carried;
         for (int less = 0; less < 6 && comesBack(s, d, end, on, near, rest, &carried); ++less) on *= less < 5 ? 0.5 : 0; if (!(on > 0)) continue;
         if (carried.c.empty()) continue; double run = 0, ran = 0, with = 0; P3 last, past; const size_t m = carried.m, n = carried.count(), nv = (size_t)s.kv.count(); for (size_t j = 0; j < m; ++j) { const size_t i = end ? n - 1 : 0, id = d ? j * nv + i : i * nv + j; const double w = s.w.empty() ? 1 : s.w[id]; const double h[4] = {s.cp[id].x * w, s.cp[id].y * w, s.cp[id].z * w, w}, *g = &carried.c[(i * m + j) * 4]; const P3 q{h[0] / h[3], h[1] / h[3], h[2] / h[3]}, z{g[0] / g[3], g[1] / g[3], g[2] / g[3]}; if (j) { run += dist(q, last); ran += dist(z, past); with += dot(z - past, q - last); } last = q; past = z; }
         // (narrower on the far side, or turned round there: the surface comes to a point just past its side, and folds)
         if (run > 1e3 * near && ran > 0.9 * run && with > 0) setBand(s, d == 0, carried); }  // (a side of no length, as the tip of a cone, stays)
       k = d ? s.kv : s.ku; if (lo < k.lo() + 1e-3 * T) lo = k.lo(); if (hi > k.hi() - 1e-3 * T) hi = k.hi(); if (lo == k.lo() && hi == k.hi()) continue;
-      try { setBand(s, d == 0, part(bandOf(s, d == 0), lo, hi)); } catch (const FastError&) {} } }
+      try { setBand(s, d == 0, part(bandOf(s, d == 0), lo, hi)); } catch (const Error&) {} } }
 
   // does the face use all of a B-spline surface: every edge runs along a side of it, or twice along a seam
   static bool untrimmed(const Solid& S, const Face& F) { const Surf& s = F.s; std::vector<int> e; for (const Ring& r : F.rings) for (const Half& h : r.h) e.push_back(h.e); std::sort(e.begin(), e.end()); const double eu = 1e-7 * s.periodU(), ev = 1e-7 * s.periodV();
@@ -345,7 +345,7 @@ struct Writer {
     if (!rat) return add("B_SPLINE_SURFACE_WITH_KNOTS('',", deg, ",(", cps, ')', fl, ',', mu, ',', mv, ',', ku, ',', kv, un, ')');
     return add("(BOUNDED_SURFACE() B_SPLINE_SURFACE(", deg, ",(", cps, ')', fl, ") B_SPLINE_SURFACE_WITH_KNOTS(", mu, ',', mv, ',', ku, ',', kv, un, ") GEOMETRIC_REPRESENTATION_ITEM() RATIONAL_B_SPLINE_SURFACE((", ws, ")) REPRESENTATION_ITEM('') SURFACE())"); }
 
-  // sheet: faces that need not close (fb_step_open.hpp): no inside and no voids, what hangs together is a shell, open where an edge has one face only
+  // sheet: faces that need not close (step_open.hpp): no inside and no voids, what hangs together is a shell, open where an edge has one face only
   void solid(const Solid& S, std::vector<int>& items, bool sheet = false) { if (S.f.empty()) return; const SolidMeasure M = measureSolid(S, false); const double size = M.box.size(); const std::string name = clean(O.name);
     std::vector<int> g(S.f.size()), of(S.e.size(), -1); std::iota(g.begin(), g.end(), 0); auto root = [&](int i) { while (g[(size_t)i] != i) i = g[(size_t)i] = g[(size_t)g[(size_t)i]]; return i; };
     for (size_t i = 0; i < S.f.size(); ++i) for (const Ring& r : S.f[i].rings) for (const Half& h : r.h) { int& o = of[(size_t)h.e]; if (o < 0) o = (int)i; else g[(size_t)root((int)i)] = root(o); }
@@ -353,7 +353,7 @@ struct Writer {
     for (size_t i = 0; i < S.f.size(); ++i) { int& a = at[(size_t)root((int)i)]; if (a < 0) { a = (int)sh.size(); sh.push_back({}); } Shell& s = sh[(size_t)a]; s.f.push_back((int)i); s.vol += M.faces[i].vol3 / 3; s.box.add(M.faces[i].box.lo); s.box.add(M.faces[i].box.hi); }
     std::vector<int> voids, outer; for (size_t i = 0; i < sh.size(); ++i) (sh[i].vol < 0 && sh.size() > 1 && !sheet ? voids : outer).push_back((int)i);
     // (a void is placed by the points of its edges: the box of a free-form face is that of all its surface, which may stand out of the solid)
-    for (int v : voids) { Box b; for (int fi : sh[(size_t)v].f) { const Face& F = S.f[(size_t)fi]; bool edged = false; for (const Ring& r : F.rings) { if (r.pole >= 0) b.add(S.v[(size_t)r.pole].p); for (const Half& h : r.h) { edged = true; const Edge& e = S.e[(size_t)h.e]; for (int k = 0; k <= 8; ++k) b.add(e.c.eval(e.t0 + (e.t1 - e.t0) * k / 8.0)); } } if (!edged) { b.add(M.faces[(size_t)fi].box.lo); b.add(M.faces[(size_t)fi].box.hi); } } b.grow(-1e-6 * size); int best = -1; for (int o : outer) { const Box& c = sh[(size_t)o].box; if (c.lo.x <= b.lo.x && c.lo.y <= b.lo.y && c.lo.z <= b.lo.z && c.hi.x >= b.hi.x && c.hi.y >= b.hi.y && c.hi.z >= b.hi.z && (best < 0 || sh[(size_t)o].vol < sh[(size_t)best].vol)) best = o; } if (best < 0) throw FastError("input", "STEP out: a void outside every solid"); sh[(size_t)v].in = best; }
+    for (int v : voids) { Box b; for (int fi : sh[(size_t)v].f) { const Face& F = S.f[(size_t)fi]; bool edged = false; for (const Ring& r : F.rings) { if (r.pole >= 0) b.add(S.v[(size_t)r.pole].p); for (const Half& h : r.h) { edged = true; const Edge& e = S.e[(size_t)h.e]; for (int k = 0; k <= 8; ++k) b.add(e.c.eval(e.t0 + (e.t1 - e.t0) * k / 8.0)); } } if (!edged) { b.add(M.faces[(size_t)fi].box.lo); b.add(M.faces[(size_t)fi].box.hi); } } b.grow(-1e-6 * size); int best = -1; for (int o : outer) { const Box& c = sh[(size_t)o].box; if (c.lo.x <= b.lo.x && c.lo.y <= b.lo.y && c.lo.z <= b.lo.z && c.hi.x >= b.hi.x && c.hi.y >= b.hi.y && c.hi.z >= b.hi.z && (best < 0 || sh[(size_t)o].vol < sh[(size_t)best].vol)) best = o; } if (best < 0) throw Error("input", "STEP out: a void outside every solid"); sh[(size_t)v].in = best; }
     std::vector<std::vector<int>> ec(S.e.size()); std::vector<int> vs(S.v.size(), -1); begin.clear(); put.clear(); aims.clear(); uses.assign(S.v.size(), 0); for (const Edge& e : S.e) { ++uses[(size_t)e.v0]; ++uses[(size_t)e.v1]; } for (const Face& f : S.f) for (const Ring& r : f.rings) if (r.pole >= 0) ++uses[(size_t)r.pole]; aims.resize(S.f.size()); std::vector<Turns> turns(S.f.size()); auto aim1 = [&](size_t i) { const Face& f = S.f[i]; aims[i] = aimed(S, f, turns[i]); if (f.s.kind == Surf::BSpline && O.toFace && !sewn.count({&S, (int)i}) && !(sheet && untrimmed(S, f))) toFace(S, f, aims[i], O.aside * size); };
     { double w = 0; for (const Face& f : S.f) w += fvol::effort(S, f); if (w > 150) par::each(S.f.size(), aim1); else for (size_t i = 0; i < S.f.size(); ++i) aim1(i); }
     for (size_t i = 0; i < S.f.size(); ++i) { R.turned += turns[i].n; if (turns[i].meet) meetStart(S, S.f[i], aims[i]); if (S.f[i].s.kind == Surf::Torus && O.tube) tubePatch(S, S.f[i], aims[i]); } fitAhead(S, size); half.assign(S.e.size(), 0); for (size_t i = 0; i < S.f.size(); ++i) if (S.f[i].s.kind == Surf::Torus && O.turn) roundTube(S, S.f[i]); if (O.halves) twins(S);
@@ -375,7 +375,7 @@ struct Writer {
   double top = 0;
 
   std::string all(const std::vector<const Solid*>& S) { const std::string n = clean(O.name); double m = 1e-3; std::string un = "MM"; for (const Solid* s : S) if (s->unitInMetres > 0) { m = s->unitInMetres; un = s->unit; break; }
-    for (const Solid* s : S) if (s->unitInMetres > 0 && std::fabs(s->unitInMetres - m) > 1e-12 * m) throw FastError("input", "STEP out: solids in different units");
+    for (const Solid* s : S) if (s->unitInMetres > 0 && std::fabs(s->unitInMetres - m) > 1e-12 * m) throw Error("input", "STEP out: solids in different units");
     if (O.millimetres) { mm = m * 1000; m = 1e-3; un = "MM"; if (std::fabs(mm - 1) < 1e-12) mm = 1; } std::vector<int> items{place(Frame())}; for (const Solid* s : S) solid(*s, items);
     return file(n, m, un, {{"ADVANCED_BREP_SHAPE_REPRESENTATION", items}}); }
   // what is written so far, as a file: items of each kind in a representation of their own (more than one: all of one product, tied to a plain one)
@@ -424,7 +424,7 @@ inline bool sewOne(Solid& S, int f, double size) { const Face F = S.f[(size_t)f]
   std::sort(X.begin(), X.end(), [](const Across& a, const Across& b) { return a.v < b.v; }); if ((X.size() % 2 == 0) != (in[0] == in[1])) return false; for (size_t i = 0; i < X.size(); ++i) { if ((i && !(X[i].v - X[i - 1].v > 1e-4 * H)) || X[i].tol > 1e-5 * size) return false; }
   // (inside the face and outside of it by turns)
   { const Domain D = faceDomain(S, f); for (size_t i = 0; i <= X.size(); ++i) { const double v = 0.5 * ((i ? X[i - 1].v : L.lo()) + (i < X.size() ? X[i].v : L.hi())); const UV w = uv(at, v); if ((D.whereUV(w, s.eval(w.u, w.v), 0) > 0) != ((i % 2 == 0) == in[0])) return false; } }
-  Solid R = S; if (ball) Writer::turnTo(s.f, at); else try { Writer::startAt(s, cu, at); } catch (const FastError&) { return false; } const Knots M = ball ? L : cu ? s.kv : s.ku;
+  Solid R = S; if (ball) Writer::turnTo(s.f, at); else try { Writer::startAt(s, cu, at); } catch (const Error&) { return false; } const Knots M = ball ? L : cu ? s.kv : s.ku;
   // the edges cut where the line meets them, in every ring that has them
   std::vector<int> corner(X.size()); std::map<int, std::vector<size_t>> by; for (size_t i = 0; i < X.size(); ++i) { corner[i] = (int)R.v.size(); R.v.push_back({X[i].p, std::max(S.tol, 2 * X[i].tol)}); by[X[i].e].push_back(i); }
   for (auto& b : by) { std::sort(b.second.begin(), b.second.end(), [&](size_t i, size_t j) { return X[i].t < X[j].t; }); const Edge E = R.e[(size_t)b.first]; std::vector<int> part{b.first}; for (size_t k = 0; k <= b.second.size(); ++k) { Edge P = E; if (k) { P.v0 = corner[b.second[k - 1]]; P.t0 = X[b.second[k - 1]].t; } if (k < b.second.size()) { P.v1 = corner[b.second[k]]; P.t1 = X[b.second[k]].t; } if (!(P.t1 > P.t0)) return false; if (!k) R.e[(size_t)b.first] = P; else { part.push_back((int)R.e.size()); R.e.push_back(P); } }
@@ -445,7 +445,7 @@ inline void sewBall(const Solid& S, Solid& T, int f, std::set<std::pair<const So
 inline const Solid& sewn(const Solid& S, Solid& T, std::set<std::pair<const Solid*, int>>& done) { double size = 0; for (size_t f = 0; f < S.f.size(); ++f) { const Surf& s = S.f[f].s; if (s.kind == Surf::Sphere) { sewBall(S, T, (int)f, done); continue; } if (s.kind != Surf::BSpline || s.closedU == s.closedV || S.f[f].rings.empty()) continue; if (!(size > 0)) { Box b; for (const Vertex& v : S.v) b.add(v.p); for (const P3& p : s.cp) b.add(p); size = b.size(); } if (done.count({&T, -1}) == 0) { bool d[4]; fvol::degenerateSides(s, 1e-9 * size + fvol::roundOff(s), d); if (!(s.closedU ? d[2] || d[3] : d[0] || d[1])) continue; if (&S != &T) T = S; done.insert({&T, -1}); } if (sewOne(T, (int)f, size)) done.insert({&T, (int)f}); } return done.count({&T, -1}) ? T : S; }
 }  // namespace fout
 
-inline std::string writeStepFast(const std::vector<Solid>& S, const WriteOptions& O = {}, WriteReport* rep = nullptr) { WriteReport R; fout::Writer W(O, R); std::vector<Solid> T(S.size()); std::vector<const Solid*> p; for (size_t i = 0; i < S.size(); ++i) p.push_back(&fout::sewn(fout::inPieces(fout::forReader(S[i], O, R, T[i]), T[i]), T[i], W.sewn)); std::string t = W.all(p); if (rep) *rep = R; return t; }
-inline std::string writeStepFast(const Solid& S, const WriteOptions& O = {}, WriteReport* rep = nullptr) { WriteReport R; fout::Writer W(O, R); Solid T; std::string t = W.all({&fout::sewn(fout::inPieces(fout::forReader(S, O, R, T), T), T, W.sewn)}); if (rep) *rep = R; return t; }
+inline std::string writeStep(const std::vector<Solid>& S, const WriteOptions& O = {}, WriteReport* rep = nullptr) { WriteReport R; fout::Writer W(O, R); std::vector<Solid> T(S.size()); std::vector<const Solid*> p; for (size_t i = 0; i < S.size(); ++i) p.push_back(&fout::sewn(fout::inPieces(fout::forReader(S[i], O, R, T[i]), T[i]), T[i], W.sewn)); std::string t = W.all(p); if (rep) *rep = R; return t; }
+inline std::string writeStep(const Solid& S, const WriteOptions& O = {}, WriteReport* rep = nullptr) { WriteReport R; fout::Writer W(O, R); Solid T; std::string t = W.all({&fout::sewn(fout::inPieces(fout::forReader(S, O, R, T), T), T, W.sewn)}); if (rep) *rep = R; return t; }
 
-}  // namespace fb
+}  // namespace geonel

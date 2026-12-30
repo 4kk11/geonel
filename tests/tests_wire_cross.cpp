@@ -1,20 +1,20 @@
-// tests_fast_wire_cross — where curves meet, each other and themselves, and what is cut there (include/ek/fast/fb_wire_cross.hpp).
+// tests_wire_cross — where curves meet, each other and themselves, and what is cut there (include/geonel/wire_cross.hpp).
 //   FBX_N=n   random ones of each kind (default 200)   FBX_SEED=s
 // The referees: formulas; both curves as thousands of short chords, crossed one by one (nothing of the finder in it); a curve and parts of
 // the same curve, whose common stretch is known from how they were cut; lengths of parts by fine chords. Every known arrangement is asked for in
 // several places, directions and sizes, both ways round and in both orders.
-#include "fast/fb_wire_cross.hpp"
+#include "geonel/wire_cross.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(1.0, std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static P3 any(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
@@ -29,7 +29,7 @@ static std::vector<Where> places() { std::vector<Where> r; r.push_back({Frame(),
 // points: how many places; stretches: how many, and how long together (in the size as it is)
 static void meets(const std::string& name, const Path& a, const Path& b, size_t points, size_t stretches = 0, double length = 0, double tol = 0) {
   for (const Where& w : places()) for (int way = 0; way < 8; ++way) {
-    Path p = movedWire(a, w.f, w.k), q = movedWire(b, w.f, w.k); if (way & 1) p = fsweep::backwards(p); if (way & 2) q = fsweep::backwards(q); if (way & 4) std::swap(p, q); CrossOptions o; o.tol = tol * w.k; const std::string s = name + ", " + w.name + ", " + std::to_string(way); std::vector<WireCross> r; try { r = crossWires(p, q, o); } catch (const FastError& e) { ok(false, s + ": " + e.kind + " " + e.what()); continue; }
+    Path p = movedWire(a, w.f, w.k), q = movedWire(b, w.f, w.k); if (way & 1) p = fsweep::backwards(p); if (way & 2) q = fsweep::backwards(q); if (way & 4) std::swap(p, q); CrossOptions o; o.tol = tol * w.k; const std::string s = name + ", " + w.name + ", " + std::to_string(way); std::vector<WireCross> r; try { r = crossWires(p, q, o); } catch (const Error& e) { ok(false, s + ": " + e.kind + " " + e.what()); continue; }
     size_t n = 0, m = 0; double l = 0; const double t = o.tol > 0 ? o.tol : 1e-6 * (wireBox(p).size() + wireBox(q).size()); bool on = true; for (const WireCross& c : r) { c.overlap ? ++m : ++n; if (c.overlap) { l += lengthOf(p, c.u0, c.u1) / w.k; near(s + ": as long on both", lengthOf(q, std::min(c.v0, c.v1), std::max(c.v0, c.v1)), lengthOf(p, c.u0, c.u1), 1e-5 + tol); } if (dist(wireAt(p, c.u0), c.p) > 1e-12 * w.k * 1e5 || c.gap > 2.5 * t) on = false; }
     ok(n == points && m == stretches && on, s + ": " + told(r)); if (stretches) near(s + ": how long", l, length, 1e-4); } }
 
@@ -72,9 +72,9 @@ static bool alike(const std::vector<P3>& a, const std::vector<P3>& b, double e) 
 
 static void chance(int N) {
   int asked = 0, selves = 0; for (int i = 0; i < N * 4; ++i) {
-    const int ka = (int)(g() % 7), kb = (int)(g() % 7); const Path a = oneOf(ka), b = oneOf(kb); std::vector<P3> want, got; const bool sure = crossings(a, b, false, want); const std::string w = "chance " + std::to_string(i) + ", kinds " + std::to_string(ka) + " " + std::to_string(kb); std::vector<WireCross> r; try { r = crossWires(a, b); } catch (const FastError& e) { ok(false, w + ": " + e.what()); continue; } bool on = true; for (const WireCross& c : r) { got.push_back(c.p); on = on && !c.overlap && dist(c.p, c.q) < 2e-5 && dist(wireAt(a, c.u0), c.p) < 1e-12 && dist(wireAt(b, c.v0), c.q) < 1e-12; } ok(on, w + ": they are on both: " + told(r)); if (!sure) continue; ++asked; if (!alike(want, got, 2e-2)) crossings(a, b, false, want, 12000); ok(alike(want, got, 2e-2), w + ": " + told(r) + ", the chords cross " + std::to_string(want.size()) + " times"); }
+    const int ka = (int)(g() % 7), kb = (int)(g() % 7); const Path a = oneOf(ka), b = oneOf(kb); std::vector<P3> want, got; const bool sure = crossings(a, b, false, want); const std::string w = "chance " + std::to_string(i) + ", kinds " + std::to_string(ka) + " " + std::to_string(kb); std::vector<WireCross> r; try { r = crossWires(a, b); } catch (const Error& e) { ok(false, w + ": " + e.what()); continue; } bool on = true; for (const WireCross& c : r) { got.push_back(c.p); on = on && !c.overlap && dist(c.p, c.q) < 2e-5 && dist(wireAt(a, c.u0), c.p) < 1e-12 && dist(wireAt(b, c.v0), c.q) < 1e-12; } ok(on, w + ": they are on both: " + told(r)); if (!sure) continue; ++asked; if (!alike(want, got, 2e-2)) crossings(a, b, false, want, 12000); ok(alike(want, got, 2e-2), w + ": " + told(r) + ", the chords cross " + std::to_string(want.size()) + " times"); }
   ok(asked > N * 3, "enough of them could be told: " + std::to_string(asked)); asked = 0;
-  for (int i = 0; i < N * 2; ++i) { const int k = std::array<int, 3>{1, 4, 5}[g() % 3]; const Path a = oneOf(k); std::vector<P3> want, got; const bool sure = crossings(a, a, true, want); const std::string w = "with itself " + std::to_string(i) + ", kind " + std::to_string(k); std::vector<WireCross> r; try { r = crossSelf(a); } catch (const FastError& e) { ok(false, w + ": " + e.what()); continue; } bool on = true; for (const WireCross& c : r) { got.push_back(c.p); on = on && !c.overlap && dist(c.p, c.q) < 2e-5 && c.u0 < c.v0; } ok(on, w + ": they are on it twice: " + told(r)); if (!sure) continue; ++asked; selves += !want.empty(); if (!alike(want, got, 2e-2)) crossings(a, a, true, want, 12000); ok(alike(want, got, 2e-2), w + ": " + told(r) + ", the chords cross " + std::to_string(want.size()) + " times"); } ok(asked > N && selves > N / 3, "enough of them could be told: " + std::to_string(asked) + ", " + std::to_string(selves)); }
+  for (int i = 0; i < N * 2; ++i) { const int k = std::array<int, 3>{1, 4, 5}[g() % 3]; const Path a = oneOf(k); std::vector<P3> want, got; const bool sure = crossings(a, a, true, want); const std::string w = "with itself " + std::to_string(i) + ", kind " + std::to_string(k); std::vector<WireCross> r; try { r = crossSelf(a); } catch (const Error& e) { ok(false, w + ": " + e.what()); continue; } bool on = true; for (const WireCross& c : r) { got.push_back(c.p); on = on && !c.overlap && dist(c.p, c.q) < 2e-5 && c.u0 < c.v0; } ok(on, w + ": they are on it twice: " + told(r)); if (!sure) continue; ++asked; selves += !want.empty(); if (!alike(want, got, 2e-2)) crossings(a, a, true, want, 12000); ok(alike(want, got, 2e-2), w + ": " + told(r) + ", the chords cross " + std::to_string(want.size()) + " times"); } ok(asked > N && selves > N / 3, "enough of them could be told: " + std::to_string(asked) + ", " + std::to_string(selves)); }
 
 static void selves() {
   const Frame F; auto count = [&](const std::string& name, const Path& a, size_t n) { for (const Where& w : places()) for (int way = 0; way < 2; ++way) { Path p = movedWire(a, w.f, w.k); if (way) p = fsweep::backwards(p); const std::vector<WireCross> r = crossSelf(p); size_t m = 0; for (const WireCross& c : r) m += !c.overlap; ok(m == n && m == r.size(), name + ", " + w.name + ": " + told(r)); } };
@@ -86,7 +86,7 @@ static void selves() {
 typedef std::vector<std::array<double, 4>> Runs;  // u0, u1, v0, v1; a place: u0 == u1
 static void folded(const std::string& name, const Path& a, const Runs& want) {
   const double n = (double)a.size(); for (const Where& w : places()) for (int way = 0; way < 2; ++way) {
-    const Path p = way ? fsweep::backwards(movedWire(a, w.f, w.k)) : movedWire(a, w.f, w.k); std::vector<WireCross> r; const std::string s = name + ", " + w.name + (way ? ", backwards" : ""); try { r = crossSelf(p); } catch (const FastError& e) { ok(false, s + ": " + e.what()); continue; }
+    const Path p = way ? fsweep::backwards(movedWire(a, w.f, w.k)) : movedWire(a, w.f, w.k); std::vector<WireCross> r; const std::string s = name + ", " + w.name + (way ? ", backwards" : ""); try { r = crossSelf(p); } catch (const Error& e) { ok(false, s + ": " + e.what()); continue; }
     // (backwards, u is n - u, and the first of the two may be the second)
     auto same = [&](const WireCross& c, std::array<double, 4> q) { auto z = [&](double x, double y) { const double d = std::fabs(x - y); return d < 1e-5 || (wireClosed(a) && std::fabs(d - n) < 1e-5); }; if (way) for (double& x : q) x = n - x; if (c.overlap != (std::fabs(q[0] - q[1]) > 1e-12)) return false; auto is = [&](double u0, double u1, double v0, double v1) { return (z(c.u0, u0) && z(c.u1, u1) && z(c.v0, v0) && z(c.v1, v1)) || (z(c.u0, u1) && z(c.u1, u0) && z(c.v0, v1) && z(c.v1, v0)); }; return is(q[0], q[1], q[2], q[3]) || is(q[2], q[3], q[0], q[1]); };
     std::vector<char> used(r.size(), 0); bool good = r.size() == want.size(); for (const auto& q : want) { size_t k = 0; while (k < r.size() && (used[k] || !same(r[k], q))) ++k; if (k < r.size()) used[k] = 1; else good = false; } for (const WireCross& c : r) good = good && c.gap <= 1e-6 * wireBox(p).size() && (!c.overlap || c.u1 > c.u0); ok(good, s + ": " + told(r)); } }
@@ -112,7 +112,7 @@ static void foldedChance(int N) {
       // (an end that all but reaches the other line may count as on it)
       { const double hs = 100 * tol / std::hypot(ux, uy) / 0.02, ht = 100 * tol / std::hypot(vx, vy) / 0.02; if ((s < -e && s > -hs) || (s > 1 + e && s < 1 + hs) || (t < -e && t > -ht) || (t > 1 + e && t < 1 + ht)) if (s > -hs && s < 1 + hs && t > -ht && t < 1 + ht) sure = false; }
       if (s < -e || s > 1 + e || t < -e || t > 1 + e) continue; const P3 z = a + (b - a) * s; if (dist(z, a) < 1e-7 || dist(z, b) < 1e-7) { if (dist(z, c) < 1e-7 || dist(z, d) < 1e-7) continue; } if ((dist(z, a) < 100 * tol || dist(z, b) < 100 * tol || dist(z, c) < 100 * tol || dist(z, d) < 100 * tol)) sure = false; want.push_back({(double)x + s, (double)y + t}); }
-    if (!sure) continue; ++told0; std::vector<WireCross> r; const std::string name = "lines with a spike " + std::to_string(i); try { r = crossSelf(w); } catch (const FastError& e) { ok(false, name + ": " + e.what()); continue; } size_t over = 0, miss = 0; bool foot = false; for (const WireCross& c : r) if (c.overlap) { ++over; foot = foot || (std::fabs(c.u0 - stretch[0][0]) < 1e-6 && std::fabs(c.u1 - stretch[0][1]) < 1e-6 && std::fabs(c.v0 - stretch[0][1] - legs) < 1e-6 && std::fabs(c.v1 - stretch[0][1]) < 1e-6); }
+    if (!sure) continue; ++told0; std::vector<WireCross> r; const std::string name = "lines with a spike " + std::to_string(i); try { r = crossSelf(w); } catch (const Error& e) { ok(false, name + ": " + e.what()); continue; } size_t over = 0, miss = 0; bool foot = false; for (const WireCross& c : r) if (c.overlap) { ++over; foot = foot || (std::fabs(c.u0 - stretch[0][0]) < 1e-6 && std::fabs(c.u1 - stretch[0][1]) < 1e-6 && std::fabs(c.v0 - stretch[0][1] - legs) < 1e-6 && std::fabs(c.v1 - stretch[0][1]) < 1e-6); }
     for (const auto& q : want) { bool in = false; for (const WireCross& c : r) in = in || (!c.overlap && std::fabs(c.u0 - q[0]) < 1e-6 && std::fabs(c.v0 - q[1]) < 1e-6); miss += !in; } ok(over == 1 && foot && miss == 0 && r.size() == 1 + want.size(), name + ": " + std::to_string(miss) + " missed of " + std::to_string(want.size()) + ": " + told(r)); }
   ok(told0 * 4 > N, "enough spikes could be told: " + std::to_string(told0)); }
 
@@ -137,7 +137,7 @@ static void copies(int N) {
   std::mt19937 r(g() ^ 0x5eedu); auto R = [&](double a, double b) { return a + (b - a) * (r() / 4294967296.0); };
   for (int i = 0; i < N / 2; ++i) {
     const int K = 8 + i % 23; std::vector<P3> p; for (int k = 0; k < K; ++k) { const double x = R(0, 10), y = R(0, 10); p.push_back({x, y, 0}); } const bool poly = i % 2 == 0; const Path a = poly ? linePath(p) : interpPath(p); const bool back = i % 4 > 1; const Path b = back ? fsweep::backwards(a) : a; const double n = (double)a.size();
-    const std::string w = std::string("a copy of one that crosses itself, ") + (poly ? "corners" : "smooth") + (back ? ", backwards, " : ", ") + std::to_string(i); std::vector<WireCross> x; try { x = crossWires(a, b); } catch (const FastError& e) { ok(false, w + ": " + e.what()); continue; }
+    const std::string w = std::string("a copy of one that crosses itself, ") + (poly ? "corners" : "smooth") + (back ? ", backwards, " : ", ") + std::to_string(i); std::vector<WireCross> x; try { x = crossWires(a, b); } catch (const Error& e) { ok(false, w + ": " + e.what()); continue; }
     std::vector<P3> c; const int m = poly ? 8 : 6000; for (size_t q = 0; q < b.size(); ++q) for (int k = q ? 1 : 0; k <= m; ++k) c.push_back(wireAt(b, (double)q + (double)k / m)); const double tol = 1e-6 * wireBox(a).size();
     auto off = [&](const P3& z) { double d = 1e300; for (size_t k = 0; k + 1 < c.size(); ++k) { const P3 e = c[k + 1] - c[k]; const double ee = dot(e, e), f = ee > 0 ? std::min(1.0, std::max(0.0, dot(z - c[k], e) / ee)) : 0; d = std::min(d, dist(z, c[k] + e * f)); } return d; };
     std::vector<std::pair<double, double>> st; bool along = true, near = true; for (const WireCross& y : x) { if (!y.overlap) { near = near && y.gap <= 1.5 * tol; continue; } st.push_back({y.u0, y.u1}); for (int k = 0; k <= 24; ++k) along = along && off(wireAt(a, y.u0 + (y.u1 - y.u0) * k / 24)) <= 3 * tol; }
@@ -181,4 +181,4 @@ static void corners(int N) {
 
 int main() {
   const int N = std::getenv("FBX_N") ? std::atoi(std::getenv("FBX_N")) : 200; g.seed(std::getenv("FBX_SEED") ? (unsigned)std::atoi(std::getenv("FBX_SEED")) : 1u);
-  known(); selves(); folds(); many(); parts(N); chance(N); copies(N); bounds(); crowded(); looped(); corners(20 * N); foldedChance(5 * N); std::printf("tests_fast_wire_cross: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  known(); selves(); folds(); many(); parts(N); chance(N); copies(N); bounds(); crowded(); looped(); corners(20 * N); foldedChance(5 * N); std::printf("tests_wire_cross: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

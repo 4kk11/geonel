@@ -28,7 +28,7 @@
 #pragma once
 #include "step_tb.hpp"
 
-namespace ek {
+namespace geonel::exact {
 namespace sttj_detail {
 using namespace steptrim_detail;
 using step_detail::Nurbs;
@@ -101,7 +101,7 @@ inline int ttJoinFree(const LooseBrep& in, double tol, LooseBrep& out) {
       for (size_t e = 0; e < nE; ++e) if (surfsOf[e].size() == 2 && surfsOf[e][0] != surfsOf[e][1]) between[{std::min(surfsOf[e][0], surfsOf[e][1]), std::max(surfsOf[e][0], surfsOf[e][1])}].push_back((int)e); }
     for (const auto& kv : between) {
       const int sa = kv.first.first, sb = kv.first.second; if (tried.count(kv.first)) continue; tried.insert(kv.first);
-      const bool dbg = std::getenv("EK_TBDBG") != nullptr && sa >= 0 && sb < (int)out.surfs.size() && out.surfs[(size_t)sa].kind < 0 && out.surfs[(size_t)sb].kind < 0;
+      const bool dbg = std::getenv("GEONEL_TBDBG") != nullptr && sa >= 0 && sb < (int)out.surfs.size() && out.surfs[(size_t)sa].kind < 0 && out.surfs[(size_t)sb].kind < 0;
       auto no = [&](const char* w) { if (dbg) std::printf("dbg: join: file surfaces %d and %d (%zu edges between them): not joined: %s\n", sa, sb, kv.second.size(), w); };
       if (!isFree(sa) || !isFree(sb)) { no("not two whole B-spline surfaces"); continue; }
       // (a surface of linear extrusion is the B-spline surface of its curve, of degree 1 with two rows along the rulings, and
@@ -160,4 +160,4 @@ inline int ttJoinFree(const LooseBrep& in, double tol, LooseBrep& out) {
   return made;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

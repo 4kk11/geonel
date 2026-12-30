@@ -8,10 +8,10 @@
 //       metres in as millimetres: 0.001).
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek -Itools/tb tools/tb/tb_pair_point.cpp -o build/tb_pair_point.exe -Wl,--stack,8388608
-#include "tb_step_out.hpp"
-#include "step_tb_tangent.hpp"
-#include "tb_boolean.hpp"
+//   clang++ -std=c++17 -O2 -Iinclude -Itools/tb tools/tb/tb_pair_point.cpp -o build/tb_pair_point.exe -Wl,--stack,8388608
+#include "geonel/exact/tb_step_out.hpp"
+#include "geonel/exact/step_tb_tangent.hpp"
+#include "geonel/exact/tb_boolean.hpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -23,7 +23,7 @@ namespace pairtool {
 #undef main
 }
 #pragma GCC diagnostic pop
-using namespace ek;
+using namespace geonel::exact;
 using pairtool::esc;
 
 static std::string ask(const TbSolid& T, const V3& p) {
@@ -41,10 +41,10 @@ int main(int argc, char** argv) {
     const int opArg = std::atoi(argv[4]); const Op op = opArg == 0 ? Op::Union : opArg == 1 ? Op::Intersection : Op::Difference;
     const double scale = std::atof(argv[5]);
     // ---- reading: the lines of tools/tb/tb_pair_out.cpp
-    TbSolid T[2]; double lo[3], hi[3]; ek::TbShared fileSurfaces; double size = 0;
+    TbSolid T[2]; double lo[3], hi[3]; geonel::exact::TbShared fileSurfaces; double size = 0;
     for (int i = 0; i < 2; ++i) { if (!pairtool::sizeOf(bs[k[i]], lo, hi)) continue; size = std::max(size, std::sqrt((hi[0] - lo[0]) * (hi[0] - lo[0]) + (hi[1] - lo[1]) * (hi[1] - lo[1]) + (hi[2] - lo[2]) * (hi[2] - lo[2]))); }
-    if (size > 0) ek::tbReadUnit() = ek::tbUnitOf(size);
-    if (ek::tbReadUnit() > 0) { fileSurfaces.eps = ek::tbSharedEps(ek::tbReadUnit()); ek::tbShared() = &fileSurfaces; }
+    if (size > 0) geonel::exact::tbReadUnit() = geonel::exact::tbUnitOf(size);
+    if (geonel::exact::tbReadUnit() > 0) { fileSurfaces.eps = geonel::exact::tbSharedEps(geonel::exact::tbReadUnit()); geonel::exact::tbShared() = &fileSurfaces; }
     for (int i = 0; i < 2; ++i) {
       const LooseBrep& b = bs[k[i]];
       if (!pairtool::sizeOf(b, lo, hi)) { std::printf("{\"status\": \"not read\"}\n"); return 0; }
@@ -52,7 +52,7 @@ int main(int argc, char** argv) {
       std::string why; const char* via = "tb";
       if (!pairtool::readSolid(b, 1e-5 * diag, T[i], why, via)) { std::printf("{\"status\": \"not read\", \"why\": \"%s\"}\n", esc(why).c_str()); return 0; }
     }
-    ek::tbReadUnit() = 0; ek::tbShared() = nullptr;
+    geonel::exact::tbReadUnit() = 0; geonel::exact::tbShared() = nullptr;
     const TbSolid R = tbBoolean(T[0], T[1], op);
     std::printf("{\"status\": \"solved\", \"volume\": %.17g, \"points\": [", R.faces.empty() ? 0.0 : tbVolume(R).mean());
     for (int i = 6; i + 2 < argc; i += 3) {

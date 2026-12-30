@@ -13,18 +13,18 @@
 // line, results that touch in an edge or a point); random placements with planes in common; results as operands.
 // A short run (-DRANDOM_N below 12, as `make test-fast` gives) leaves out what takes minutes: see SLOW_EVERY, the
 // `heavy` placements of testDegenerate and nTorus in testTangent. The full run leaves out nothing.
-#include "step_tb_tangent.hpp"
-#include "tb_boolean.hpp"
-#include "tb_any.hpp"
-#include "tb_step_out.hpp"
-#include "ops.hpp"
-#include "nurbs_csg.hpp"
+#include "geonel/exact/step_tb_tangent.hpp"
+#include "geonel/exact/tb_boolean.hpp"
+#include "geonel/exact/tb_any.hpp"
+#include "geonel/exact/tb_step_out.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/nurbs_csg.hpp"
 #include "tb_judge.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 #ifndef RANDOM_N
 #define RANDOM_N 12  // how many random placements per family (the suite's own measure; `make test-fast` and `make sanitize` give a smaller one)
 #endif
@@ -1602,7 +1602,7 @@ static void testApart() {
       if (apart != (verdict == 0)) { ++wrong; if (wrong < 5) std::printf("    triple %d: apart %d, the referee %d (kinds %d %d %d, through %d)\n", it, (int)apart, verdict, fl[0].kind, fl[1].kind, fl[2].kind, (int)through); } }
     std::printf("  %d triples of planes and cylinders along one direction: %d without a common point, %d with one, %d wrong (%d not asked)\n", n, apartN, meetN, wrong, skipped);
     CHECK(wrong == 0); CHECK(apartN > 500); CHECK(meetN > 500); }
-  // ---- 13c. solids: with the question answered beforehand and without it (EK_TB_NOSHAPES is read once per operation)
+  // ---- 13c. solids: with the question answered beforehand and without it (GEONEL_TB_NOSHAPES is read once per operation)
   { // a box with a hole and a pin beside the hole, and a plate over both: parallel planes with a cylinder, parallel cylinders
     const TbSolid plate = box(q(-3), q(-2), q(0), q(3), q(2), q(1));
     const TbSolid holed = tbBoolean(plate, tbCylinder(v3(q(-1), q(0), q(0)), 2, q(1, 2), q(-1), q(2)), Op::Difference);
@@ -2443,7 +2443,7 @@ static void testCusp() {
 // in a plane of seams of the other, the curve of the two surfaces crosses a seam of each in ONE point - the placement
 // of solids drawn on one grid, and the one that was refused ("... a seam of one surface crosses a seam of the other").
 // Judged by closed formulas, by boolean() of mixed.hpp, by booleanMany of nurbs_csg.hpp, by the identities, and by
-// points (a signed distance); EK_TB_NOSEAMX gives the refusal as it was, which says that the placements are of this kind.
+// points (a signed distance); GEONEL_TB_NOSEAMX gives the refusal as it was, which says that the placements are of this kind.
 static void envSet(const char* k, const char* v) {
 #ifdef _WIN32
   _putenv_s(k, v ? v : "");
@@ -2457,9 +2457,9 @@ static std::string seamWhy(const std::string& w0) { std::string w = w0; const si
 static void seamCase(const char* name, SeamTally& t, const TbSolid& A, const TbSolid& B, double expectN, const MixedSolid* mA = nullptr, const MixedSolid* mB = nullptr, const NurbsSolid* nA = nullptr, const NurbsSolid* nB = nullptr, bool handOn = false, bool quiet = false) {
   const Op ops[3] = {Op::Union, Op::Intersection, Op::Difference}; const double va = vol(A), vb = vol(B), sc = std::max(va, vb);
   double v[3] = {-1, -1, -1}, was[3] = {-1, -1, -1}; TbSolid R[3]; std::string why; const int by0 = t.byReferee;
-  envSet("EK_TB_NOSEAMX", "1");
+  envSet("GEONEL_TB_NOSEAMX", "1");
   for (int k = 0; k < 3; ++k) { try { was[k] = vol(tbBoolean(A, B, ops[k])); ++t.wasSolved; } catch (const BoolError& e) { if (e.stage == "internal") { CHECK(false); std::printf("    %s (as it was), operation %d: %s\n", name, k, e.what()); } if (std::string(e.what()).find("a seam of one surface crosses a seam of the other") != std::string::npos) ++t.was; else ++t.wasOther; } }
-  envSet("EK_TB_NOSEAMX", nullptr);
+  envSet("GEONEL_TB_NOSEAMX", nullptr);
   for (int k = 0; k < 3; ++k) { try { R[k] = tbBoolean(A, B, ops[k]); v[k] = vol(R[k]); ++t.solved; } catch (const BoolError& e) { if (e.stage == "internal") { CHECK(false); std::printf("    %s, operation %d: %s\n", name, k, e.what()); } ++t.refusedN; why = seamWhy(e.what()); ++t.why[why]; } }
   for (int k = 0; k < 3; ++k) if (was[k] >= 0) { CHECK(v[k] == was[k]); if (v[k] != was[k]) std::printf("    %s, operation %d: %.17g, and %.17g as it was\n", name, k, v[k], was[k]); }  // (what was solved is solved the same)
   if (v[0] >= 0 && v[1] >= 0 && v[2] >= 0) { const double i1 = std::fabs(v[0] + v[1] - va - vb) / sc, i2 = std::fabs(v[2] + v[1] - va) / sc; t.worstId = std::max(t.worstId, std::max(i1, i2)); ++t.identities; CHECK(i1 < 1e-9 && i2 < 1e-9); if (!(i1 < 1e-9 && i2 < 1e-9)) std::printf("    %s: the identities are off by %.3g %.3g\n", name, i1, i2); }
@@ -2490,7 +2490,7 @@ static void seamCase(const char* name, SeamTally& t, const TbSolid& A, const TbS
   if (!quiet) std::printf("  %-52s u %.12g  n %.12g  d %.12g%s%s\n", name, v[0], v[1], v[2], why.empty() ? "" : "  refused: ", why.c_str());
 }
 static void seamReport(const char* name, const SeamTally& t, double sec) {
-  std::printf("  %-30s %d operations solved, %d refused; as it was (EK_TB_NOSEAMX): %d refused for the seams, %d for another reason, %d solved; a formula %.1e, a referee x%d %.1e (%d not answered), the identities x%d %.1e  (%.1f s)\n", name, t.solved, t.refusedN, t.was, t.wasOther, t.wasSolved, t.worst, t.byReferee, t.worstRef, t.refereeRefused, t.identities, t.worstId, sec);
+  std::printf("  %-30s %d operations solved, %d refused; as it was (GEONEL_TB_NOSEAMX): %d refused for the seams, %d for another reason, %d solved; a formula %.1e, a referee x%d %.1e (%d not answered), the identities x%d %.1e  (%.1f s)\n", name, t.solved, t.refusedN, t.was, t.wasOther, t.wasSolved, t.worst, t.byReferee, t.worstRef, t.refereeRefused, t.identities, t.worstId, sec);
   if (t.mesh + t.meshNo + t.step + t.stepNo + t.cut + t.cutNo + t.again + t.againNo) std::printf("      handed on: the mesh %d (not %d), the file read back %d (not %d), a cut %d (not %d), three operations with a box %d (not %d)\n", t.mesh, t.meshNo, t.step, t.stepNo, t.cut, t.cutNo, t.again, t.againNo);
   for (const auto& kv : t.why) std::printf("      x%d: %s\n", kv.second, kv.first.c_str());
   std::fflush(stdout);
@@ -2579,7 +2579,7 @@ static void testSeamCross() {
 // (tbBoolean, tbCutPoles): the two solids built again on their surfaces without the poles, where no face is at a pole.
 // (2) a straight edge of one solid inside the other, cut by curved surfaces of the other where it has no face, with
 // its ends in points of four planes: inside or outside by a rational point of the line between two of its vertices
-// (tb_flush.hpp). Both only where the way as it was refuses (EK_TB_NOPOLECUT, EK_TB_NOLINEPT give that refusal).
+// (tb_flush.hpp). Both only where the way as it was refuses (GEONEL_TB_NOPOLECUT, GEONEL_TB_NOLINEPT give that refusal).
 // Judged by closed formulas, by boolean() of mixed.hpp, by the identities, and by points (a formula for inside).
 // A frustum of the cone with its apex at c round the coordinate axis ax, of radius m t at the height t above the apex,
 // between the heights t0 and t1. The surface of the cone is the whole cone from its apex (a pole of its patches) to
@@ -2649,7 +2649,7 @@ static void stagedReport(const char* env, const char* name, const StagedTally& t
 }
 static void testPoles() {
   std::printf("[a pole of a patch of one solid on a plane of the other]\n");
-  const char* ENV = "EK_TB_NOPOLECUT"; const char* NEEDLE = "a pole of a patch (a side that is a single point";
+  const char* ENV = "GEONEL_TB_NOPOLECUT"; const char* NEEDLE = "a pole of a patch (a side that is a single point";
   double t0 = now(); char what[200];
   // the frustum F: apex at the origin, round z, radius z / 2, between z = 1 and z = 3; volume pi / 4 * 26 / 3
   const TbSolid F = tbFrustum(O, 2, q(1, 2), q(1), q(3)); const MixedSolid mF = mFrustum(O, 2, q(1, 2), q(1), q(3)); const double VF = PI * 26 / 12;
@@ -2751,7 +2751,7 @@ static void linePair(const Q& a, const Q& b, const Q& h, const Q& r, const Q& zc
 }
 static void testLinePoint() {
   std::printf("[a straight edge inside the other solid, cut by its curved surfaces, between two points of four planes]\n");
-  const char* ENV = "EK_TB_NOLINEPT"; const char* NEEDLE = "inside it or outside is not decided";
+  const char* ENV = "GEONEL_TB_NOLINEPT"; const char* NEEDLE = "inside it or outside is not decided";
   double t0 = now(); char what[200]; TbSolid A, B; MixedSolid mA, mB;
   { // known solutions: the box 4 x 4 x 2, radius 3, the prism up to z = 1. Beyond the plane x + y = 4: the triangle of area 8. On this side: 8 less the corner 9 (1 - pi / 4)
     StagedTally t; double v[3]; TbSolid R[3];
@@ -2918,7 +2918,7 @@ static void testNearRules() {
 }
 // One placement, three operations (as touchLineCase: e[k] the volume a formula gives - right or refused, and right
 // where must[k]; the identities where all three are solved; boolean() of mixed.hpp where it answers), and, with
-// `old`, every operation once more with EK_TB_NONEAR - the kernel as it was: what it solved then is solved now with
+// `old`, every operation once more with GEONEL_TB_NONEAR - the kernel as it was: what it solved then is solved now with
 // the same volume to the last digit (the new rules are asked only after a search gave up), and what it refused then
 // and solves now is counted.
 struct NearTally { TouchLineTally t; int cases = 0, gained = 0, both = 0, neither = 0, lost = 0, notBuilt = 0; };
@@ -2933,7 +2933,7 @@ static void nearCase(const char* name, NearTally& nt, const TbSolid& A, const Tb
       if (mA && mB) { try { const double ref = volume(boolean(*mA, *mB, ops[k])); const double dr = std::fabs(v[k] - ref) / scale; t.worstRef = std::max(t.worstRef, dr); ++t.byReferee; CHECK(dr < 1e-9); if (!(dr < 1e-9)) std::printf("    %s, operation %d: %.15g, boolean() %.15g\n", name, k, v[k], ref); } catch (const std::exception&) {} }
     } else if (must[k]) { CHECK(false); std::printf("    %s, operation %d: refused, but it must be solved: %s\n", name, k, why[k].c_str()); }
     if (!old) continue;
-    double vOld = -1; envSet("EK_TB_NONEAR", "1"); try { vOld = vol(tbBoolean(A, B, ops[k])); } catch (const BoolError&) {} catch (...) { envSet("EK_TB_NONEAR", nullptr); throw; } envSet("EK_TB_NONEAR", nullptr);
+    double vOld = -1; envSet("GEONEL_TB_NONEAR", "1"); try { vOld = vol(tbBoolean(A, B, ops[k])); } catch (const BoolError&) {} catch (...) { envSet("GEONEL_TB_NONEAR", nullptr); throw; } envSet("GEONEL_TB_NONEAR", nullptr);
     if (vOld >= 0 && ok[k]) { ++nt.both; CHECK(v[k] == vOld); } else if (ok[k]) { ++nt.gained; ++g; } else if (vOld >= 0) { ++nt.lost; CHECK(false); std::printf("    %s, operation %d: solved without the new rules, refused with them\n", name, k); } else ++nt.neither;
   }
   if (ok[0] && ok[1] && ok[2]) { const double id1 = std::fabs(v[0] + v[1] - vol(A) - vol(B)) / scale, id2 = std::fabs(v[2] + v[1] - vol(A)) / scale; t.worstId = std::max(t.worstId, std::max(id1, id2)); ++t.identities; CHECK(id1 < 1e-9 && id2 < 1e-9); }
@@ -3269,7 +3269,7 @@ static void testCurvedRings() {
 // placed whole by one point: WRONG solids were returned (box z <= 0 and a ball: the "union" was the box alone, the
 // "intersection" the whole ball). The identities |A u B| + |A n B| = |A| + |B| hold for those wrong answers, so the
 // judges here are closed formulas and points asked of the two solids and of the result (tbPointInSolid).
-// EK_TB_NOSEAMRUN=1 gives the behaviour as it was: this test then fails (run by hand; the numbers are in DECISIONS).
+// GEONEL_TB_NOSEAMRUN=1 gives the behaviour as it was: this test then fails (run by hand; the numbers are in DECISIONS).
 static NurbsCurve halfEllipse(const Q& a, const Q& c) {  // in the plane y = 0, from (0, 0, -c) to (0, 0, c)
   const long long X[5] = {0, 1, 1, 1, 0}, Z[5] = {-1, -1, 0, 1, 1}, W[5] = {1, 1, 2, 2, 4};
   std::vector<V3> p; std::vector<Q> w; for (int i = 0; i < 5; ++i) { p.push_back(v3(a * q(X[i]), q(0), c * q(Z[i]))); w.push_back(q(W[i])); }
@@ -3324,12 +3324,12 @@ static void testSeamRuns() {
     try { const TbSolid R = tbBoolean(under, ball, Op::Intersection); CHECK(R.faces.size() == 2); tbCheck(R);  // (half a ball: a part of the sphere and a disc, one circle)
       size_t closed = 0; for (const TbEdge& e : R.edges) if (e.closed) ++closed; CHECK(closed == R.edges.size() && !R.edges.empty());
       const TbSolid U = tbBoolean(under, ball, Op::Union); CHECK(U.faces.size() == 7); } catch (const BoolError& e) { CHECK(false); std::printf("    half a ball: %s%c", e.what(), 10); }
-    // (the refusal alone - EK_TB_NOSEAMAWAY: what is returned where the surface cannot be given other patches)
-    envSet("EK_TB_NOSEAMAWAY", "1");
+    // (the refusal alone - GEONEL_TB_NOSEAMAWAY: what is returned where the surface cannot be given other patches)
+    envSet("GEONEL_TB_NOSEAMAWAY", "1");
     for (const TbSolid* S : {&ball, &ring}) for (const Op op : {Op::Union, Op::Intersection, Op::Difference}) {
       try { tbBoolean(under, *S, op); CHECK(false); std::printf("    without other patches: not refused%c", 10); }
       catch (const BoolError& e) { const bool ok = e.stage == "unsupported" && std::string(e.what()).find(tb_detail::tbSeamRefusal()) != std::string::npos; CHECK(ok); if (!ok) std::printf("    without other patches: %s: %s%c", e.stage.c_str(), e.what(), 10); } }
-    envSet("EK_TB_NOSEAMAWAY", nullptr);
+    envSet("GEONEL_TB_NOSEAMAWAY", nullptr);
     seamRunReport("known answers (ball, torus; both orders)", t);
   }
   { // ---- (2) degenerate placements: right, or refused - never another volume
@@ -3673,8 +3673,8 @@ static void testSolidsApart() {
   const TbSolid D = dBall(q(1), q(1, 2));  // the unit ball without its cap x > 1/2: the point (1, 0, 0) of its sphere is no point of it
   CHECK(near(vol(D), 4 * PI / 3 - PI * (0.25) * (3 - 0.5) / 3, 1e-9));
   int hooked = 0;
-  // (EK_TB_NOSOLIDSAPART in the environment: the proof is not asked, and the refusal stands in its own words)
-  if (std::getenv("EK_TB_NOSOLIDSAPART")) { CHECK(!tbApartProof()); std::string why;
+  // (GEONEL_TB_NOSOLIDSAPART in the environment: the proof is not asked, and the refusal stands in its own words)
+  if (std::getenv("GEONEL_TB_NOSOLIDSAPART")) { CHECK(!tbApartProof()); std::string why;
     CHECK(refused([&] { (void)tbBoolean(D, tbBall(v3(q(2), q(0), q(0)), q(1)), Op::Union); }, "D-ball u ball, the proof switched off", &why)); CHECK(why.find("the intersection of two patches") != std::string::npos);
     CHECK(tbApartAsked()[0] == was[0]); std::printf("  switched off in the environment: refused as before (%.90s)\n", why.c_str()); return; }
   CHECK(tbApartProof());

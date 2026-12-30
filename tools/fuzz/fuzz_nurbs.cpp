@@ -1,12 +1,12 @@
 // fuzz_nurbs.cpp — random pairs of a ball, a torus, a cylinder and a box (as NURBS solids, placed on a grid of rationals), their three
 // Booleans by booleanClosed (nurbs_boolean.hpp) against the kernel's Booleans of the same shapes as analytic solids:
 // volume, shells, genus. Usage: fuzz_nurbs <seed> <count> [only this one, or -1] [half]. Exit code 1 when a pair differs.
-#include "nurbs_boolean.hpp"
-#include "patch_solid.hpp"
+#include "geonel/exact/nurbs_boolean.hpp"
+#include "geonel/exact/patch_solid.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static V3 v3(Q x, Q y, Q z) { return V3(x, y, z); }
 static const V3 EX = v3(q(1), q(0), q(0)), EZ = v3(q(0), q(0), q(1));

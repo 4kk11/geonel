@@ -28,7 +28,7 @@
 #include <map>
 #include <set>
 
-namespace ek {
+namespace geonel::exact {
 
 struct TrimItem {
   int kind = 0;                 // 0: a piece of a side of the patch; 1: a piece of an intersection curve
@@ -654,4 +654,4 @@ inline std::vector<NurbsBoolean> booleanClosed(const NurbsSolid& A0, const Nurbs
 }
 inline NurbsBoolean booleanClosed(const NurbsSolid& A, const NurbsSolid& B, Op op, const SsiOptions& opt = SsiOptions()) { return booleanClosed(A, B, std::vector<Op>{op}, opt).front(); }
 
-}  // namespace ek
+}  // namespace geonel::exact

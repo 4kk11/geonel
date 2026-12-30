@@ -1,4 +1,4 @@
-// fast/fb_patches.hpp — B-spline surfaces side by side as one sheet or one solid, and whether it folds or runs through itself.
+// geonel/patches.hpp — B-spline surfaces side by side as one sheet or one solid, and whether it folds or runs through itself.
 //
 //   patchSolid(grid, ringU, ringV, caps)   grid[i][j]: column i along u, row j along v. The end of one side is the start of the next, control point by
 //                                          control point. ringU, ringV: the last column (row) meets the first; with one column the surface closes on
@@ -7,19 +7,19 @@
 //   sheetOf(s)                             one surface, whole
 //   foldsBack(s)                           does its normal turn over somewhere inside; turnsOver(z, was, on): of a face, against what it was
 //   pierces(S)                             do its triangles pierce one another; where they do, finer ones are asked before it is said
-//   starShaped(S)                          of a solid that fastCheck lets pass: is it proven, without triangles, that it does not run through itself
-//   runsThroughItself(S, sound)            the proof where S is known to pass fastCheck, and the triangles where there is none
+//   starShaped(S)                          of a solid that check lets pass: is it proven, without triangles, that it does not run through itself
+//   runsThroughItself(S, sound)            the proof where S is known to pass check, and the triangles where there is none
 #pragma once
 #include <functional>
 #include <set>
-#include "fb_check.hpp"
-#include "fb_make.hpp"
-#include "fb_mesh.hpp"
-#include "fb_nurbs.hpp"
-#include "fb_ssi.hpp"
-#include "fb_step_in.hpp"
+#include "check.hpp"
+#include "make.hpp"
+#include "mesh.hpp"
+#include "nurbs.hpp"
+#include "ssi.hpp"
+#include "step_in.hpp"
 
-namespace fb {
+namespace geonel {
 namespace fpatch {
 
 // a side of a surface as a curve. side 0: v at its start, 1: v at its end, 2: u at its start, 3: u at its end
@@ -42,8 +42,8 @@ inline double sizeOf(const std::vector<std::vector<Surf>>& g) { Box b; for (cons
 struct PatchReport { bool closed = false; int caps = 0, poles = 0; };
 
 inline Solid patchSolid(std::vector<std::vector<Surf>> g, bool ringU, bool ringV, bool caps, PatchReport* report = nullptr, bool simplify = true) {
-  using namespace fpatch; PatchReport rep; const size_t nu = g.size(), nv = nu ? g[0].size() : 0; if (!nu || !nv) throw FastError("input", "no surface is given"); const double size = sizeOf(g), tol = 1e-7 * size; if (!(size > 0) || !std::isfinite(size)) throw FastError("input", "a surface of no size");
-  for (auto& c : g) { if (c.size() != nv) throw FastError("input", "columns of different heights"); for (Surf& s : c) { nurbs::netOf(s, 0); s.closedU = ringU && nu == 1; s.closedV = ringV && nv == 1; } }
+  using namespace fpatch; PatchReport rep; const size_t nu = g.size(), nv = nu ? g[0].size() : 0; if (!nu || !nv) throw Error("input", "no surface is given"); const double size = sizeOf(g), tol = 1e-7 * size; if (!(size > 0) || !std::isfinite(size)) throw Error("input", "a surface of no size");
+  for (auto& c : g) { if (c.size() != nv) throw Error("input", "columns of different heights"); for (Surf& s : c) { nurbs::netOf(s, 0); s.closedU = ringU && nu == 1; s.closedV = ringV && nv == 1; } }
   // the corners: those at the two ends of a side that is one point are one
   const size_t cu = ringU ? nu : nu + 1, cv = ringV ? nv : nv + 1; std::vector<int> id(cu * cv); for (size_t i = 0; i < id.size(); ++i) id[i] = (int)i; auto root = [&](size_t i) { while (id[i] != (int)i) i = (size_t)id[i]; return i; }; auto at = [&](size_t i, size_t j) { return (i % cu) * cv + j % cv; };
   auto corner = [&](size_t i, size_t j) { const Surf& s = g[i < nu ? i : nu - 1][j < nv ? j : nv - 1]; return s.eval(i < nu ? s.ku.lo() : s.ku.hi(), j < nv ? s.kv.lo() : s.kv.hi()); }; auto point = [&](const Curve& c) { for (const P3& p : c.cp) if (dist(p, c.cp[0]) > 0.01 * tol) return false; return true; };
@@ -55,14 +55,14 @@ inline Solid patchSolid(std::vector<std::vector<Surf>> g, bool ringU, bool ringV
   if (!noV) for (size_t i = 0; i < cu; ++i) for (size_t j = 0; j < nv; ++j) if (!V[i][j].none) { const int a = vertex(i, j); edge(V[i][j], a, noU ? a : vertex(i, j + 1)); }
   for (size_t i = 0; i < nu; ++i) for (size_t j = 0; j < nv; ++j) { Face F; F.s = g[i][j]; if (simplify) { Surf a; bool neg = false; if (fin::recognise(g[i][j], a, neg)) { F.s = a; F.flip = neg; } }
     const size_t k = noU ? 0 : (j + 1) % cv, r = (i + 1) % cu; auto put = [](Ring& q, const Side& s, bool rev) { if (!s.none) q.h.push_back({s.e, rev}); };
-    if (noU && noV) {} else if (noV) { for (int end = 0; end < 2; ++end) { const Side& s = H[i][end ? k : j]; Ring q; if (s.none) { q.pole = vertex(i, end ? j + 1 : j); ++rep.poles; } else q.h = {{s.e, end == 1}}; F.rings.push_back(q); } } else if (noU) { Ring a, b; put(a, V[r][j], false); put(b, V[i][j], true); if (a.h.empty() || b.h.empty()) throw FastError("input", "a ring whose side is one point"); F.rings = {a, b}; }
-    else { Ring q; put(q, H[i][j], false); put(q, V[r][j], false); put(q, H[i][k], true); put(q, V[i][j], true); if (q.h.size() < 2) throw FastError("input", "a surface with fewer than two sides"); if (q.h.size() < 4) ++rep.poles; F.rings = {q}; } S.f.push_back(std::move(F)); }
+    if (noU && noV) {} else if (noV) { for (int end = 0; end < 2; ++end) { const Side& s = H[i][end ? k : j]; Ring q; if (s.none) { q.pole = vertex(i, end ? j + 1 : j); ++rep.poles; } else q.h = {{s.e, end == 1}}; F.rings.push_back(q); } } else if (noU) { Ring a, b; put(a, V[r][j], false); put(b, V[i][j], true); if (a.h.empty() || b.h.empty()) throw Error("input", "a ring whose side is one point"); F.rings = {a, b}; }
+    else { Ring q; put(q, H[i][j], false); put(q, V[r][j], false); put(q, H[i][k], true); put(q, V[i][j], true); if (q.h.size() < 2) throw Error("input", "a surface with fewer than two sides"); if (q.h.size() < 4) ++rep.poles; F.rings = {q}; } S.f.push_back(std::move(F)); }
   // the caps
   bool open = !ringU && !(noU && noV); if (ringU && !ringV) for (int end = 0; end < 2; ++end) { const size_t j = end ? nv : 0; bool none = true, some = false; for (size_t i = 0; i < nu; ++i) { none = none && H[i][j].none; some = some || H[i][j].none; } if (none) continue; if (!caps || some) { open = true; continue; }
       std::vector<P3> l; for (size_t i = 0; i < nu; ++i) { const Curve& c = H[i][j].c; for (int a = c.k.deg; a < c.k.count(); ++a) { const double u = c.k.t[(size_t)a], h = c.k.t[(size_t)a + 1] - u; if (h > 0) for (int b = 0; b < 8; ++b) l.push_back(c.eval(u + h * b / 8)); } } P3 mid, n; if (!flatRing(l, tol, mid, n)) { open = true; continue; }
       if (!end) n = n * -1; Face F; F.s = planeSurf(mid, n, l[0] - mid); Ring r; for (size_t i = 0; i < nu; ++i) r.h.push_back({H[end ? i : nu - 1 - i][j].e, !end}); F.rings = {r}; S.f.push_back(std::move(F)); ++rep.caps; }
   if (!ringU && ringV) open = true;
-  rep.closed = !open; if (rep.closed) { const double v = fastVolume(S); if (!(std::fabs(v) > 1e-12 * size * size * size)) { if (rep.caps) return patchSolid(std::move(g), ringU, ringV, false, report, simplify); throw FastError("check", "the solid has no volume"); }  // (both ends in one plane, and what is between them too: a flat ring)
+  rep.closed = !open; if (rep.closed) { const double v = volume(S); if (!(std::fabs(v) > 1e-12 * size * size * size)) { if (rep.caps) return patchSolid(std::move(g), ringU, ringV, false, report, simplify); throw Error("check", "the solid has no volume"); }  // (both ends in one plane, and what is between them too: a flat ring)
     if (v < 0) turnOver(S); } if (report) *report = rep; return S; }
 
 inline Solid sheetOf(const Surf& s, bool simplify = false) { return patchSolid({{s}}, s.closedU, s.closedV, false, nullptr, simplify); }
@@ -113,7 +113,7 @@ inline bool goesRound(const Surf& s) {
     const double r = std::acos(std::min(1.0, least)); if (!(2 * r < 1.57) || (k && !(std::acos(std::max(-1.0, std::min(1.0, dot(m, last)))) + r + wide < 1.57))) return false; last = m; wide = r; }
   return true; }
 
-// a whole surface; and where it comes to nothing inside. byPlaces: without asking oneWay and goesRound first (the answer is the same, tests_fast_folds)
+// a whole surface; and where it comes to nothing inside. byPlaces: without asking oneWay and goesRound first (the answer is the same, tests_folds)
 inline bool foldsBack(const Surf& s, bool byPlaces = false) {
   if (s.kind != Surf::BSpline || (!byPlaces && (oneWay(s) || goesRound(s)))) return false; for (int i = 1; i < 12; ++i) for (int j = 1; j < 12; ++j) { P3 d[5]; s.evalB(s.ku.lo() + (s.ku.hi() - s.ku.lo()) * (i + 0.031) / 12.1, s.kv.lo() + (s.kv.hi() - s.kv.lo()) * (j + 0.047) / 12.1, d); if (!(norm(cross(d[0], d[1])) > 1e-10 * norm(d[0]) * norm(d[1]))) return true; } return turnsOver(s); }
 
@@ -196,11 +196,11 @@ inline bool trianglesPierce(const std::vector<PierceTri>& t, const std::vector<B
 inline bool pierces(const Solid& S) {
   // faces that meet in an edge: near to it a corner of the triangles of the one often lies just on a triangle of the other (a wall that ends on a flat lid)
   std::set<std::pair<int, int>> meet; { std::vector<std::vector<int>> of(S.e.size()); for (size_t f = 0; f < S.f.size(); ++f) for (const Ring& r : S.f[f].rings) for (const Half& h : r.h) of[(size_t)h.e].push_back((int)f); for (const auto& l : of) for (int a : l) for (int b : l) if (a < b) meet.insert({a, b}); }
-  const Box all = fpatch::roomOf(S); for (double sag : {4e-4, 4e-5, 5e-6}) { MeshOptions o; o.sag = sag * all.size(); o.turn = sag < 1e-4 ? 0.08 : 0.2; o.most = sag < 1e-4 ? 256 : 96; const SolidMesh M = meshSolid(S, o); typedef PierceTri T; std::vector<T> t; std::vector<Box> b; std::vector<int> own; { size_t n = 0; for (const FaceMesh& f : M.f) n += f.tri.size() / 3; t.reserve(n); b.reserve(n); own.reserve(n); } for (const FaceMesh& f : M.f) { if (!f.ok) throw FastError("check", "a face of it cannot be shown: " + f.why); for (size_t i = 0; i + 2 < f.tri.size(); i += 3) { T x; Box q; for (size_t k = 0; k < 3; ++k) { x.k[k] = f.tri[i + k]; x.p[k] = f.p[(size_t)x.k[k]]; q.add(x.p[k]); } x.set(all.size()); t.push_back(x); b.push_back(q); own.push_back((int)(&f - M.f.data())); } }
+  const Box all = fpatch::roomOf(S); for (double sag : {4e-4, 4e-5, 5e-6}) { MeshOptions o; o.sag = sag * all.size(); o.turn = sag < 1e-4 ? 0.08 : 0.2; o.most = sag < 1e-4 ? 256 : 96; const SolidMesh M = meshSolid(S, o); typedef PierceTri T; std::vector<T> t; std::vector<Box> b; std::vector<int> own; { size_t n = 0; for (const FaceMesh& f : M.f) n += f.tri.size() / 3; t.reserve(n); b.reserve(n); own.reserve(n); } for (const FaceMesh& f : M.f) { if (!f.ok) throw Error("check", "a face of it cannot be shown: " + f.why); for (size_t i = 0; i + 2 < f.tri.size(); i += 3) { T x; Box q; for (size_t k = 0; k < 3; ++k) { x.k[k] = f.tri[i + k]; x.p[k] = f.p[(size_t)x.k[k]]; q.add(x.p[k]); } x.set(all.size()); t.push_back(x); b.push_back(q); own.push_back((int)(&f - M.f.data())); } }
     if (!trianglesPierce(t, b, own, meet, all.size())) return false; }
   return true; }
 
-// sound: fastCheck has let the solid pass. Only then is a proof enough (it takes the borders of the faces for simple: a prism over a pentagram is seen from its middle, too); the triangles are asked where there is none
+// sound: check has let the solid pass. Only then is a proof enough (it takes the borders of the faces for simple: a prism over a pentagram is seen from its middle, too); the triangles are asked where there is none
 inline bool runsThroughItself(const Solid& S, bool sound = false) { return !(sound && starShaped(S)) && pierces(S); }
 
-}  // namespace fb
+}  // namespace geonel

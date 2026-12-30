@@ -31,7 +31,7 @@
 #define M_PI 3.14159265358979323846
 #endif
 
-namespace ek {
+namespace geonel::exact {
 namespace steptrim_detail {
 using D3 = std::array<double, 3>;
 inline D3 operator+(const D3& a, const D3& b) { return {a[0] + b[0], a[1] + b[1], a[2] + b[2]}; }
@@ -211,10 +211,10 @@ inline bool thickSheet(const step_detail::RawSurface& R, const std::vector<D3>& 
   return true;
 }
 }  // namespace steptrim_detail
-}  // namespace ek
+}  // namespace geonel::exact
 #include "step_cells.hpp"  // (the cells of whole surfaces that the file's loops bound: thickSheetAlong, cellsOfFile)
 #include "step_welded.hpp"  // (whole free-form surfaces and the bands of cylinders and cones between them as one solid: weldedSolidOfBrep)
-namespace ek {
+namespace geonel::exact {
 
 namespace steptrim_detail {
 // Whole surfaces of a file that end in loops which are not flat - so that no cap closes them (solidFrom) - closed up
@@ -1136,7 +1136,7 @@ inline bool trimmedSolidOfBrepWith(const LooseBrep& in, double tol, MixedSolid& 
       ce.push_back(std::move(E));
     }
     if (ce.empty()) { why = "no edge between two whole solids"; return false; }
-    if (std::getenv("EK_STEPDBG")) { std::fprintf(stderr, "dbg cells: %zu whole solids (kinds:", prims.size()); for (const Prim& P : prims) std::fprintf(stderr, " %d/%zu", P.kind, P.kind == 0 || P.kind >= 4 ? P.ns.patches.size() : (size_t)0); std::fprintf(stderr, "), %zu edges of the file between them\n", ce.size()); }
+    if (std::getenv("GEONEL_STEPDBG")) { std::fprintf(stderr, "dbg cells: %zu whole solids (kinds:", prims.size()); for (const Prim& P : prims) std::fprintf(stderr, " %d/%zu", P.kind, P.kind == 0 || P.kind >= 4 ? P.ns.patches.size() : (size_t)0); std::fprintf(stderr, "), %zu edges of the file between them\n", ce.size()); }
     auto e = std::make_shared<NurbsExpr>(); e->solids = ex.solids; e->formula = [](unsigned bits) { return (bits & 1u) != 0; };
     std::vector<std::vector<int>> surfsOf(prims.size()); for (size_t si = 0; si < NS; ++si) if (usedSurf[si] && primOf[si] >= 0) surfsOf[(size_t)primOf[si]].push_back((int)si);
     CsgGroup group; NurbsCsg R; std::string whyCells;
@@ -2408,4 +2408,4 @@ inline bool revolvedSolidOfBrep(const LooseBrep& in, double tol, MixedSolid& out
 }
 inline const bool g_revolvedReaderSet = (revolvedReader() = &revolvedSolidOfBrep, true);
 
-}  // namespace ek
+}  // namespace geonel::exact

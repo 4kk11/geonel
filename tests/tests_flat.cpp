@@ -1,4 +1,4 @@
-// tests_fast_flat — a face curved two ways laid flat, and back (include/ek/fast/fb_flat.hpp: Smash, Squish, SquishBack).
+// tests_flat — a face curved two ways laid flat, and back (include/geonel/flat.hpp: Smash, Squish, SquishBack).
 //   FBF_N=n   random faces (default 24)   FBF_SEED=s   FBF_ONLY="random 7"   that one alone
 // The referees, none of them the way the pattern is made:
 //   flat faces      every two corners as far apart in the pattern as on the face (congruent)
@@ -10,11 +10,11 @@
 //                   the pattern), no triangle turned over, no two pieces of the border crossing (all pairs), the energy of Squish no
 //                   more than that of Smash and of the azimuthal equidistant map of the face; points and curves there and back again,
 //                   and what comes back lies on the surface by its own formula
-#include "fast/fb_flat.hpp"
-#include "fast/fb_boolean.hpp"
-#include "fast/fb_local.hpp"
-#include "fast/fb_trim.hpp"
-#include "tests_fast_shapes.hpp"
+#include "geonel/flat.hpp"
+#include "geonel/boolean.hpp"
+#include "geonel/local.hpp"
+#include "geonel/trim.hpp"
+#include "tests_shapes.hpp"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -26,7 +26,7 @@ static bool turn(const char* kind, int i) { rng.seed(g_seed * 1000003u + (unsign
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 80) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e, w + ": " + num(a) + ", expected " + num(b) + " (within " + num(e) + ")"); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static P3 any3(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
 static P3 way3() { for (;;) { const P3 p = any3(1); if (norm(p) > 0.1 && norm(p) < 1) return unit(p); } }
 static Frame anyFrame(double r) { return frameZ(any3(r), way3(), way3()); }
@@ -115,8 +115,8 @@ static void sound(const std::string& w, const Flat& F, double tolStrain) {
 // points there and back again: from the pattern (a random point of a random triangle) and from the corners of the face
 static void roundTrip(const std::string& w, const Flat& F, int n) {
   double worst = 0, off = 0, worst2 = 0; for (int i = 0; i < n; ++i) { const size_t t = (size_t)(rng() % (F.tri.size() / 3)); double a = U(0, 1), b = U(0, 1); if (a + b > 1) { a = 1 - a; b = 1 - b; } const UV &x = F.q[(size_t)F.tri[3 * t]], &y = F.q[(size_t)F.tri[3 * t + 1]], &z = F.q[(size_t)F.tri[3 * t + 2]];
-    const P3 q = F.world({x.u + a * (y.u - x.u) + b * (z.u - x.u), x.v + a * (y.v - x.v) + b * (z.v - x.v)}); try { const P3 p = squishBack(F, q); off = std::max(off, offSurface(F.s, p)); worst = std::max(worst, dist(squishPoint(F, p), q)); } catch (const FastError& e) { ok(false, w + ": a point of the pattern refused: " + e.what()); return; } }
-  for (size_t i = 0; i < F.p.size(); i += std::max<size_t>(1, F.p.size() / (size_t)n)) { try { const UV h = F.s.nearest(F.p[i]); const P3 foot = F.s.eval(h.u, h.v); worst2 = std::max(worst2, dist(squishBack(F, squishPoint(F, foot)), foot)); } catch (const FastError& e) { ok(false, w + ": a corner refused: " + e.what()); return; } }
+    const P3 q = F.world({x.u + a * (y.u - x.u) + b * (z.u - x.u), x.v + a * (y.v - x.v) + b * (z.v - x.v)}); try { const P3 p = squishBack(F, q); off = std::max(off, offSurface(F.s, p)); worst = std::max(worst, dist(squishPoint(F, p), q)); } catch (const Error& e) { ok(false, w + ": a point of the pattern refused: " + e.what()); return; } }
+  for (size_t i = 0; i < F.p.size(); i += std::max<size_t>(1, F.p.size() / (size_t)n)) { try { const UV h = F.s.nearest(F.p[i]); const P3 foot = F.s.eval(h.u, h.v); worst2 = std::max(worst2, dist(squishBack(F, squishPoint(F, foot)), foot)); } catch (const Error& e) { ok(false, w + ": a corner refused: " + e.what()); return; } }
   ok(worst <= 1e-9 * F.size, w + ": pattern -> face -> pattern, off by " + num(worst)); ok(off <= 1e-9 * F.size, w + ": the points brought back lie on the surface, off by " + num(off)); ok(worst2 <= 1e-9 * F.size, w + ": face -> pattern -> face, off by " + num(worst2)); }
 
 // a straight line of the pattern on the face and back: the curve on the face lies on the surface, and laid flat again it is the line
@@ -124,11 +124,11 @@ static void curveTrip(const std::string& w, const Flat& F, int n) {
   int done = 0; for (int i = 0; i < 4 * n && done < n; ++i) { auto pick = [&]() { const size_t t = (size_t)(rng() % (F.tri.size() / 3)); double p = U(0.05, 0.9), r = U(0.05, 0.9); if (p + r > 0.95) { p = 0.95 - p; r = 0.95 - r; } const UV &x = F.q[(size_t)F.tri[3 * t]], &y = F.q[(size_t)F.tri[3 * t + 1]], &z = F.q[(size_t)F.tri[3 * t + 2]]; return F.world({x.u + p * (y.u - x.u) + r * (z.u - x.u), x.v + p * (y.v - x.v) + r * (z.v - x.v)}); };
     // from a point of the pattern towards another, at most 0.3 of the size (on a pattern of few triangles too)
     const P3 a = pick(); P3 b = pick(); const double ab = dist(a, b); if (ab > 0.3 * F.size) b = a + (b - a) * (0.3 * F.size * U(0.2, 1) / ab); Path back; std::vector<P3> pts; bool got = false;  // (a line that leaves the pattern, as on a thin band, halved towards a, up to 6 times)
-    for (int h = 0; h < 6 && !got && dist(a, b) >= 0.005 * F.size; ++h) { try { back = squishBackWire(F, linePath({a, b}), &pts); got = true; } catch (const FastError& e) { if (e.kind == "miss") { b = a + (b - a) * 0.5; continue; } ok(false, w + ": a line refused as " + e.kind + ": " + e.what()); return; } }
+    for (int h = 0; h < 6 && !got && dist(a, b) >= 0.005 * F.size; ++h) { try { back = squishBackWire(F, linePath({a, b}), &pts); got = true; } catch (const Error& e) { if (e.kind == "miss") { b = a + (b - a) * 0.5; continue; } ok(false, w + ": a line refused as " + e.kind + ": " + e.what()); return; } }
     if (!got) continue;
     ++done; double off = 0; for (const P3& p : pts) off = std::max(off, offSurface(F.s, p)); ok(off <= 1e-9 * F.size, w + ": the points of the curve on the face lie on the surface, off by " + num(off));
     double offc = 0; const Strand& s = back[0]; for (int k = 0; k <= 200; ++k) offc = std::max(offc, offSurface(F.s, s.c.eval(s.t0 + (s.t1 - s.t0) * k / 200))); ok(offc <= 2 * F.sag, w + ": the curve through them, off the surface by " + num(offc));
-    std::vector<P3> flat; Path again; try { again = squishWire(F, back, &flat); } catch (const FastError& e) { ok(false, w + ": the curve on the face, laid flat again, refused: " + e.what()); continue; } double far = 0; const P3 d = b - a; for (const P3& p : flat) { const double t = std::min(1.0, std::max(0.0, dot(p - a, d) / dot(d, d))); far = std::max(far, dist(a + d * t, p)); }
+    std::vector<P3> flat; Path again; try { again = squishWire(F, back, &flat); } catch (const Error& e) { ok(false, w + ": the curve on the face, laid flat again, refused: " + e.what()); continue; } double far = 0; const P3 d = b - a; for (const P3& p : flat) { const double t = std::min(1.0, std::max(0.0, dot(p - a, d) / dot(d, d))); far = std::max(far, dist(a + d * t, p)); }
     ok(far <= 4 * F.sag, w + ": laid flat again, off the line by " + num(far)); near(w + ": as long again", wireLength(again), dist(a, b), 1e-3 * dist(a, b) + 4 * F.sag); }
   ok(done > 0, w + ": some line lies in the pattern"); }
 
@@ -138,7 +138,7 @@ static void flatFaces() {
     Solid S; double area = a * b; if (i % 2 == 0) S = naturalSheet(surfOf(Surf::Plane, f, 0), 0, a, 0, b);
     else { const double h1 = U(0.1, 0.3) * a, h2 = U(0.1, 0.3) * b; const Path outer = outlinePath(f, {{0, 0}, {a, 0}, {a, b}, {0, b}}), hole1 = outlinePath(f, {{0.1 * a, 0.1 * b}, {0.1 * a + h1, 0.1 * b}, {0.1 * a + h1, 0.1 * b + h2}, {0.1 * a, 0.1 * b + h2}}), hole2 = outlinePath(f, {{0.6 * a, 0.5 * b}, {0.6 * a + 0.3 * a, 0.5 * b}, {0.6 * a + 0.3 * a, 0.9 * b}, {0.6 * a, 0.9 * b}});
       const auto l = planarSheets({outer, hole1, hole2}); ok(l.size() == 1, w + ": a plate with two holes"); if (l.size() != 1) continue; S = l[0]; area -= h1 * h2 + 0.3 * a * 0.4 * b; }
-    for (int sq = 0; sq < 2; ++sq) { const std::string v = w + (sq ? " squish" : " smash"); Flat F; try { F = sq ? squishFace(S, 0) : smashFace(S, 0); } catch (const FastError& e) { ok(false, v + ": refused " + e.what()); continue; }
+    for (int sq = 0; sq < 2; ++sq) { const std::string v = w + (sq ? " squish" : " smash"); Flat F; try { F = sq ? squishFace(S, 0) : smashFace(S, 0); } catch (const Error& e) { ok(false, v + ": refused " + e.what()); continue; }
       sound(v, F, 1e-9); double worst = 0; for (size_t x = 0; x < F.p.size(); ++x) for (size_t y = x + 1; y < F.p.size(); ++y) worst = std::max(worst, std::fabs(std::hypot(F.q[x].u - F.q[y].u, F.q[x].v - F.q[y].v) - dist(F.p[x], F.p[y])));
       ok(worst <= 1e-9 * F.size, v + ": congruent, every two corners as far apart, off by " + num(worst)); near(v + ": the area", F.strain.area2, area, 1e-9 * area); ok(F.border.size() == (i % 2 ? 3u : 1u), v + ": its holes");
       // laid on the plane's own (u, v), turned so: the corners as the face's own coordinates, moved
@@ -150,10 +150,10 @@ static void flatFaces() {
 static void cylinders() {
   for (int i = 0; i < 8; ++i) { if (!turn("cylinder", i)) continue; const Frame f = anyFrame(2); const double r = U(0.3, 3), h = U(0.2, 4); const bool band = i % 4 == 3; const double u0 = band ? 0 : U(0, 6), du = band ? TWO_PI : U(0.3, 4), v0 = U(-1, 1);
     const Surf s = surfOf(Surf::Cylinder, f, r); const Solid S = naturalSheet(s, u0, u0 + du, v0, v0 + h, i % 2 == 1); const std::string w = "cylinder " + std::to_string(i) + (band ? " (a band)" : "");
-    for (int sq = 0; sq < 2; ++sq) { const std::string v = w + (sq ? " squish" : " smash"); Flat F; try { F = sq ? squishFace(S, 0) : smashFace(S, 0); } catch (const FastError& e) { ok(false, v + ": refused " + e.what()); continue; }
+    for (int sq = 0; sq < 2; ++sq) { const std::string v = w + (sq ? " squish" : " smash"); Flat F; try { F = sq ? squishFace(S, 0) : smashFace(S, 0); } catch (const Error& e) { ok(false, v + ": refused " + e.what()); continue; }
       sound(v, F, 2e-3); ok(F.cuts == (band ? 1 : 0), v + ": cut at the seam " + std::to_string(F.cuts)); near(v + ": the area", F.strain.area2, r * du * h, 1e-6 * r * du * h);
       ok(F.strain.maxStretch <= 1e-6 && F.strain.maxCompress <= 1e-6, v + ": hardly any stretch: " + num(F.strain.maxStretch) + ", " + num(F.strain.maxCompress));
-      double worst = 0; for (int k = 0; k < 60; ++k) { const double a1 = u0 + du * U(0.001, 0.999), a2 = u0 + du * U(0.001, 0.999), b1 = v0 + h * U(0, 1), b2 = v0 + h * U(0, 1); try { worst = std::max(worst, std::fabs(dist(squishPoint(F, s.eval(a1, b1)), squishPoint(F, s.eval(a2, b2))) - std::hypot(r * (a1 - a2), b1 - b2))); } catch (const FastError& e) { ok(false, v + ": a point refused: " + e.what()); break; } }
+      double worst = 0; for (int k = 0; k < 60; ++k) { const double a1 = u0 + du * U(0.001, 0.999), a2 = u0 + du * U(0.001, 0.999), b1 = v0 + h * U(0, 1), b2 = v0 + h * U(0, 1); try { worst = std::max(worst, std::fabs(dist(squishPoint(F, s.eval(a1, b1)), squishPoint(F, s.eval(a2, b2))) - std::hypot(r * (a1 - a2), b1 - b2))); } catch (const Error& e) { ok(false, v + ": a point refused: " + e.what()); break; } }
       ok(worst <= 0.05 * F.sag, v + ": two points as far apart as unrolled, off by " + num(worst) + " (sag " + num(F.sag) + ")");
       roundTrip(v, F, 40); curveTrip(v, F, 3); }
     if (band) { FlatOptions o; o.splitSeams = false; refused(w + ": not to be cut at the seam", "config", [&] { squishFace(S, 0, o); }); } } }
@@ -162,7 +162,7 @@ static void cones() {
   for (int i = 0; i < 8; ++i) { if (!turn("cone", i)) continue; const Frame f = anyFrame(2); const double r = U(0.5, 2), al = U(0.15, 0.9), ta = std::tan(al), apex = -r / ta; const bool tip = i % 3 == 2; const double v0 = tip ? apex : U(apex * 0.7, 0), v1 = U(0.3, 2);
     const bool round = i % 4 == 1; const double u0 = round ? 0 : U(0, 6), du = round ? TWO_PI : U(0.3, std::min(3.0, PI / std::sin(al) * 0.9)); const Surf s = surfOf(Surf::Cone, f, r, al); const Solid S = naturalSheet(s, u0, u0 + du, v0, v1); const std::string w = "cone " + std::to_string(i) + (tip ? " (to its apex)" : "") + (du == TWO_PI ? " (round)" : "");
     auto slant = [&](double v) { return (r + v * ta) / std::sin(al); }; const double sLo = slant(v0), area = 0.5 * du * std::sin(al) * (slant(v1) * slant(v1) - sLo * sLo);
-    for (int sq = 0; sq < 2; ++sq) { const std::string v = w + (sq ? " squish" : " smash"); Flat F; try { F = sq ? squishFace(S, 0) : smashFace(S, 0); } catch (const FastError& e) { ok(false, v + ": refused " + e.what()); continue; }
+    for (int sq = 0; sq < 2; ++sq) { const std::string v = w + (sq ? " squish" : " smash"); Flat F; try { F = sq ? squishFace(S, 0) : smashFace(S, 0); } catch (const Error& e) { ok(false, v + ": refused " + e.what()); continue; }
       sound(v, F, 2e-3); near(v + ": the area against the sector", F.strain.area2, area, 2e-3 * area);
       // the border, each corner unrolled by the formula (the angle followed along the loop), as a polygon: its area, and the area of the pattern
       double poly = 0; for (const auto& L0 : F.border) { std::vector<int> L = L0; for (size_t k = 0; k < L.size(); ++k) { const P3 l = f.local(F.p[(size_t)L[k]]); if (std::hypot(l.x, l.y) <= 1e-9 * F.size) { std::rotate(L.begin(), L.begin() + (long long)k, L.end()); break; } }  /* begun at the apex, if the loop has it */
@@ -174,13 +174,13 @@ static void cones() {
       double worst = 0; int asked = 0; for (int k = 0; k < 200 && asked < 60; ++k) { const double a1 = u0 + du * U(0.001, 0.999), a2 = u0 + du * U(0.001, 0.999), b1 = v0 + (v1 - v0) * U(0.001, 1), b2 = v0 + (v1 - v0) * U(0.001, 1);
         const double s1 = slant(b1), s2 = slant(b2), ph = (a1 - a2) * std::sin(al); const double X1 = s1, Y1 = 0, X2 = s2 * std::cos(ph), Y2 = s2 * std::sin(ph); const double dx = X2 - X1, dy = Y2 - Y1, t = std::min(1.0, std::max(0.0, -(X1 * dx + Y1 * dy) / (dx * dx + dy * dy)));
         if (std::hypot(X1 + t * dx, Y1 + t * dy) < sLo * (1 + 1e-9) + 1e-12) continue;  // the straight way leaves the sector past its inner rim
-        ++asked; try { worst = std::max(worst, std::fabs(dist(squishPoint(F, s.eval(a1, b1)), squishPoint(F, s.eval(a2, b2))) - std::hypot(dx, dy))); } catch (const FastError& e) { ok(false, v + ": a point refused: " + e.what()); break; } }
+        ++asked; try { worst = std::max(worst, std::fabs(dist(squishPoint(F, s.eval(a1, b1)), squishPoint(F, s.eval(a2, b2))) - std::hypot(dx, dy))); } catch (const Error& e) { ok(false, v + ": a point refused: " + e.what()); break; } }
       ok(worst <= (sq ? 0.05 * F.sag : 0.02 * F.size), v + ": two points as far apart as unrolled, off by " + num(worst) + " of " + std::to_string(asked) + " pairs (sag " + num(F.sag) + ")");
       roundTrip(v, F, 40); curveTrip(v, F, 3); } } }
 
 static void caps() {
   for (int i = 0; i < 6; ++i) { if (!turn("cap", i)) continue; const Frame f = anyFrame(2); const double R = U(0.5, 5), a = U(0.2, 1.2); const Surf s = surfOf(Surf::Sphere, f, R); const Solid S = naturalSheet(s, 0, TWO_PI, PI / 2 - a, PI / 2); const std::string w = "cap " + std::to_string(i) + " of " + num(a) + " rad";
-    double E1, rim; capOptimum(R, a, E1, rim); Flat F, G; try { F = squishFace(S, 0); G = smashFace(S, 0); } catch (const FastError& e) { ok(false, w + ": refused " + e.what()); continue; }
+    double E1, rim; capOptimum(R, a, E1, rim); Flat F, G; try { F = squishFace(S, 0); G = smashFace(S, 0); } catch (const Error& e) { ok(false, w + ": refused " + e.what()); continue; }
     sound(w + " squish", F, 2e-3); sound(w + " smash", G, 2e-3); const int JG0 = 0; ok(F.cuts == 0, w + ": Squish does not cut a cap"); ok(G.cuts == 1, w + ": Smash cuts it at its seam");
     // against the best turned round the pole: the energy, the rim, the radius of a circle half way
     // (the triangles cannot do better than the best of all; with the default triangles a small cap comes out up to some per cent above it, from the
@@ -198,7 +198,7 @@ static void caps() {
 // that of the triangles give or take what a curve through two corners may bulge past their chord (at most a fifth of the chord either way:
 // area 0.1 l^2 for each side l); `edges`: how many edges it has (-1: not told)
 static void sheetOf(const std::string& w, const Flat& F, int edges) {
-  Solid P; try { P = flatSheet(F); } catch (const FastError& e) { ok(false, w + ": no flat sheet: " + e.what()); return; }
+  Solid P; try { P = flatSheet(F); } catch (const Error& e) { ok(false, w + ": no flat sheet: " + e.what()); return; }
   ok(P.f.size() == 1 && P.f[0].s.kind == Surf::Plane && std::fabs(dot(unit(P.f[0].s.f.z), F.at.z)) >= 1 - 1e-12 && std::fabs(dot(P.f[0].s.f.o - F.at.o, F.at.z)) <= 1e-9 * F.size, w + ": the sheet is one face on the plane of the pattern");
   double slack = 0; for (const auto& L : F.border) for (size_t k = 0; k < L.size(); ++k) { const UV &x = F.q[(size_t)L[k]], &y = F.q[(size_t)L[(k + 1) % L.size()]]; slack += 0.1 * ((x.u - y.u) * (x.u - y.u) + (x.v - y.v) * (x.v - y.v)); }
   near(w + ": the area of the sheet", measureSolid(P).area, F.strain.area2, slack + 1e-9 * F.strain.area2);
@@ -208,9 +208,9 @@ static void sheetOf(const std::string& w, const Flat& F, int edges) {
 static void holes() {
   for (int i = 0; i < 4; ++i) { if (!turn("hole", i)) continue; const Frame f = anyFrame(1); const double R = U(1, 3); const Surf s = surfOf(Surf::Sphere, f, R); const Solid A = naturalSheet(s, 0.2, 1.6, -0.6, 0.7); const std::string w = "hole " + std::to_string(i);
     const double uc = U(0.7, 1.1), vc = U(-0.1, 0.2), rr = R * U(0.1, 0.25); const P3 c = s.eval(uc, vc), n = s.normal(uc, vc); const double back = std::sqrt(R * R - rr * rr); Frame cf = frameZ(f.o + n * back, n); const Path circle = circlePath(cf, rr);
-    std::vector<Solid> pieces; try { pieces = piecesOf(cutByCurves(A, {circle}, 1e-9 * R)); } catch (const FastError& e) { ok(false, w + ": the hole could not be cut: " + e.what()); continue; }
+    std::vector<Solid> pieces; try { pieces = piecesOf(cutByCurves(A, {circle}, 1e-9 * R)); } catch (const Error& e) { ok(false, w + ": the hole could not be cut: " + e.what()); continue; }
     const Solid* P = nullptr; for (const Solid& x : pieces) if (x.f.size() == 1 && x.f[0].rings.size() == 2) P = &x; ok(P != nullptr, w + ": a patch with a hole"); if (!P) continue; (void)c;
-    for (int sq = 0; sq < 2; ++sq) { const std::string v = w + (sq ? " squish" : " smash"); Flat F; try { F = sq ? squishFace(*P, 0) : smashFace(*P, 0); } catch (const FastError& e) { ok(false, v + ": refused " + e.what()); continue; }
+    for (int sq = 0; sq < 2; ++sq) { const std::string v = w + (sq ? " squish" : " smash"); Flat F; try { F = sq ? squishFace(*P, 0) : smashFace(*P, 0); } catch (const Error& e) { ok(false, v + ": refused " + e.what()); continue; }
       sound(v, F, 2e-3); ok(F.border.size() == 2, v + ": the hole is there");
       // the hole as long round as it is on the face, give or take the stretch
       double L2 = 0; const auto& h = F.border[1]; for (size_t k = 0; k < h.size(); ++k) { const UV &x = F.q[(size_t)h[k]], &y = F.q[(size_t)h[(k + 1) % h.size()]]; L2 += std::hypot(x.u - y.u, x.v - y.v); }
@@ -218,7 +218,7 @@ static void holes() {
       roundTrip(v, F, 40); curveTrip(v, F, 3); sheetOf(v, F, 5); }
     // the same on a cylinder: a curve lying on it cuts a hole that is laid out as long as it is
     { const Surf cy = surfOf(Surf::Cylinder, f, R); const Solid B = naturalSheet(cy, 0, 2, 0, 3); std::vector<P3> pts; for (int k = 0; k < 48; ++k) { const double t = TWO_PI * k / 48; pts.push_back(cy.eval(1 + 0.5 * std::cos(t), 1.5 + 0.7 * std::sin(t))); }
-      const Path loop = interpPath(pts, true); std::vector<Solid> pc; try { pc = piecesOf(cutByCurves(B, {loop}, 1e-3 * R)); } catch (const FastError& e) { ok(false, w + ": cylinder: the hole could not be cut: " + e.what()); continue; }
+      const Path loop = interpPath(pts, true); std::vector<Solid> pc; try { pc = piecesOf(cutByCurves(B, {loop}, 1e-3 * R)); } catch (const Error& e) { ok(false, w + ": cylinder: the hole could not be cut: " + e.what()); continue; }
       const Solid* P2 = nullptr; for (const Solid& x : pc) if (x.f.size() == 1 && x.f[0].rings.size() == 2) P2 = &x; ok(P2 != nullptr, w + ": a cylinder with a hole"); if (!P2) continue;
       const Flat F = squishFace(*P2, 0); sound(w + " cylinder", F, 2e-3); ok(F.strain.maxStretch <= 1e-5 && F.strain.maxCompress <= 1e-5, w + " cylinder: hardly any stretch");
       // the edge of the hole, on the face and in the pattern
@@ -239,7 +239,7 @@ static void edges() {
   // thin, small, large and far: the same pattern, to scale
   const Surf s = surfOf(Surf::Sphere, F0, 2); const Solid A = naturalSheet(s, 0.1, 1.2, -0.3, 0.6); const Flat F0f = squishFace(A, 0);
   for (double k : {1e-3, 1e4}) for (int far = 0; far < 2; ++far) { Frame m = frameZ(far ? P3{3e4 * k, -2e4 * k, 1e4 * k} : P3{}, {0.3, -0.4, 0.8}, {1, 0.2, 0}); const Solid B = moved(A, m, k); const std::string w = "scaled by " + num(k) + (far ? ", far away" : "");
-    Flat G, F; try { G = squishFace(B, 0); F = squishFace(moved(A, frameZ({}, m.z, m.x), 1), 0); } catch (const FastError& e) { ok(false, w + ": refused " + e.what()); continue; } sound(w, G, 2e-3);
+    Flat G, F; try { G = squishFace(B, 0); F = squishFace(moved(A, frameZ({}, m.z, m.x), 1), 0); } catch (const Error& e) { ok(false, w + ": refused " + e.what()); continue; } sound(w, G, 2e-3);
     near(w + ": the same stretch", G.strain.maxStretch, F.strain.maxStretch, 1e-3 * F.strain.maxStretch + 1e-6); near(w + ": the same energy", G.strain.energy, F.strain.energy, 2e-3 * F.strain.energy); near(w + ": the area to scale", G.strain.area2, F.strain.area2 * k * k, 2e-4 * F.strain.area2 * k * k); roundTrip(w, G, 20); }
   { const Solid T = naturalSheet(surfOf(Surf::Cylinder, F0, 2), 0, 2, 0, 0.002); const Flat G = squishFace(T, 0); sound("a thin strip", G, 2e-3); near("a thin strip, its area", G.strain.area2, 4 * 0.002, 1e-6 * 0.008); roundTrip("a thin strip", G, 20); }
   { const Solid T = naturalSheet(surfOf(Surf::Sphere, F0, 2), 0, 2, 1.2, 1.5707963); const Flat G = squishFace(T, 0); sound("a thin wedge to near the pole", G, 2e-3); roundTrip("a thin wedge to near the pole", G, 20); }
@@ -250,16 +250,16 @@ static void edges() {
   // a ball with a hole round its north pole whose border crosses the seam three times (the Mac's seed 7, random 89, in a form of its own):
   // cut all along the seam, the strip between two of the crossings fell off; the seam is cut only as far as it has to be
   { const Solid ball1 = makeSphere(F0, 1); const Surf& sb = ball1.f[0].s; std::vector<P3> p; for (int i = 0; i < 600; ++i) { const double t = TWO_PI * i / 600; p.push_back(sb.eval(t + 1.2 * std::sin(t) + PI, 0.8 + 0.3 * std::sin(t))); }
-    std::vector<Solid> pieces; try { pieces = piecesOf(cutByCurves(ball1, {interpPath(p, true)}, 1e-6)); } catch (const FastError& e) { ok(false, std::string("a ball with a crooked hole: not cut: ") + e.what()); }
+    std::vector<Solid> pieces; try { pieces = piecesOf(cutByCurves(ball1, {interpPath(p, true)}, 1e-6)); } catch (const Error& e) { ok(false, std::string("a ball with a crooked hole: not cut: ") + e.what()); }
     const Solid* P = nullptr; for (const Solid& x : pieces) if (x.f.size() == 1 && measureSolid(x).area > 2 * PI) P = &x; ok(P != nullptr, "a ball with a crooked hole: the larger piece");
-    if (P) for (int sq = 0; sq < 2; ++sq) { const std::string v = std::string("a ball with a crooked hole ") + (sq ? "squish" : "smash"); try { const Flat G = sq ? squishFace(*P, 0) : smashFace(*P, 0); sound(v, G, 2e-3); ok(G.border.size() == 1, v + ": one border"); roundTrip(v, G, 20); } catch (const FastError& e) { ok(false, v + ": refused " + e.kind + " " + e.what()); } } }
+    if (P) for (int sq = 0; sq < 2; ++sq) { const std::string v = std::string("a ball with a crooked hole ") + (sq ? "squish" : "smash"); try { const Flat G = sq ? squishFace(*P, 0) : smashFace(*P, 0); sound(v, G, 2e-3); ok(G.border.size() == 1, v + ": one border"); roundTrip(v, G, 20); } catch (const Error& e) { ok(false, v + ": refused " + e.kind + " " + e.what()); } } }
   // a ball with a small hole: the face is as large as the ball, not as its border (random 67 of seed 7, N 240, once made 404,878 triangles and was refused as budget)
   { const Solid ball1 = makeSphere(F0, 1); const Surf& sb = ball1.f[0].s; std::vector<P3> p; for (int i = 0; i < 200; ++i) p.push_back(sb.eval(TWO_PI * i / 200, 1.3));
-    std::vector<Solid> pieces; try { pieces = piecesOf(cutByCurves(ball1, {interpPath(p, true)}, 1e-6)); } catch (const FastError& e) { ok(false, std::string("a ball with a small hole: not cut: ") + e.what()); }
+    std::vector<Solid> pieces; try { pieces = piecesOf(cutByCurves(ball1, {interpPath(p, true)}, 1e-6)); } catch (const Error& e) { ok(false, std::string("a ball with a small hole: not cut: ") + e.what()); }
     const Solid* P = nullptr; for (const Solid& x : pieces) if (x.f.size() == 1 && measureSolid(x).area > 2 * PI) P = &x; ok(P != nullptr, "a ball with a small hole: the larger piece");
     if (P) for (int sq = 0; sq < 2; ++sq) { const std::string v = std::string("a ball with a small hole ") + (sq ? "squish" : "smash");
       try { const Flat G = sq ? squishFace(*P, 0) : smashFace(*P, 0); ok(G.size > 3, v + ": the size of the ball, " + num(G.size)); ok(G.tri.size() / 3 < 150000, v + ": not too many triangles, " + std::to_string(G.tri.size() / 3)); sound(v, G, 2e-3); }
-      catch (const FastError& e) { ok(e.kind == "check", v + ": refused as " + e.kind + " " + e.what()); } } }
+      catch (const Error& e) { ok(e.kind == "check", v + ": refused as " + e.kind + " " + e.what()); } } }
   // Natural takes the straighter lines: on a cylinder those of one u (along its axis)
   { const Flat G = smashFace(naturalSheet(surfOf(Surf::Cylinder, F0, 2), 0, 2, 0, 3), 0); ok(G.line == FlatLine::U, "Natural on a cylinder: the lines along the axis"); FlatOptions o; o.line = FlatLine::V; const Flat H = smashFace(naturalSheet(surfOf(Surf::Cylinder, F0, 2), 0, 2, 0, 3), 0, o); ok(H.line == FlatLine::V, "V as asked"); sound("a cylinder smashed along its circles", H, 2e-3); }
   // a flat sheet of the pattern
@@ -278,17 +278,17 @@ static int handles(const Solid& S, int f) {
   const long long chi = (long long)used.size() - (long long)uses.size() + F; return (int)((2 - loops - chi) / 2); }
 
 // ---- random faces ----
-static Shape someone(int i) { const Shape a = any(i % 9, anyFrame(0.4), 0, rng() % 2 != 0); if (i % 3 == 0) return a; const Shape b = any((int)(rng() % 9), anyFrame(0.7), 0, rng() % 2 != 0); try { Shape r; r.s = fastBoolean(a.s, b.s, (Op)(rng() % 3)); r.name = a.name + " with " + b.name; return r; } catch (const FastError&) { return a; } }
+static Shape someone(int i) { const Shape a = any(i % 9, anyFrame(0.4), 0, rng() % 2 != 0); if (i % 3 == 0) return a; const Shape b = any((int)(rng() % 9), anyFrame(0.7), 0, rng() % 2 != 0); try { Shape r; r.s = boolean(a.s, b.s, (Op)(rng() % 3)); r.name = a.name + " with " + b.name; return r; } catch (const Error&) { return a; } }
 static void randoms(int N, int& done, int& refusedN, std::map<std::string, int>& why) {
   // refused as "check" (laid out, but not well enough to be given) only for these reasons, and not often: Squish (ARAP has no bar against a
   // fold, docs/LIMITS.md) on at most a twelfth of the faces, Smash (its lines of the surface may not lie side by side) on at most a sixth
   int checkSq = 0, checkSm = 0;
   auto allowed = [](bool sq, const std::string& m) { for (const char* k : {"folds over itself", "runs into itself", "touches itself"}) if (m.find(k) != std::string::npos) return true; return !sq && m.find("go round a pole inside the face") != std::string::npos; };
   for (int i = 0; i < N; ++i) { if (!turn("random", i)) continue; const Shape S = someone(i); if (S.s.f.empty()) continue; const int f = (int)(rng() % S.s.f.size()); const std::string w = "random " + std::to_string(i) + " (" + S.name + ", face " + std::to_string(f) + ")";
-    for (int sq = 0; sq < 2; ++sq) { const std::string v = w + (sq ? " squish" : " smash"); Flat F; try { F = sq ? squishFace(S.s, f) : smashFace(S.s, f); } catch (const FastError& e) { ++refusedN; ++why[std::string(sq ? "squish " : "smash ") + e.kind + ": " + e.what()]; if (e.kind == "check") { ++(sq ? checkSq : checkSm); ok(allowed(sq != 0, e.what()), v + ": refused as check for a reason not allowed: " + e.what()); }
+    for (int sq = 0; sq < 2; ++sq) { const std::string v = w + (sq ? " squish" : " smash"); Flat F; try { F = sq ? squishFace(S.s, f) : smashFace(S.s, f); } catch (const Error& e) { ++refusedN; ++why[std::string(sq ? "squish " : "smash ") + e.kind + ": " + e.what()]; if (e.kind == "check") { ++(sq ? checkSq : checkSm); ok(allowed(sq != 0, e.what()), v + ": refused as check for a reason not allowed: " + e.what()); }
           ok(e.kind == "input" || e.kind == "check", v + ": refused as " + e.kind + " " + e.what()); if (e.kind == "input") { std::map<int, int> use; for (const Ring& rg : S.s.f[(size_t)f].rings) for (const Half& hh : rg.h) ++use[hh.e]; bool closed = true; for (const auto& x : use) closed = closed && x.second == 2; const std::string why = e.what(); if (why.find("handle") != std::string::npos) { const int g = handles(S.s, f); ok(g > 0, v + ": refused as having a handle, and it has " + std::to_string(g)); } else ok(closed, v + ": refused as closed, and it is"); } continue; }
       ++done; sound(v, F, 2e-3); roundTrip(v, F, 20); curveTrip(v, F, 2);
-      if (sq) { try { const Flat G = smashFace(S.s, f); ok(judge(F).energy <= judge(G).energy * (1 + 1e-6) + 1e-12, v + ": stretches no more than Smash: " + num(judge(F).energy) + " against " + num(judge(G).energy)); } catch (const FastError&) {} } } }
+      if (sq) { try { const Flat G = smashFace(S.s, f); ok(judge(F).energy <= judge(G).energy * (1 + 1e-6) + 1e-12, v + ": stretches no more than Smash: " + num(judge(F).energy) + " against " + num(judge(G).energy)); } catch (const Error&) {} } } }
   ok(checkSq <= std::max(1, N / 12), "random faces: Squish refused " + std::to_string(checkSq) + " as check, at most " + std::to_string(std::max(1, N / 12))); ok(checkSm <= std::max(1, N / 6), "random faces: Smash refused " + std::to_string(checkSm) + " as check, at most " + std::to_string(std::max(1, N / 6))); }
 
 // random patches of the round surfaces and free forms
@@ -301,9 +301,9 @@ static void patches(int N, int& done) {
         case 2: { const double R = U(0.5, 4), v0 = U(-1.3, 0.5); S = naturalSheet(surfOf(Surf::Sphere, f, R), 0, TWO_PI, v0, v0 + U(0.2, 0.8)); name = "band of a ball"; break; }
         case 3: { const double R = U(2, 5), q = U(0.3, 1.5), v0 = U(-3, 3); S = naturalSheet(surfOf(Surf::Torus, f, R, q), 0, TWO_PI, v0, v0 + U(0.3, 1.5)); name = "band of a ring"; break; }
         default: { std::array<double, 16> h; for (double& x : h) x = U(0.5, 1.6); const Solid B = makeBumpy(f, U(0.8, 2), U(0.8, 2), h); for (size_t j = 0; j < B.f.size(); ++j) if (B.f[j].s.kind == Surf::BSpline) { S = B; S.f = {B.f[j]}; } name = "free form"; break; } } }
-    catch (const FastError& e) { ok(false, "patch " + std::to_string(i) + ": could not be made: " + e.what()); continue; }
+    catch (const Error& e) { ok(false, "patch " + std::to_string(i) + ": could not be made: " + e.what()); continue; }
     const std::string w = "patch " + std::to_string(i) + " (" + name + ")"; Flat F, G;
-    try { F = squishFace(S, 0); G = smashFace(S, 0); } catch (const FastError& e) { ok(false, w + ": refused " + e.kind + " " + e.what()); continue; }
+    try { F = squishFace(S, 0); G = smashFace(S, 0); } catch (const Error& e) { ok(false, w + ": refused " + e.kind + " " + e.what()); continue; }
     // the triangles have their corners on the face and are within the sag of it: what they lack of the area is at most 2 sag / (the least
     // radius of curvature, here the tube) of it (a chord of an arc of radius r that stands off it by e: 1 - cos = e / r, two ways)
     if (exact > 0) near(w + ": the area of the face against the formula of a ring", F.strain.area3, exact, 4 * F.sag / tube * exact);
@@ -335,11 +335,11 @@ static Surf bilinear(const P3& a, const P3& b, const P3& c, const P3& d) {  // S
   Surf s; s.kind = Surf::BSpline; s.ku.deg = 1; s.ku.t = {0, 0, 1, 1}; s.kv = s.ku; s.cp = {a, d, b, c}; return s; }
 // a Squish at the given sides and at half of them (both bounds: by the size and by the curvature): the stretch on the grid comes to the same (the triangles are fine enough for the face)
 static void converges(const std::string& w, const Solid& S, const Surf& s, double u0, double u1, double v0, double v1, bool squish, double part, double* at = nullptr) {
-  try { const Flat F = squish ? squishFace(S, 0) : smashFace(S, 0); FlatOptions o; o.side = 0.5 * fb::fflat::kSide * F.size; o.bend = 0.5 * fb::fflat::kBend; const Flat G = squish ? squishFace(S, 0, o) : smashFace(S, 0, o);
+  try { const Flat F = squish ? squishFace(S, 0) : smashFace(S, 0); FlatOptions o; o.side = 0.5 * geonel::fflat::kSide * F.size; o.bend = 0.5 * geonel::fflat::kBend; const Flat G = squish ? squishFace(S, 0, o) : smashFace(S, 0, o);
     const double a = gridEnergy(F, s, u0, u1, v0, v1), b = gridEnergy(G, s, u0, u1, v0, v1); if (at) *at = a;
     ok(G.tri.size() > F.tri.size(), w + ": half the sides make more triangles");
     ok(std::fabs(a - b) <= part * std::max(a, b) + 1e-8, w + ": the stretch on the grid " + num(a) + " with the triangles, " + num(b) + " with half their sides (" + std::to_string(F.tri.size() / 3) + ", " + std::to_string(G.tri.size() / 3) + ")"); }
-  catch (const FastError& e) { ok(false, w + ": refused " + e.kind + " " + e.what()); } }
+  catch (const Error& e) { ok(false, w + ": refused " + e.kind + " " + e.what()); } }
 
 // the faces Rhino 8.38 laid out (M3): the stretch on the grid no more than that of Rhino's pattern, measured the same way on the Mac (M5).
 // Not to come near Rhino's shape: what makes the least of this cannot be above any other pattern, Rhino's too
@@ -368,7 +368,7 @@ static void ruled(int N, int& done) {
           if (x > 0 && x < 3 && y > 0 && y < 3) v = v + nrm * (U(-0.25, 0.25) * L); s.cp[(size_t)(x * 4 + y)] = v; }
       name = "free form with straight borders"; }
     const std::string w = "ruled " + std::to_string(i) + " (" + name + ")"; const Solid S = naturalSheet(s, 0, 1, 0, 1); Flat F, G;
-    try { F = squishFace(S, 0); G = smashFace(S, 0); } catch (const FastError& e) { ++refusedR; ok(e.kind == "check" && (std::string(e.what()).find("folds over itself") != std::string::npos || std::string(e.what()).find("runs into itself") != std::string::npos), w + ": refused " + e.kind + " " + e.what()); continue; }
+    try { F = squishFace(S, 0); G = smashFace(S, 0); } catch (const Error& e) { ++refusedR; ok(e.kind == "check" && (std::string(e.what()).find("folds over itself") != std::string::npos || std::string(e.what()).find("runs into itself") != std::string::npos), w + ": refused " + e.kind + " " + e.what()); continue; }
     ++done; sound(w + " squish", F, 2e-3); sound(w + " smash", G, 2e-3); ok(F.settled, w + ": Squish settled"); ok(judge(F).energy <= judge(G).energy * (1 + 1e-6) + 1e-12, w + ": Squish stretches no more than Smash");
     converges(w + " squish", S, s, 0, 1, 0, 1, true, 0.03); converges(w + " smash", S, s, 0, 1, 0, 1, false, 0.05); roundTrip(w + " squish", F, 20); curveTrip(w + " squish", F, 2); }
   ok(refusedR <= std::max(1, n / 12), "straight borders: refused " + std::to_string(refusedR) + " of " + std::to_string(n) + ", at most " + std::to_string(std::max(1, n / 12))); }
@@ -378,4 +378,4 @@ int main() {
   if (!g_only) { flatFaces(); cylinders(); cones(); caps(); holes(); edges(); rhinoFaces(); } else { flatFaces(); cylinders(); cones(); caps(); holes(); }
   int done = 0, refusedN = 0, pd = 0, rd = 0; std::map<std::string, int> why; randoms(N, done, refusedN, why); patches(N, pd); ruled(N, rd);
   std::printf("random faces: %d laid out, %d refused; random patches: %d; straight borders: %d\n", done, refusedN, pd, rd); for (const auto& x : why) std::printf("  refused %d: %s\n", x.second, x.first.c_str());
-  std::printf("tests_fast_flat: %d checks, %d failed (seed %u, N %d, %.1f s)\n", g_n, g_bad, g_seed, N, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count()); return g_bad != 0; }
+  std::printf("tests_flat: %d checks, %d failed (seed %u, N %d, %.1f s)\n", g_n, g_bad, g_seed, N, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count()); return g_bad != 0; }

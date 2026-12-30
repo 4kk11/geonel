@@ -1,6 +1,6 @@
-// fast/fb.hpp — the FAST B-rep: doubles and a tolerance, no proofs (docs/DECISIONS.md, 2026-12-22 "許容差で解く").
+// geonel/core.hpp — the FAST B-rep: doubles and a tolerance, no proofs (docs/DECISIONS.md, 2026-12-22 "許容差で解く").
 //
-// The types that the reader (fb_step_in.hpp), the Boolean (fb_boolean.hpp), the writer (fb_step_out.hpp) and the checks
+// The types that the reader (step_in.hpp), the Boolean (boolean.hpp), the writer (step_out.hpp) and the checks
 // share. Nothing here includes an exact header: this engine stands alone, the exact ones judge it in the tests.
 //
 //   surface   a point and a normal at (u, v), and the parameters of the point nearest to a given one. Its own normal is
@@ -24,7 +24,7 @@
 #include <string>
 #include <vector>
 
-namespace fb {
+namespace geonel {
 
 constexpr double PI = 3.14159265358979323846, TWO_PI = 2 * PI;
 
@@ -78,7 +78,7 @@ struct Pack4 { Pack2 p = pack2(0, 0), q = pack2(0, 0);
   P3 xyz() const { return {p[0], p[1], q[0]}; } double w() const { return q[1]; } };
 
 // refused: `kind` is one of input / config / near / check / budget (the caller then asks the exact engine)
-struct FastError : std::runtime_error { std::string kind; FastError(const std::string& k, const std::string& m) : std::runtime_error(m), kind(k) {} };
+struct Error : std::runtime_error { std::string kind; Error(const std::string& k, const std::string& m) : std::runtime_error(m), kind(k) {} };
 
 struct Box { P3 lo{1e300, 1e300, 1e300}, hi{-1e300, -1e300, -1e300};
   void add(const P3& p) { lo = {std::min(lo.x, p.x), std::min(lo.y, p.y), std::min(lo.z, p.z)}; hi = {std::max(hi.x, p.x), std::max(hi.y, p.y), std::max(hi.z, p.z)}; }
@@ -527,8 +527,8 @@ struct Face { Surf s; bool flip = false; std::vector<Ring> rings; };  // flip: t
 // a place where two faces of a solid touch without hanging together there: the point p, or (line) the stretch t0 .. t1 of c. tol: how far apart the two may be there
 struct Contact { bool line = false; P3 p; Curve c; double t0 = 0, t1 = 0; int fa = -1, fb = -1; double tol = 0; };
 struct Solid { std::vector<Vertex> v; std::vector<Edge> e; std::vector<Face> f; double tol = 0; std::string unit; double unitInMetres = 0;
-  std::vector<Contact> contacts; };  // only from a Boolean that was asked to give such a solid (fb_boolean.hpp, Options::contacts); else such a result is refused, and the list is empty
+  std::vector<Contact> contacts; };  // only from a Boolean that was asked to give such a solid (boolean.hpp, Options::contacts); else such a result is refused, and the list is empty
 
 enum class Op { Union, Intersection, Difference };
 
-}  // namespace fb
+}  // namespace geonel

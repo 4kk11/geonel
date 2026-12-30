@@ -1,9 +1,9 @@
-// fast/fb_moments.hpp — centroids and moments of a solid, of faces, of what flat closed curves enclose
+// geonel/moments.hpp — centroids and moments of a solid, of faces, of what flat closed curves enclose
 // (Rhino: VolumeCentroid, VolumeMoments, AreaCentroid, AreaMoments, Hydrostatics).
 //
 //   MassProps volumeMoments(S)        of the inside of a closed solid
 //   MassProps areaMoments(S)          of the faces of a solid or a sheet (thin plates of one thickness)
-//   MassProps wireAreaMoments(paths)  of the flat regions inside closed curves (fb_cap.hpp, planarSheets: what lies within another is a hole)
+//   MassProps wireAreaMoments(paths)  of the flat regions inside closed curves (cap.hpp, planarSheets: what lies within another is a hole)
 //   MassProps together(list)          several of them as one
 //   .m the volume or the area, .c the centroid, .s the second moments about the centroid (the integrals of x x, y y, z z, x y, y z, z x)
 //   .about(p)                         the second moments about another point
@@ -12,12 +12,12 @@
 //   Floating afloat(S, z)             a solid in water up to the height z: what is displaced, where its centre is, the plane of the water
 //
 // How. By the divergence theorem every one of them is an integral over the faces, and that one an integral along their edges: the machinery of
-// the volume (fb_volume.hpp, measureAnew) with other densities. Taken about a point in the middle of the body, then brought to the centroid.
+// the volume (volume.hpp, measureAnew) with other densities. Taken about a point in the middle of the body, then brought to the centroid.
 #pragma once
-#include "fb_cap.hpp"
-#include "fb_split.hpp"
+#include "cap.hpp"
+#include "split.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct MassProps {
   double m = 0; P3 c; std::array<double, 6> s{};
@@ -57,23 +57,23 @@ struct Form {
 
 inline MassProps from(double m, const double* p, const P3& c) { MassProps r; r.m = m; if (m == 0) { r.c = c; return r; } const P3 d = P3{p[0], p[1], p[2]} * (1 / m); r.c = c + d; r.s = {p[3] - m * d.x * d.x, p[4] - m * d.y * d.y, p[5] - m * d.z * d.z, p[6] - m * d.x * d.y, p[7] - m * d.y * d.z, p[8] - m * d.z * d.x}; return r; }
 inline void sum(const Solid& S, double A[Form::N], P3& c) {
-  if (S.f.empty()) throw FastError("input", "there is nothing to measure"); const Box b = fvol::edgeBox(S); c = (b.lo + b.hi) * 0.5; const double size = b.size(); if (!(size > 0)) throw FastError("input", "there is nothing to measure"); std::vector<std::array<double, Form::N>> q(S.f.size()); std::vector<std::string> bad(S.f.size());
+  if (S.f.empty()) throw Error("input", "there is nothing to measure"); const Box b = fvol::edgeBox(S); c = (b.lo + b.hi) * 0.5; const double size = b.size(); if (!(size > 0)) throw Error("input", "there is nothing to measure"); std::vector<std::array<double, Form::N>> q(S.f.size()); std::vector<std::string> bad(S.f.size());
   auto one = [&](size_t i) { const fvol::FaceMeasure m = fvol::measureAnew<Form>(S, S.f[i], c, size, true, 1e-12, q[i].data()); if (!m.ok) bad[i] = m.why; if (S.f[i].flip) for (int k = 12; k < 21; ++k) q[i][(size_t)k] = -q[i][(size_t)k]; if (S.f[i].flip) q[i][1] = -q[i][1]; }; if (par::threads() > 1 && S.f.size() > 1) par::each(S.f.size(), one); else for (size_t i = 0; i < S.f.size(); ++i) one(i);
-  for (int k = 0; k < Form::N; ++k) { A[k] = 0; for (const auto& x : q) A[k] += x[(size_t)k]; } for (const std::string& w : bad) if (!w.empty()) throw FastError("check", "a face cannot be measured: " + w); }
+  for (int k = 0; k < Form::N; ++k) { A[k] = 0; for (const auto& x : q) A[k] += x[(size_t)k]; } for (const std::string& w : bad) if (!w.empty()) throw Error("check", "a face cannot be measured: " + w); }
 inline bool shut(const Solid& S) { std::vector<int> u(S.e.size(), 0); for (const Face& f : S.f) for (const Ring& r : f.rings) for (const Half& h : r.h) ++u[(size_t)h.e]; for (int k : u) if (k == 1) return false; return !S.f.empty(); }
 
 }  // namespace fmom
 
-inline MassProps volumeMoments(const Solid& S) { if (!fmom::shut(S)) throw FastError("sheet", "only a closed solid has a volume"); double A[fmom::Form::N]; P3 c; fmom::sum(S, A, c); MassProps r = fmom::from(A[0] / 3, A + 3, c); if (!(r.m > 0)) throw FastError("check", "the solid has no volume, or is inside out"); return r; }
+inline MassProps volumeMoments(const Solid& S) { if (!fmom::shut(S)) throw Error("sheet", "only a closed solid has a volume"); double A[fmom::Form::N]; P3 c; fmom::sum(S, A, c); MassProps r = fmom::from(A[0] / 3, A + 3, c); if (!(r.m > 0)) throw Error("check", "the solid has no volume, or is inside out"); return r; }
 inline MassProps areaMoments(const Solid& S) { double A[fmom::Form::N]; P3 c; fmom::sum(S, A, c); return fmom::from(A[1], A + 12, c); }
-inline MassProps wireAreaMoments(const std::vector<Path>& l) { std::vector<MassProps> r; CapOptions c; c.doubled = true; for (const Solid& s : planarSheets(l, c)) r.push_back(areaMoments(s)); if (r.empty()) throw FastError("input", "no flat closed curve"); return together(r); }
+inline MassProps wireAreaMoments(const std::vector<Path>& l) { std::vector<MassProps> r; CapOptions c; c.doubled = true; for (const Solid& s : planarSheets(l, c)) r.push_back(areaMoments(s)); if (r.empty()) throw Error("input", "no flat closed curve"); return together(r); }
 
 // water: the flat faces at its height, wet: the faces below it (their area)
 struct Floating { MassProps body, water; double wet = 0, volume = 0; };
 inline Floating afloat(const Solid& S, double z) {
-  Floating F; F.volume = fastVolume(S); const Box b = [&] { Box q; for (int f = 0; f < (int)S.f.size(); ++f) { const Box x = faceBox(S, f); q.add(x.lo); q.add(x.hi); } return q; }(); const double size = b.size(), tol = 1e-7 * size; std::vector<Solid> under; if (z >= b.hi.z - tol && S.f.size()) under.push_back(S); else { if (z <= b.lo.z + tol) throw FastError("miss", "the solid stands above the water"); Frame f; f.o = {0.5 * (b.lo.x + b.hi.x), 0.5 * (b.lo.y + b.hi.y), z}; const double r = size; Solid P; const P3 p[4] = {f.at(-r, -r, 0), f.at(r, -r, 0), f.at(r, r, 0), f.at(-r, r, 0)}; for (const P3& q : p) P.v.push_back({q, 0}); Face w; w.s.kind = Surf::Plane; w.s.f = f; Ring g; for (int i = 0; i < 4; ++i) { P.e.push_back(lineEdge(i, (i + 1) % 4, p[i], p[(i + 1) % 4])); g.h.push_back({i, false}); } w.rings = {g}; P.f.push_back(w);
-    for (SplitPart& q : fastSplit(S, P)) { bool low = false; if (q.side == 0) low = areaMoments(q.s).c.z < z; else low = q.side < 0; if (low) under.push_back(std::move(q.s)); } if (under.empty()) throw FastError("miss", "nothing of the solid is under water"); }
+  Floating F; F.volume = volume(S); const Box b = [&] { Box q; for (int f = 0; f < (int)S.f.size(); ++f) { const Box x = faceBox(S, f); q.add(x.lo); q.add(x.hi); } return q; }(); const double size = b.size(), tol = 1e-7 * size; std::vector<Solid> under; if (z >= b.hi.z - tol && S.f.size()) under.push_back(S); else { if (z <= b.lo.z + tol) throw Error("miss", "the solid stands above the water"); Frame f; f.o = {0.5 * (b.lo.x + b.hi.x), 0.5 * (b.lo.y + b.hi.y), z}; const double r = size; Solid P; const P3 p[4] = {f.at(-r, -r, 0), f.at(r, -r, 0), f.at(r, r, 0), f.at(-r, r, 0)}; for (const P3& q : p) P.v.push_back({q, 0}); Face w; w.s.kind = Surf::Plane; w.s.f = f; Ring g; for (int i = 0; i < 4; ++i) { P.e.push_back(lineEdge(i, (i + 1) % 4, p[i], p[(i + 1) % 4])); g.h.push_back({i, false}); } w.rings = {g}; P.f.push_back(w);
+    for (SplitPart& q : split(S, P)) { bool low = false; if (q.side == 0) low = areaMoments(q.s).c.z < z; else low = q.side < 0; if (low) under.push_back(std::move(q.s)); } if (under.empty()) throw Error("miss", "nothing of the solid is under water"); }
   std::vector<MassProps> body, water; for (const Solid& u : under) { body.push_back(volumeMoments(u)); Solid w = u, d = u; auto flat = [&](const Face& f) { if (f.s.kind != Surf::Plane || std::fabs(std::fabs(f.s.f.z.z) - 1) > 1e-9) return false; const double up = f.s.f.z.z * (f.flip ? -1 : 1); return up > 0 && std::fabs(f.s.f.o.z - z) <= 10 * tol; }; w.f.clear(); d.f.clear(); for (const Face& f : u.f) (flat(f) ? w : d).f.push_back(f); if (!w.f.empty() && under.size() && z < b.hi.z - tol) { ftidy::compact(w); water.push_back(areaMoments(w)); } else if (!w.f.empty()) d = u; if (!d.f.empty()) { ftidy::compact(d); F.wet += areaMoments(d).m; } }
   F.body = together(body); F.water = together(water); return F; }
 
-}  // namespace fb
+}  // namespace geonel

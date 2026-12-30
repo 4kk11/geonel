@@ -1,4 +1,4 @@
-// fast/fb_gap.hpp — how far things are from one another (Rhino: ClosestPt, Clash, PointDeviation, ThicknessAnalysis).
+// geonel/gap.hpp — how far things are from one another (Rhino: ClosestPt, Clash, PointDeviation, ThicknessAnalysis).
 //
 //   NearestPlace N(S), N(path)     prepared once for many points
 //     Place N(p)                   the nearest place of all of it, the faces as they are cut: the point, how far, on which face, edge or vertex (strand of a path)
@@ -10,11 +10,11 @@
 // its edges, its corners. Two things: first their triangles, all pairs that can be the nearest within what triangles are off the surfaces; from each of
 // those places to and fro between the two things themselves, till the distance no longer falls.
 #pragma once
-#include "fb_mesh.hpp"
-#include "fb_pull.hpp"
+#include "mesh.hpp"
+#include "pull.hpp"
 #include <queue>
 
-namespace fb {
+namespace geonel {
 
 struct Place { P3 p; double d = 1e300; int face = -1, edge = -1, vertex = -1; };
 struct Thing { const Solid* s = nullptr; const Path* w = nullptr; const P3* p = nullptr; Thing(const Solid& x) : s(&x) {} Thing(const Path& x) : w(&x) {} Thing(const P3& x) : p(&x) {} };  // (what it points to has to stay)
@@ -129,10 +129,10 @@ template <class FA, class FB> void polishEdges(const Thing& TA, const Thing& TB,
 inline bool shut(const Solid& S) { std::vector<int> u(S.e.size(), 0); for (const Face& f : S.f) for (const Ring& r : f.rings) for (const Half& h : r.h) ++u[(size_t)h.e]; for (int k : u) if (k == 1) return false; return !S.f.empty(); }
 
 struct Ready { const Thing t; std::unique_ptr<NearestPlace> n; std::unique_ptr<Net> net; Box box; double size = 0;  // a thing with all that is asked of it
-  explicit Ready(const Thing& x) : t(x) { if (t.s) { if (t.s->f.empty()) throw FastError("input", "an empty solid"); box = fmeet::boxOfAll(*t.s); } else if (t.w) { if (t.w->empty()) throw FastError("input", "an empty curve"); box = wireBox(*t.w); } else box.add(*t.p); size = box.size(); }
+  explicit Ready(const Thing& x) : t(x) { if (t.s) { if (t.s->f.empty()) throw Error("input", "an empty solid"); box = fmeet::boxOfAll(*t.s); } else if (t.w) { if (t.w->empty()) throw Error("input", "an empty curve"); box = wireBox(*t.w); } else box.add(*t.p); size = box.size(); }
   const NearestPlace& near() { if (!n) n.reset(t.s ? new NearestPlace(*t.s) : new NearestPlace(*t.w)); return *n; } const Net& tris() { if (!net) net.reset(t.s ? new Net(*t.s) : new Net(*t.w)); return *net; }
   Place at(const P3& p) { if (t.p) { Place r; r.p = *t.p; r.d = dist(p, *t.p); return r; } return near()(p); }
-  bool holds(const P3& p) const { if (!t.s || !shut(*t.s)) return false; Box q; q.add(p); if (!q.meets(box)) return false; try { return FastInside(*t.s)(p); } catch (const FastError&) { return false; } }
+  bool holds(const P3& p) const { if (!t.s || !shut(*t.s)) return false; Box q; q.add(p); if (!q.meets(box)) return false; try { return Inside(*t.s)(p); } catch (const Error&) { return false; } }
   P3 some() const { if (t.p) return *t.p; if (t.w) return (*t.w)[0].c.eval((*t.w)[0].t0); if (!t.s->v.empty()) return t.s->v[0].p; return t.s->f[0].s.eval(0.3, 0.2); } };
 
 inline Gap between(Ready& A, Ready& B, double most) {
@@ -164,4 +164,4 @@ inline std::vector<double> thickness(const Solid& S, const SolidMesh& M) {
   for (const FaceMesh& f : M.f) { std::vector<char> have(f.p.size(), 0); for (int v : f.tri) have[(size_t)v] = 1; std::vector<std::pair<double, int>> st;
     for (size_t i = 0; i < f.p.size(); ++i) { double best = 1e300; if (have[i] && !T.t.empty()) { const P3 p = f.p[i], n = f.n[i]; st.assign(1, {0, 0}); while (!st.empty()) { const auto top = st.back(); st.pop_back(); if (top.first >= best) continue; const Box& g = way[(size_t)top.second]; if (std::min(n.x * g.lo.x, n.x * g.hi.x) + std::min(n.y * g.lo.y, n.y * g.hi.y) + std::min(n.z * g.lo.z, n.z * g.hi.z) > -1e-6) continue; const Bvh::N& x = T.t[(size_t)top.second]; if (std::min(n.x * (x.b.lo.x - p.x), n.x * (x.b.hi.x - p.x)) + std::min(n.y * (x.b.lo.y - p.y), n.y * (x.b.hi.y - p.y)) + std::min(n.z * (x.b.lo.z - p.z), n.z * (x.b.hi.z - p.z)) > -least) continue; if (x.l >= 0) { double l = fgap::boxAway(T.t[(size_t)x.l].b, p), r = fgap::boxAway(T.t[(size_t)x.r].b, p); const bool first = l <= r; st.push_back({first ? r : l, first ? x.r : x.l}); st.push_back({first ? l : r, first ? x.l : x.r}); continue; } for (int k = x.a; k < x.a + x.n; ++k) best = part(t[(size_t)T.id[(size_t)k]], p, n, best); } } out.push_back(best); } } return out; }
 
-}  // namespace fb
+}  // namespace geonel

@@ -1,5 +1,5 @@
-// fast/fb_face.hpp — a face of the fast B-rep in its (u, v): the rings as polylines, inside or outside, a point inside,
-// boxes, samples. Used by the Boolean (fb_boolean.hpp), the check and the volume.
+// geonel/face.hpp — a face of the fast B-rep in its (u, v): the rings as polylines, inside or outside, a point inside,
+// boxes, samples. Used by the Boolean (boolean.hpp), the check and the volume.
 //
 //   sampleCurve(c, t0, t1, sag, out)   parameters and points along a curve, the chord off by at most about sag
 //   edgeBox(edge)                      a box that holds the edge (not always the smallest)
@@ -27,10 +27,10 @@
 #pragma once
 #include <array>
 #include <cstring>
-#include "fb.hpp"
+#include "core.hpp"
 #include <memory>
 
-namespace fb {
+namespace geonel {
 
 struct Samples { std::vector<double> t; std::vector<P3> p; };
 
@@ -432,4 +432,4 @@ inline Box faceBox(const Solid& S, int f, const std::vector<Box>* eb = nullptr) 
   const int n = 6; const double du = (hi[0] - lo[0]) / n, dv = (hi[1] - lo[1]) / n; for (int i = 0; i <= n; ++i) for (int j = 0; j <= n; ++j) b.add(F.s.eval(lo[0] + i * du, lo[1] + j * dv));
   const double R = F.s.kind == Surf::Sphere ? F.s.r : F.s.r + F.s.r2, m = F.s.kind == Surf::Sphere ? F.s.r : F.s.r2; b.grow(0.13 * (R * du * du + m * dv * dv) + R * du * m * 0 + 1e-12 * R); return b; }
 
-}  // namespace fb
+}  // namespace geonel

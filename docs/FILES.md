@@ -6,8 +6,8 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 
 | 場所 | 中身 |
 |---|---|
-| `include/ek/` | ヘッダ。速いエンジンは `fast/`（下の 2 つの表） |
-| `bindings/js/` | JavaScript の窓口（`ek_fast_wasm.cpp`・`ek_fast_api.mjs`）、npm のパッケージ `geonel`、その試験。`browser/` はブラウザで確かめるページ |
+| `include/geonel/` | ヘッダ。速いエンジンは `fast/`（下の 2 つの表） |
+| `bindings/js/` | JavaScript の窓口（`geonel_wasm.cpp`・`geonel_api.mjs`）、npm のパッケージ `geonel`、その試験。`browser/` はブラウザで確かめるページ |
 | `cli/` | コマンド `geonel`（`geonel.cpp`）と、配る物を固める `release.py` |
 | `app/` | ブラウザの CAD |
 | `tests/` | 試験 |
@@ -19,7 +19,7 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | `fb/` | 速いエンジンの測定と比べ（`fb_*`）、審判（`fillet_*` `flux_*`） |
 | `tb/` | 厳密なエンジンの TB の道具（`tb_*`） |
 | `rhino/` | Rhino の中で動かす台本と、Rhino との比べ（`rhino_*` ほか） |
-| `corpus/` | 実部品と Rhino 比較のコーパス（`realcorpus_*` `parity_*` `read_tol_*` `selfx_*`）、`stepcheck.cpp`、`ek_refusal_census.py` |
+| `corpus/` | 実部品と Rhino 比較のコーパス（`realcorpus_*` `parity_*` `read_tol_*` `selfx_*`）、`stepcheck.cpp`、`geonel_refusal_census.py` |
 | `gallery/` | 3D の表示の例（`gallery*`）、README の図・写真・アニメーション（`readme_*`） |
 | `app/` | ブラウザの CAD の試験と不具合の記録（`app_*` `report*` `safari/`） |
 | `fuzz/` | 失敗探索（`fuzz_*`） |
@@ -39,17 +39,17 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | `tools/tb_*` | `tools/tb/` |
 | `tools/fuzz_*` | `tools/fuzz/` |
 | `tools/rhino_*` | `tools/rhino/` |
-| `tools/realcorpus_*` `tools/parity_*` `tools/read_tol_*` `tools/selfx_*` `tools/stepcheck.cpp` `tools/ek_refusal_census.py` | `tools/corpus/` |
+| `tools/realcorpus_*` `tools/parity_*` `tools/read_tol_*` `tools/selfx_*` `tools/stepcheck.cpp` `tools/geonel_refusal_census.py` | `tools/corpus/` |
 | `tools/gallery*` `tools/readme_*` | `tools/gallery/` |
 | `tools/app_*` `tools/report*` `tools/safari/` | `tools/app/` |
 
-## 速いエンジン（`include/ek/fast/`、119 個）
+## 速いエンジン（`include/geonel/`、119 個）
 
-名前の頭の `fb_` は省いた（`boolean` は `fb_boolean.hpp`）。それぞれの先頭に、何をするかと、対応する Rhino のコマンドが書いてある。
+名前の頭の `fb_` は省いた（`boolean` は `boolean.hpp`）。それぞれの先頭に、何をするかと、対応する Rhino のコマンドが書いてある。
 
 | 種類 | ファイル | 内容 |
 |---|---|---|
-| 土台 | `fb.hpp` `face` `volume` `box` `par` `make` `prim` `mesh` `polymesh` `nurbs` `fit` | 立体・曲面・曲線の型、面の内外、体積・面積・外箱、複数のスレッド、基本形、三角形とメッシュ、NURBS の節と次数、曲線の当てはめ |
+| 土台 | `core.hpp` `face` `volume` `box` `par` `make` `prim` `mesh` `polymesh` `nurbs` `fit` | 立体・曲面・曲線の型、面の内外、体積・面積・外箱、複数のスレッド、基本形、三角形とメッシュ、NURBS の節と次数、曲線の当てはめ |
 | 入口・STEP・検査 | `entry` `step_in` `step_out` `step_open` `check` `cross` `through` `tidy` `mend` | STEP の文字を渡すと検査済みの STEP の文字が返る入口、STEP の読み書き（開いた面と線も）、結果の検査、面のまとめ、傷んだ縁と面 |
 | 演算 | `ssi` `boolean` `contact` `many` `split` `trim` `wirecut` `region` `sew` | 交線、2 立体と 3 つ以上の演算、結果が自分と接する場所、切断、面を切る、線で切る、囲む部屋を立体に、縫い合わせ |
 | 丸め・面取り | `fillet` `fillet_fit` `fillet_beyond` `fillet_vary` `fillet_net` `fillet_ridge` `fillet_crease` `swallow` `chamfer` `chamfer_beyond` `ballsheet` `blendedge` `blendcorner` `ridge` | 一定と変わる半径の丸め、入る半径を探す、角、隣の面を飲み込む丸め、面取り、面と面の丸め、なめらかな丸め |
@@ -59,11 +59,11 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | 線 | `wire` `wire_cross` `wire_cells` `wire_measure` `wire_extend` `wire_offset` `wire_fillet` `wire_blend` `wire_conic` `wire_laid` `wire_draw` `wire_edit` `refit` | 線を作る・つなぐ、交わりと切り分け、囲まれた領域、測る、延ばす、ずらす、丸め、なめらかなつなぎ、式で決まる線、点で編集する、少ない点に作り直す |
 | 面の上の線・調べる | `meet` `pull` `onface` `iso` `geodesic` `polygon` `silhouette` `hidden` `curvature` `gap` `moments` | 断面と交わる線、面に落とす・引き寄せる、u・v の線、最短の道、輪郭線、見える線と隠れた線に分けた平らな図（Make2D）、曲がり方、物どうしの近さ、重心と慣性モーメント |
 
-## 厳密なエンジンと共通の入口（`include/ek/`、51 個。どのスイートがどれを取り込むかは `python tools/verify.py table`）
+## 厳密なエンジンと共通の入口（`include/geonel/`、51 個。どのスイートがどれを取り込むかは `python tools/verify.py table`）
 
 | ファイル | 内容 |
 |---|---|
-| `ek_entry.hpp` `ek_label.hpp` | `geonel` の入口のうち、厳密なエンジンの側。断りの種類と、それぞれの短い説明（速いエンジンだけの `geonel` も使う） |
+| `entry.hpp` `label.hpp` | `geonel` の入口のうち、厳密なエンジンの側。断りの種類と、それぞれの短い説明（速いエンジンだけの `geonel` も使う） |
 | `num.hpp` | 多倍長整数、有理数、区間演算、フィルタ付き述語 |
 | `brep.hpp` | 平面フェイスの B-rep と厳密ブーリアン |
 | `curved.hpp` `mixed.hpp` | 実代数的数。平面・円柱・球・円錐の立体と、場合分けで書いた専用の経路のブーリアン |

@@ -7,7 +7,7 @@ build/tb_bool_step.exe in a process of its own.
         per pair with an operation that is not solved, one line: the boxes of the two solids (`boxes`), the kinds of
         their surfaces and the surfaces that are all but one (`shared`), a lattice of points of the common box asked of
         both solids (TB_OVERLAP: is there a common volume - exact point tests, no Boolean), and the union once more with
-        EK_TBDBG (what touches at the triple of a search that failed). A pair that is there already is not run again.
+        GEONEL_TBDBG (what touches at the triple of a search that failed). A pair that is there already is not run again.
         --files 00000232,00000253: only the pairs of these files. --reverse: the pairs in falling order.
   python tools/tb/tb_pair_survey.py table <survey.jsonl>
         one line per pair.
@@ -34,7 +34,7 @@ def call(args, env=None, timeout=200):
     e = dict(os.environ); e.update(env or {}); t0 = time.time()
     try:
         p = subprocess.run([EXE] + args, capture_output=True, timeout=timeout, env=e)
-        raw = p.stdout.decode("utf-8", "replace").splitlines()  # (with EK_TBDBG, lines of "dbg: ..." break the one line of JSON)
+        raw = p.stdout.decode("utf-8", "replace").splitlines()  # (with GEONEL_TBDBG, lines of "dbg: ..." break the one line of JSON)
         out = "".join(l.split("dbg:")[0] for l in raw); dbg = [l[l.find("dbg:"):] for l in raw if "dbg:" in l]
         try: j = json.loads(out) if out else {"status": "no output"}
         except Exception: j = {"status": "unparsed", "text": out[-1500:]}
@@ -53,7 +53,7 @@ def one(a, pair, rs):
     o["shared"] = call(["shared", path, str(k), str(k2)], timeout=a.timeout)
     o["overlap"] = call(["pair", path, str(k), str(k2), "1"], {"TB_OVERLAP": str(a.n)}, timeout=a.timeout)
     ref = [r for r in rs if r["status"] == "refused"]
-    if ref and not a.nodbg: o["dbg"] = call(["pair", path, str(k), str(k2), str(ref[0]["op"])], {"EK_TBDBG": "1"}, timeout=a.timeout)
+    if ref and not a.nodbg: o["dbg"] = call(["pair", path, str(k), str(k2), str(ref[0]["op"])], {"GEONEL_TBDBG": "1"}, timeout=a.timeout)
     for key in ("shared", "overlap", "dbg"):
         if key in o and key != "dbg": o[key].pop("_stderr_tail", None)
     return o

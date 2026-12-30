@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""ek_refusal_census.py — every refusal of the records of real parts, by the kinds of ek_entry.hpp (ekClassify).
+"""geonel_refusal_census.py — every refusal of the records of real parts, by the kinds of entry.hpp (classify).
 
-  python tools/corpus/ek_refusal_census.py [--exe build/geonel.exe] [--records samples/realcorpus_v1_records] [--other] [--md]
+  python tools/corpus/geonel_refusal_census.py [--exe build/geonel.exe] [--records samples/realcorpus_v1_records] [--other] [--md]
 
-The table of kinds is in ONE place (include/ek/ek_entry.hpp); this script only feeds it: every record of
+The table of kinds is in ONE place (include/geonel/exact/entry.hpp); this script only feeds it: every record of
 tb_pairs.jsonl, tb_tools.jsonl and kernel.jsonl that is not solved becomes a line "phase<TAB>stage<TAB>text" for
 `geonel classify`, and the answers are counted. --other: the texts that fell into "other" (to see what the table
 does not know). --md: the table as Markdown. The exit code is 0; the count of "other" is printed, never hidden.

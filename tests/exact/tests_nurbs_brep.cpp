@@ -3,12 +3,12 @@
 // faces + components - 1); Cad::countFaces; the area of every face in the (s, t) square, once from its cells and once
 // as a line integral round its rings (doubles); every ring closed; every piece used once in each direction, or once on
 // the rim of the square.
-#include "nurbs_brep.hpp"
-#include "nurbs_sphere.hpp"
-#include "nurbs_cylinder.hpp"
+#include "geonel/exact/nurbs_brep.hpp"
+#include "geonel/exact/nurbs_sphere.hpp"
+#include "geonel/exact/nurbs_cylinder.hpp"
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
@@ -121,7 +121,7 @@ int main() {
       for (int sd = -1; sd <= 1; sd += 2) {
         const CutBrep B = cutBrep(s, n, d, sd); const long long want = sd < 0 ? T.chiBelow : T.chiAbove;
         CHECK(edgesNamed(B));
-        { const ek::PlaneSplit sp = splitByPlane(s, n, d); const double v = sd < 0 ? sp.volumeBelow : sp.volumeAbove; CHECK(std::fabs(B.volume - v) < 1e-7 * (1 + std::fabs(v))); worstVol = std::max(worstVol, std::fabs(B.volume - v)); }
+        { const geonel::exact::PlaneSplit sp = splitByPlane(s, n, d); const double v = sd < 0 ? sp.volumeBelow : sp.volumeAbove; CHECK(std::fabs(B.volume - v) < 1e-7 * (1 + std::fabs(v))); worstVol = std::max(worstVol, std::fabs(B.volume - v)); }
         CHECK(B.closed); CHECK(B.chi == want); CHECK(B.shells == (sd < 0 ? T.shellsBelow : T.shellsAbove)); CHECK(B.genus == (sd < 0 ? T.genusBelow : T.genusAbove)); CHECK(B.chi == 2LL * (sd < 0 ? T.shellsBelow : T.shellsAbove) - 2 * (sd < 0 ? T.genusBelow : T.genusAbove));
         if ((sd < 0 ? wantBelow : wantAbove) != 99) { CHECK(B.chi == (sd < 0 ? wantBelow : wantAbove)); }
         int planar = 0, capFaces = 0; for (const BrepFace& f : B.faces) { planar += f.kind == 1; capFaces += f.kind == 2; CHECK(!f.rings.empty() || B.vertices.empty()); for (const auto& r : f.rings) for (size_t k = 0; k < r.size(); ++k) CHECK(r[k].to == r[(k + 1) % r.size()].from); }

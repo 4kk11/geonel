@@ -1,6 +1,6 @@
-// fast/fb_check.hpp — is a solid of the fast B-rep sound? Cheap, and with doubles: what a wrong Boolean would break.
+// geonel/check.hpp — is a solid of the fast B-rep sound? Cheap, and with doubles: what a wrong Boolean would break.
 //
-//   fastCheck(S, why, opt)   true: nothing found. Looked at:
+//   check(S, why, opt)   true: nothing found. Looked at:
 //     every edge is used twice, once each way; the ends of every edge are at its vertices; the edges of a ring follow
 //     one another; an edge lies on both its faces (three points of it, within max(tol, its own) x slack);
 //     the border of a face runs the right way round (on a plane, a cylinder, a cone: outside at infinity) and its
@@ -14,12 +14,12 @@
 //   opt.sheet: faces that need not close: an edge may have one face, and parts may hang together by a vertex
 //   opt.faces: only these faces get the costly part (borders); null: all.
 #pragma once
-#include "fb_face.hpp"
-#include "fb_par.hpp"
-#include "fb_ssi.hpp"
-#include "fb_volume.hpp"
+#include "face.hpp"
+#include "par.hpp"
+#include "ssi.hpp"
+#include "volume.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct CheckOptions { const std::vector<char>* faces = nullptr; double slack = 4; bool fans = true; const std::vector<const Domain*>* domains = nullptr; bool sheet = false; bool one = false; };  // domains: a face's own faceDomain where the caller has it already, to the last bit; nullptr: not (a face with a seam must be left out)
 // one: the solid is to be one solid (as a Boolean gives): its shells share no material, a void lies in it, and each face of a closed surface has its material
@@ -182,7 +182,7 @@ struct Rays {
       if (!bad) return n & 1; }
     return -1; } };
 
-// what is wrong with the shells of a closed solid, or nothing (see fastCheck). Faces that cannot be measured: nothing is said here
+// what is wrong with the shells of a closed solid, or nothing (see check). Faces that cannot be measured: nothing is said here
 // made: where to leave the rays (the faces as regions, their boxes) for whoever asks more of the same solid, or to take them from
 typedef std::unique_ptr<Rays> RaysOf;
 inline std::string shellFault(const Solid& S, RaysOf* made = nullptr) {
@@ -245,7 +245,7 @@ inline std::string sideFault(const Solid& S, RaysOf* made = nullptr) {
   for (int f : F) { UV q; P3 p; if (!R.at(f).first.inside(q, p)) continue; P3 n = S.f[(size_t)f].s.normal(q.u, q.v); if (S.f[(size_t)f].flip) n = n * -1.0; if (!(norm(n) > 0.5)) continue;
     auto wrong = [&](int from, double d) { const int i = R.in(all, p - n * d, from), o = R.in(all, p + n * d, from); return i < 0 || o < 0 ? -1 : (i == 1 && o == 0 ? 0 : 1); };
     const double d = 0.5 * std::min(gap(f, p, n * -1.0), gap(f, p, n)); if (!(d > 2 * tol)) continue;  // (halfway to the next face on either side; a part thinner than that is not told here)
-    if (wrong(0, d) == 1 && wrong(3, d) == 1) { const double v = fastVolume(S); if (v < 0) return {}; return "face " + std::to_string(f) + " faces the wrong way: its material is not on its inner side"; } }
+    if (wrong(0, d) == 1 && wrong(3, d) == 1) { const double v = volume(S); if (v < 0) return {}; return "face " + std::to_string(f) + " faces the wrong way: its material is not on its inner side"; } }
   return {}; }
 
 // Two faces on one another within a quarter of the tolerance (not all of it: a Boolean leaves a true skin of 0.36 of it where the operands are that far off, and it is no fault), turned against each other. Of planes, cylinders, cones, balls and rings the surfaces themselves are compared first (few pairs
@@ -323,7 +323,7 @@ struct Doubles {
 inline std::string oneSolidFault(const Solid& S) { RaysOf R; std::string bad = shellFault(S, &R); if (bad.empty()) bad = sideFault(S, &R); return bad; }
 }  // namespace fcheck
 
-inline bool fastCheck(const Solid& S, std::string* why = nullptr, const CheckOptions& opt = {}) {
+inline bool check(const Solid& S, std::string* why = nullptr, const CheckOptions& opt = {}) {
   auto no = [&](const std::string& m) { if (why) *why = m; return false; }; auto num = [](size_t i) { return std::to_string(i); };
   std::vector<int> use[2] = {std::vector<int>(S.e.size(), -1), std::vector<int>(S.e.size(), -1)};  // the half-edge that runs with / against the edge
   struct H { int e; bool rev; int next, face; }; std::vector<H> h; double tol = S.tol;
@@ -380,4 +380,4 @@ inline bool fastCheck(const Solid& S, std::string* why = nullptr, const CheckOpt
   if (!opt.sheet && opt.one) { bad = fcheck::oneSolidFault(S); if (!bad.empty()) return no(bad); }
   return true; }
 
-}  // namespace fb
+}  // namespace geonel

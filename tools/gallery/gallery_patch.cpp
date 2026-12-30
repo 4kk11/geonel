@@ -1,13 +1,13 @@
 // gallery_patch.cpp - examples of Booleans with faces on NURBS patches (M5: the connection to the generic engine),
 // written to gallery/patch/models.json for the same browser viewer as the main gallery (gallery/patch/index.html).
-#include "display.hpp"
-#include "generic.hpp"
-#include "ops.hpp"
-#include "patch_boolean.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/patch_boolean.hpp"
 #include <cstdio>
 #include <map>
 #include <fstream>
-using namespace ek;
+using namespace geonel::exact;
 
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static std::vector<Q> qs(std::initializer_list<long long> v) { std::vector<Q> r; for (long long x : v) r.push_back(q(x)); return r; }

@@ -1,4 +1,4 @@
-// fast/fb_text_font.hpp — the outlines of letters out of a font file: TrueType (.ttf), OpenType with CFF outlines (.otf), and collections of either (.ttc, .otc).
+// geonel/text_font.hpp — the outlines of letters out of a font file: TrueType (.ttf), OpenType with CFF outlines (.otf), and collections of either (.ttc, .otc).
 //
 //   FontFile f(bytes, n, which)     which: of a collection, from 0. The bytes are copied nowhere: they have to stay as long as f does
 //     f.count                       how many fonts the file holds.   f.name   what the font calls itself (UTF-8, may be empty)
@@ -8,10 +8,10 @@
 //     f.outline(glyph)              its closed borders, piece by piece: straight, quadratic or cubic. Filled is what they go round (nonzero winding)
 //
 // A font file is not to be trusted. Every number is read with its place checked against the end of the file, every count, depth and sum has a bound (FontLimits), and what does not hold is refused:
-// FastError "font" (not a font, damaged, or of a kind that is not read: WOFF, bitmaps only, CFF2), "budget" (within the rules but larger than any real font).
+// Error "font" (not a font, damaged, or of a kind that is not read: WOFF, bitmaps only, CFF2), "budget" (within the rules but larger than any real font).
 // Not read: kerning and other rules of setting (GPOS, GSUB), the axes of a variable font (it comes in its default form), hints, colours.
 #pragma once
-#include "fb.hpp"
+#include "core.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -21,7 +21,7 @@
 #include <string>
 #include <vector>
 
-namespace fb {
+namespace geonel {
 
 struct FontLimits { size_t bytes = 128u << 20; int tables = 512, fonts = 256, points = 20000, contours = 2000, parts = 256, depth = 8, steps = 200000; };
 
@@ -31,7 +31,7 @@ using FontContour = std::vector<FontPiece>;
 namespace ffont {
 
 using XY = std::array<double, 2>;
-[[noreturn]] inline void bad(const std::string& why) { throw FastError("font", why); }
+[[noreturn]] inline void bad(const std::string& why) { throw Error("font", why); }
 
 // a stretch of the file. Nothing outside of it can be read
 struct Bytes {
@@ -65,9 +65,9 @@ inline std::map<int, std::vector<double>> dict(const Bytes& b) {
 inline size_t place(const std::map<int, std::vector<double>>& d, int key, size_t which = 0) { const auto i = d.find(key); if (i == d.end() || which >= i->second.size()) return 0; const double v = i->second[which]; if (!(v >= 0 && v < 4294967296.0) || v != std::floor(v)) bad("a place in the file is no whole number"); return (size_t)v; }
 
 struct Pen { std::vector<FontContour> out; XY at{0, 0}, start{0, 0}; bool open = false; const FontLimits& lim; int pieces = 0; explicit Pen(const FontLimits& l) : lim(l) {}
-  void add(const FontPiece& q) { if (++pieces > lim.points) throw FastError("budget", "a letter of too many points"); out.back().push_back(q); }
+  void add(const FontPiece& q) { if (++pieces > lim.points) throw Error("budget", "a letter of too many points"); out.back().push_back(q); }
   void close() { if (open && (at[0] != start[0] || at[1] != start[1])) line(start); open = false; if (!out.empty() && out.back().empty()) out.pop_back(); }
-  void move(const XY& p) { close(); if ((int)out.size() >= lim.contours) throw FastError("budget", "a letter of too many borders"); out.emplace_back(); start = at = p; open = true; }
+  void move(const XY& p) { close(); if ((int)out.size() >= lim.contours) throw Error("budget", "a letter of too many borders"); out.emplace_back(); start = at = p; open = true; }
   void need() const { if (!open) bad("a letter draws before it begins"); }
   void line(const XY& p) { need(); if (p == at) return; FontPiece q; q.p[0] = at; q.p[1] = p; add(q); at = p; }
   void quad(const XY& a, const XY& p) { need(); if (p == at && a == at) return; FontPiece q; q.deg = 2; q.p[0] = at; q.p[1] = a; q.p[2] = p; add(q); at = p; }
@@ -83,7 +83,7 @@ struct Program { const Index &global, local; Pen& pen; const FontLimits& lim; st
   void run(const Bytes& b, int deep) {
     if (deep > 10) bad("the parts of a letter call one another too deep"); size_t i = 0;
     while (i < b.n && !done) {
-      if (++steps > lim.steps) throw FastError("budget", "a letter of too many steps"); const unsigned c = b.u8(i++);
+      if (++steps > lim.steps) throw Error("budget", "a letter of too many steps"); const unsigned c = b.u8(i++);
       if (c == 28) { v.push_back(b.s16(i)); i += 2; } else if (c == 255) { v.push_back((double)(int32_t)b.u32(i) / 65536.0); i += 4; } else if (c >= 32) { if (c <= 246) v.push_back((int)c - 139); else if (c <= 250) v.push_back(((int)c - 247) * 256 + (int)b.u8(i++) + 108); else v.push_back(-((int)c - 251) * 256 - (int)b.u8(i++) - 108); }
       else { const size_t n = v.size(); switch (c) {
         case 1: case 3: case 18: case 23: stems(); break;
@@ -146,10 +146,10 @@ class FontFile {
   struct Dot { XY p; bool on; }; struct Raw { std::vector<Dot> p; std::vector<size_t> end; };
   Bytes glyf(int g) const { const Bytes &l = need("loca"), &b = need("glyf"); const size_t i = (size_t)g, x = longLoca ? l.u32(4 * i) : 2 * (size_t)l.u16(2 * i), y = longLoca ? l.u32(4 * i + 4) : 2 * (size_t)l.u16(2 * i + 2); if (y < x) ffont::bad("the letters of the file run backwards"); return b.part(x, y - x); }
   void raw(int g, Raw& out, int deep, int& parts) const {
-    if (g < 0 || g >= glyphs) ffont::bad("a letter that the font does not hold"); if (deep > lim.depth) ffont::bad("letters made of one another without end"); if (++parts > lim.parts) throw FastError("budget", "a letter of too many parts"); const Bytes b = glyf(g); if (!b.n) return; const int nc = b.s16(0); size_t i = 10;
+    if (g < 0 || g >= glyphs) ffont::bad("a letter that the font does not hold"); if (deep > lim.depth) ffont::bad("letters made of one another without end"); if (++parts > lim.parts) throw Error("budget", "a letter of too many parts"); const Bytes b = glyf(g); if (!b.n) return; const int nc = b.s16(0); size_t i = 10;
     if (nc >= 0) {
-      if (!nc) return; if ((int)out.end.size() + nc > lim.contours) throw FastError("budget", "a letter of too many borders"); const size_t base = out.p.size(); int last = -1; for (int k = 0; k < nc; ++k, i += 2) { const int e = (int)b.u16(i); if (e < last || (e == last && k)) ffont::bad("the borders of a letter run backwards"); last = e; out.end.push_back(base + (size_t)e + 1); }
-      const size_t n = (size_t)last + 1; if (base + n > (size_t)lim.points) throw FastError("budget", "a letter of too many points"); i += 2 + b.u16(i); std::vector<unsigned char> f; while (f.size() < n) { const unsigned c = b.u8(i++); int k = c & 8 ? (int)b.u8(i++) + 1 : 1; while (k-- > 0) { if (f.size() >= n) ffont::bad("a letter has more marks than points"); f.push_back((unsigned char)c); } }
+      if (!nc) return; if ((int)out.end.size() + nc > lim.contours) throw Error("budget", "a letter of too many borders"); const size_t base = out.p.size(); int last = -1; for (int k = 0; k < nc; ++k, i += 2) { const int e = (int)b.u16(i); if (e < last || (e == last && k)) ffont::bad("the borders of a letter run backwards"); last = e; out.end.push_back(base + (size_t)e + 1); }
+      const size_t n = (size_t)last + 1; if (base + n > (size_t)lim.points) throw Error("budget", "a letter of too many points"); i += 2 + b.u16(i); std::vector<unsigned char> f; while (f.size() < n) { const unsigned c = b.u8(i++); int k = c & 8 ? (int)b.u8(i++) + 1 : 1; while (k-- > 0) { if (f.size() >= n) ffont::bad("a letter has more marks than points"); f.push_back((unsigned char)c); } }
       out.p.resize(base + n); for (const int a : {0, 1}) { const unsigned small = a ? 4 : 2, same = a ? 32 : 16; int v = 0; for (size_t k = 0; k < n; ++k) { if (f[k] & small) { const int d = (int)b.u8(i++); v += f[k] & same ? d : -d; } else if (!(f[k] & same)) { v += b.s16(i); i += 2; } out.p[base + k].p[(size_t)a] = v; out.p[base + k].on = f[k] & 1; } }
       return; }
     // made of others
@@ -167,15 +167,15 @@ class FontFile {
   int count = 1; double upem = 0, cap = 0, pitch = 0; std::string name;
 
   FontFile(const unsigned char* data, size_t n, int which = 0, const FontLimits& l = {}) : lim(l) {
-    const Bytes all{data, n}; if (n > lim.bytes) throw FastError("budget", "a font file of more than " + std::to_string(lim.bytes >> 20) + " MB"); if (n < 12) ffont::bad("this is no font file"); size_t at = 0; uint32_t kind = all.u32(0);
-    if (kind == tag("ttcf")) { const uint32_t k = all.u32(8); if (k < 1 || k > (uint32_t)lim.fonts) ffont::bad("a collection of no fonts, or of too many"); count = (int)k; if (which < 0 || which >= count) throw FastError("input", "the file holds " + std::to_string(count) + " fonts"); at = all.u32(12 + 4 * (size_t)which); kind = all.u32(at); } else if (which) throw FastError("input", "the file holds one font");
+    const Bytes all{data, n}; if (n > lim.bytes) throw Error("budget", "a font file of more than " + std::to_string(lim.bytes >> 20) + " MB"); if (n < 12) ffont::bad("this is no font file"); size_t at = 0; uint32_t kind = all.u32(0);
+    if (kind == tag("ttcf")) { const uint32_t k = all.u32(8); if (k < 1 || k > (uint32_t)lim.fonts) ffont::bad("a collection of no fonts, or of too many"); count = (int)k; if (which < 0 || which >= count) throw Error("input", "the file holds " + std::to_string(count) + " fonts"); at = all.u32(12 + 4 * (size_t)which); kind = all.u32(at); } else if (which) throw Error("input", "the file holds one font");
     if (kind == tag("wOFF") || kind == tag("wOF2")) ffont::bad("a packed font for web pages (WOFF): take the TTF or the OTF"); if (kind != 0x00010000 && kind != tag("OTTO") && kind != tag("true")) ffont::bad("this is no font file");
     const int nt = (int)all.u16(at + 4); if (nt > lim.tables) ffont::bad("too many tables"); for (int i = 0; i < nt; ++i) { const size_t r = at + 12 + 16 * (size_t)i; table[all.u32(r)] = all.part(all.u32(r + 8), all.u32(r + 12)); }
     const Bytes &head = need("head"), &maxp = need("maxp"), &hhea = need("hhea"); upem = head.u16(18); if (!(upem >= 16 && upem <= 16384)) ffont::bad("units of no size"); longLoca = head.s16(50) != 0; glyphs = (int)maxp.u16(4); metrics = (int)hhea.u16(34); if (metrics < 1) ffont::bad("the letters have no widths"); need("hmtx");
     if (has("CFF ")) readCff(need("CFF ")); else if (has("glyf") && has("loca")) {} else if (has("CFF2")) ffont::bad("outlines of a kind that is not read (CFF2)"); else ffont::bad("the font has no outlines, only pictures"); readCmap(); readName();
     pitch = hhea.s16(4) - hhea.s16(6) + hhea.s16(8); if (!(pitch > 0.2 * upem && pitch < 5 * upem)) pitch = 1.2 * upem;
     if (has("OS/2")) { const Bytes& o = need("OS/2"); if (o.n >= 90 && o.u16(0) >= 2) cap = o.s16(88); }
-    if (!(cap > 0.2 * upem && cap < 2 * upem)) { cap = 0; try { if (const int g = glyph('H')) for (const FontContour& c : outline(g)) for (const FontPiece& q : c) cap = std::max(cap, q.p[0][1]); } catch (const FastError&) {} if (!(cap > 0.2 * upem && cap < 2 * upem)) cap = 0.7 * upem; } }
+    if (!(cap > 0.2 * upem && cap < 2 * upem)) { cap = 0; try { if (const int g = glyph('H')) for (const FontContour& c : outline(g)) for (const FontPiece& q : c) cap = std::max(cap, q.p[0][1]); } catch (const Error&) {} if (!(cap > 0.2 * upem && cap < 2 * upem)) cap = 0.7 * upem; } }
 
   int glyph(uint32_t c) const { int g = look(c); if (!g && symbol && c < 256) g = look(0xF000 + c); return g < glyphs ? g : 0; }
   double advance(int g) const { return need("hmtx").u16(4 * (size_t)std::min(std::max(g, 0), metrics - 1)); }
@@ -188,4 +188,4 @@ class FontFile {
     return pen.out; }
 };
 
-}  // namespace fb
+}  // namespace geonel

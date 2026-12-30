@@ -6,7 +6,7 @@ from .. import paths
 
 class Ek(PipeKernel):
     family = "ek"
-    settings = {"tolerance": "大きさに合わせて自動（許容差 0 = 既定）", "options": "merge=1（同じ平面の面をまとめる。geonel の既定）", "checked": "geonel と同じ入口（fb_entry.hpp）の「演算 + 検査」: 体積、対になる演算との体積の和、STEP の読み直し。閉じているかの検査は演算の中に含まれる。書く間に別のスレッドで進む検査は見えない（v53 までは実行係が検査を組み立て、対の演算を最初から解き直していた）", "threads": "8 まで（EK_FB_THREADS で変わる。52 回目の版は体積の計算と書き出しだけ、51 回目までは 1）", "note": "速いエンジンだけ。断ったときに geonel が回す厳密なエンジンは含めない"}
+    settings = {"tolerance": "大きさに合わせて自動（許容差 0 = 既定）", "options": "merge=1（同じ平面の面をまとめる。geonel の既定）", "checked": "geonel と同じ入口（entry.hpp）の「演算 + 検査」: 体積、対になる演算との体積の和、STEP の読み直し。閉じているかの検査は演算の中に含まれる。書く間に別のスレッドで進む検査は見えない（v53 までは実行係が検査を組み立て、対の演算を最初から解き直していた）", "threads": "8 まで（GEONEL_THREADS で変わる。52 回目の版は体積の計算と書き出しだけ、51 回目までは 1）", "note": "速いエンジンだけ。断ったときに geonel が回す厳密なエンジンは含めない"}
 
     def __init__(self, ref=None):
         super().__init__(); self.ref = ref; self.sha = None
@@ -18,7 +18,7 @@ class Ek(PipeKernel):
     def _resolve(self):
         if self.sha is None:
             self.sha = self._git("rev-parse", "--verify", "--end-of-options", (self.ref or "HEAD") + "^{commit}").decode().strip()
-            self.sha = self._git("log", "-1", "--format=%H", self.sha, "--", "include/ek").decode().strip() or self.sha  # (the commit that last changed the kernel: a change of a document is no new version)
+            self.sha = self._git("log", "-1", "--format=%H", self.sha, "--", "include/geonel").decode().strip() or self.sha  # (the commit that last changed the kernel: a change of a document is no new version)
         return self.sha
 
     def probe(self):
@@ -27,22 +27,22 @@ class Ek(PipeKernel):
         except (OSError, subprocess.CalledProcessError): return False, "git の版 %s が無い" % self.ref
         return True, ""
 
-    def _exe(self): return paths.exe("ek_worker" + ("_" + self.sha[:12] if self.ref else ""))
+    def _exe(self): return paths.exe("geonel_worker" + ("_" + self.sha[:12] if self.ref else ""))
 
     def build(self):
         inc = os.path.join(paths.ROOT, "include", "ek")
         if self.ref:
             base = os.path.join(paths.WORK, "src", self.sha[:12]); inc = os.path.join(base, "include", "ek")
             if not os.path.isdir(inc):
-                with tarfile.open(fileobj=io.BytesIO(self._git("archive", "--format=tar", self.sha, "include/ek"))) as t: t.extractall(base, filter="data")
-        paths.compile(os.path.join(paths.HERE, "ek_worker.cpp"), self._exe(), inc)
+                with tarfile.open(fileobj=io.BytesIO(self._git("archive", "--format=tar", self.sha, "include/geonel"))) as t: t.extractall(base, filter="data")
+        paths.compile(os.path.join(paths.HERE, "geonel_worker.cpp"), self._exe(), inc)
 
     def command(self): return [self._exe()]
 
     def start(self):
         if self.p is None:
             self._resolve(); self.build(); super().start()
-            dirty = "" if self.ref or not self._git("status", "--porcelain", "--", "include/ek").strip() else "（include/ek に未コミットの変更あり）"
+            dirty = "" if self.ref or not self._git("status", "--porcelain", "--", "include/geonel").strip() else "（include/geonel に未コミットの変更あり）"
             self.hello["version"] = "geonel " + self.sha[:10] + dirty
         return self.hello
 

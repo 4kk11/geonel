@@ -2,13 +2,13 @@
 //   build/bench dashboard/bench.json
 // Each case runs three times (once when a run takes more than 20 s); the best time counts. The volume of every result is
 // checked against the value given here, so a change that makes a case faster by making it wrong does not go unnoticed.
-#include "display.hpp"
+#include "geonel/exact/display.hpp"
 #include <chrono>
 #include <cstdio>
 #include <functional>
 #include <string>
 #include <vector>
-using namespace ek;
+using namespace geonel::exact;
 
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static const V3 O(q(0), q(0), q(0)), EX(q(1), q(0), q(0)), EY(q(0), q(1), q(0)), EZ(q(0), q(0), q(1));

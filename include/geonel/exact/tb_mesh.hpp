@@ -26,7 +26,7 @@
 #pragma once
 #include "tb.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 struct TbMesh {
   std::vector<double> pos;  // x, y, z of every point
@@ -405,4 +405,4 @@ inline TbMesh tbMesh(const TbSolid& T, int n = 8) {
   return M;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

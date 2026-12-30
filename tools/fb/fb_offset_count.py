@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fb_offset_count.py - which way of the second try of offset and shell (rearranged in include/ek/fast/fb_offset.hpp) solves what, and at what cost.
+"""fb_offset_count.py - which way of the second try of offset and shell (rearranged in include/geonel/offset.hpp) solves what, and at what cost.
 
   python tools/fb/fb_offset_count.py build [--cxx clang++] [--out build/offset_count]
         two programs: `marked`, from a copy of the headers in which rearranged tells each way it tries; `plain`, from the headers as they are (for answers and times)
@@ -10,22 +10,22 @@
 
 The four ways, in the order they are tried (each only where the ones before it were refused): `beside` arranged(Z, 0, true), up to 250 faces; then, up to 40 faces only,
 `0`, `0.6` and `0.9`: arranged(Z, wide), where wide is how far flat faces, cylinders and cones are laid out, as a share of the size. The last two are `0.6` and `0.9`.
-A solid without lines `  way` was solved, or refused for good, before the second try. Set EK_FB_THREADS=1 to compare seconds (the program does).
+A solid without lines `  way` was solved, or refused for good, before the second try. Set GEONEL_THREADS=1 to compare seconds (the program does).
 """
 import argparse, collections, concurrent.futures as cf, glob, os, re, shutil, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WAYS = ("beside", "0", "0.6", "0.9")
-MARK = '''inline void sayWay(const char* way, const std::function<void()>& f) { const double t = foffcount::cpu(); std::string m = "solved"; std::exception_ptr e; try { f(); } catch (const FastError& x) { m = "refused " + x.kind + " | " + x.what(); e = std::current_exception(); } std::printf("  at . cpu %.3f\\n", foffcount::cpu()); std::printf("  way %s cpu %.3f %s\\n", way, foffcount::cpu() - t, m.c_str()); if (e) std::rethrow_exception(e); }
+MARK = '''inline void sayWay(const char* way, const std::function<void()>& f) { const double t = foffcount::cpu(); std::string m = "solved"; std::exception_ptr e; try { f(); } catch (const Error& x) { m = "refused " + x.kind + " | " + x.what(); e = std::current_exception(); } std::printf("  at . cpu %.3f\\n", foffcount::cpu()); std::printf("  way %s cpu %.3f %s\\n", way, foffcount::cpu() - t, m.c_str()); if (e) std::rethrow_exception(e); }
 '''
 # where the clock of `marked` is read: (what stands there, what is put before it, its name). `at` lines: this part begins
 PARTS = ((" const double size = boxOf(S0).size(), eps = O.tol", "surfaces"), (" Q.o.by = &Q.by; Q.o.fit = eps;", "reface"), (" if (Q.S.f.size() != S0.f.size() && !whole", "whole"), (" std::vector<std::unique_ptr<Domain>> D(S.f.size()); std::vector<Box> b; for", "apart"), (" clear(S, R); }\n\n// S: what", "clear"),
-    (" std::unique_ptr<Again> Z; try", "a.shared"), (" std::vector<const Laid*> W;", "a.lay"), (" for (size_t i : order) { Z.first", "a.cut"), (" std::vector<size_t> from; for (auto& l : per)", "a.pair"), (" std::vector<Solid> r = K.size() == 1", "a.join"), (" mergeFaces(R, 1e-7 * size); R.unit", "a.check"), (' if (!whole(S, by, R)) throw FastError("gone", "a part of the new skin is missing"); clear', "a.whole"), (" clear(S, R); return R; }", "a.clear"),
+    (" std::unique_ptr<Again> Z; try", "a.shared"), (" std::vector<const Laid*> W;", "a.lay"), (" for (size_t i : order) { Z.first", "a.cut"), (" std::vector<size_t> from; for (auto& l : per)", "a.pair"), (" std::vector<Solid> r = K.size() == 1", "a.join"), (" mergeFaces(R, 1e-7 * size); R.unit", "a.check"), (' if (!whole(S, by, R)) throw Error("gone", "a part of the new skin is missing"); clear', "a.whole"), (" clear(S, R); return R; }", "a.clear"),
     (" Solid R; append(R, L, true);", "between"), (" ManyOptions m; m.bo.merge = 1;", "opened"), (" std::vector<int> at(S.f.size(), -1); for (size_t f = 0; f < Q.from.size()", "hollow"))
 def once(s, a, b):
     if s.count(a) != 1: sys.exit("the header is not as this expects it (rearranged was changed): " + a)
     return s.replace(a, b)
 def build(a):
-    d = os.path.join(a.out, "marked_include"); shutil.rmtree(d, ignore_errors=True); shutil.copytree(os.path.join(ROOT, "include", "ek"), d); p = os.path.join(d, "fast", "fb_offset.hpp"); s = open(p, encoding="utf-8").read()
+    d = os.path.join(a.out, "marked_include"); shutil.rmtree(d, ignore_errors=True); shutil.copytree(os.path.join(ROOT, "include", "ek"), d); p = os.path.join(d, "fast", "offset.hpp"); s = open(p, encoding="utf-8").read()
     s = once(s, "inline bool rearranged(", MARK + "inline bool rearranged("); s = once(s, "try { R = arranged(*Z, 0, true); return true; }", 'try { sayWay("beside", [&] { R = arranged(*Z, 0, true); }); return true; }')
     s = once(s, "try { R = arranged(*Z, wide); return true; }", 'try { sayWay(wide == 0 ? "0" : wide < 0.7 ? "0.6" : "0.9", [&] { R = arranged(*Z, wide); }); return true; }')
     for x, name in PARTS: s = once(s, x, ' std::printf("  at %s cpu %%.3f\\n", foffcount::cpu());' % name + x)
@@ -39,7 +39,7 @@ def build(a):
 def program(a, name): return os.path.join(a.out, name + (".exe" if os.name == "nt" else ""))
 def one(exe, part, rec, limit):
     if os.path.exists(rec): return
-    n, text, env = 0, "", dict(os.environ, EK_FB_THREADS="1")
+    n, text, env = 0, "", dict(os.environ, GEONEL_THREADS="1")
     while True:
         r = subprocess.run([exe, part, str(n), str(limit)], capture_output=True, text=True, encoding="utf-8", errors="replace", env=env); text += r.stdout
         if r.returncode == 0: break

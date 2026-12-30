@@ -1,4 +1,4 @@
-// fast/fb_fit.hpp — a curve that is known point by point (an intersection of two surfaces) as one cubic B-spline.
+// geonel/fit.hpp — a curve that is known point by point (an intersection of two surfaces) as one cubic B-spline.
 //
 //   fitCurve(at, breaks, eps, out)      at(t, p, T): the point and the direction there. Cubic pieces between the exact
 //                                       points with the exact directions, smooth (C1) where they meet; a piece that is
@@ -9,10 +9,10 @@
 //   curveOfSurfaces(a, b, guide, ...)   the intersection of two surfaces along a guide curve that way: the line or the circle
 //                                       where it is one
 #pragma once
-#include "fb.hpp"
+#include "core.hpp"
 #include <functional>
 
-namespace fb {
+namespace geonel {
 
 typedef std::function<bool(double, P3&, P3&)> CurveAt;
 
@@ -46,4 +46,4 @@ inline bool curveOfSurfaces(const Surf& a, const Surf& b, const Curve& g, double
   std::vector<double> br; if (g.kind == Curve::BSpline) for (int i = g.k.deg; i <= g.k.count(); ++i) { const double t = g.k.t[(size_t)i]; if (t > t0 + 1e-6 * dt && t < t1 - 1e-6 * dt && (br.empty() || t > br.back() + 0.12 * dt)) br.push_back(t); } br.insert(br.begin(), t0); if (br.size() < 3) br.push_back(0.5 * (t0 + t1)); std::sort(br.begin(), br.end()); if (br.back() > t1 - 1e-3 * dt) br.pop_back(); br.push_back(t1); br.erase(std::unique(br.begin(), br.end()), br.end());
   if (!fitCurve(at, br, eps, out, nullptr, 400)) return false; s0 = out.k.lo(); s1 = out.k.hi(); return true; }
 
-}  // namespace fb
+}  // namespace geonel

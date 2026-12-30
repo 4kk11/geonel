@@ -32,7 +32,7 @@
 #include "generic.hpp"
 #include <variant>
 
-namespace ek {
+namespace geonel::exact {
 
 // ---- the tolerance of reading: ONE place for every entrance (docs/DESIGN.md, "読み込みの許容差"; docs/DECISIONS.md
 // 2026-12-22). A tolerance of reading is a LENGTH: how far the numbers of the file may be from the exact solid that
@@ -51,9 +51,9 @@ namespace ek {
 //                    (2026-12-22): at 1e-6 it reads 2 fewer and 1 more than at 1e-5, and its volumes differ from
 //                    the reading as trimmed faces by more than 1e-5 on 15 solids, not 170 (docs/DECISIONS.md).
 //   readTolOfBrep    the tolerance for the reader so far: tol where the caller gives a length of its own (> 0), else
-//                    readRounding * rel * readSizeOfBrep. EK_READ_ABS_TOL=<length> in the environment: that fixed
+//                    readRounding * rel * readSizeOfBrep. GEONEL_READ_ABS_TOL=<length> in the environment: that fixed
 //                    length where the caller gave none, whatever the size - the tolerance until 2026-12-22 is
-//                    EK_READ_ABS_TOL=1e-5 (for comparing only; with EK_HEAL_SIMPLEST, heal.hpp, the reading of then).
+//                    GEONEL_READ_ABS_TOL=1e-5 (for comparing only; with GEONEL_HEAL_SIMPLEST, heal.hpp, the reading of then).
 // What this does not do: a length that is no decimal number in the file (heal.hpp, lengthNear), a direction and the
 // slope of a cone are still the simplest number within a quarter of the tolerance, so a face may still move by 2.5e-7
 // of the size of the solid. That is what a tolerance of reading means here; its size is now told in terms of the solid.
@@ -68,7 +68,7 @@ inline double readSizeOfBrep(const LooseBrep& b) {
 }
 inline double readTolOfSize(double size, double tol = 0, double rel = readRel()) {  // (for a caller that has measured the solid itself)
   if (tol > 0) return tol;
-  if (const char* e = std::getenv("EK_READ_ABS_TOL")) { const double t = std::atof(e); if (t > 0) return t; }
+  if (const char* e = std::getenv("GEONEL_READ_ABS_TOL")) { const double t = std::atof(e); if (t > 0) return t; }
   return std::isfinite(size) && size > 0 ? readRounding() * rel * size : 0;
 }
 inline double readTolOfBrep(const LooseBrep& b, double tol = 0, double rel = readRel()) { return readTolOfSize(readSizeOfBrep(b), tol, rel); }
@@ -163,7 +163,7 @@ struct AnyRead {
 inline AnyRead anyOfBrep(const LooseBrep& b, double tol = 0, double rel = readRel(), const SsiOptions& opt = SsiOptions()) {
   AnyRead r; MixedSolid m; const double size = readSizeOfBrep(b), t = readTolOfBrep(b, tol, rel);
   if (!(t > 0)) r.why = "nothing to measure the solid by (no tolerance of reading)";
-  else if (!std::getenv("EK_READ_ABS_TOL") && size > 0 && t > readCoarsest() * size) { char buf[200]; std::snprintf(buf, sizeof buf, "the tolerance given (%.3g) is %.3g of the size of the solid (%.3g): too coarse to read it by (at most %.3g of the size)", t, t / size, size, readCoarsest()); r.why = buf; }
+  else if (!std::getenv("GEONEL_READ_ABS_TOL") && size > 0 && t > readCoarsest() * size) { char buf[200]; std::snprintf(buf, sizeof buf, "the tolerance given (%.3g) is %.3g of the size of the solid (%.3g): too coarse to read it by (at most %.3g of the size)", t, t / size, size, readCoarsest()); r.why = buf; }
   else {
     r.tol = t;
     try { if (mixedOfBrep(b, t, m, r.way, r.why)) { r.ok = true; r.solid = AnySolid(std::move(m)); return r; } }
@@ -209,9 +209,9 @@ struct UnitOfFile { double before; explicit UnitOfFile(const std::vector<LooseBr
   UnitOfFile(const UnitOfFile&) = delete; UnitOfFile& operator=(const UnitOfFile&) = delete; };
 // The list of the exact surfaces of the solids of one file read so far (TbShared, step_tb.hpp): a later solid takes a
 // surface it shares with an earlier one from it. Made after UnitOfFile (the unit is that of the file), for a file of
-// two solids or more; a caller's own list is kept. (EK_TB_NOSHARED in the environment: no list - for comparing.)
+// two solids or more; a caller's own list is kept. (GEONEL_TB_NOSHARED in the environment: no list - for comparing.)
 struct SharedOfFile { TbShared list; TbShared* before; explicit SharedOfFile(size_t solids) : before(tbShared()) {
-    if (before || solids < 2 || !(tbReadUnit() > 0) || std::getenv("EK_TB_NOSHARED")) return;
+    if (before || solids < 2 || !(tbReadUnit() > 0) || std::getenv("GEONEL_TB_NOSHARED")) return;
     list.eps = tbSharedEps(tbReadUnit()); tbShared() = &list; }
   ~SharedOfFile() { tbShared() = before; }
   SharedOfFile(const SharedOfFile&) = delete; SharedOfFile& operator=(const SharedOfFile&) = delete; };
@@ -287,4 +287,4 @@ inline AnySolid anyBoolean(const AnySolid& A, const AnySolid& B, Op op, const Ss
   return AnySolid(tbBoolean(a, b, op, opt));
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

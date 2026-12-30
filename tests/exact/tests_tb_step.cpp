@@ -8,13 +8,13 @@
 // angle of a cone in degrees); (4) files that must be refused: an edge away from its surfaces by more than the
 // tolerance, the half axes of an ellipse the wrong way round, a loop that does not close, a missing face, a face or
 // all faces looking the wrong way, a void looking outward; (5) random solids in random places cut by random planes.
-#include "step_tb.hpp"
-#include "generic.hpp"
+#include "geonel/exact/step_tb.hpp"
+#include "geonel/exact/generic.hpp"
 #include <chrono>
 #include <cstdio>
 #include <functional>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 #ifndef RANDOM_N
 #define RANDOM_N 8  // how many random solids (`make test-fast` and `make sanitize` give a smaller number)
 #endif
@@ -23,7 +23,7 @@ static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
 // (2026-12-20) the referee by points (tb_judge.hpp) where a cut or an operation is judged by nothing but sums of the kernel's own volumes
 #include "tb_judge.hpp"
-static ek::TbJudgeSuite g_pts;
+static geonel::exact::TbJudgeSuite g_pts;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static const double PI = std::acos(-1.0);
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
@@ -657,7 +657,7 @@ static void testDimple() {
 
 // ---------------------------------------------------------------- a cone through vertices of planes (2026-12-16)
 #include "tests_tb_sink.inc"
-#include "tb_step_out.hpp"
+#include "geonel/exact/tb_step_out.hpp"
 static void testSink() {
   std::printf("[a cone through vertices of planes: a socket with a countersink whose circle passes through the corners of the hole]\n");
   // (1) known solids (the volume: the plate less the prism less the lunes, the lunes by an integral over the radius)
@@ -669,7 +669,7 @@ static void testSink() {
       catch (const BoolError& e) { CHECK(false); std::printf("    not written: %s%c", e.what(), 10); }
       // the plane of the top passes through the corners: refused, never a wrong result
       bool refusedCut = false; try { tbCut(g.T, V3(q(0), q(0), q(1)), q(2)); } catch (const BoolError& e) { refusedCut = std::string(e.stage) != "internal"; } CHECK(refusedCut); }
-    // without the second reading (EK_TB_NOCONECORNER): refused, as until 2026-12-16
+    // without the second reading (GEONEL_TB_NOCONECORNER): refused, as until 2026-12-16
     { steptb_detail::tbNoConeCorners() = true; refused("the same, the vertices of a cone left as the file has them", sinkFile(d)); steptb_detail::tbNoConeCorners() = false; } }
   for (int n : {3, 5, 8}) { Sink d = sinkRegular(n, 0.1 * n); d.R = 0.8 + 0.1 * n; d.t = 0.5 + 0.25 * n; d.L = 4;
     if (judge("a socket of " + std::to_string(n) + " sides", sinkFile(d), placing(n % 5), sinkVolume(d), {}, sinkFaces(d))) std::printf("  a socket of %d sides: read, the volume right%c", n, 10); }
@@ -721,8 +721,8 @@ static void testSink() {
 // operation the way of faces in one plane (tb_flush.hpp); until 2026-12-20 every such operation was refused ("two
 // vertices on one edge cannot be told apart": abc 00000253 solids 1-3, 00000557 step_008 solids 4-11).
 // Judged by closed formulas where there is one, by the two sums of volumes, and by points (tb_judge.hpp).
-#include "tb_boolean.hpp"
-#include "tb_any.hpp"
+#include "geonel/exact/tb_boolean.hpp"
+#include "geonel/exact/tb_any.hpp"
 struct CornerBool { int asked = 0, solved = 0, refused = 0; };
 // should[o] < 0: no formula for that operation. strict: a refusal is a failure (else: the right solid or a refusal)
 static void cornerOps(CornerBool& cb, const std::string& name, const TbSolid& A, const TbSolid& B, const double should[3], bool strict) {
@@ -761,7 +761,7 @@ static void testCornerBool() {
     // (the result keeps its corners, and is operated on again)
     try { const TbSolid U = tbBoolean(A, side, Op::Union); CHECK(U.corners.size() == 4); const double s[3] = {VA + 8, 0, VA + 4}; cornerOps(known, pre + "the union with the box, against a box at the other side", U, boxQ(q(-5), q(-1, 2), q(0), q(-3), q(1, 2), q(2)), s, true); }
     catch (const BoolError& e) { CHECK(false); std::printf("    %sthe union with the box: %s%c", pre.c_str(), e.what(), 10); }
-    // (without the corners as points - EK_TB_NOCURVEDCORNER -: refused, as until 2026-12-20)
+    // (without the corners as points - GEONEL_TB_NOCURVEDCORNER -: refused, as until 2026-12-20)
     { tbFlushCurvedCorners() = false; bool ref = false; std::string why; try { tbBoolean(A, side, Op::Union); } catch (const BoolError& e) { ref = std::string(e.stage) != "internal"; why = e.what(); } tbFlushCurvedCorners() = true;
       CHECK(ref && why.find("two vertices on one edge cannot be told apart") != std::string::npos); std::printf("  %sthe corners not taken as points: %s%c", pre.c_str(), ref ? "refused, as before" : "NOT refused", 10); }
     // (2) degenerate: more surfaces through the corners. (A vertical plane through a corner holds the edge of the
@@ -824,7 +824,7 @@ static void repeatMeasure(int n, int kind, int which, bool judgeToo) {
 // text of every result is the text of the first round (and of a round after the kept roots are thrown away), and the
 // ends of the isolating intervals kept with the polynomials (AlgReal::roots) are no longer, and the narrowest of them
 // no narrower, after the last round than after the second. (Until 2026-12-21 they grew by 12,670 bits a round - nurbs_ssi.hpp, signAtPoint; with
-// EK_SSI_OLDSIGN in the environment the last two checks fail. The time itself is printed, not checked.)
+// GEONEL_SSI_OLDSIGN in the environment the last two checks fail. The time itself is printed, not checked.)
 static void testAgain() {
   std::printf("[the same operations again and again in one process: the same solids, nothing more kept]%c", 10);
   const int ROUNDS = 3;  // (and one box for the dimple: its operations are five times as slow, and the sanitizers run this too)

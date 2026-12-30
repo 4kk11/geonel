@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fb_corpus.py - the fast engine (include/ek/fast) on the real-part corpus: reading.
+"""fb_corpus.py - the fast engine (include/geonel) on the real-part corpus: reading.
 
   fb_corpus.py read [--out samples/fast_v1_records/read.jsonl] [--exe build/fb_read_step] [--timeout 60] [--only text]
         every file of samples/realcorpus_v1_manifest.json in a process of its own (what is written: one line a file)

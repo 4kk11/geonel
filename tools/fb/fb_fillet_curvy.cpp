@@ -1,4 +1,4 @@
-// fb_fillet_curvy.cpp - edges that bend a lot, or lie beside faces that do, rounded with fastFillet: solved, refused, wrong, how long. One JSON line a task. (tools/fb/fb_fillet_curvy.py)
+// fb_fillet_curvy.cpp - edges that bend a lot, or lie beside faces that do, rounded with fillet: solved, refused, wrong, how long. One JSON line a task. (tools/fb/fb_fillet_curvy.py)
 //   fb_fillet_curvy shape <family> <seed> [from]      a solid made from a seed; families: see made()
 //   fb_fillet_curvy file <file.step> <seed> [from]    every sound solid of a file, of the first 8
 //   env CURVY_KEEP=<folder>: the solid and every result as STEP. CURVY_INPUT=1: the solids only. CURVY_ONLY=<task>: that one only. CURVY_LIMIT=<seconds, 20>
@@ -6,16 +6,16 @@
 // Up to 4 edges of a solid, those that bend most first, each with the radius 0.15, 0.4, 0.7, 0.9, 1.3 times the least radius of curvature there (but no more than 0.15 of the solid):
 //   edge    the least radius of curvature of the edge (and what goes on from it) itself        face    that of the two faces beside it, where they bend round the ball
 //   jump    the largest step of the curvature where one edge of the chain goes on in the next, as a share of the larger one
-//   fits    told without fastFillet, by a ball at 64 places of each edge of the chain and where its faces bend most, grown from nothing to the radius: "yes" it touches both faces within their borders and lies clear of
+//   fits    told without fillet, by a ball at 64 places of each edge of the chain and where its faces bend most, grown from nothing to the radius: "yes" it touches both faces within their borders and lies clear of
 //           all others (but those the chain ends at); "none" no ball touches both; "bend" a face beside the edge bends more than the ball; "off" the ball runs over the border of a face;
 //           "hits" another face lies in its way. at: the share of the places where it is not "yes". The first and the last twentieth of an open chain do not count
 // A refusal where it says "yes" is one too many. Where it does not, the ball does not simply roll along: what is asked for is not told by the rolling alone, and is counted apart.
-#include "fast/fb_curvature.hpp"
-#include "fast/fb_extrude.hpp"
-#include "fast/fb_revolve.hpp"
-#include "fast/fb_skin.hpp"
-#include "fast/fb_step_open.hpp"
-#include "fast/fb_step_out.hpp"
+#include "geonel/curvature.hpp"
+#include "geonel/extrude.hpp"
+#include "geonel/revolve.hpp"
+#include "geonel/skin.hpp"
+#include "geonel/step_open.hpp"
+#include "geonel/step_out.hpp"
 #include "fillet_judge.hpp"
 #include <atomic>
 #include <chrono>
@@ -31,14 +31,14 @@ static double cpu() { FILETIME a, b, k, u; GetProcessTimes(GetCurrentProcess(), 
 #include <ctime>
 static double cpu() { return (double)std::clock() / CLOCKS_PER_SEC; }
 #endif
-using namespace fb;
+using namespace geonel;
 static double wall() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static std::string esc(std::string s) { for (char& c : s) if (c == '"' || c == '\\' || (unsigned char)c < 32) c = ' '; return s; }
 struct Dice { std::mt19937 g; explicit Dice(unsigned s) : g(s) {} double operator()(double a, double b) { return a + (b - a) * (g() / 4294967296.0); } int pick(int n) { return (int)(g() % (unsigned)n); } };
 
-static Solid standing(const Path& p, double h) { const std::vector<Solid> l = extrudeCurves({p}, linePath({{0, 0, 0}, {0, 0, h}})); if (l.size() != 1) throw FastError("shape", "not one solid"); return l[0]; }
+static Solid standing(const Path& p, double h) { const std::vector<Solid> l = extrudeCurves({p}, linePath({{0, 0, 0}, {0, 0, h}})); if (l.size() != 1) throw Error("shape", "not one solid"); return l[0]; }
 static Frame at(const P3& o, const P3& z) { return frameZ(o, unit(z)); }
-static Solid slanted(const Solid& S, Dice& U, double z) { const P3 n = unit(P3{U(-0.6, 0.6), U(-0.6, 0.6), 1}); Frame f = at({0, 0, z}, n); f.o = f.o - f.x * 60 - f.y * 60; return fastBoolean(S, makeBox(f, 120, 120, 60), Op::Difference); }  // cut off above a leaning plane
+static Solid slanted(const Solid& S, Dice& U, double z) { const P3 n = unit(P3{U(-0.6, 0.6), U(-0.6, 0.6), 1}); Frame f = at({0, 0, z}, n); f.o = f.o - f.x * 60 - f.y * 60; return boolean(S, makeBox(f, 120, 120, 60), Op::Difference); }  // cut off above a leaning plane
 static Solid made(const std::string& w, unsigned seed) {
   unsigned h = seed * 2654435761u; for (char c : w) h = h * 131u + (unsigned char)c; Dice U(h);
   if (w == "lobes") {       // a post whose outline is a free curve with narrow lobes and tight hollows
@@ -48,18 +48,18 @@ static Solid made(const std::string& w, unsigned seed) {
   if (w == "corners") {     // a polygon whose corners are small arcs: the curvature leaps from nothing to a lot
     const int n = 3 + U.pick(4); std::vector<P3> p; for (int i = 0; i < n; ++i) { const double a = TWO_PI * (i + U(-0.2, 0.2)) / n, r = U(8, 12); p.push_back({r * std::cos(a), r * std::sin(a), 0}); } const Solid S = standing(filletCorners(linePath(p, true), U(0.3, 2.5)), U(5, 9)); return U.pick(2) ? S : slanted(S, U, 4); }
   if (w == "cross") {       // two posts through one another, or one bored through the other: the edge is where they cross
-    const double R = U(4, 6), r = R * U(0.35, 0.97), lean = U(0, 0.6), off = U.pick(2) ? U(0, 1) * (R - r) : 0; const Solid A = makeCylinder(at({0, 0, -15}, {0, 0, 1}), R, 30), B = makeCylinder(at(P3{0, off, 0} - unit(P3{std::cos(lean), 0, std::sin(lean)}) * 15, {std::cos(lean), 0, std::sin(lean)}), r, 30); return fastBoolean(A, B, U.pick(2) ? Op::Union : Op::Difference); }
+    const double R = U(4, 6), r = R * U(0.35, 0.97), lean = U(0, 0.6), off = U.pick(2) ? U(0, 1) * (R - r) : 0; const Solid A = makeCylinder(at({0, 0, -15}, {0, 0, 1}), R, 30), B = makeCylinder(at(P3{0, off, 0} - unit(P3{std::cos(lean), 0, std::sin(lean)}) * 15, {std::cos(lean), 0, std::sin(lean)}), r, 30); return boolean(A, B, U.pick(2) ? Op::Union : Op::Difference); }
   if (w == "round") {       // a ball, a cone or a ring with a bore or a post that runs near its border
-    const int k = U.pick(3); const double r = U(1, 3); const Solid A = k == 0 ? makeSphere(Frame(), 7) : k == 1 ? makeCone(at({0, 0, -6}, {0, 0, 1}), 8, U(2, 4), 12) : makeTorus(Frame(), 9, U(2.5, 4)); const double x = k == 0 ? U(0, 5) : k == 1 ? U(0, 4) : U(7, 11); const P3 n = unit(P3{U(-0.4, 0.4), U(-0.4, 0.4), 1}); const Solid B = makeCylinder(at(P3{x, 0, 0} - n * (U.pick(2) ? 15 : 0), n), r, 15); return fastBoolean(A, B, U.pick(2) ? Op::Union : Op::Difference); }
+    const int k = U.pick(3); const double r = U(1, 3); const Solid A = k == 0 ? makeSphere(Frame(), 7) : k == 1 ? makeCone(at({0, 0, -6}, {0, 0, 1}), 8, U(2, 4), 12) : makeTorus(Frame(), 9, U(2.5, 4)); const double x = k == 0 ? U(0, 5) : k == 1 ? U(0, 4) : U(7, 11); const P3 n = unit(P3{U(-0.4, 0.4), U(-0.4, 0.4), 1}); const Solid B = makeCylinder(at(P3{x, 0, 0} - n * (U.pick(2) ? 15 : 0), n), r, 15); return boolean(A, B, U.pick(2) ? Op::Union : Op::Difference); }
   if (w == "neck") {        // a turned free form with a narrow neck, cut off beside its axis or bored across
     std::vector<P3> p; const double lo = U(1, 2.5); const double z[7] = {-9, -6, -2.5, 0, 2.5, 6, 9}, r[7] = {U(5, 7), U(5, 8), lo * U(1.1, 1.8), lo, lo * U(1.1, 1.8), U(5, 8), U(5, 7)}; for (int i = 0; i < 7; ++i) p.push_back({r[i], 0, z[i]}); Path q = linePath({{0, 0, -9}, p[0]}); for (const Strand& s : interpPath(p)) q.push_back(s); q.push_back(linePath({p[6], {0, 0, 9}})[0]);
-    const Solid S = fastRevolve(q, {0, 0, 0}, {0, 0, 1}); if (U.pick(2)) return slanted(S, U, U(-1, 6)); return fastBoolean(S, makeCylinder(at({-15, 0, U(-7, 7)}, {1, 0, U(-0.3, 0.3)}), lo * U(0.3, 0.9), 30), Op::Difference); }
+    const Solid S = revolve(q, {0, 0, 0}, {0, 0, 1}); if (U.pick(2)) return slanted(S, U, U(-1, 6)); return boolean(S, makeCylinder(at({-15, 0, U(-7, 7)}, {1, 0, U(-0.3, 0.3)}), lo * U(0.3, 0.9), 30), Op::Difference); }
   if (w == "wavy") {        // a block with a waving top, with a bore, a post, or a pocket of small corners
-    std::array<double, 16> hh; for (double& x : hh) x = U(3, 11); const Solid S = makeBumpy(Frame(), 14, 14, hh); const int k = U.pick(3); if (k == 0) return S; const P3 c{U(4, 10), U(4, 10), 2}; if (k == 1) return fastBoolean(S, makeCylinder(at(c, {U(-0.3, 0.3), U(-0.3, 0.3), 1}), U(0.8, 3), 20), U.pick(2) ? Op::Union : Op::Difference);
-    std::vector<P3> p; const double a = U(1.5, 3.5), b = U(1.5, 3.5); for (int i = 0; i < 4; ++i) p.push_back({c.x + (i == 1 || i == 2 ? a : -a), c.y + (i > 1 ? b : -b), 0}); Frame up; up.o = {0, 0, 2}; return fastBoolean(S, moved(standing(filletCorners(linePath(p, true), U(0.3, 1.2)), 20), up), Op::Difference); }
+    std::array<double, 16> hh; for (double& x : hh) x = U(3, 11); const Solid S = makeBumpy(Frame(), 14, 14, hh); const int k = U.pick(3); if (k == 0) return S; const P3 c{U(4, 10), U(4, 10), 2}; if (k == 1) return boolean(S, makeCylinder(at(c, {U(-0.3, 0.3), U(-0.3, 0.3), 1}), U(0.8, 3), 20), U.pick(2) ? Op::Union : Op::Difference);
+    std::vector<P3> p; const double a = U(1.5, 3.5), b = U(1.5, 3.5); for (int i = 0; i < 4; ++i) p.push_back({c.x + (i == 1 || i == 2 ? a : -a), c.y + (i > 1 ? b : -b), 0}); Frame up; up.o = {0, 0, 2}; return boolean(S, moved(standing(filletCorners(linePath(p, true), U(0.3, 1.2)), 20), up), Op::Difference); }
   if (w == "loft") {        // from an ellipse to a lobed outline
-    std::vector<P3> p, q; for (int i = 0; i < 10; ++i) { const double a = TWO_PI * i / 10, r = U(4, 8); p.push_back({r * std::cos(a), r * std::sin(a), 9}); q.push_back({8 * std::cos(a), 5 * std::sin(a), 0}); } const Solid S = fastLoft({interpPath(q, true), interpPath(p, true)}); return U.pick(2) ? S : slanted(S, U, 6); }
-  throw FastError("input", "no such family"); }
+    std::vector<P3> p, q; for (int i = 0; i < 10; ++i) { const double a = TWO_PI * i / 10, r = U(4, 8); p.push_back({r * std::cos(a), r * std::sin(a), 9}); q.push_back({8 * std::cos(a), 5 * std::sin(a), 0}); } const Solid S = loft({interpPath(q, true), interpPath(p, true)}); return U.pick(2) ? S : slanted(S, U, 6); }
+  throw Error("input", "no such family"); }
 
 struct Seen { double edge = 1e300, face = 1e300, jump = 0; };
 static std::vector<int> chainOf(const Solid& A, int e, double r) { ffil::Body B; B.s = A; for (size_t i = 0; i < A.f.size(); ++i) B.from.push_back((int)i); ffil::Work W(B, {}, 1e-7, nullptr); std::vector<int> l; for (const ffil::Link& x : W.chainOf(e, r).l) l.push_back(x.e); return l; }
@@ -98,21 +98,21 @@ static std::string fits(const Solid& A, const fj::Faces& X, const std::vector<Ed
 
 static std::atomic<double> since{-1};
 static int run(const Solid& A, const std::string& head, unsigned seed, int base, int from, const std::string& name) {
-  const double L = fvol::edgeBox(A).size(); const std::vector<EdgeInfo> E = filletEdges(A); const char *keep = std::getenv("CURVY_KEEP"), *only = std::getenv("CURVY_ONLY"); auto put = [&](const Solid& S, const std::string& n) { if (keep) try { std::ofstream(std::string(keep) + "/" + n + ".step", std::ios::binary) << writeStepFast(S); } catch (const std::exception&) {} };
+  const double L = fvol::edgeBox(A).size(); const std::vector<EdgeInfo> E = filletEdges(A); const char *keep = std::getenv("CURVY_KEEP"), *only = std::getenv("CURVY_ONLY"); auto put = [&](const Solid& S, const std::string& n) { if (keep) try { std::ofstream(std::string(keep) + "/" + n + ".step", std::ios::binary) << writeStep(S); } catch (const std::exception&) {} };
   // the chains, each by its first edge, those that bend most first; of the later ones a few by chance
   struct One { int e; Seen s; std::vector<int> l; double r; }; std::vector<One> all; std::vector<char> had(E.size(), 0); int looked = 0; for (size_t e = 0; e < E.size() && looked < 400; ++e) { if (std::abs(E[e].kind) != 1 || had[e]) continue; ++looked; One o; o.e = (int)e; try { o.l = chainOf(A, (int)e, 1e-3 * L); o.s = bends(A, E, o.l); } catch (const std::exception&) { continue; } for (int x : o.l) had[(size_t)x] = 1; o.r = std::min(o.s.edge, o.s.face); if (o.r < 0.5 * L && o.r > 1e-5 * L) all.push_back(o); }
-  std::sort(all.begin(), all.end(), [](const One& a, const One& b) { return a.r < b.r; }); Dice U(seed * 7919u + (unsigned)A.f.size()); while (all.size() > 4) all.erase(all.begin() + 2 + U.pick((int)all.size() - 2)); if (all.empty()) return 0; if (from <= base) put(A, name); const fj::Faces X(A); const double va = fastVolume(A); const double K[5] = {0.15, 0.4, 0.7, 0.9, 1.3};
+  std::sort(all.begin(), all.end(), [](const One& a, const One& b) { return a.r < b.r; }); Dice U(seed * 7919u + (unsigned)A.f.size()); while (all.size() > 4) all.erase(all.begin() + 2 + U.pick((int)all.size() - 2)); if (all.empty()) return 0; if (from <= base) put(A, name); const fj::Faces X(A); const double va = volume(A); const double K[5] = {0.15, 0.4, 0.7, 0.9, 1.3};
   for (size_t i = 0; i < all.size(); ++i) for (int k = 0; k < 5; ++k) { const int id = base + (int)i * 5 + k; if (id < from || (only && std::atoi(only) != id)) continue; const One& o = all[i]; const double r = std::min(o.r * K[k], 0.15 * L); if (k && r == std::min(o.r * K[k - 1], 0.15 * L)) continue; double bad = 0; std::string w; const EdgeInfo& e = E[(size_t)o.e];
       std::printf("{%s, \"task\": %d, \"e\": %d, \"kind\": %d, \"chain\": %d, \"at\": [%.17g, %.17g, %.17g], \"r\": %.17g, \"L\": %.6g, \"va\": %.17g, \"edge\": %.6g, \"face\": %.6g, \"jump\": %.3g, ", head.c_str(), id, o.e, e.kind, (int)o.l.size(), e.m.x, e.m.y, e.m.z, r, L, va, o.s.edge, o.s.face, o.s.jump); std::fflush(stdout); since = wall(); try { w = fits(A, X, E, o.l, r, bad); } catch (const std::exception& x) { w = "untold"; } std::printf("\"fits\": \"%s\", \"bad\": %.3g, ", w.c_str(), bad); std::fflush(stdout);
-      since = wall(); const double c0 = cpu(), w0 = wall(); std::string st = "solved", kind, why; Solid R; FilletReport q; try { R = fastFillet(A, {{o.e, r}}, {}, &q); } catch (const FastError& x) { st = "refused"; kind = x.kind; why = x.what(); } catch (const std::exception& x) { st = "refused"; kind = "error"; why = x.what(); } const double ms = (cpu() - c0) * 1e3; std::printf("\"ms\": %.1f, \"wall\": %.1f, ", ms, (wall() - w0) * 1e3); std::fflush(stdout);
+      since = wall(); const double c0 = cpu(), w0 = wall(); std::string st = "solved", kind, why; Solid R; FilletReport q; try { R = fillet(A, {{o.e, r}}, {}, &q); } catch (const Error& x) { st = "refused"; kind = x.kind; why = x.what(); } catch (const std::exception& x) { st = "refused"; kind = "error"; why = x.what(); } const double ms = (cpu() - c0) * 1e3; std::printf("\"ms\": %.1f, \"wall\": %.1f, ", ms, (wall() - w0) * 1e3); std::fflush(stdout);
       static const int places = std::getenv("CURVY_PLACES") ? std::max(1, std::atoi(std::getenv("CURVY_PLACES"))) : 16;
-      if (st == "solved") { since = wall(); std::vector<std::pair<int, double>> p; for (int x : o.l) p.push_back({x, r}); const fj::Judged j = fj::judge(A, R, q.blend, p, places); const double d = va - fastVolume(R); std::string bad2; const bool sound = fastCheck(R, &bad2); const std::string in = q.creases ? fj::movedIn(A, R, q, r) : ""; if (!sound || (q.creases ? !in.empty() : j.lone * 50 > j.places || (j.lone && j.miss > 0.02)) || j.kept || d * e.kind < -1e-7 * std::fabs(va)) { st = "wrong"; why = bad2 + " " + in + " " + j.say(); } std::printf("\"took\": %.10g, \"faces\": %d, \"places\": %d, \"lone\": %d, \"miss\": %.3g, \"leap\": %.3g, ", d, (int)R.f.size(), j.places, j.lone, j.lone ? j.miss : 0.0, leap(A, R, q.blend, r)); if (!std::getenv("CURVY_INPUT")) put(R, name + "_" + std::to_string(id)); }
+      if (st == "solved") { since = wall(); std::vector<std::pair<int, double>> p; for (int x : o.l) p.push_back({x, r}); const fj::Judged j = fj::judge(A, R, q.blend, p, places); const double d = va - volume(R); std::string bad2; const bool sound = check(R, &bad2); const std::string in = q.creases ? fj::movedIn(A, R, q, r) : ""; if (!sound || (q.creases ? !in.empty() : j.lone * 50 > j.places || (j.lone && j.miss > 0.02)) || j.kept || d * e.kind < -1e-7 * std::fabs(va)) { st = "wrong"; why = bad2 + " " + in + " " + j.say(); } std::printf("\"took\": %.10g, \"faces\": %d, \"places\": %d, \"lone\": %d, \"miss\": %.3g, \"leap\": %.3g, ", d, (int)R.f.size(), j.places, j.lone, j.lone ? j.miss : 0.0, leap(A, R, q.blend, r)); if (!std::getenv("CURVY_INPUT")) put(R, name + "_" + std::to_string(id)); }
       since = -1; std::printf("\"status\": \"%s\", \"why\": \"%s\"}\n", st.c_str(), esc(kind + ": " + why).c_str()); std::fflush(stdout); }
   return 0; }
 int main(int n, char** v) {
   if (n < 4) { std::fprintf(stderr, "fb_fillet_curvy shape <family> <seed> [from] | file <file.step> <seed> [from]\n"); return 2; } const char* z = std::getenv("CURVY_LIMIT"); const double limit = z ? std::atof(z) : 20; const int from = n > 4 ? std::atoi(v[4]) : 0; const unsigned seed = (unsigned)std::atoi(v[3]);
   std::thread([limit] { for (;;) { std::this_thread::sleep_for(std::chrono::milliseconds(50)); const double s = since; if (s >= 0 && wall() - s > limit) { std::printf("\"status\": \"timeout\", \"why\": \"timeout: \"}\n"); std::fflush(stdout); std::_Exit(3); } } }).detach();
-  if (!std::strcmp(v[1], "shape")) { Solid S; const std::string h = std::string("\"src\": \"") + v[2] + "\", \"seed\": " + v[3]; try { S = made(v[2], seed); if (!fastCheck(S)) throw FastError("shape", "not sound"); } catch (const std::exception& e) { std::printf("{%s, \"unmade\": \"%s\"}\n", h.c_str(), esc(e.what()).c_str()); return 0; } return run(S, h, seed, 0, from, std::string(v[2]) + "_" + v[3]); }
-  std::ifstream f(v[2], std::ios::binary); std::stringstream ss; ss << f.rdbuf(); std::vector<StepSolid> S; try { if (ss.str().empty()) return 4; S = readStepFast(ss.str()); } catch (const std::exception&) { return 0; } std::string stem = v[2]; stem = stem.substr(stem.find_last_of("/\\") + 1); stem = stem.substr(0, stem.find_last_of('.'));
-  for (size_t k = 0; k < S.size() && k < 8; ++k) { if (!S[k].ok || !fastCheck(S[k].s) || 20 * (int)k + 19 < from) continue; try { run(S[k].s, "\"src\": \"" + esc(stem) + "\", \"seed\": " + std::to_string(k), seed, 20 * (int)k, from, stem + "_" + std::to_string(k)); } catch (const std::exception&) {} }
+  if (!std::strcmp(v[1], "shape")) { Solid S; const std::string h = std::string("\"src\": \"") + v[2] + "\", \"seed\": " + v[3]; try { S = made(v[2], seed); if (!check(S)) throw Error("shape", "not sound"); } catch (const std::exception& e) { std::printf("{%s, \"unmade\": \"%s\"}\n", h.c_str(), esc(e.what()).c_str()); return 0; } return run(S, h, seed, 0, from, std::string(v[2]) + "_" + v[3]); }
+  std::ifstream f(v[2], std::ios::binary); std::stringstream ss; ss << f.rdbuf(); std::vector<StepSolid> S; try { if (ss.str().empty()) return 4; S = readStep(ss.str()); } catch (const std::exception&) { return 0; } std::string stem = v[2]; stem = stem.substr(stem.find_last_of("/\\") + 1); stem = stem.substr(0, stem.find_last_of('.'));
+  for (size_t k = 0; k < S.size() && k < 8; ++k) { if (!S[k].ok || !check(S[k].s) || 20 * (int)k + 19 < from) continue; try { run(S[k].s, "\"src\": \"" + esc(stem) + "\", \"seed\": " + std::to_string(k), seed, 20 * (int)k, from, stem + "_" + std::to_string(k)); } catch (const std::exception&) {} }
   return 0; }

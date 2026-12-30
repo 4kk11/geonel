@@ -15,7 +15,7 @@
 #include <sstream>
 #include <tuple>
 
-namespace ek {
+namespace geonel::exact {
 
 // ---------------------------------------------------------------- vectors
 struct V3 {
@@ -927,4 +927,4 @@ inline std::string toObj(const std::vector<Tri>& tris) {
   return o.str();
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

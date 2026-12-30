@@ -1,6 +1,6 @@
-// fast/fb_skin.hpp — a surface through a row of sections (Rhino: Loft).
+// geonel/skin.hpp — a surface through a row of sections (Rhino: Loft).
 //
-//   Solid fastLoft(sections, options, &report)     each section a path (fb_sweep.hpp): lines, arcs, splines one after the other, all open or all closed
+//   Solid loft(sections, options, &report)     each section a path (sweep.hpp): lines, arcs, splines one after the other, all open or all closed
 //
 //   from, to     a point before the first section, after the last: the surface comes together there
 //   style        Normal: a cubic through the sections, its parameter by the longest way between their control points. Tight: by the square roots of that.
@@ -17,14 +17,14 @@
 //   exact     where the curves are B-splines (lines, arcs written as such) that can share their knots and stay smooth between the sections as well
 //   fitted    else (an arc beside a free curve, smooth joints of lines and arcs in different shares): all sections of the stretch at once, by their
 //             lengths, quintic, within 3e-8 of the size; then as few knots as that allows
-// Refused (FastError): input; sections: open and closed ones mixed, two in one place; fold, cross: the surface turns over or runs through itself; check
+// Refused (Error): input; sections: open and closed ones mixed, two in one place; fold, cross: the surface turns over or runs through itself; check
 #pragma once
-#include "fb_patches.hpp"
-#include "fb_sweep.hpp"
+#include "patches.hpp"
+#include "sweep.hpp"
 
-namespace fb {
+namespace geonel {
 
-struct LoftOptions { enum Style { Normal, Loose, Tight, Straight, Uniform } style = Normal; bool closed = false, cap = true, asGiven = false, simplify = true, check = true, later = false; const P3 *from = nullptr, *to = nullptr; double tol = 0; };  // tol 0: 3e-8 of the size, for what is fitted. later: the caller looks at the solid with fastCheck, as a part of another one; nothing here is sound before that
+struct LoftOptions { enum Style { Normal, Loose, Tight, Straight, Uniform } style = Normal; bool closed = false, cap = true, asGiven = false, simplify = true, check = true, later = false; const P3 *from = nullptr, *to = nullptr; double tol = 0; };  // tol 0: 3e-8 of the size, for what is fitted. later: the caller looks at the solid with check, as a part of another one; nothing here is sound before that
 struct LoftReport { int columns = 0, rows = 0, fitted = 0, own = 0; double off = 0; bool closed = false; int caps = 0; };              // fitted: columns that are; off: how far at most. closed: a solid
 
 namespace fskin {
@@ -52,7 +52,7 @@ struct Section { bool dot = false, closed = false; P3 p; Path w; std::unique_ptr
   void turn() { w = fsweep::backwards(w); look(); }
   void begin(double s) { if (!(s > 1e-9 * m->len && s < (1 - 1e-9) * m->len)) return; const Path a = m->piece(s, m->len), b = m->piece(0, s); if (w.size() == 1 && w[0].c.kind != Curve::BSpline && w[0].c.kind != Curve::Line && a.size() == 1 && b.size() == 1) { Strand x = w[0]; const double z = x.rev ? a[0].t1 : a[0].t0; x.t0 = x.rev ? z - TWO_PI : z; x.t1 = x.t0 + TWO_PI; w = {x}; } else { w = a; w.insert(w.end(), b.begin(), b.end()); if (w.size() > 1) rejoin(a.size()); } look(); }
   // where a closed B-spline was cut open anew: its old ends are one smooth place again, as one curve
-  void rejoin(size_t i) { if (i == 0 || i >= w.size()) return; Strand &a = w[i - 1], &b = w[i]; if (a.c.kind != Curve::BSpline || b.c.kind != Curve::BSpline || a.rev != b.rev || a.c.cp.size() != b.c.cp.size() || dist(a.c.cp[0], b.c.cp[0]) > 0) return; const Strand &f = a.rev ? b : a, &g = a.rev ? a : b; if (f.t1 != f.c.k.hi() || g.t0 != g.c.k.lo() || f.t0 < g.t1) return; try { const double T = f.c.k.hi() - f.c.k.lo(); if (angle(jet(f.c, f.t1).d, jet(f.c, g.t0).d) > fsweep::CORNER || !nurbs::closed(f.c)) return; Strand x; x.rev = a.rev; x.c = nurbs::part(nurbs::seamAt(f.c, f.t0), f.t0, g.t1 + T); x.t0 = x.c.k.lo(); x.t1 = x.c.k.hi(); w[i - 1] = x; w.erase(w.begin() + (long long)i); } catch (const FastError&) {} } };
+  void rejoin(size_t i) { if (i == 0 || i >= w.size()) return; Strand &a = w[i - 1], &b = w[i]; if (a.c.kind != Curve::BSpline || b.c.kind != Curve::BSpline || a.rev != b.rev || a.c.cp.size() != b.c.cp.size() || dist(a.c.cp[0], b.c.cp[0]) > 0) return; const Strand &f = a.rev ? b : a, &g = a.rev ? a : b; if (f.t1 != f.c.k.hi() || g.t0 != g.c.k.lo() || f.t0 < g.t1) return; try { const double T = f.c.k.hi() - f.c.k.lo(); if (angle(jet(f.c, f.t1).d, jet(f.c, g.t0).d) > fsweep::CORNER || !nurbs::closed(f.c)) return; Strand x; x.rev = a.rev; x.c = nurbs::part(nurbs::seamAt(f.c, f.t0), f.t0, g.t1 + T); x.t0 = x.c.k.lo(); x.t1 = x.c.k.hi(); w[i - 1] = x; w.erase(w.begin() + (long long)i); } catch (const Error&) {} } };
 
 inline P3 swung(const P3& p, const P3& a, const P3& b) { const P3 x = cross(a, b); const double c = dot(a, b); return c < -0.999999 ? p : p * c + cross(x, p) + x * (dot(x, p) / (1 + c)); }  // turned as a goes to b
 
@@ -93,7 +93,7 @@ inline bool smoothBetween(const std::vector<Net>& n, bool seam) {
 
 // a rising function through (x, y): with two derivatives that go on, or where that would not rise, with one
 struct Warp { std::vector<double> x, y, m; bool sharp = false; size_t of(double t) const { size_t i = 0; while (i + 2 < x.size() && t >= x[i + 1]) ++i; return i; }
-  Warp(std::vector<double> x_, std::vector<double> y_) : x(std::move(x_)), y(std::move(y_)) { const size_t n = x.size(); std::vector<double> d; for (size_t i = 0; i + 1 < n; ++i) { d.push_back((y[i + 1] - y[i]) / (x[i + 1] - x[i])); if (!(d.back() > 0)) throw FastError("sections", "curves that meet the others in another order"); } m.assign(n, d[0]); if (n == 2) return; for (size_t i = 0; i < n; ++i) m[i] = d[std::min(i, n - 2)];
+  Warp(std::vector<double> x_, std::vector<double> y_) : x(std::move(x_)), y(std::move(y_)) { const size_t n = x.size(); std::vector<double> d; for (size_t i = 0; i + 1 < n; ++i) { d.push_back((y[i + 1] - y[i]) / (x[i + 1] - x[i])); if (!(d.back() > 0)) throw Error("sections", "curves that meet the others in another order"); } m.assign(n, d[0]); if (n == 2) return; for (size_t i = 0; i < n; ++i) m[i] = d[std::min(i, n - 2)];
     for (int it = 0; it < 100; ++it) for (size_t i = 0; i < n; ++i) if (i == 0) m[0] = 1.5 * d[0] - 0.5 * m[1]; else if (i + 1 == n) m[i] = 1.5 * d[n - 2] - 0.5 * m[n - 2]; else { const double a = x[i] - x[i - 1], b = x[i + 1] - x[i]; m[i] = (3 * (d[i - 1] * b + d[i] * a) - m[i - 1] * b - m[i + 1] * a) / (2 * (a + b)); }
     bool up = true; for (size_t i = 0; i + 1 < n; ++i) { const double a = m[i] / d[i], b = m[i + 1] / d[i]; up = up && a > 0.05 && b > 0.05 && a * a + b * b < 9; } if (up) return; sharp = true; for (size_t i = 0; i < n; ++i) m[i] = i == 0 ? d[0] : i + 1 == n ? d[n - 2] : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]); }
   double at(double t, double* one = nullptr, double* two = nullptr, bool before = false) const { size_t i = of(t); if (before && i && t <= x[i]) --i; const double h = x[i + 1] - x[i], u = (t - x[i]) / h, D = y[i + 1] - y[i], a = m[i] * h, b = m[i + 1] * h; if (one) *one = (a + u * (2 * (3 * D - 2 * a - b) + 3 * u * (a + b - 2 * D))) / h; if (two) *two = (2 * (3 * D - 2 * a - b) + 6 * u * (a + b - 2 * D)) / (h * h); return y[i] + u * (a + u * (3 * D - 2 * a - b + u * (a + b - 2 * D))); }
@@ -108,7 +108,7 @@ inline std::vector<Net> fitted(const std::vector<Stretch>& v, double eps, double
   auto at = [&](const Stretch& s, double x, bool before) { Jet j; if (s.s->dot) { j.p = s.s->p; return j; } if (s.w) { double one, two; const double l = s.w->at(x, &one, &two, before); j = s.s->m->at(std::min(s.b, std::max(s.a, l)), before); j.dd = j.dd * (one * one) + j.d * two; j.d = j.d * one; return j; } const double L = s.b - s.a; j = s.s->m->at(std::min(s.b, s.a + x * L), before); j.d = j.d * L; j.dd = j.dd * (L * L); return j; };
   struct Piece { double a, b; std::vector<std::array<P3, 6>> q; }; std::vector<Piece> done; off = 0; std::vector<std::pair<double, double>> todo; for (size_t i = t.size() - 1; i > 0; --i) todo.push_back({t[i - 1], t[i]});
   while (!todo.empty()) { const auto r = todo.back(); todo.pop_back(); const double h = r.second - r.first; Piece P{r.first, r.second, {}}; double far = 0; for (const Stretch& s : v) { const Jet a = at(s, r.first, false), b = at(s, r.second, true); std::array<P3, 6> q; q[0] = a.p; q[1] = a.p + a.d * (h / 5); q[2] = q[1] * 2 - q[0] + a.dd * (h * h / 20); q[5] = b.p; q[4] = b.p - b.d * (h / 5); q[3] = q[4] * 2 - q[5] + b.dd * (h * h / 20); for (double x : {0.5, 0.2, 0.8}) { std::array<P3, 6> c = q; for (int k = 5; k > 0; --k) for (int j = 0; j < k; ++j) c[(size_t)j] = c[(size_t)j] * (1 - x) + c[(size_t)j + 1] * x; far = std::max(far, dist(c[0], at(s, r.first + x * h, false).p)); } P.q.push_back(q); }
-    if (far > 0.5 * eps && h > 1e-6) { if (done.size() + todo.size() > 3000) throw FastError("budget", "sections of too many pieces"); const double m = 0.5 * (r.first + r.second); todo.push_back({m, r.second}); todo.push_back({r.first, m}); continue; } if (far > 100 * eps) throw FastError("sections", "a section that bends without end at a point"); off = std::max(off, far); done.push_back(std::move(P)); }
+    if (far > 0.5 * eps && h > 1e-6) { if (done.size() + todo.size() > 3000) throw Error("budget", "sections of too many pieces"); const double m = 0.5 * (r.first + r.second); todo.push_back({m, r.second}); todo.push_back({r.first, m}); continue; } if (far > 100 * eps) throw Error("sections", "a section that bends without end at a point"); off = std::max(off, far); done.push_back(std::move(P)); }
   Net n; n.wide = (int)v.size(); n.k.deg = 5; n.k.t.assign(6, 0); for (size_t i = 0; i < done.size(); ++i) { for (int k = i ? 1 : 0; k < 6; ++k) for (size_t s = 0; s < v.size(); ++s) n.c.push_back(nurbs::lift(done[i].q[s][(size_t)k], 1)); n.k.t.insert(n.k.t.end(), i + 1 < done.size() ? 5 : 6, done[i].b); }
   // written with every knot five times; where nothing jumps, twice off at once
   if (seam) { nurbs::Space s = nurbs::spaceOf(n); s.round = true; s.m.front() = s.m.back() = 5; const int N = n.rows() - 1; n.k = knotsOf(s); n.c.resize((size_t)N * v.size()); for (int i = 0; i < 5; ++i) for (size_t j = 0; j < v.size(); ++j) n.c.push_back(P4(n.at(i, (int)j))); }
@@ -132,7 +132,7 @@ inline Surf stacked(const Knots& ku, const Knots& kv, const std::vector<std::vec
 struct Laid { std::vector<Section> s; bool closed = false; double size = 0; std::vector<std::vector<double>> cut; };  // cut[k]: the lengths between which the columns lie, one more than columns
 // the sections cleaned, laid along one another and split into columns
 inline Laid lay(const std::vector<Path>& in, const LoftOptions& o) {
-  Laid L; Box b; if (o.from) b.add(*o.from); if (o.to) b.add(*o.to); double t = o.tol; for (const Path& p : in) { double tol = t; const fsweep::Clean c = fsweep::clean(p, "a section", false, tol); Section s; s.closed = c.closed; s.w = c.p; s.look(); for (const P3& q : s.around(24)) b.add(q); L.s.push_back(std::move(s)); } if (L.s.empty()) throw FastError("input", "no section is given"); L.closed = L.s[0].closed; L.size = b.size(); for (const Section& s : L.s) if (s.closed != L.closed) throw FastError("sections", "open and closed sections together");
+  Laid L; Box b; if (o.from) b.add(*o.from); if (o.to) b.add(*o.to); double t = o.tol; for (const Path& p : in) { double tol = t; const fsweep::Clean c = fsweep::clean(p, "a section", false, tol); Section s; s.closed = c.closed; s.w = c.p; s.look(); for (const P3& q : s.around(24)) b.add(q); L.s.push_back(std::move(s)); } if (L.s.empty()) throw Error("input", "no section is given"); L.closed = L.s[0].closed; L.size = b.size(); for (const Section& s : L.s) if (s.closed != L.closed) throw Error("sections", "open and closed sections together");
   if (!o.asGiven) { // from the one with the most corners to both sides
     size_t r = 0; auto corners = [&](size_t i) { return L.s[i].corner.size() + (L.s[i].cornerAtStart() ? 1 : 0); }; for (size_t i = 1; i < L.s.size(); ++i) if (corners(i) > corners(r)) r = i; if (L.closed && corners(r) && !L.s[r].cornerAtStart()) L.s[r].begin(L.s[r].corner[0]); for (size_t i = r + 1; i < L.s.size(); ++i) layAlong(L.s[i - 1], L.s[i]); for (size_t i = r; i-- > 0;) layAlong(L.s[i + 1], L.s[i]); }
   // corner to corner: those of the one that has the most, and each of another section goes to one of these, in their order, so that their shares of the length
@@ -173,25 +173,25 @@ inline std::vector<Net> column(const Laid& L, size_t j, double eps, LoftReport& 
 
 namespace fskin {
 inline Solid lofted(const std::vector<Path>& sections, const LoftOptions& opt, LoftReport& rep, bool own) {
-  rep = LoftReport(); const Laid L = lay(sections, opt); const size_t n = L.s.size(), nc = L.cut[0].size() - 1; if (n < 2) throw FastError("sections", "a loft needs two sections"); if (opt.closed && (n < 3 || opt.from || opt.to)) throw FastError("sections", "a loft that goes round needs three sections and no points"); const double eps = opt.tol > 0 ? opt.tol : 3e-8 * L.size; const bool straight = opt.style == LoftOptions::Straight;
+  rep = LoftReport(); const Laid L = lay(sections, opt); const size_t n = L.s.size(), nc = L.cut[0].size() - 1; if (n < 2) throw Error("sections", "a loft needs two sections"); if (opt.closed && (n < 3 || opt.from || opt.to)) throw Error("sections", "a loft that goes round needs three sections and no points"); const double eps = opt.tol > 0 ? opt.tol : 3e-8 * L.size; const bool straight = opt.style == LoftOptions::Straight;
   std::vector<std::vector<Net>> col; for (size_t j = 0; j < nc; ++j) col.push_back(column(L, j, eps, rep, own));
   // how far it is from each to the next: at most (far), and all together (all). A row where two columns meet counts once
-  std::vector<double> t{0}, all; for (size_t k = 0; k + (opt.closed ? 0 : 1) < n; ++k) { const size_t z = (k + 1) % n; double far = 0, sum = 0; for (size_t j = 0; j < nc; ++j) { const Net &a = col[j][k], &b = col[j][z]; for (size_t i = j ? 1 : 0; i < a.c.size(); ++i) { P3 p, q; nurbs::lowered(a.c[i], p); nurbs::lowered(b.c[i], q); far = std::max(far, dist(p, q)); for (size_t c = 0; c < 4; ++c) sum += (a.c[i][c] - b.c[i][c]) * (a.c[i][c] - b.c[i][c]); } } if (!(far > 1e-7 * L.size)) throw FastError("sections", "two sections in the same place"); all.push_back(std::sqrt(sum)); t.push_back(t.back() + (opt.style == LoftOptions::Tight ? std::sqrt(far) : opt.style == LoftOptions::Uniform ? 1 : far)); }
+  std::vector<double> t{0}, all; for (size_t k = 0; k + (opt.closed ? 0 : 1) < n; ++k) { const size_t z = (k + 1) % n; double far = 0, sum = 0; for (size_t j = 0; j < nc; ++j) { const Net &a = col[j][k], &b = col[j][z]; for (size_t i = j ? 1 : 0; i < a.c.size(); ++i) { P3 p, q; nurbs::lowered(a.c[i], p); nurbs::lowered(b.c[i], q); far = std::max(far, dist(p, q)); for (size_t c = 0; c < 4; ++c) sum += (a.c[i][c] - b.c[i][c]) * (a.c[i][c] - b.c[i][c]); } } if (!(far > 1e-7 * L.size)) throw Error("sections", "two sections in the same place"); all.push_back(std::sqrt(sum)); t.push_back(t.back() + (opt.style == LoftOptions::Tight ? std::sqrt(far) : opt.style == LoftOptions::Uniform ? 1 : far)); }
   std::vector<std::vector<Surf>> g(nc); for (size_t j = 0; j < nc; ++j) { std::vector<std::vector<P4>> p; for (const Net& q : col[j]) p.push_back(q.c); const Knots& ku = col[j][0].k; const bool rat = col[j][0].rat;
     if (straight) { for (size_t k = 0; k + 1 < t.size(); ++k) { Knots kv; kv.deg = 1; kv.t = {t[k], t[k], t[k + 1], t[k + 1]}; g[j].push_back(stacked(ku, kv, {p[k], p[(k + 1) % n]}, rat)); } }
     else if (opt.style == LoftOptions::Loose && n > 2) { Curve c; c.kind = Curve::BSpline; const Path s = splinePath(std::vector<P3>(n), 3, opt.closed); const Knots kv = s[0].c.k; std::vector<std::vector<P4>> q = p; if (opt.closed) for (size_t i = 0; q.size() < (size_t)kv.count(); ++i) q.push_back(p[i % n]); Surf z = stacked(ku, kv, q, rat); if (opt.closed) z = nurbs::along(z, 1, nurbs::clampedNet); g[j].push_back(std::move(z)); }
     else { std::vector<P4> e[2]; if (!opt.closed && n > 2) for (int d = 0; d < 2; ++d) { const size_t a = d ? n - 1 : 0, b = d ? n - 2 : 1, c = d ? n - 3 : 2; const double h0 = all[d ? n - 2 : 0], h1 = all[d ? n - 3 : 1], w = h0 / (h0 + h1), h = d ? t[n - 1] - t[n - 2] : t[1] - t[0]; for (size_t i = 0; i < p[a].size(); ++i) { P4 x; for (size_t q = 0; q < 4; ++q) { const double v0 = p[b][i][q] - p[a][i][q], v1 = (p[c][i][q] - p[b][i][q]) * h0 / h1; x[q] = (v0 + (v0 - v1) * w) / h * (d ? -1 : 1); } e[d].push_back(x); } }
       const auto q = through(p, t, opt.closed, e[0].empty() ? nullptr : e); g[j].push_back(stacked(ku, q.first, q.second, rat)); } }
-  for (const auto& c : g) for (const Surf& s : c) for (double w : s.w) if (!(w > 1e-3)) throw FastError("fold", "weights that swing below nothing between the sections");
-  rep.columns = (int)nc; rep.rows = (int)g[0].size(); PatchReport pr; Solid S; if (opt.check) for (const auto& c : g) for (const Surf& s : c) if (foldsBack(s)) throw FastError("fold", "the surface turns over between the sections");
-  S = patchSolid(g, L.closed, opt.closed, opt.cap, &pr, opt.simplify); rep.closed = pr.closed; rep.caps = pr.caps; if (opt.check) { std::string why; if (pr.closed && !opt.later && !fastCheck(S, &why)) throw FastError("check", "the loft is no sound solid: " + why); if (runsThroughItself(S, pr.closed)) throw FastError("cross", "the surface runs through itself"); } return S; }
+  for (const auto& c : g) for (const Surf& s : c) for (double w : s.w) if (!(w > 1e-3)) throw Error("fold", "weights that swing below nothing between the sections");
+  rep.columns = (int)nc; rep.rows = (int)g[0].size(); PatchReport pr; Solid S; if (opt.check) for (const auto& c : g) for (const Surf& s : c) if (foldsBack(s)) throw Error("fold", "the surface turns over between the sections");
+  S = patchSolid(g, L.closed, opt.closed, opt.cap, &pr, opt.simplify); rep.closed = pr.closed; rep.caps = pr.caps; if (opt.check) { std::string why; if (pr.closed && !opt.later && !check(S, &why)) throw Error("check", "the loft is no sound solid: " + why); if (runsThroughItself(S, pr.closed)) throw Error("cross", "the surface runs through itself"); } return S; }
 }  // namespace fskin
 
 // (what folds by the parameters the sections have may not do so by their lengths)
-inline Solid fastLoft(const std::vector<Path>& sections, const LoftOptions& opt = {}, LoftReport* report = nullptr) {
+inline Solid loft(const std::vector<Path>& sections, const LoftOptions& opt = {}, LoftReport* report = nullptr) {
   // (a section with a spike: walls on one another in the solid, or the reason why there is none. A sheet is left as it is)
   LoftReport rep; Solid S; auto look = [&] { for (const Path& p : sections) { double t = 0; plainSection(fsweep::clean(p, "a section", false, t)); } };
-  try { try { S = fskin::lofted(sections, opt, rep, true); } catch (const FastError& e) { if (!rep.own || (e.kind != "fold" && e.kind != "cross")) throw; S = fskin::lofted(sections, opt, rep, false); } } catch (const FastError& e) { if (e.kind == "fold" || e.kind == "cross" || e.kind == "check") look(); throw; }
+  try { try { S = fskin::lofted(sections, opt, rep, true); } catch (const Error& e) { if (!rep.own || (e.kind != "fold" && e.kind != "cross")) throw; S = fskin::lofted(sections, opt, rep, false); } } catch (const Error& e) { if (e.kind == "fold" || e.kind == "cross" || e.kind == "check") look(); throw; }
   if (rep.closed) look(); if (report) *report = rep; return S; }
 
-}  // namespace fb
+}  // namespace geonel

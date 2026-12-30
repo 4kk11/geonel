@@ -9,7 +9,7 @@
    いま断る・遅い・確かめていないものは `docs/LIMITS.md` の 1 枚にまとめてある。
    引き継いだ直後なら、続けて `docs/HANDOFF.md` の先頭「いま有効な注意」も読む。
 2. 手元で動くことを確かめる: 触るヘッダを取り込むスイートだけ作って回す（どれかは `python tools/verify.py table`。
-   例: `python tools/verify.py plan --id 試し --mode quick --changed include/ek/tb_boolean.hpp` が本数と記録の秒を出す）。
+   例: `python tools/verify.py plan --id 試し --mode quick --changed include/geonel/exact/tb_boolean.hpp` が本数と記録の秒を出す）。
    全 40 スイートは秒の合計で 20,284 秒（39 回目の実測、Windows。6 並列で 64 分）なので、最初の確認には回さない。
    `make test-fast`（回数を減らした全スイート）の今の時間は未測定（2026-11-29 に 28 スイートで約 15 分だった）。
 3. 触るモジュールの節だけ `docs/DESIGN.md` を読む。
@@ -50,9 +50,9 @@
 
 ## 速いエンジンと厳密なエンジン
 
-- **速いエンジン**（`include/ek/fast/`、名前空間 `fb`。2026-12-23 から入口が先に使う）: 倍精度 + 許容差。`fb.hpp`（型）→ `fb_step_in` / `fb_boolean` / `fb_check` / `fb_step_out` → `fb_entry.hpp`（入口）。厳密側のヘッダは取り込まない。
+- **速いエンジン**（`include/geonel/`、名前空間 `fb`。2026-12-23 から入口が先に使う）: 倍精度 + 許容差。`core.hpp`（型）→ `fb_step_in` / `fb_boolean` / `fb_check` / `fb_step_out` → `entry.hpp`（入口）。厳密側のヘッダは取り込まない。
   試験は、書きながら確かめるなら `make -j3 test-fb`（**代表の 11 本だけ**）、全部なら `cmake --workflow --preset linux`（win・mac も同じ。104 本。4 コアで作るのに約 20 分、走るのに 13 分）。「全試験が通った」と書いてよいのは後の方だけ。物差しは `tools/fb/fb_tool_corpus.py`・`fb_pair_corpus.py`・`fb_all_corpus.py`（各 1〜3 分）→ `tools/fb/fb_summary.py` → `tools/score.py`。
-- **厳密なエンジン**（`include/ek/*.hpp`）: 控えと照合用。下の 2 つはその中の話。
+- **厳密なエンジン**（`include/geonel/exact/*.hpp`）: 控えと照合用。下の 2 つはその中の話。
 
 ## 2つのエンジン（厳密なエンジンの中）
 

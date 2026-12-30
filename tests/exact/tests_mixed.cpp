@@ -1,11 +1,11 @@
 // tests_mixed.cpp — verification of Booleans on solids with planar and cylindrical faces
 // (planar solid x cylinder, results fed back in as operands, several parallel cylinders, spheres).
-#include "display.hpp"
+#include "geonel/exact/display.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
 #include <set>
-using namespace ek;
+using namespace geonel::exact;
 #ifndef FLUSH_N
 #define FLUSH_N 40
 #endif

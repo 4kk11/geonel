@@ -1,11 +1,11 @@
 // gallery_nurbs.cpp — computes NURBS solids, whole and cut by planes, and writes gallery/nurbs/models.json (one model
 // per line) for the browser viewer in gallery/nurbs/index.html. Usage: gallery_nurbs [out.json]
-#include "nurbs_mesh.hpp"
-#include "nurbs_sphere.hpp"
-#include "nurbs_cylinder.hpp"
+#include "geonel/exact/nurbs_mesh.hpp"
+#include "geonel/exact/nurbs_sphere.hpp"
+#include "geonel/exact/nurbs_cylinder.hpp"
 #include <cstdio>
 #include <fstream>
-using namespace ek;
+using namespace geonel::exact;
 
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static std::vector<Q> qs(std::initializer_list<long long> v) { std::vector<Q> r; for (long long x : v) r.push_back(q(x)); return r; }

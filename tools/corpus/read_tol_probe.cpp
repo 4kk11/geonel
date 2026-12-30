@@ -10,13 +10,13 @@
 //                                              a second volume that does not pass through the rounding asked about
 //
 // Told beside the reading (mixed): what healBrepOnce's first rounding makes of the radii of the solid's surfaces at
-// this tolerance - lengthNear(r, tol / 4), the same call (EK_HEAL_SIMPLEST: as it was until 2026-12-22) - as the largest |rounded - file| / file ("radius_dev"),
+// this tolerance - lengthNear(r, tol / 4), the same call (GEONEL_HEAL_SIMPLEST: as it was until 2026-12-22) - as the largest |rounded - file| / file ("radius_dev"),
 // how many radii there are and how many are moved by more than 1e-9 / 1e-6 / 1e-5 / 1e-4 of themselves.
-#include "tb_any.hpp"
+#include "geonel/exact/tb_any.hpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
-using namespace ek;
+using namespace geonel::exact;
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static std::string esc(const std::string& s) { std::string o; for (char c : s) { if (c == '"' || c == 92) o += (char)92; if ((unsigned char)c >= 32 && (unsigned char)c < 127) o += c; } return o; }
 int main(int argc, char** argv) {

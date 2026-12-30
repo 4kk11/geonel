@@ -4,9 +4,9 @@
 // cone or a sphere and three planes (five edges end there), and another solid with a face in a plane of the first, so
 // that the operation goes the way of faces in one plane (tb_flush.hpp). Until 2026-12-20 the first solid, built again
 // on the common planes, had two of the corner's vertices on one curve there and every operation was refused.
-// An experiment, not a test (the tests: tests/tests_tb_step.cpp, "testCornerBool"): it prints what tbBoolean answers
+// An experiment, not a test (the tests: tests/exact/tests_tb_step.cpp, "testCornerBool"): it prints what tbBoolean answers
 // and what a closed formula says. The solid is the plate with a countersunk (cone) or dimpled (sphere) hole of
-// tests/tests_tb_sink.inc and tests/tests_tb_dimple.inc, read from the text of a STEP file.
+// tests/exact/tests_tb_sink.inc and tests/exact/tests_tb_dimple.inc, read from the text of a STEP file.
 //   side      a box against a side of the plate (one plane in common; nothing of it near the corners)
 //   over      a box across the edge of the plate (top and bottom planes in common)
 //   lid       a box on the top plane, over the hole (the corners lie in the plane of its bottom face)
@@ -15,16 +15,16 @@
 //   tilt      a block with a tilted side through one corner (a fifth surface through the corner); no formula
 // each with the cone (sink-...) and the sphere (dimple-...).
 //   tb_c3_repro [name ...]         without names: every arrangement
-//   EK_TB_NOCURVEDCORNER=1         the way before 2026-12-20 (refused)
+//   GEONEL_TB_NOCURVEDCORNER=1         the way before 2026-12-20 (refused)
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_c3_repro.cpp -o build/tb_c3_repro.exe -Wl,--stack,8388608
-#include "step_tb.hpp"
-#include "tb_boolean.hpp"
-#include "../../tests/tb_judge.hpp"
+//   clang++ -std=c++17 -O2 -Iinclude tools/tb/tb_c3_repro.cpp -o build/tb_c3_repro.exe -Wl,--stack,8388608
+#include "geonel/exact/step_tb.hpp"
+#include "geonel/exact/tb_boolean.hpp"
+#include "../../tests/exact/tb_judge.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstring>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static const double PI = std::acos(-1.0);
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
@@ -76,8 +76,8 @@ struct Sf {
   }
 };
 
-#include "../../tests/tests_tb_dimple.inc"
-#include "../../tests/tests_tb_sink.inc"
+#include "../../tests/exact/tests_tb_dimple.inc"
+#include "../../tests/exact/tests_tb_sink.inc"
 static bool readOne(const std::string& text, TbSolid& T, std::string& why) {
   const std::vector<LooseBrep> bs = readStep(text); if (bs.empty()) { why = "no solid"; return false; }
   double lo[3], hi[3]; if (!tbBoxOfBrep(bs[0], lo, hi)) { why = "nothing to measure"; return false; }

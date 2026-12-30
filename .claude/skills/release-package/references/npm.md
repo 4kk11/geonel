@@ -8,7 +8,7 @@
 | `bindings/js/index.mjs`・`index.d.ts`・`README.md` | パッケージの入口・型・説明（README は npmjs.com に出る） |
 | `bindings/js/build.mjs` | `build/wasm` と `bindings/js/` から `build/npm` を組み、`THIRD_PARTY_NOTICES` を emsdk のフォルダから集める（並列版に mimalloc が入るので、その表示も） |
 | `bindings/js/smoke.mjs` | 入れた状態で差・丸め・面取りを 1 スレッドと並列で動かす |
-| `bindings/js/ek_fast_api.mjs`・`ek_fast_wasm.cpp`・`test.mjs` | JavaScript の窓口と C++ 側、その試験。機能を足すのはここ。`index.d.ts` と `bindings/js/README.md` も合わせる |
+| `bindings/js/geonel_api.mjs`・`geonel_wasm.cpp`・`test.mjs` | JavaScript の窓口と C++ 側、その試験。機能を足すのはここ。`index.d.ts` と `bindings/js/README.md` も合わせる |
 
 ## 準備
 
@@ -102,7 +102,7 @@ npm view geonel@x.y.z dist.shasum; shasum $repo/build/npm/geonel-x.y.z.tgz   # �
 
 ## コードでつまずいた点
 
-- **バンドラーは実行時に作った URL を追えない。** `import(url)` の形だと Vite が `.wasm` をまとめに入れない。`index.mjs` は `() => import("./ek_fast.mjs")` と書き下した形で窓口に渡している。この形を崩さない。
+- **バンドラーは実行時に作った URL を追えない。** `import(url)` の形だと Vite が `.wasm` をまとめに入れない。`index.mjs` は `() => import("./geonel.mjs")` と書き下した形で窓口に渡している。この形を崩さない。
 - ブラウザの並列版は、`Cross-Origin-Opener-Policy: same-origin` と `Cross-Origin-Embedder-Policy: require-corp` のヘッダーと、worker の中からの呼び出しが要る。欠けると黙って 1 スレッドになるので、`threads` の値まで見る。
 - **`node --input-type=module -e '…'` で試すと 1 スレッドになる。** worker が起動時の旗を引き継いで止まるため（`g.why` に `--input-type can only be used with string input` と出る）。パッケージの不具合ではないので、スレッドの確かめはファイルに書いて実行する（`--input-type` の無い `node -e` でも 8 になる）。
 - Vite のビルドが `node:module`・`node:worker_threads` を externalized にしたと警告するが、0.1.0 では動いた。

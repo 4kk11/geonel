@@ -15,7 +15,7 @@ const open = async () => { const b = await chromium.launch(), p = await b.newPag
 
 if (!only || only === "threads") {
   const s = spawn(process.execPath, [join(root, "bindings/js/browser/serve.mjs"), build], { stdio: ["ignore", "pipe", "inherit"] }); process.on("exit", () => s.kill()); let said = ""; await new Promise((yes, no) => { s.stdout.on("data", (d) => { said += d; if (said.includes("8783")) yes(); }); s.on("exit", () => no(new Error("the server ended (is one of the ports 8781 to 8783 taken?)"))); });
-  for (const [port, what, many] of [[8781, "with the two headers", true], [8782, "without them", false], [8783, "without them on ek_fast_mt.mjs alone", false]]) { const [b, p] = await open(); await p.goto(`http://localhost:${port}/`); await p.waitForFunction(() => /^END$/m.test(document.getElementById("out").textContent), null, { timeout: 120000 }); const t = await p.textContent("#out"); console.log(`== ${port}, ${what}\n${t.trim()}`);
+  for (const [port, what, many] of [[8781, "with the two headers", true], [8782, "without them", false], [8783, "without them on geonel_mt.mjs alone", false]]) { const [b, p] = await open(); await p.goto(`http://localhost:${port}/`); await p.waitForFunction(() => /^END$/m.test(document.getElementById("out").textContent), null, { timeout: 120000 }); const t = await p.textContent("#out"); console.log(`== ${port}, ${what}\n${t.trim()}`);
     const k = Number(/worker: threads: (\d+)/.exec(t)?.[1]); ok(many ? k > 1 : k === 1, `${port}: threads: ${k}`); ok(/^3 compared, 0 different$/m.test(t), `${port}: the answers are those of one thread`); ok(/thread of the page: threads: 1/.test(t), `${port}: one thread on the page itself`); await picture(p, `threads ${port}`); await b.close(); }
   s.kill(); }
 

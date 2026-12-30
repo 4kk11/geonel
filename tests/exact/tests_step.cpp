@@ -2,10 +2,10 @@
 // noise, with seams, with faces cut in two) and built again exactly. The referee is the Boolean itself: the solid that
 // comes back and the one that went out must differ by nothing (both differences empty), with the same volume and the
 // same counts of faces, edges and vertices. Data that cannot be taken in must be refused with the reason.
-#include "step.hpp"
-#include "generic.hpp"
+#include "geonel/exact/step.hpp"
+#include "geonel/exact/generic.hpp"
 #include <cstdio>
-using namespace ek;
+using namespace geonel::exact;
 static int g_checks = 0, g_fail = 0;
 #define CHECK(c) do { ++g_checks; if (!(c)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #c); } } while (0)
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }

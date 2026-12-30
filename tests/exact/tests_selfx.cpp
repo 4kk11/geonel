@@ -8,12 +8,12 @@
 //   referee         the predicate itself, against the Boolean: the faces of two solids heaped together cross (or one
 //                   solid lies in the other) exactly when the intersection of the two has a volume; and what the Boolean
 //                   makes of them is never found to cross. A family of random positions.
-#include "step_trimmed.hpp"
+#include "geonel/exact/step_trimmed.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 static int g_checks = 0, g_fail = 0;
 #define CHECK(c) do { ++g_checks; if (!(c)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #c); } } while (0)
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }

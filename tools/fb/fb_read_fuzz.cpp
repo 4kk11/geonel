@@ -1,7 +1,7 @@
-// fb_read_fuzz.cpp - STEP text broken on purpose, made from the files of samples/, read by the fast reader (fast/fb_step_in.hpp).
-// What must not happen: a crash, an exception that is not FastError, a read that does not end (the driver tools/fb/fb_read_fuzz.py kills it),
+// fb_read_fuzz.cpp - STEP text broken on purpose, made from the files of samples/, read by the fast reader (geonel/step_in.hpp).
+// What must not happen: a crash, an exception that is not Error, a read that does not end (the driver tools/fb/fb_read_fuzz.py kills it),
 // all the memory, and a solid that is returned but is not sound. What is returned is judged by another make than the reader's own sums:
-//   - fastCheck (closed, faces that agree, edges on their faces) and a volume that is a finite number above 0
+//   - check (closed, faces that agree, edges on their faces) and a volume that is a finite number above 0
 //   - the volume of the triangles of meshSolid (Delaunay of the faces' own points; not the Gauss sums of fb_volume) within 1 % of the volume told
 //   - for the changes that do not change the shape (another order of the records, other numbers for them, comments and spaces, another unit,
 //     .T. and .F. of the faces and bounds, which the reader mends): the volume of the untouched file (its numbers stay the file's); or a refusal
@@ -11,9 +11,9 @@
 // A case is "case <k> <kind> <file>" before it is read (so that the driver knows the one that did not end), then "ok/refused/BAD ...".
 // The text of every BAD case goes to $FUZZ_OUT (default ./fuzz_out); with FUZZ_DUMP set, of every case before it is read. The random numbers are mt19937_64 by itself (no distributions),
 // the same on every compiler.
-#include "fast/fb_check.hpp"
-#include "fast/fb_mesh.hpp"
-#include "fast/fb_step_in.hpp"
+#include "geonel/check.hpp"
+#include "geonel/mesh.hpp"
+#include "geonel/step_in.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -24,7 +24,7 @@
 #include <map>
 #include <random>
 #include <sstream>
-using namespace fb;
+using namespace geonel;
 
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static std::string slurp(const std::string& p) { std::ifstream in(p, std::ios::binary); std::stringstream b; b << in.rdbuf(); return b.str(); }
@@ -113,13 +113,13 @@ static std::string mutate(const std::string& t0, int kind, Rng& R, double& scale
 struct Verdict { int solids = 0, ok = 0; double volume = 0; std::string bad; };
 static Verdict judge(const std::string& text, bool placed, bool mesh) {
   Verdict v; ReadOptions O; O.placed = placed; std::vector<StepSolid> r;
-  try { r = readStepFast(text, O); } catch (const FastError&) { v.solids = -1; return v; }
+  try { r = readStep(text, O); } catch (const Error&) { v.solids = -1; return v; }
   v.solids = (int)r.size();
   for (const StepSolid& s : r) { if (!s.ok) continue; ++v.ok; std::string why;
     if (!std::isfinite(s.volume) || !(s.volume > 0)) { v.bad = "a volume that is no positive number"; return v; }
     v.volume += s.volume;
-    const double fv = fastVolume(s.s); if (!(std::fabs(fv - s.volume) <= 1e-6 * std::fabs(s.volume))) { v.bad = "the volume told " + std::to_string(s.volume) + " is not that of the solid " + std::to_string(fv); return v; }
-    if (!fastCheck(s.s, &why)) { v.bad = "returned, not sound: " + why; return v; }
+    const double fv = volume(s.s); if (!(std::fabs(fv - s.volume) <= 1e-6 * std::fabs(s.volume))) { v.bad = "the volume told " + std::to_string(s.volume) + " is not that of the solid " + std::to_string(fv); return v; }
+    if (!check(s.s, &why)) { v.bad = "returned, not sound: " + why; return v; }
     if (mesh && s.gap <= 1e-4 * fvol::edgeBox(s.s).size()) { MeshReport m;  // (edges as far off as the reader lets them be (1e-2): the triangles follow the edges, the volume the faces)
       try { m = checkMesh(meshSolid(s.s)); } catch (const std::exception& e) { continue; }
       if (!m.failed && !m.open && !m.crossed && !(std::fabs(m.volume - s.volume) <= 1e-2 * s.volume)) { v.bad = "the triangles hold " + std::to_string(m.volume) + ", the reader says " + std::to_string(s.volume); return v; } } }
@@ -139,7 +139,7 @@ int main(int argc, char** argv) {
     Rng R(seed * 0x9E3779B97F4A7C15ull + (unsigned long long)k); const std::string& f = use[R(use.size())]; const int kind = only >= 0 ? only : (int)R(NKinds); const bool placed = R(2);
     std::printf("case %lld %s %s\n", k, kindName[kind], f.c_str()); std::fflush(stdout);
     double scale = 1; const std::string t = mutate(text[f], kind, R, scale); if (std::getenv("FUZZ_DUMP")) std::ofstream(out + "/case_" + std::to_string(seed) + "_" + std::to_string(k) + (placed ? "_placed" : "") + ".step", std::ios::binary) << t; const double t0 = now(); Verdict v; std::string what;
-    try { v = judge(t, placed, R(4) == 0); } catch (const std::exception& e) { v.bad = std::string("an exception that is not FastError: ") + e.what(); } catch (...) { v.bad = "an exception of no kind"; }
+    try { v = judge(t, placed, R(4) == 0); } catch (const std::exception& e) { v.bad = std::string("an exception that is not Error: ") + e.what(); } catch (...) { v.bad = "an exception of no kind"; }
     const double dt = now() - t0; if (dt > worst) { worst = dt; worstName = std::to_string(k); } if (dt > 10) { ++slow; v.bad += (v.bad.empty() ? "" : "; ") + std::string("took ") + std::to_string(dt) + " s"; }
     if (v.bad.empty() && keeps(kind) && scale != 0 && !(kind == Units && placed) && v.solids >= 0 && v.ok > 0) { // the shape is the same: so is the volume, of the same solids
       Verdict& b = base[placed][f]; if (b.solids == 0 && b.ok == 0 && b.bad.empty()) { try { b = judge(text[f], placed, false); } catch (const std::exception& e) { b.bad = e.what(); } if (b.solids == 0) b.bad = "nothing"; }

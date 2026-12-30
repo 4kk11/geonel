@@ -51,7 +51,7 @@
 
 ## 2026-11-30 配置の箱・囲み・等号（トーラスの重い組が分から秒へ）
 
-`gprof` の呼び出しグラフは当てにならなかった（上のとおり）。`EK_TIMES=1`（段階ごとの時間、`generic.hpp`）と callgrind、
+`gprof` の呼び出しグラフは当てにならなかった（上のとおり）。`GEONEL_TIMES=1`（段階ごとの時間、`generic.hpp`）と callgrind、
 長い演算は gdb の標本で見た。
 
 | 見つけたもの | 直し方 | 効果 |
@@ -91,7 +91,7 @@
    板の上の面の頂点は 932 → 420、弧は 932 → 420。
 6. 名前だけの曲面を調べる前に、x = 5/17 の上の 1 変数の gcd でふるう: 「curves」の段が 230 ms → 105 ms（49 個目）。
 
-49 個目の演算の内訳（EK_TIMES=1）: curves 105 ms、vertices 92 ms、arrangements 97 ms、cells and faces 156 ms、ほかに
+49 個目の演算の内訳（GEONEL_TIMES=1）: curves 105 ms、vertices 92 ms、arrangements 97 ms、cells and faces 156 ms、ほかに
 準備と検査で約 70 ms。どの段も「板の上下の面」（穴 49 個ぶんの辺が載る 1 枚のフェイス）が大半で、残りは遠い側面 196 枚の
 作り直し。次に効くのは遠いフェイスをそのまま通すこと。
 

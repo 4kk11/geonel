@@ -1,18 +1,18 @@
-// tests_fast_wire_offset — flat curves moved sideways (include/ek/fast/fb_wire_offset.hpp).
+// tests_wire_offset — flat curves moved sideways (include/geonel/wire_offset.hpp).
 //   FBO_N=n   random curves (default 120)   FBO_SEED=s
 // The referees: lengths and areas by formula; and what an offset is, asked of thousands of places by chords: every place of the answer is d away from the
 // curve and none nearer, it lies on the side that was asked for; and for closed ones, the places inside that are further than d away are just those
 // inside the answer.
-#include "fast/fb_wire_offset.hpp"
+#include "geonel/wire_offset.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(1.0, std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static P3 flat(double r) { const double x = U(-r, r), y = U(-r, r); return {x, y, 0}; }
@@ -21,7 +21,7 @@ static std::vector<Where> places() { return {{Frame(), 1, "as it is"}, {frameZ({
 static bool follows(const Path& p, double e) { for (size_t i = 0; i + 1 < p.size(); ++i) if (dist(fsweep::last(p[i]), fsweep::first(p[i + 1])) > e) return false; return true; }
 
 static void gives(const std::string& name, const Path& p, double d, std::vector<double> want, bool closed, Corner c = Corner::Sharp, double e = 1e-6) {
-  std::sort(want.rbegin(), want.rend()); for (const Where& w : places()) for (int way = 0; way < 2; ++way) { const Path q = movedWire(way ? fsweep::backwards(p) : p, w.f, w.k); WireOffsetOptions o; o.corner = c; o.up = w.f.z; const std::string s = name + ", " + w.name + ", " + std::to_string(way); try { const std::vector<Path> r = offsetWire(q, (way ? -d : d) * w.k, o); std::string t; bool good = r.size() == want.size(), shut = true; for (size_t i = 0; i < r.size(); ++i) { const double l = wireLength(r[i]) / w.k; t += " " + num(l); good = good && std::fabs(l - want[i]) <= e * std::max(1.0, want[i]); shut = shut && (dist(fsweep::first(r[i][0]), fsweep::last(r[i].back())) <= 1e-9 * wireBox(q).size() + 1e-7 * w.k) == closed && follows(r[i], 1e-7 * wireBox(q).size()); } ok(good, s + ":" + t); ok(shut, s + ": in one piece, " + (closed ? "closed" : "open")); } catch (const FastError& x) { ok(false, s + ": " + x.kind + " " + x.what()); } } }
+  std::sort(want.rbegin(), want.rend()); for (const Where& w : places()) for (int way = 0; way < 2; ++way) { const Path q = movedWire(way ? fsweep::backwards(p) : p, w.f, w.k); WireOffsetOptions o; o.corner = c; o.up = w.f.z; const std::string s = name + ", " + w.name + ", " + std::to_string(way); try { const std::vector<Path> r = offsetWire(q, (way ? -d : d) * w.k, o); std::string t; bool good = r.size() == want.size(), shut = true; for (size_t i = 0; i < r.size(); ++i) { const double l = wireLength(r[i]) / w.k; t += " " + num(l); good = good && std::fabs(l - want[i]) <= e * std::max(1.0, want[i]); shut = shut && (dist(fsweep::first(r[i][0]), fsweep::last(r[i].back())) <= 1e-9 * wireBox(q).size() + 1e-7 * w.k) == closed && follows(r[i], 1e-7 * wireBox(q).size()); } ok(good, s + ":" + t); ok(shut, s + ": in one piece, " + (closed ? "closed" : "open")); } catch (const Error& x) { ok(false, s + ": " + x.kind + " " + x.what()); } } }
 
 static void known() {
   const Frame F; const Path sq = linePath({{0, 0, 0}, {10, 0, 0}, {10, 10, 0}, {0, 10, 0}}, true), L = linePath({{0, 0, 0}, {10, 0, 0}, {10, 4, 0}, {4, 4, 0}, {4, 10, 0}, {0, 10, 0}}, true);
@@ -40,7 +40,7 @@ static int turns(const std::vector<P3>& c, const P3& x) { int n = 0; for (size_t
 static void chance(int N) {
   int answered = 0; for (int i = 0; i < N; ++i) {
     const int kind = (int)(g() % 5); Path p; std::vector<P3> v; const size_t n = 4 + g() % 5; for (size_t k = 0; k < n; ++k) { const double a = TWO_PI * ((double)k + U(0.1, 0.8)) / (double)n, r = U(3, 9); v.push_back({r * std::cos(a), r * std::sin(a), 0}); } if (kind == 0) p = linePath(v, true); else if (kind == 1) p = interpPath(v, true); else if (kind == 2) p = splinePath(v, 3, true); else if (kind == 3) p = ellipsePath(frameZ(flat(2), {0, 0, 1}, flat(1)), U(3, 8), U(1, 6)); else { std::vector<P3> q; double x = -8; for (int k = 0; k < 6; ++k) { q.push_back({x, U(-3, 3), 0}); x += U(1.5, 4); } p = interpPath(q); }
-    if (kind != 4 && !crossSelf(p).empty()) continue; const double d = U(0.1, 2.5) * (g() % 2 ? 1 : -1); WireOffsetOptions o; o.corner = kind == 0 ? Corner::Round : Corner::Sharp; const std::string w = "chance " + std::to_string(i) + ", kind " + std::to_string(kind) + ", " + num(d); std::vector<Path> r; try { r = offsetWire(p, d, o); } catch (const FastError& e) { if (e.kind != "empty") ok(false, w + ": " + e.kind + " " + e.what()); if (e.kind != "empty" || kind == 4) continue; }
+    if (kind != 4 && !crossSelf(p).empty()) continue; const double d = U(0.1, 2.5) * (g() % 2 ? 1 : -1); WireOffsetOptions o; o.corner = kind == 0 ? Corner::Round : Corner::Sharp; const std::string w = "chance " + std::to_string(i) + ", kind " + std::to_string(kind) + ", " + num(d); std::vector<Path> r; try { r = offsetWire(p, d, o); } catch (const Error& e) { if (e.kind != "empty") ok(false, w + ": " + e.kind + " " + e.what()); if (e.kind != "empty" || kind == 4) continue; }
     ++answered; const std::vector<P3> c = chords(p, 1500); double lo = 1e300, hi = 0; bool side = true, row = true; for (const Path& q : r) { row = row && follows(q, 1e-5) && (kind == 4 || dist(fsweep::first(q[0]), fsweep::last(q.back())) < 1e-4); for (int k = 0; k <= 60; ++k) { const P3 x = wireAt(q, (double)q.size() * k / 60); const double a = away(c, x); lo = std::min(lo, a); hi = std::max(hi, a); } const double s = wireSide(p, wireAt(q, 0.37 * (double)q.size())); side = side && s * d > 0; } if (!r.empty()) { ok(lo > std::fabs(d) - 2e-3 && hi < std::fabs(d) + 2e-3, w + ": as far away everywhere: " + num(lo) + " .. " + num(hi)); ok(side, w + ": on its side"); { std::string t; if (!row) for (const Path& q : r) { t += " |"; for (size_t z = 0; z < q.size(); ++z) t += " " + num(dist(fsweep::last(q[z]), fsweep::first(q[(z + 1) % q.size()]))); } ok(row, w + ": in one piece each" + t); } }
     if (kind == 4) continue; std::vector<std::vector<P3>> in; for (const Path& q : r) in.push_back(chords(q, 300)); const int way = turns(c, {0, 0, 0}) >= 0 ? 1 : -1; bool same = true; std::string at; for (int k = 0; k < 300; ++k) { const P3 x = flat(12); const double a = away(c, x); if (std::fabs(a - std::fabs(d)) < 0.02 || a < 0.02) continue; const bool inside = turns(c, x) != 0; int m = 0; for (const auto& q : in) m += turns(q, x); const bool left = way > 0 ? inside : !inside, there = left == (d > 0) && a > std::fabs(d); const bool shrinks = (way > 0) == (d > 0); const bool told = shrinks ? m != 0 : m == 0; if (told != there) { same = false; at = num(x.x) + " " + num(x.y); } } ok(same, w + ": the places beyond it are those further away: " + at); }
   ok(answered > N / 3, "enough of them: " + std::to_string(answered)); }
@@ -49,7 +49,7 @@ static void chance(int N) {
 // its arcs, each time anew (2026-12-25). The referees as above: every place of the answer d away by chords, on its side
 static void crowded() {
   std::vector<P3> v; const int K = 1000; for (int i = 0; i < K; ++i) { const double a = TWO_PI * i / K * 3; v.push_back({a * 3 + 0.05 * std::sin(i * 7.3), 4 * std::sin(a * 5) + 0.05 * std::cos(i * 3.1), 0}); } const Path p = interpPath(v); const double d = 0.1;
-  std::vector<Path> r; try { r = offsetWire(p, d); } catch (const FastError& e) { ok(false, std::string("crowded: ") + e.kind + " " + e.what()); return; } ok(!r.empty(), "crowded: some answer");
+  std::vector<Path> r; try { r = offsetWire(p, d); } catch (const Error& e) { ok(false, std::string("crowded: ") + e.kind + " " + e.what()); return; } ok(!r.empty(), "crowded: some answer");
   const std::vector<P3> c = chords(p, 20 * K); double lo = 1e300, hi = 0; bool side = true; for (const Path& q : r) { for (int k = 0; k <= 200; ++k) { const double a = away(c, wireAt(q, (double)q.size() * k / 200)); lo = std::min(lo, a); hi = std::max(hi, a); } side = side && wireSide(p, wireAt(q, 0.37 * (double)q.size())) * d > 0; }
   ok(lo > d - 2e-3 && hi < d + 2e-3, "crowded: as far away everywhere: " + num(lo) + " .. " + num(hi)); ok(side, "crowded: on its side"); }
 
@@ -58,7 +58,7 @@ static void crowded() {
 // of the curve, that are no nearer than d to any of its chords; the length of the runs of them is the length of the answer
 static void wound() {
   std::vector<P3> v; const int K = 60; for (int i = 0; i < K; ++i) { const double t = 0.5 + 4 * TWO_PI * i / (K - 1), r = 1 + t / TWO_PI; v.push_back({r * std::cos(t), r * std::sin(t), 0}); } const Path p = interpPath(v); const std::vector<P3> c = chords(p, 6000);
-  for (double d : {0.3, 0.55, -0.55, -0.8, 1.2}) { const std::string w = "a spiral by " + num(d); std::vector<Path> r; try { r = offsetWire(p, d); } catch (const FastError& e) { ok(false, w + ": " + e.kind + " " + e.what()); continue; }
+  for (double d : {0.3, 0.55, -0.55, -0.8, 1.2}) { const std::string w = "a spiral by " + num(d); std::vector<Path> r; try { r = offsetWire(p, d); } catch (const Error& e) { ok(false, w + ": " + e.kind + " " + e.what()); continue; }
     double lo = 1e300, hi = 0, got = 0; for (const Path& q : r) { got += wireLength(q); for (int k = 0; k <= 400; ++k) { const double a = away(c, wireAt(q, (double)q.size() * k / 400)); lo = std::min(lo, a); hi = std::max(hi, a); } } ok(lo > std::fabs(d) - 1e-3 && hi < std::fabs(d) + 1e-3, w + ": as far away everywhere: " + num(lo) + " .. " + num(hi));
     double want = 0; P3 last; bool was = false; const int M = 20000; for (int k = 0; k <= M; ++k) { P3 t; const P3 x = wireAt(p, (double)k / M, &t); const P3 q = x + unit(P3{-t.y, t.x, 0}) * d; const bool in = away(c, q) > std::fabs(d) - 1e-4; if (in && was) want += dist(q, last); was = in; last = q; }
     near(w + ": as long as the true offset", got, want, 0.01); } }
@@ -69,4 +69,4 @@ static void back() {
 
 int main() {
   const int N = std::getenv("FBO_N") ? std::atoi(std::getenv("FBO_N")) : 120; g.seed(std::getenv("FBO_SEED") ? (unsigned)std::atoi(std::getenv("FBO_SEED")) : 1u);
-  known(); back(); chance(N); crowded(); wound(); std::printf("tests_fast_wire_offset: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  known(); back(); chance(N); crowded(); wound(); std::printf("tests_wire_offset: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

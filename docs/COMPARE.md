@@ -44,7 +44,7 @@ python tools/compare/compare.py diff 前.jsonl 後.jsonl                      # 
 
 | | 演算だけ（`op_ms`） | 検査込み（`checked_ms`）で足すもの |
 |---|---|---|
-| ek | `fastBoolean` ほか。閉じているかの検査は演算の中にあり、外せない | 体積、対になる演算との体積の和、STEP の読み直し（`geonel` が返す前にする検査）。**v54 から、`geonel` と同じ入口（`fastAnswer` ほか）をそのまま呼び、その中の時計で「演算 + 検査」を読む**（下の注意） |
+| ek | `boolean` ほか。閉じているかの検査は演算の中にあり、外せない | 体積、対になる演算との体積の和、STEP の読み直し（`geonel` が返す前にする検査）。**v54 から、`geonel` と同じ入口（`answer` ほか）をそのまま呼び、その中の時計で「演算 + 検査」を読む**（下の注意） |
 | Rhino 8 | `Brep.CreateBoolean...` | `IsValid`・`IsSolid`、体積（1e-6） |
 | OCCT | `BRepAlgoAPI_...` の `Build` | `BRepCheck_Analyzer`、体積（1e-6） |
 
@@ -264,7 +264,7 @@ class Mine(PipeKernel):
 
 ### 数え直し（2026-12-29、合流枝 `f9dd9793`）
 
-- **製品の直し**: 極を含む自由曲面の面を、縫い目つきで書く（`fb_step_out.hpp` の `sewn`）。
+- **製品の直し**: 極を含む自由曲面の面を、縫い目つきで書く（`step_out.hpp` の `sewn`）。
 - **測り方の直し**: OCCT の体積の積分が合わないときだけ、OCCT が割った三角形の体積も見て、1e-3 以内なら「合う」とする。どのカーネルにも同じ。三角形でだけ通った件は別の欄に出す。
 
 - 「うち三角形でだけ合う」は「合わない」に入れていない。解けた演算は前と同じ。

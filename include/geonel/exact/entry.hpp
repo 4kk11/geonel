@@ -1,24 +1,24 @@
-// ek_entry.hpp — the thin entrance for someone who USES the kernel (docs/USAGE.md; docs/DECISIONS.md 2026-12-22):
+// entry.hpp — the thin entrance for someone who USES the kernel (docs/USAGE.md; docs/DECISIONS.md 2026-12-22):
 //
-//   ekReadPair     one solid of each of two STEP files, read the way the measurements of real parts read two solids
+//   readPair     one solid of each of two STEP files, read the way the measurements of real parts read two solids
 //                  (tools/tb/tb_bool_step.cpp `pair`, tools/tb/tb_pair_out.cpp, tools/tb/tb_tool_step.cpp): as B-reps of
 //                  trimmed faces, both in ONE unit of length (planes that the two share are then the same planes),
 //                  the second with the list of the surfaces of the first. A solid refused so is read once more in its
 //                  own unit, and after that by the reader so far (mixedOfBrep, tb_any.hpp). Which way read a solid is
-//                  told (EkOperand::via) and need not be known: ekBoolean takes either kind.
-//   ekReadOne      one solid of a file, alone.
-//   ekBoolean      anyBoolean (tb_any.hpp) of two operands. Nothing of the operations is changed here.
-//   ekClassify     a refusal - the stage and the text of a BoolError, or the reason a reader gave - as one of a few
-//                  kinds for the user. The table is below, in this one place; tools/corpus/ek_refusal_census.py holds it
+//                  told (PairOperand::via) and need not be known: pairBoolean takes either kind.
+//   readOne      one solid of a file, alone.
+//   pairBoolean      anyBoolean (tb_any.hpp) of two operands. Nothing of the operations is changed here.
+//   classify     a refusal - the stage and the text of a BoolError, or the reason a reader gave - as one of a few
+//                  kinds for the user. The table is below, in this one place; tools/corpus/geonel_refusal_census.py holds it
 //                  against every refusal of the records of real parts (samples/realcorpus_v1_records/).
 //
 // Nothing here answers where the engines refuse: a refusal stays a refusal, with its text as it was.
 #pragma once
-#include "ek_label.hpp"
+#include "../label.hpp"
 #include "tb_step_out.hpp"
 #include <cstring>
 
-namespace ek {
+namespace geonel::exact {
 
 // ---- the kinds of refusal
 // cat: the kind (what the user is told); sub: what within it (for tables). The kinds:
@@ -33,76 +33,76 @@ namespace ek {
 //   output_refused     the result is not written as a STEP file (the writer refuses it)
 //   internal           a check of the kernel's own did not pass (a result is never passed on then)
 //   other              none of the above (counted, never hidden)
-enum class EkPhase { Read, Boolean, Write };
+enum class Phase { Read, Boolean, Write };
 
 namespace entry_detail {
 // The table: the first rule of the phase whose needle (and `also`, when given) is part of the text. Order matters.
-struct Rule { EkPhase phase; const char* needle; const char* also; const char* cat; const char* sub; };
+struct Rule { Phase phase; const char* needle; const char* also; const char* cat; const char* sub; };
 inline const std::vector<Rule>& rules() {
   static const std::vector<Rule> R = {
     // -- reading a solid of a file
-    {EkPhase::Read, "holds no solid", nullptr, "input_unreadable", "no_solid"},
-    {EkPhase::Read, "a tangent edge", "free-form", "input_unreadable", "tangent_freeform"},
-    {EkPhase::Read, "a tangent edge", "B-spline", "input_unreadable", "tangent_freeform"},
-    {EkPhase::Read, "a tangent edge", nullptr, "input_unreadable", "tangent"},
-    {EkPhase::Read, "its two faces touch", nullptr, "input_unreadable", "tangent"},
-    {EkPhase::Read, "of the kind B_SPLINE_SURFACE", nullptr, "input_unreadable", "freeform"},
-    {EkPhase::Read, "of the kind SURFACE_OF_", nullptr, "input_unreadable", "freeform"},
-    {EkPhase::Read, "OFFSET_SURFACE", nullptr, "input_unreadable", "freeform"},
-    {EkPhase::Read, "free-form", nullptr, "input_unreadable", "freeform"},
-    {EkPhase::Read, "ran out of its budget", nullptr, "input_unreadable", "budget"},
-    {EkPhase::Read, "is not on the surfaces of its two faces", nullptr, "input_unreadable", "accuracy"},
-    {EkPhase::Read, "do not pass through one point", nullptr, "input_unreadable", "accuracy"},
-    {EkPhase::Read, "no branch of the intersection of its two surfaces", nullptr, "input_unreadable", "accuracy"},
-    {EkPhase::Read, "further away than the tolerance", nullptr, "input_unreadable", "accuracy"},
-    {EkPhase::Read, "have no common point", nullptr, "input_unreadable", "accuracy"},
-    {EkPhase::Read, "does not say clearly", nullptr, "input_unreadable", "accuracy"},
-    {EkPhase::Read, "the exact surfaces do not cross", nullptr, "input_unreadable", "accuracy"},
-    {EkPhase::Read, "is not the curve of its two surfaces", nullptr, "input_unreadable", "accuracy"},
-    {EkPhase::Read, "cannot be put through one point", nullptr, "input_unreadable", "accuracy"},
-    {EkPhase::Read, "not yet)", nullptr, "input_unreadable", "unsupported"},
-    {EkPhase::Read, "not taken in", nullptr, "input_unreadable", "unsupported"},
-    {EkPhase::Read, "lies on an edge of a patch", nullptr, "input_unreadable", "unsupported"},
-    {EkPhase::Read, "shared by more than two patches", nullptr, "input_unreadable", "unsupported"},
-    {EkPhase::Read, "no proof at the smallest", nullptr, "input_unreadable", "near"},
-    {EkPhase::Read, "can be told apart", nullptr, "input_unreadable", "near"},
-    {EkPhase::Read, "", nullptr, "input_unreadable", "other"},
+    {Phase::Read, "holds no solid", nullptr, "input_unreadable", "no_solid"},
+    {Phase::Read, "a tangent edge", "free-form", "input_unreadable", "tangent_freeform"},
+    {Phase::Read, "a tangent edge", "B-spline", "input_unreadable", "tangent_freeform"},
+    {Phase::Read, "a tangent edge", nullptr, "input_unreadable", "tangent"},
+    {Phase::Read, "its two faces touch", nullptr, "input_unreadable", "tangent"},
+    {Phase::Read, "of the kind B_SPLINE_SURFACE", nullptr, "input_unreadable", "freeform"},
+    {Phase::Read, "of the kind SURFACE_OF_", nullptr, "input_unreadable", "freeform"},
+    {Phase::Read, "OFFSET_SURFACE", nullptr, "input_unreadable", "freeform"},
+    {Phase::Read, "free-form", nullptr, "input_unreadable", "freeform"},
+    {Phase::Read, "ran out of its budget", nullptr, "input_unreadable", "budget"},
+    {Phase::Read, "is not on the surfaces of its two faces", nullptr, "input_unreadable", "accuracy"},
+    {Phase::Read, "do not pass through one point", nullptr, "input_unreadable", "accuracy"},
+    {Phase::Read, "no branch of the intersection of its two surfaces", nullptr, "input_unreadable", "accuracy"},
+    {Phase::Read, "further away than the tolerance", nullptr, "input_unreadable", "accuracy"},
+    {Phase::Read, "have no common point", nullptr, "input_unreadable", "accuracy"},
+    {Phase::Read, "does not say clearly", nullptr, "input_unreadable", "accuracy"},
+    {Phase::Read, "the exact surfaces do not cross", nullptr, "input_unreadable", "accuracy"},
+    {Phase::Read, "is not the curve of its two surfaces", nullptr, "input_unreadable", "accuracy"},
+    {Phase::Read, "cannot be put through one point", nullptr, "input_unreadable", "accuracy"},
+    {Phase::Read, "not yet)", nullptr, "input_unreadable", "unsupported"},
+    {Phase::Read, "not taken in", nullptr, "input_unreadable", "unsupported"},
+    {Phase::Read, "lies on an edge of a patch", nullptr, "input_unreadable", "unsupported"},
+    {Phase::Read, "shared by more than two patches", nullptr, "input_unreadable", "unsupported"},
+    {Phase::Read, "no proof at the smallest", nullptr, "input_unreadable", "near"},
+    {Phase::Read, "can be told apart", nullptr, "input_unreadable", "near"},
+    {Phase::Read, "", nullptr, "input_unreadable", "other"},
     // -- the Boolean (and a cut by a plane)
-    {EkPhase::Boolean, "cannot be made one", nullptr, "input_unreadable", "mixed"},  // (anyBoolean: a solid that only the reader so far reads, with one of trimmed faces)
-    {EkPhase::Boolean, "ran out of its budget", nullptr, "budget", ""},
-    {EkPhase::Boolean, "(the result is not a solid there)", nullptr, "not_a_solid", ""},
-    {EkPhase::Boolean, "flush faces", nullptr, "unsupported_config", "flush"},
-    {EkPhase::Boolean, "a plane touches a cylinder", nullptr, "unsupported_config", "tangent"},
-    {EkPhase::Boolean, "the plane of the cut is the plane of a face", nullptr, "unsupported_config", "flush"},
-    {EkPhase::Boolean, "a pole of a patch", nullptr, "unsupported_config", "patch_border"},
-    {EkPhase::Boolean, "runs along a side of a patch", nullptr, "unsupported_config", "patch_border"},
-    {EkPhase::Boolean, "(not yet)", "tangent edge", "unsupported_config", "tangent"},
-    {EkPhase::Boolean, "(not yet)", "touch", "unsupported_config", "tangent"},
-    {EkPhase::Boolean, "(not yet)", "in the plane of a face", "unsupported_config", "flush"},
-    {EkPhase::Boolean, "(not yet)", nullptr, "unsupported_config", "other"},
-    {EkPhase::Boolean, "cannot be told apart", nullptr, "near_contact", ""},
-    {EkPhase::Boolean, "than can be told apart", nullptr, "near_contact", ""},
-    {EkPhase::Boolean, "no proof at the smallest", nullptr, "near_contact", ""},
-    {EkPhase::Boolean, "(no proof that they cross)", nullptr, "near_contact", ""},
-    {EkPhase::Boolean, "is not decided", nullptr, "near_contact", ""},
-    {EkPhase::Boolean, "is not told by a line across the patch", nullptr, "near_contact", ""},
-    {EkPhase::Boolean, "tangent edge", nullptr, "unsupported_config", "tangent"},
-    {EkPhase::Boolean, "lies on an edge of a patch", nullptr, "unsupported_config", "patch_border"},
-    {EkPhase::Boolean, "an edge of a patch lies in", nullptr, "unsupported_config", "patch_border"},
-    {EkPhase::Boolean, "shared by more than two patches", nullptr, "unsupported_config", "patch_border"},
-    {EkPhase::Boolean, "inside a face at one end and outside at the other", nullptr, "unsupported_config", "other"},
-    {EkPhase::Boolean, "do not close up at a vertex", nullptr, "internal", "check"},
-    {EkPhase::Boolean, "reaches beyond the border of its surface", nullptr, "internal", "check"},
-    {EkPhase::Boolean, "", nullptr, "other", ""},
+    {Phase::Boolean, "cannot be made one", nullptr, "input_unreadable", "mixed"},  // (anyBoolean: a solid that only the reader so far reads, with one of trimmed faces)
+    {Phase::Boolean, "ran out of its budget", nullptr, "budget", ""},
+    {Phase::Boolean, "(the result is not a solid there)", nullptr, "not_a_solid", ""},
+    {Phase::Boolean, "flush faces", nullptr, "unsupported_config", "flush"},
+    {Phase::Boolean, "a plane touches a cylinder", nullptr, "unsupported_config", "tangent"},
+    {Phase::Boolean, "the plane of the cut is the plane of a face", nullptr, "unsupported_config", "flush"},
+    {Phase::Boolean, "a pole of a patch", nullptr, "unsupported_config", "patch_border"},
+    {Phase::Boolean, "runs along a side of a patch", nullptr, "unsupported_config", "patch_border"},
+    {Phase::Boolean, "(not yet)", "tangent edge", "unsupported_config", "tangent"},
+    {Phase::Boolean, "(not yet)", "touch", "unsupported_config", "tangent"},
+    {Phase::Boolean, "(not yet)", "in the plane of a face", "unsupported_config", "flush"},
+    {Phase::Boolean, "(not yet)", nullptr, "unsupported_config", "other"},
+    {Phase::Boolean, "cannot be told apart", nullptr, "near_contact", ""},
+    {Phase::Boolean, "than can be told apart", nullptr, "near_contact", ""},
+    {Phase::Boolean, "no proof at the smallest", nullptr, "near_contact", ""},
+    {Phase::Boolean, "(no proof that they cross)", nullptr, "near_contact", ""},
+    {Phase::Boolean, "is not decided", nullptr, "near_contact", ""},
+    {Phase::Boolean, "is not told by a line across the patch", nullptr, "near_contact", ""},
+    {Phase::Boolean, "tangent edge", nullptr, "unsupported_config", "tangent"},
+    {Phase::Boolean, "lies on an edge of a patch", nullptr, "unsupported_config", "patch_border"},
+    {Phase::Boolean, "an edge of a patch lies in", nullptr, "unsupported_config", "patch_border"},
+    {Phase::Boolean, "shared by more than two patches", nullptr, "unsupported_config", "patch_border"},
+    {Phase::Boolean, "inside a face at one end and outside at the other", nullptr, "unsupported_config", "other"},
+    {Phase::Boolean, "do not close up at a vertex", nullptr, "internal", "check"},
+    {Phase::Boolean, "reaches beyond the border of its surface", nullptr, "internal", "check"},
+    {Phase::Boolean, "", nullptr, "other", ""},
     // -- writing the result
-    {EkPhase::Write, "", nullptr, "output_refused", ""},
+    {Phase::Write, "", nullptr, "output_refused", ""},
   };
   return R;
 }
 }  // namespace entry_detail
 
 // stage: BoolError::stage ("" where there is none: a reader's reason). "internal" is always the kind internal.
-inline EkClass ekClassify(EkPhase phase, const std::string& stage, const std::string& why) {
+inline RefusalKind classify(Phase phase, const std::string& stage, const std::string& why) {
   if (stage == "internal") return {"internal", ""};
   for (const entry_detail::Rule& r : entry_detail::rules()) {
     if (r.phase != phase) continue;
@@ -114,7 +114,7 @@ inline EkClass ekClassify(EkPhase phase, const std::string& stage, const std::st
 }
 
 // ---- reading
-struct EkOperand {
+struct PairOperand {
   bool ok = false; AnySolid solid;
   std::string via;        // "tb", "tangent" (B-rep of trimmed faces), "mixed" (the reader so far); empty: not read
   std::string why;        // not read: the reasons, as the readers gave them
@@ -143,13 +143,13 @@ inline bool readTb(const LooseBrep& b, double tol, TbSolid& T, std::string& why,
   std::string why2; via = "tangent"; if (tbReadShared([&]() -> bool { why2.clear(); return ttSolidOfBrep(b, tol, T, why2); })) return true;
   why += " | with tangent edges: " + why2; via.clear(); return false;
 }
-inline void measure(EkOperand& o) {
+inline void measure(PairOperand& o) {
   if (o.solid.isTb()) { o.faces = tbCounts(o.solid.tb()).faces; o.volume = tbVolume(o.solid.tb()).mean(); }
   else { o.faces = o.solid.mixed().faces.size(); o.volume = volume(o.solid.mixed()); }
 }
 // one solid, in the unit of length and with the list that are set now (none: its own unit)
-inline EkOperand readOperand(const LooseBrep& b, double rel) {
-  EkOperand o; o.fileFaces = b.faces.size(); o.length = b.length; const double t0 = clock(), diag = diagOf(b);
+inline PairOperand readOperand(const LooseBrep& b, double rel) {
+  PairOperand o; o.fileFaces = b.faces.size(); o.length = b.length; const double t0 = clock(), diag = diagOf(b);
   if (!(diag > 0)) { o.why = "nothing to measure the solid by (no edges, and no whole sphere or torus)"; o.seconds = clock() - t0; return o; }
   TbSolid T; bool ok = false;
   try { ok = readTb(b, rel * diag, T, o.why, o.via); }
@@ -173,13 +173,13 @@ inline EkOperand readOperand(const LooseBrep& b, double rel) {
 }  // namespace entry_detail
 
 // One solid of a file, alone (in its own unit of length). rel: the tolerance of reading as a part of its size.
-inline EkOperand ekReadOne(const LooseBrep& b, double rel = readRel()) {
+inline PairOperand readOne(const LooseBrep& b, double rel = readRel()) {
   struct Alone { double unit; TbShared* list; Alone() : unit(tbReadUnit()), list(tbShared()) { tbReadUnit() = 0; tbShared() = nullptr; } ~Alone() { tbReadUnit() = unit; tbShared() = list; } } alone;
   return entry_detail::readOperand(b, rel);
 }
 // One solid of each of two files (or two solids of one file), for a Boolean of the two. The files must state the same
-// unit of length - the numbers are taken as they stand (the caller checks: EkOperand::length).
-inline void ekReadPair(const LooseBrep& a, const LooseBrep& b, EkOperand& A, EkOperand& B, double rel = readRel()) {
+// unit of length - the numbers are taken as they stand (the caller checks: PairOperand::length).
+inline void readPair(const LooseBrep& a, const LooseBrep& b, PairOperand& A, PairOperand& B, double rel = readRel()) {
   struct Pair { double unit; TbShared* list; TbShared mine; Pair() : unit(tbReadUnit()), list(tbShared()) {} ~Pair() { tbReadUnit() = unit; tbShared() = list; } } pair;
   const double size = std::max(entry_detail::diagOf(a), entry_detail::diagOf(b));
   if (size > 0) tbReadUnit() = tbUnitOf(size);
@@ -188,9 +188,9 @@ inline void ekReadPair(const LooseBrep& a, const LooseBrep& b, EkOperand& A, EkO
   B = entry_detail::readOperand(b, rel);
 }
 // A op B, whatever the kinds of the two (anyBoolean). Throws BoolError where the engines refuse.
-inline AnySolid ekBoolean(const EkOperand& A, const EkOperand& B, Op op) {
+inline AnySolid pairBoolean(const PairOperand& A, const PairOperand& B, Op op) {
   if (!A.ok || !B.ok) throw BoolError("input", "an operand that was not read");
   return anyBoolean(A.solid, B.solid, op);
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

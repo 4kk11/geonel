@@ -9,11 +9,11 @@
 // A failure prints the configuration, so it can be turned into a regression test.
 //
 //   usage: fuzz_parallel [configurations = 100] [seed = 1]
-#include "display.hpp"
+#include "geonel/exact/display.hpp"
 #include <cstdio>
 #include <random>
 #include <chrono>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static const double PI = std::acos(-1.0);
 int main(int argc, char** argv) {

@@ -11,9 +11,9 @@
 // silently), and random families of results of operations.
 // testTurn: where the turn of a torus starts in the file (its reference direction) - no face crosses that circle
 // unless it goes round the torus, judged from the display mesh of the solid.
-#include "tb_step_out.hpp"
-#include "tb_mesh.hpp"
-#include "ops.hpp"
+#include "geonel/exact/tb_step_out.hpp"
+#include "geonel/exact/tb_mesh.hpp"
+#include "geonel/exact/ops.hpp"
 #include <chrono>
 #include <cstdio>
 #include <fstream>
@@ -26,12 +26,12 @@
 #pragma GCC diagnostic ignored "-Wunused-function"
 namespace rvtool {
 #define main tb_tangent_step_main
-#include "../tools/tb/tb_tangent_step.cpp"
+#include "../../tools/tb/tb_tangent_step.cpp"
 #undef main
 }
 #pragma GCC diagnostic pop
 
-using namespace ek;
+using namespace geonel::exact;
 #ifndef RANDOM_N
 #define RANDOM_N 24 // how many random solids per family (`make test-fast` and `make sanitize` give a smaller number)
 #endif
@@ -40,7 +40,7 @@ static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
 // (2026-12-20) the referee by points (tb_judge.hpp) where a cut or an operation is judged by nothing but sums of the kernel's own volumes
 #include "tb_judge.hpp"
-static ek::TbJudgeSuite g_pts;
+static geonel::exact::TbJudgeSuite g_pts;
 
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static const double PI = std::acos(-1.0);

@@ -16,7 +16,7 @@
 #include <map>
 #include <numeric>
 
-namespace ek {
+namespace geonel::exact {
 
 struct NurbsSolid {
   std::vector<BezierPatch> patches;
@@ -313,4 +313,4 @@ inline NurbsSolid solidFrom(const std::vector<NurbsSurface>& surfaces) {
 inline NurbsSolid extrusionSolid(const NurbsCurve& c, const V3& d) { return solidFrom({extrude(c, d)}); }
 inline NurbsSolid solidOfRevolution(const NurbsCurve& c, const V3& centre, const V3& axis) { return solidFrom({revolve(c, centre, axis)}); }
 
-}  // namespace ek
+}  // namespace geonel::exact

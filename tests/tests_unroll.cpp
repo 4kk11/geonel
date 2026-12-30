@@ -1,25 +1,25 @@
-// tests_fast_unroll — faces that bend one way only, laid flat (include/ek/fast/fb_unroll.hpp).
+// tests_unroll — faces that bend one way only, laid flat (include/geonel/unroll.hpp).
 //   FBU_N=n   random ones of each kind (default 30)   FBU_SEED=s
 // The referees know nothing of the map: areas; the lengths of curves drawn on the faces, and the angles they meet at, before and after; places told by a formula (a roll of paper);
 // that no place of the plane is covered twice; that what is seen from outside is not its mirror image; and a surface made by bending a sheet whose shape is known.
-#include "fast/fb_box.hpp"
-#include "fast/fb_extrude.hpp"
-#include "fast/fb_make.hpp"
-#include "fast/fb_silhouette.hpp"
-#include "fast/fb_taper.hpp"
-#include "fast/fb_unroll.hpp"
-#include "fast/fb_check.hpp"
-#include "fast/fb_coons.hpp"
-#include "fast/fb_mesh.hpp"
+#include "geonel/box.hpp"
+#include "geonel/extrude.hpp"
+#include "geonel/make.hpp"
+#include "geonel/silhouette.hpp"
+#include "geonel/taper.hpp"
+#include "geonel/unroll.hpp"
+#include "geonel/check.hpp"
+#include "geonel/coons.hpp"
+#include "geonel/mesh.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(std::fabs(b), 1e-300), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static ExtrudeOptions walls() { ExtrudeOptions o; o.lids = false; return o; }
@@ -28,7 +28,7 @@ static double borders(const Solid& S) { double r = 0; for (const Face& f : S.f) 
 // what has to hold whatever was laid flat. sheets < 0: any number
 static Unrolled look(const std::string& w, const Solid& S, int sheets, double e = 1e-6, UnrollOptions o = {}, const std::vector<Path>& c = {}, const std::vector<P3>& p = {}) {
   const Unrolled R = unrollSheet(S, o, c, p); near(w + ": area", R.flatArea, R.area, e); if (sheets >= 0) ok((int)R.sheets.size() == sheets, w + ": how many sheets: " + std::to_string(R.sheets.size())); size_t faces = 0; Box all; const double size = boxOf(S).size();
-  for (const Solid& s : R.sheets) { std::string why; CheckOptions k; k.sheet = true; ok(fastCheck(s, &why, k), w + ": sound: " + why); faces += s.f.size(); for (const Face& f : s.f) ok(f.s.kind == Surf::Plane && f.s.f.z.z * (f.flip ? -1 : 1) > 0.999999, w + ": flat, its outer side up"); for (const Vertex& v : s.v) ok(std::fabs(v.p.z) < 1e-9 * size, w + ": on the plane"); const Box b = exactBox(s); all.add(b.lo); all.add(b.hi); }
+  for (const Solid& s : R.sheets) { std::string why; CheckOptions k; k.sheet = true; ok(check(s, &why, k), w + ": sound: " + why); faces += s.f.size(); for (const Face& f : s.f) ok(f.s.kind == Surf::Plane && f.s.f.z.z * (f.flip ? -1 : 1) > 0.999999, w + ": flat, its outer side up"); for (const Vertex& v : s.v) ok(std::fabs(v.p.z) < 1e-9 * size, w + ": on the plane"); const Box b = exactBox(s); all.add(b.lo); all.add(b.hi); }
   ok(faces == S.f.size(), w + ": as many faces as before: " + std::to_string(faces) + " of " + std::to_string(S.f.size())); ok(std::fabs(all.lo.x) < 1e-5 * size && std::fabs(all.lo.y) < 1e-5 * size, w + ": begins at the origin: " + num(all.lo.x) + " " + num(all.lo.y));
   // nothing twice
   std::vector<std::pair<const Solid*, Domain>> d; for (const Solid& s : R.sheets) for (size_t f = 0; f < s.f.size(); ++f) d.push_back({&s, faceDomain(s, (int)f)}); int twice = 0; for (int i = 0; i < 600; ++i) { const P3 q{all.lo.x + (all.hi.x - all.lo.x) * (i + 0.5) / 600, all.lo.y + (all.hi.y - all.lo.y) * std::fmod(0.31 + i * 0.6180339887, 1.0), 0}; int n = 0; for (const auto& x : d) n += x.second.where(q, 1e-5 * size) > 0; twice += n > 1; } ok(twice == 0, w + ": " + std::to_string(twice) + " places are covered twice"); return R; }
@@ -53,7 +53,7 @@ static void known() {
   for (double a : {0.3, 1.0, 2.0, 3.0, 4.0, 5.5}) look("a sector " + num(a), extrudeCurvesTo({arcPath(F, 3, 0, a)}, {0, 0, 8}, walls())[0], 1, 1e-9);
   { UnrollOptions o; o.apart = true; const Unrolled R = look("a box in pieces", makeBox(F, 10, 6, 4), 6, 1e-12, o); ok(R.labels.size() == 24, "twelve edges, two sides each"); std::map<int, int> n; for (const UnrollLabel& l : R.labels) ++n[l.number]; bool two = true; for (const auto& x : n) two = two && x.second == 2; ok(two && n.size() == 12, "every number twice"); } { const Unrolled R = look("a box", makeBox(F, 10, 6, 4), 1, 1e-12); ok(R.labels.size() == 14, "five edges hold, seven come apart"); }
   // holes, a hole over the seam, a crease
-  { const Solid t = extrudeCurves({circlePath(F, 5)}, linePath({O, {0, 0, 10}}))[0]; for (const P3& d : {P3{0, 1, 0}, P3{1, 0, 0}, P3{0.8, -0.6, 0}}) { const P3 o{0, 0, 5}; const Solid drill = extrudeCurves({circlePath(frameZ(o, d), 2)}, linePath({o, o + d * 9}))[0], H = fastBoolean(t, drill, Op::Difference); int round = -1; double most = 0; for (size_t f = 0; f < H.f.size(); ++f) if (H.f[f].s.kind == Surf::Cylinder && H.f[f].s.r > 4) { const double a = fastArea(faceSheet(H, (int)f)); if (a > most) { most = a; round = (int)f; } } look("a tube with a hole towards " + num(d.x) + " " + num(d.y), faceSheet(H, round), 1, 1e-6); } }
+  { const Solid t = extrudeCurves({circlePath(F, 5)}, linePath({O, {0, 0, 10}}))[0]; for (const P3& d : {P3{0, 1, 0}, P3{1, 0, 0}, P3{0.8, -0.6, 0}}) { const P3 o{0, 0, 5}; const Solid drill = extrudeCurves({circlePath(frameZ(o, d), 2)}, linePath({o, o + d * 9}))[0], H = boolean(t, drill, Op::Difference); int round = -1; double most = 0; for (size_t f = 0; f < H.f.size(); ++f) if (H.f[f].s.kind == Surf::Cylinder && H.f[f].s.r > 4) { const double a = area(faceSheet(H, (int)f)); if (a > most) { most = a; round = (int)f; } } look("a tube with a hole towards " + num(d.x) + " " + num(d.y), faceSheet(H, round), 1, 1e-6); } }
   { const Solid s = extrudeCurves({linePath({{0, 0, 0}, {6, 0, 0}, {6, 5, 0}, {9, 9, 0}})}, linePath({O, {0, 0, 4}}), walls())[0]; look("a folded sheet", s, 1, 1e-12); const Unrolled R = unrollSheet(s); const Box b = exactBox(R.sheets[0]); near("its length", (b.hi.x - b.lo.x) * (b.hi.y - b.lo.y), 64, 1e-9); }
   refused("a ball", "bent", [&] { unrollSheet(makeSphere(F, 3)); }); { Surf s; s.kind = Surf::BSpline; s.ku.deg = s.kv.deg = 1; s.ku.t = s.kv.t = {0, 0, 1, 1}; s.cp = {{0, 0, 0}, {0, 10, 0}, {10, 0, 0}, {10, 10, 5}}; const Solid sad = naturalSheet(s, 0, 1, 0, 1); refused("a saddle", "bent", [&] { unrollSheet(sad); }); UnrollOptions o; o.stretch = 1; const Unrolled R = unrollSheet(sad, o); ok(R.stretch > 0.01 && R.stretch < 0.2, "and what it says of it when it is let: " + num(R.stretch)); } refused("nothing", "input", [&] { unrollSheet(Solid()); }); }
 
@@ -74,16 +74,16 @@ static void paper() {
   for (double a : {0.0, 0.3, 0.785, 1.2}) { const Solid S = rolled(4, a, 24); const Unrolled R = look("rolled paper, askew by " + num(a), S, 1, 1e-6); const Solid& T = R.sheets[0]; ok(R.stretch < 5e-5, "its stretch (what the surface itself is off, a quarter for twice as many pieces): " + num(R.stretch)); ok(T.v.size() == 4, "four corners"); near("its area again", R.flatArea, 60, 1e-6); std::vector<double> l; for (const Edge& e : T.e) l.push_back(wireLength({strandOf(e)})); std::sort(l.begin(), l.end()); ok(l.size() == 4 && std::fabs(l[0] - 6) < 1e-5 && std::fabs(l[1] - 6) < 1e-5 && std::fabs(l[2] - 10) < 1e-5 && std::fabs(l[3] - 10) < 1e-5, "its sides"); double far = 0; for (const Vertex& p : T.v) for (const Vertex& q : T.v) far = std::max(far, dist(p.p, q.p)); near("its diagonal", far, std::sqrt(136.0), 1e-6); } }
 
 static void chance(int N) {
-  int done = 0; for (int i = 0; i < N; ++i) { const double s = i % 4 == 0 ? 1e-2 : i % 4 == 1 ? 1e2 : 1; const Frame m = frameZ({U(-50, 50) * s, U(-50, 50) * s, U(-50, 50) * s}, unit({U(-1, 1), U(-1, 1), U(-1, 1)})); std::vector<P3> v; const int n = 4 + (int)(g() % 4); for (int k = 0; k < n; ++k) { const double t = TWO_PI * (k + U(0, 0.4)) / n, r = U(5, 9); v.push_back({r * std::cos(t), r * std::sin(t), 0}); } const int kind = i % 5; Path p = kind == 0 || kind == 3 ? linePath(v, true) : interpPath(v, true); if (kind == 4) { p = interpPath(v); p.push_back(linePath({v.back(), v[0]})[0]); } if (!crossSelf(p).empty()) continue; const std::string w = "chance " + std::to_string(i) + ", kind " + std::to_string(kind); Solid S; try { S = kind == 2 ? extrudeCurvesTo({p}, {U(-3, 3), U(-3, 3), U(5, 12)})[0] : kind == 3 ? taperSheet(planarSheets({p})[0], U(1, 3), 0.15) : extrudeCurves({p}, linePath({{0, 0, 0}, {U(-2, 2), U(-2, 2), U(3, 9)}}))[0]; } catch (const FastError&) { continue; }
-    try { look(w, moved(S, m, s), -1); ++done; } catch (const FastError& e) { ok(false, w + ": " + e.kind + " " + e.what()); } } ok(done > N * 0.7, "enough of them: " + std::to_string(done) + " of " + std::to_string(N)); }
+  int done = 0; for (int i = 0; i < N; ++i) { const double s = i % 4 == 0 ? 1e-2 : i % 4 == 1 ? 1e2 : 1; const Frame m = frameZ({U(-50, 50) * s, U(-50, 50) * s, U(-50, 50) * s}, unit({U(-1, 1), U(-1, 1), U(-1, 1)})); std::vector<P3> v; const int n = 4 + (int)(g() % 4); for (int k = 0; k < n; ++k) { const double t = TWO_PI * (k + U(0, 0.4)) / n, r = U(5, 9); v.push_back({r * std::cos(t), r * std::sin(t), 0}); } const int kind = i % 5; Path p = kind == 0 || kind == 3 ? linePath(v, true) : interpPath(v, true); if (kind == 4) { p = interpPath(v); p.push_back(linePath({v.back(), v[0]})[0]); } if (!crossSelf(p).empty()) continue; const std::string w = "chance " + std::to_string(i) + ", kind " + std::to_string(kind); Solid S; try { S = kind == 2 ? extrudeCurvesTo({p}, {U(-3, 3), U(-3, 3), U(5, 12)})[0] : kind == 3 ? taperSheet(planarSheets({p})[0], U(1, 3), 0.15) : extrudeCurves({p}, linePath({{0, 0, 0}, {U(-2, 2), U(-2, 2), U(3, 9)}}))[0]; } catch (const Error&) { continue; }
+    try { look(w, moved(S, m, s), -1); ++done; } catch (const Error& e) { ok(false, w + ": " + e.kind + " " + e.what()); } } ok(done > N * 0.7, "enough of them: " + std::to_string(done) + " of " + std::to_string(N)); }
 
 // a flat ring that is a free form (one closed row of points after another): it comes out as it is, a ring with two borders, not cut open. With its parameters kept it is cut where they begin: as large as it was, or refused
 static void flatRing(int N) {
   for (int i = 0; i < N; ++i) { const int n = 5 + i % 6, m = 2 + i % 3; const double k = i % 4 == 1 ? 1e-2 : i % 4 == 2 ? 1e2 : 1, in = U(0.3, 0.8), sq = U(0.6, 1) * (i % 2 ? -1 : 1); const Frame f = frameZ({U(-9, 9) * k, U(-9, 9) * k, U(-9, 9) * k}, unit({U(-1, 1), U(-1, 1), U(0.1, 1)})); std::vector<P3> p; for (int a = 0; a < n; ++a) for (int b = 0; b < m; ++b) { const double r = 9 * k * (1 - (1 - in) * b / (m - 1)), t = TWO_PI * a / n; p.push_back(f.at(r * std::cos(t), r * sq * std::sin(t), 0)); }
-    SheetOptions g_; g_.closedU = true; const Solid S = gridSheet(p, m, g_, i % 3 == 0); const std::string w = "a flat ring " + std::to_string(i); ok(S.f[0].s.kind == Surf::BSpline && S.f[0].s.closedU, w + ": a free form that closes"); const double was = fastArea(S);
-    for (const bool uv : {false, true}) { UnrollOptions u; u.uv = u.apart = uv; const std::string v = w + (uv ? ", its parameters kept" : ""); Unrolled R; try { R = unrollSheet(S, u); } catch (const FastError& e) { ok(uv && e.kind == "check", v + ": refused as " + e.kind + " " + e.what()); continue; } if (R.sheets.size() != 1) { ok(false, v + ": one sheet"); continue; } const Solid& Q = R.sheets[0]; ok(std::fabs(fastArea(Q) - was) < 1e-6 * was, v + ": as large: " + num(fastArea(Q)) + " " + num(was)); CheckOptions c; c.sheet = true; std::string why; ok(fastCheck(Q, &why, c), v + ": sound: " + why); if (!uv) ok(Q.f.size() == 1 && Q.f[0].rings.size() == 2, v + ": two borders"); double tri = 0; for (const FaceMesh& x : meshSolid(Q).f) for (size_t t = 0; t < x.tri.size(); t += 3) tri += 0.5 * norm(cross(x.p[(size_t)x.tri[t + 1]] - x.p[(size_t)x.tri[t]], x.p[(size_t)x.tri[t + 2]] - x.p[(size_t)x.tri[t]])); ok(std::fabs(tri - was) < 0.01 * was, v + ": drawn as large: " + num(tri)); } } }
+    SheetOptions g_; g_.closedU = true; const Solid S = gridSheet(p, m, g_, i % 3 == 0); const std::string w = "a flat ring " + std::to_string(i); ok(S.f[0].s.kind == Surf::BSpline && S.f[0].s.closedU, w + ": a free form that closes"); const double was = area(S);
+    for (const bool uv : {false, true}) { UnrollOptions u; u.uv = u.apart = uv; const std::string v = w + (uv ? ", its parameters kept" : ""); Unrolled R; try { R = unrollSheet(S, u); } catch (const Error& e) { ok(uv && e.kind == "check", v + ": refused as " + e.kind + " " + e.what()); continue; } if (R.sheets.size() != 1) { ok(false, v + ": one sheet"); continue; } const Solid& Q = R.sheets[0]; ok(std::fabs(area(Q) - was) < 1e-6 * was, v + ": as large: " + num(area(Q)) + " " + num(was)); CheckOptions c; c.sheet = true; std::string why; ok(check(Q, &why, c), v + ": sound: " + why); if (!uv) ok(Q.f.size() == 1 && Q.f[0].rings.size() == 2, v + ": two borders"); double tri = 0; for (const FaceMesh& x : meshSolid(Q).f) for (size_t t = 0; t < x.tri.size(); t += 3) tri += 0.5 * norm(cross(x.p[(size_t)x.tri[t + 1]] - x.p[(size_t)x.tri[t]], x.p[(size_t)x.tri[t + 2]] - x.p[(size_t)x.tri[t]])); ok(std::fabs(tri - was) < 0.01 * was, v + ": drawn as large: " + num(tri)); } } }
 
 int main() {
   const int N = std::getenv("FBU_N") ? std::atoi(std::getenv("FBU_N")) : 30; g.seed(std::getenv("FBU_SEED") ? (unsigned)std::atoi(std::getenv("FBU_SEED")) : 1u);
-  const std::pair<const char*, std::function<void()>> all[] = {{"known", known}, {"curves", curves}, {"paper", paper}, {"chance", [&] { chance(N); }}, {"a flat ring", [&] { flatRing(N / 2); }}}; for (const auto& t : all) try { t.second(); } catch (const FastError& e) { ok(false, std::string(t.first) + " stopped: " + e.kind + " " + e.what()); }
-  std::printf("tests_fast_unroll: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  const std::pair<const char*, std::function<void()>> all[] = {{"known", known}, {"curves", curves}, {"paper", paper}, {"chance", [&] { chance(N); }}, {"a flat ring", [&] { flatRing(N / 2); }}}; for (const auto& t : all) try { t.second(); } catch (const Error& e) { ok(false, std::string(t.first) + " stopped: " + e.kind + " " + e.what()); }
+  std::printf("tests_unroll: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

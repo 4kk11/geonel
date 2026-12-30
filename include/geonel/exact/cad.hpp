@@ -20,7 +20,7 @@
 #include <numeric>
 #include <set>
 
-namespace ek {
+namespace geonel::exact {
 
 // (for the tests and the measurements: how the arcs at the vertices were found - by their order on the wall, or by a box around the vertex)
 struct CadStats { unsigned long long inOrder = 0, searched = 0; };
@@ -230,8 +230,8 @@ class Cad {
     // arcs of a slab do not cross, so they reach the wall in their order. No box has to be searched for - on a screw cut
     // along its axis 97 % of 108,000 searches, 12 boxes each, were of this kind (docs/DECISIONS.md, 2026-12-05).
     // It rests on what the slabs rest on anyway - the arcs of a slab run from wall to wall - and on nothing else; whenever
-    // one of the conditions fails, every vertex of the group goes through arcsInto as before. EK_SLOWARCS=1: always.)
-    const bool slowArcs = std::getenv("EK_SLOWARCS") != nullptr;
+    // one of the conditions fails, every vertex of the group goes through arcsInto as before. GEONEL_SLOWARCS=1: always.)
+    const bool slowArcs = std::getenv("GEONEL_SLOWARCS") != nullptr;
     std::vector<BiPoly> dYof(nP); std::vector<char> hasDY(nP, 0), innerY(nV, -1);
     auto plainAt = [&](int v, int i) {  // strictly inside the window in y, and the curve is not vertical there
       if (innerY[v] < 0) innerY[v] = verts[v].y.cmp(Y0) > 0 && verts[v].y.cmp(Y1) < 0;
@@ -679,4 +679,4 @@ inline void computeVertices(Cad& cad) {
   }
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

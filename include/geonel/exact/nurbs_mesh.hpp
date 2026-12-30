@@ -9,7 +9,7 @@
 #include <functional>
 #include "nurbs_cut3.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 namespace nmesh_detail {
 using nsolid_detail::D3; using nsolid_detail::crossD; using nsolid_detail::dotD;
@@ -264,4 +264,4 @@ inline DisplayMesh tessellateCylinder(const NurbsSolid& A, const Cylinder& S, in
     });
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

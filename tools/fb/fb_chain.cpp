@@ -7,7 +7,7 @@
 //            (winding number). One that is on the wrong side: a wrong answer.
 //   volumes  Boolean: |S u T| + |S n T| = |S| + |T|, |S - T| + |S n T| = |S|; split: the parts add up; mirror and move keep it;
 //            scale multiplies it; round / chamfer of convex edges only take away, of concave edges only add.
-//   sound    fastCheck on everything that is returned (a broken solid that is not refused is a wrong answer)
+//   sound    check on everything that is returned (a broken solid that is not refused is a wrong answer)
 //   STEP     every result written and read back: as many faces, the same volume (1e-5)
 // One line per step (stdout, flushed): seed step op parameters -> ok|refused|wrong|empty, volume to 9 digits, faces; the time in ms
 // at the end of the line after '#'. Runs that crash or do not end are caught by tools/fb/fb_chain.py, which runs one seed per process.
@@ -16,7 +16,7 @@
 //   polygon extruded or revolved, then a Boolean with it) and roundsplit (a split by the walls of an extruded circle); other chains]
 // The random numbers are this file's own (splitmix64): the same on every compiler and standard library. No two draws are ever in
 // one expression (the order of evaluation of arguments is not fixed in C++).
-#include "../../tests/tests_fast_chain.hpp"
+#include "../../tests/tests_chain.hpp"
 
 int main(int argc, char** argv) {
   if (argc < 2) { std::fprintf(stderr, "fb_chain <seed> [steps] [points] [mix]\n"); return 2; }

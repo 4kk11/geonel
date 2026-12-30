@@ -1,9 +1,9 @@
 // tests_curved.cpp — verification of the algebraic-number layer and of exact
 // plane x cylinder intersection / trimming.
-#include "curved.hpp"
+#include "geonel/exact/curved.hpp"
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

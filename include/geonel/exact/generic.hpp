@@ -15,7 +15,7 @@
 #include "mixed.hpp"
 #include "nurbs_solid.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 struct NoChart : std::runtime_error { explicit NoChart(const std::string& m) : std::runtime_error("generic engine: " + m) {} };
 
@@ -153,7 +153,7 @@ inline bool tryDivide(BiPoly& F, const BiPoly& G) { try { F = biDivide(F, G); re
 
 class GenBooler : public MixBooler {
  public:
-  GenBooler(const MixedSolid& A, const MixedSolid& B, Op op, bool localPairs = false) : MixBooler(A, B, op, 0, localPairs && !std::getenv("EK_ALLPAIRS")) { shortCuts_ = localPairs && !std::getenv("EK_ALLPAIRS"); }
+  GenBooler(const MixedSolid& A, const MixedSolid& B, Op op, bool localPairs = false) : MixBooler(A, B, op, 0, localPairs && !std::getenv("GEONEL_ALLPAIRS")) { shortCuts_ = localPairs && !std::getenv("GEONEL_ALLPAIRS"); }
   // Is the rational point p inside operand si? (ray casting, exact.) A point on a curved surface that carries faces of
   // the operand, or on its boundary, is refused with BoolError("degenerate").
   static unsigned long long patchLocatesAtRoots() { return foreignBelowCalls(); }
@@ -197,8 +197,8 @@ class GenBooler : public MixBooler {
   void noPassThrough() { allowPass_ = false; }       // every face gets its chart, also those far from the other operand
   bool passedThrough() const { return !farRef_.empty() || anyAside_ || shortCuts_; }  // (was any short cut taken? then a failure is tried again without)
 
-  // (M5) Faces on NURBS patches are taken when the other operand is a planar solid (below). EK_NOPATCH=1 refuses them all.
-  bool patchesReady() const { return std::getenv("EK_NOPATCH") == nullptr; }
+  // (M5) Faces on NURBS patches are taken when the other operand is a planar solid (below). GEONEL_NOPATCH=1 refuses them all.
+  bool patchesReady() const { return std::getenv("GEONEL_NOPATCH") == nullptr; }
   // For the tests (tests_boxes): the box of every face of the two operands, as the pruning uses it - the box of the face
   // (lo, hi; inf: no bound), its hole (no point of the face nearer than hr to the line through ho along ha), and for a
   // face that is not on a torus the box of its edges (elo, ehi: what the special-purpose code uses for planar faces).
@@ -221,7 +221,7 @@ class GenBooler : public MixBooler {
       if (!(sheet_ && (si == 1 || both_)) && !analyze(*S_[si]).closed) throw BoolError("input", std::string("solid ") + (si ? "B" : "A") + " is not closed");
     if (sheet_ && (!tori_.empty() || toricOp_[0] || toricOp_[1])) throw BoolError("unsupported", "a sheet and a torus");
     if (!npat_.empty()) {
-      if (!patchesReady()) throw BoolError("unsupported", "a solid with faces on NURBS patches (EK_NOPATCH is set)");
+      if (!patchesReady()) throw BoolError("unsupported", "a solid with faces on NURBS patches (GEONEL_NOPATCH is set)");
       if (sheet_) throw BoolError("unsupported", "a sheet and a solid with faces on NURBS patches");
       bool has[2] = {false, false}; for (const PatFace& pf : patFaces_) has[pf.solid] = true;
       buildSides();
@@ -249,7 +249,7 @@ class GenBooler : public MixBooler {
     for (int t = 0; t < (int)tori_.size(); ++t) if (hasChart(TORUS + t)) carriers.push_back(TORUS + t);
     for (int c : carriers) for (GPatch& g : makePatches(c)) { PD pd; pd.geo = std::move(g); patches_.push_back(std::move(pd)); }
     prepareOperands();
-    const bool times = std::getenv("EK_TIMES") != nullptr; auto tk = std::chrono::steady_clock::now();  // EK_TIMES=1: where the time goes, per stage
+    const bool times = std::getenv("GEONEL_TIMES") != nullptr; auto tk = std::chrono::steady_clock::now();  // GEONEL_TIMES=1: where the time goes, per stage
     auto lap = [&](const char* what) { if (!times) return; const auto t = std::chrono::steady_clock::now(); std::fprintf(stderr, "  [generic] %-18s %8.1f ms\n", what, std::chrono::duration<double, std::milli>(t - tk).count()); tk = t; };
     for (PD& pd : patches_) { buildComps(pd); planClip(pd); }
     lap("curves");
@@ -288,7 +288,7 @@ class GenBooler : public MixBooler {
   MixedSolid finishGeneric() {
     if (!atCells_ && stopAtCells_) throw BoolError("internal", "finishGeneric before runToCells (generic engine)");
     where() = " (generic engine)";
-    const bool times = std::getenv("EK_TIMES") != nullptr; auto tk = std::chrono::steady_clock::now();
+    const bool times = std::getenv("GEONEL_TIMES") != nullptr; auto tk = std::chrono::steady_clock::now();
     auto lap = [&](const char* what) { if (!times) return; const auto t = std::chrono::steady_clock::now(); std::fprintf(stderr, "  [generic] %-18s %8.1f ms\n", what, std::chrono::duration<double, std::milli>(t - tk).count()); tk = t; };
     for (size_t i = 0; i < patches_.size(); ++i) { if (self_ && selfFound_) break; emitFaces(patches_[i], (int)i); }
     if (self_) return MixedSolid();  // (the self-check: the cells have been asked, nothing is built)
@@ -558,7 +558,7 @@ class GenBooler : public MixBooler {
   // (M5) The implicit equation of the algebraic surface a NURBS patch lies on (the patch is a piece of it): with it, the
   // curve in which another patch meets this one is a polynomial curve in that patch's chart. Low degrees only.
   mutable std::map<int, Tri> patchTri_;
-  static int& maxImplicitDegree() { static int v = std::getenv("EK_IMPLICIT") ? std::atoi(std::getenv("EK_IMPLICIT")) : 6; return v; }
+  static int& maxImplicitDegree() { static int v = std::getenv("GEONEL_IMPLICIT") ? std::atoi(std::getenv("GEONEL_IMPLICIT")) : 6; return v; }
   const Tri& patchTri(int i) const {
     auto it = patchTri_.find(i); if (it != patchTri_.end()) return it->second;
     const BezierPatch& bp = npat_[i]; const auto pw = bp.power(); BiPoly N[3], D;
@@ -1204,7 +1204,7 @@ class GenBooler : public MixBooler {
     void pad() { for (int c = 0; c < 3; ++c) { const double d = 1e-6 * (1 + std::fabs(lo[c]) + std::fabs(hi[c])); lo[c] -= d; hi[c] += d; } }
     bool meets(const FBox& b) const { if (inf || b.inf) return true; if (empty || b.empty) return false; for (int c = 0; c < 3; ++c) if (hi[c] < b.lo[c] || b.hi[c] < lo[c]) return false; return !inHoleOf(b) && !b.inHoleOf(*this); } };
   static void setHole(FBox& b, const Torus& t) {
-    if (std::getenv("EK_NOHOLES")) return;
+    if (std::getenv("GEONEL_NOHOLES")) return;
     const double an = std::sqrt(dot(t.a, t.a).toDouble()); b.hole = true; b.hr = (t.R - t.r).toDouble() * 0.999999 - 1e-9;
     for (int c = 0; c < 3; ++c) { b.ho[c] = t.c[c].toDouble(); b.ha[c] = t.a[c].toDouble() / an; }
     if (!(b.hr > 0)) b.hole = false;
@@ -1269,7 +1269,7 @@ class GenBooler : public MixBooler {
   // which loops of a near planar face are set aside; fills the record of the face
   void planAside(int S, size_t i, NFace& nf) {
     const int fi = fboxFace_.at(S)[i];
-    if (fi < 0 || !isPlaneId(S) || std::getenv("EK_NOASIDE")) return;
+    if (fi < 0 || !isPlaneId(S) || std::getenv("GEONEL_NOASIDE")) return;
     const InFace& in = F_[fi]; const size_t n = in.loops.size();
     if (!in.planar || n < 2) return;
     std::vector<std::vector<FBox>> eb(n); std::vector<FBox> lb(n);
@@ -1303,9 +1303,9 @@ class GenBooler : public MixBooler {
     for (const auto& [S, boxes] : fbox_) for (size_t i = 0; i < boxes.size(); ++i) sbox_[solidOfBox(S, i)].push_back(boxes[i]);
     for (const auto& [S, boxes] : fbox_) for (size_t i = 0; i < boxes.size(); ++i) { NFace nf; nf.box = boxes[i]; nf.solid = solidOfBox(S, i); nface_[S].push_back(nf); }
     // (An operand with faces cut out of a torus is known cell by cell: all its faces keep their charts. The faces of the
-    // other operand that are far from it are passed through all the same - since 2026-12-03; EK_NOPASSTORIC=1: as before.)
+    // other operand that are far from it are passed through all the same - since 2026-12-03; GEONEL_NOPASSTORIC=1: as before.)
     const bool toric = toricOp_[0] || toricOp_[1];
-    if (!prune_ || !allowPass_ || (toricOp_[0] && toricOp_[1]) || std::getenv("EK_NOPASS") || (toric && std::getenv("EK_NOPASSTORIC"))) return;
+    if (!prune_ || !allowPass_ || (toricOp_[0] && toricOp_[1]) || std::getenv("GEONEL_NOPASS") || (toric && std::getenv("GEONEL_NOPASSTORIC"))) return;
     // per face: near, when its box meets the box of a face of the other operand
     std::map<int, std::vector<char>> near;
     for (const auto& [S, boxes] : fbox_) {
@@ -1316,8 +1316,8 @@ class GenBooler : public MixBooler {
     // both faces must agree on. (Until 2026-11-30 every curved face whose box met that of a near curved face was taken
     // along, for arcs that may be named through either surface; passFar renames those. On a block with rounded edges
     // and corners that rule made every face near: each cylinder touches a sphere, each sphere three cylinders.
-    // EK_WIDENEAR=1 brings the old rule back.)
-    const bool wideNear = std::getenv("EK_WIDENEAR") != nullptr;
+    // GEONEL_WIDENEAR=1 brings the old rule back.)
+    const bool wideNear = std::getenv("GEONEL_WIDENEAR") != nullptr;
     auto sharesQuartic = [&](int fa, int fb) {
       if (fa < 0 || fb < 0 || F_[fa].solid != F_[fb].solid) return fa < 0 || fb < 0;
       for (const auto& la : F_[fa].loops) for (const HalfEdge& ea : la) if (ea.kind == EKind::Quartic) for (const auto& lb : F_[fb].loops) for (const HalfEdge& eb : lb) if (eb.kind == EKind::Quartic && eb.mid == ea.mid) return true;
@@ -1466,7 +1466,7 @@ class GenBooler : public MixBooler {
     } catch (const BoolError&) { return false; }
   }
   void faceBoxes() {
-    prune_ = std::getenv("EK_NOPRUNE") == nullptr && npat_.empty();  // (M5: with NURBS patches every chart holds every curve, so far)
+    prune_ = std::getenv("GEONEL_NOPRUNE") == nullptr && npat_.empty();  // (M5: with NURBS patches every chart holds every curve, so far)
     for (int si = 0; si < 2; ++si) for (const auto& ta : S_[si]->torics) if (ta.tor < 0) prune_ = false;  // (... and with arcs named by patches: sides of flat patches that became planar faces)
     if (!prune_) return;
     auto sphereBox = [&](int q) { const Sphere& sp = sphs_[q - K_]; return ballBox(sp.c, std::sqrt(sp.r2.toDouble()) * 1.000001); };
@@ -1488,7 +1488,7 @@ class GenBooler : public MixBooler {
         // A coordinate is largest on the face in the sphere's highest point that way, when the face holds it, or on an
         // edge. Whether it holds it is asked exactly; without an answer the whole sphere is taken, as until 2026-12-03.
         fb = sphereBox(in.surf);
-        bool plain = !b.inf && !b.empty && !in.loops.empty() && !std::getenv("EK_WIDEARCS");
+        bool plain = !b.inf && !b.empty && !in.loops.empty() && !std::getenv("GEONEL_WIDEARCS");
         for (const auto& l : in.loops) for (const HalfEdge& e : l) if (e.kind != EKind::Arc && e.kind != EKind::Closed) plain = false;
         if (plain) {
           const Sphere& sp = sphs_[in.surf - K_]; std::vector<AlgReal> pm;
@@ -1593,7 +1593,7 @@ class GenBooler : public MixBooler {
       // The others can only split curves that are there, or lend them their name (three surfaces through one curve). A
       // surface that contains a curve passes through every place where that curve counts: one that misses all those
       // places is not looked at. Surfaces without faces bring their curve along; those with faces only their name.
-      if (!everywhere && !std::getenv("EK_WIDENAMES")) bx = &common;
+      if (!everywhere && !std::getenv("GEONEL_WIDENAMES")) bx = &common;
       for (int g : all) {
         if (g == S || inc_[S].count(g)) continue;
         if (surfaceMisses(g)) continue;
@@ -1632,7 +1632,7 @@ class GenBooler : public MixBooler {
         for (int T : charts) { if (T == g) continue; inc_[T].insert(g); auto& lb = lab_[T]; lb.erase(std::remove(lb.begin(), lb.end(), g), lb.end()); }
       }
     }
-    int cmin = clipMin(); if (const char* e = std::getenv("EK_CLIPMIN")) cmin = std::atoi(e);
+    int cmin = clipMin(); if (const char* e = std::getenv("GEONEL_CLIPMIN")) cmin = std::atoi(e);
     for (const auto& [S, boxes] : nbox_) { int n = 0; for (int g : inc_[S]) if (fbox_.count(g)) ++n; if (n >= cmin) clips_.insert(S); }
 #ifdef GEN_DEBUG
     if (std::getenv("DBGJ")) for (const auto& [S, boxes] : nbox_) {
@@ -2598,7 +2598,7 @@ class GenBooler : public MixBooler {
     const MixedSolid& S = *S_[si];
     for (PD& pd : patches_) { pd.cover[si].clear(); for (const CadSlab& sl : pd.cad.slabs) pd.cover[si].push_back(std::vector<int>(sl.order.size() - 1, -1)); }
     // Tables over an arrangement, made once per patch when a face first asks. Nothing is decided by them: they list, in
-    // the same order, what a loop over all the pieces, slabs and links of the patch finds (EK_SLOWCOVER=1: by the loops).
+    // the same order, what a loop over all the pieces, slabs and links of the patch finds (GEONEL_SLOWCOVER=1: by the loops).
     // (2026-12-05, a part with 160 faces on a torus: the loops, once per edge and per cell of every face, were 150 s.)
     struct CoverIdx {
       bool made = false, flood = false;
@@ -2607,7 +2607,7 @@ class GenBooler : public MixBooler {
       std::vector<std::vector<std::array<int, 3>>> toR, toL;  // per wall, sorted: (gap on the left, gap on the right, the vertical piece between them or -1: no piece there); (right, left, piece)
     };
     std::vector<CoverIdx> cidx(patches_.size());
-    const bool slowCover = std::getenv("EK_SLOWCOVER") != nullptr;
+    const bool slowCover = std::getenv("GEONEL_SLOWCOVER") != nullptr;
     auto indexOf = [&](int pi) -> CoverIdx& {
       CoverIdx& ix = cidx[pi]; if (ix.made) return ix;
       ix.made = true; const PD& pd = patches_[pi];
@@ -2950,11 +2950,11 @@ class GenBooler : public MixBooler {
   // all of them lies in no face. Only surfaces whose faces all have a box are listed. Both tests are made in doubles on
   // the safe side (the ray, the point and the boxes widened by far more than the rounding): what they do not drop is
   // decided exactly as before. Measured on a screw cut along its axis (docs/DECISIONS.md, 2026-12-03): 64 surfaces a ray,
-  // 29 points located in a chart, of which 0.3 lay in a face. EK_NORAYBOX=1: every point is located.
+  // 29 points located in a chart, of which 0.3 lay in a face. GEONEL_NORAYBOX=1: every point is located.
   mutable std::map<int, std::vector<FBox>> rayBox_[2]; mutable bool rayBoxReady_ = false;
   void rayBoxes() const {
     rayBoxReady_ = true;
-    if (!prune_ || fbox_.empty() || std::getenv("EK_NORAYBOX")) return;
+    if (!prune_ || fbox_.empty() || std::getenv("GEONEL_NORAYBOX")) return;
     for (int si = 0; si < 2; ++si) {
       std::map<int, int> faces; for (const OpFace& F : opFaces_) if (F.solid == si) ++faces[F.surf];
       for (const auto& [g, n] : faces) {
@@ -3151,7 +3151,7 @@ class GenBooler : public MixBooler {
       p.xw = p.x; addV(pd, p, nullptr, gid);
     }
     Cad& cad = pd.cad;
-    const bool times = std::getenv("EK_TIMES") != nullptr; auto tk = std::chrono::steady_clock::now();
+    const bool times = std::getenv("GEONEL_TIMES") != nullptr; auto tk = std::chrono::steady_clock::now();
     auto lap = [&](const char* what) { if (!times) return; const auto t = std::chrono::steady_clock::now(); std::fprintf(stderr, "      [arrange surf %d] %-14s %8.1f ms\n", pt.surf, what, std::chrono::duration<double, std::milli>(t - tk).count()); tk = t; };
     lap("given vertices");
     if (pt.kind != 5 && !(pt.root && pt.kind == 4) && !npat_.empty()) addForeign(pd);  // (before the vertical lines go to the arrangement: it may add some)
@@ -3271,15 +3271,15 @@ class GenBooler : public MixBooler {
     std::vector<int> below(nP, 0), above(nP, 0), belowCell(nP, -1), aboveCell(nP, -1), arcSlab(nP, -1), arcPos(nP, -1); std::vector<char> seen(nP, 0);
     std::vector<std::vector<int>> gapSel(W - 1);
     // The gaps of the slabs that touch across a wall are one cell: one sample point decides for all of them.
-    // (EK_PARANOID, as a macro or in the environment: every gap gets its own sample point, and they must agree.)
-#ifdef EK_PARANOID
+    // (GEONEL_PARANOID, as a macro or in the environment: every gap gets its own sample point, and they must agree.)
+#ifdef GEONEL_PARANOID
     const bool paranoid = true;
 #else
-    const bool paranoid = sheet_ || std::getenv("EK_PARANOID") != nullptr;  // (with a sheet: always - a border that is not in the arrangement must not pass)
+    const bool paranoid = sheet_ || std::getenv("GEONEL_PARANOID") != nullptr;  // (with a sheet: always - a border that is not in the arrangement must not pass)
 #endif
     std::vector<int> off(W, 0); for (int s = 0; s + 1 < W; ++s) off[s + 1] = off[s] + (int)cad.slabs[s].order.size() - 1;
     std::vector<int> uf(off[W - 1]), cellSel(off[W - 1], 2);  // (2: not yet known)
-    const bool shareCells = stopAtCells_ && !sheet_ && !std::getenv("EK_NOCELLSHARE");  // (two operations on one arrangement: see decide())
+    const bool shareCells = stopAtCells_ && !sheet_ && !std::getenv("GEONEL_NOCELLSHARE");  // (two operations on one arrangement: see decide())
     for (size_t k = 0; k < uf.size(); ++k) uf[k] = (int)k;
     auto find = [&](int x) { while (uf[x] != x) x = uf[x] = uf[uf[x]]; return x; };
     const bool joinCells = !(toricOp_[0] || toricOp_[1]);  // (operands with faces on tori are asked cell by cell: the answer names the gap)
@@ -3806,7 +3806,7 @@ inline MixedSolid booleanGeneric(const MixedSolid& A0, const MixedSolid& B0, Op 
   const MixedSolid& A = pa ? A1 : A0; const MixedSolid& B = pb ? B1 : B0;
   bool passed = false;
   try { return booleanGenericRun(A, B, op, true, &passed); }
-  catch (const BoolError& e) { if (!passed || e.stage == "input") throw; if (std::getenv("EK_TIMES")) std::fprintf(stderr, "  [generic] with faces passed through: %s - once more without\n", e.what()); }
+  catch (const BoolError& e) { if (!passed || e.stage == "input") throw; if (std::getenv("GEONEL_TIMES")) std::fprintf(stderr, "  [generic] with faces passed through: %s - once more without\n", e.what()); }
   ++g_engine.passRetries;
   return booleanGenericRun(A, B, op, false, nullptr);
 }
@@ -3858,10 +3858,10 @@ inline SelfCheck selfIntersection(const MixedSolid& m) {
   catch (const NoChart& e) { r.what = e.what(); }
   return r;
 }
-#ifdef EK_SELFX_AUDIT
-// The audit of a test run (compile a suite with -DEK_SELFX_AUDIT): every result of boolean() goes through
+#ifdef GEONEL_SELFX_AUDIT
+// The audit of a test run (compile a suite with -DGEONEL_SELFX_AUDIT): every result of boolean() goes through
 // selfIntersection (the solids the readers put together do not). A result that is not clean is printed (stderr: "SELFX-AUDIT ..."), and
-// the counts are printed when the program ends. EK_SELFX_AUDIT_MAXFACES (environment): solids with more faces are
+// the counts are printed when the program ends. GEONEL_SELFX_AUDIT_MAXFACES (environment): solids with more faces are
 // counted as skipped (default 400).
 namespace detail {
 struct SelfxAudit { long long clean = 0, bad = 0, unknown = 0, skipped = 0; double seconds = 0; std::map<std::string, long long> why;
@@ -3869,7 +3869,7 @@ struct SelfxAudit { long long clean = 0, bad = 0, unknown = 0, skipped = 0; doub
 inline SelfxAudit& selfxAuditCounts() { static SelfxAudit a; return a; }
 inline void selfxAudit(const MixedSolid& r, const char* where) {
   static bool inside = false; if (inside || r.faces.empty()) return;
-  static const size_t maxFaces = std::getenv("EK_SELFX_AUDIT_MAXFACES") ? (size_t)std::atoll(std::getenv("EK_SELFX_AUDIT_MAXFACES")) : 400;
+  static const size_t maxFaces = std::getenv("GEONEL_SELFX_AUDIT_MAXFACES") ? (size_t)std::atoll(std::getenv("GEONEL_SELFX_AUDIT_MAXFACES")) : 400;
   SelfxAudit& a = selfxAuditCounts();
   if (r.faces.size() > maxFaces) { ++a.skipped; return; }
   if (hasPatchFaces(r)) { ++a.unknown; ++a.why["faces on NURBS patches"]; return; }
@@ -3986,4 +3986,4 @@ inline MixedSolid booleanGenericRun(const MixedSolid& A, const MixedSolid& B, Op
   return r;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

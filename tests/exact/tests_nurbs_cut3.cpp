@@ -1,11 +1,11 @@
 // tests_nurbs_cut3.cpp — NURBS solids cut by three planes through a point, and their volume inside a box
 // (nurbs_cut3.hpp). Referees: the cuts by one and two planes, closed formulas, a clipped fine triangulation, and the
 // kernel's own Boolean of the same shapes given as analytic solids (sphere, cylinder, torus) with a box.
-#include "nurbs_cut3.hpp"
+#include "geonel/exact/nurbs_cut3.hpp"
 #include <cstdio>
 #include <functional>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

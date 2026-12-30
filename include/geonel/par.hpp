@@ -1,9 +1,9 @@
-// fast/fb_par.hpp — work that falls into independent parts, done by several threads at once.
+// geonel/par.hpp — work that falls into independent parts, done by several threads at once.
 //
 //   par::each(n, f)    f(0) ... f(n - 1), each once, in any order and on any thread; back when all are done
 //   par::Task t(f)     f() beside what the caller does next; t.wait() (or the end of t): until it is done
 //   par::Once o; o(f)  f() by the first that comes, the others wait for it: a thing made when it is first asked for
-//   par::threads()     how many threads at most (this one counted). par::most(n) sets it, EK_FB_THREADS=n in the environment
+//   par::threads()     how many threads at most (this one counted). par::most(n) sets it, GEONEL_THREADS=n in the environment
 //                      too; else the cores there are, not more than 8. 1: everything on the caller's thread, in order
 //
 // The answers do not depend on the number of threads: what runs here are parts that do not know of each other, and whoever
@@ -12,15 +12,15 @@
 // The caller works too, and waits only for parts that a thread has already begun: each() within each() cannot lock up.
 // The threads stay (asleep) until the process ends. A worker takes over the floating-point state of the caller: on Windows
 // a new thread has the x87 at 53 bits, and `long double` (numbers read from STEP) would round in another way.
-// WebAssembly without threads, or EK_FB_NO_THREADS defined: plain loops.
+// WebAssembly without threads, or GEONEL_NO_THREADS defined: plain loops.
 #pragma once
 #include <cstddef>
 #include <exception>
 #include <functional>
-#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__) && !defined(EK_FB_NO_THREADS)
-#define EK_FB_NO_THREADS
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__) && !defined(GEONEL_NO_THREADS)
+#define GEONEL_NO_THREADS
 #endif
-#ifndef EK_FB_NO_THREADS
+#ifndef GEONEL_NO_THREADS
 #include <algorithm>
 #include <atomic>
 #include <cfenv>
@@ -35,10 +35,10 @@
 #endif
 #endif
 
-namespace fb {
+namespace geonel {
 namespace par {
 
-#ifdef EK_FB_NO_THREADS
+#ifdef GEONEL_NO_THREADS
 inline int threads() { return 1; }
 struct Once { bool done = false; template <class F> void operator()(F&& f) { if (!done) { f(); done = true; } } };
 inline void most(int) {}
@@ -57,7 +57,7 @@ struct Job { std::function<void(size_t)> f; size_t n = 0; std::atomic<size_t> ne
   void finish() { while (one()) {} std::exception_ptr x; { std::unique_lock<std::mutex> l(mu); cv.wait(l, [&] { return done.load() == n; }); x = std::move(e); e = nullptr; f = nullptr; } if (x) std::rethrow_exception(x); } };
 
 struct Pool { std::mutex mu; std::condition_variable cv; std::deque<std::shared_ptr<Job>> q; int have = 0, limit = 1;
-  Pool() { const char* s = std::getenv("EK_FB_THREADS"); const int k = s ? std::atoi(s) : 0, c = (int)std::thread::hardware_concurrency(); limit = k > 0 ? std::min(k, 64) : std::max(1, std::min(8, c)); }
+  Pool() { const char* s = std::getenv("GEONEL_THREADS"); const int k = s ? std::atoi(s) : 0, c = (int)std::thread::hardware_concurrency(); limit = k > 0 ? std::min(k, 64) : std::max(1, std::min(8, c)); }
   // (never destroyed: its threads may still wait on it while the process ends)
   static Pool& it() { static Pool* p = new Pool; return *p; }
   void work() { for (;;) { std::shared_ptr<Job> j; { std::unique_lock<std::mutex> l(mu); for (;;) { while (!q.empty() && !q.front()->open()) q.pop_front(); if (!q.empty()) break; cv.wait(l); } j = q.front(); } std::fesetenv(&j->env); while (j->one()) {} } }
@@ -91,4 +91,4 @@ class Task { std::shared_ptr<Job> j; public:
 #endif
 
 }  // namespace par
-}  // namespace fb
+}  // namespace geonel

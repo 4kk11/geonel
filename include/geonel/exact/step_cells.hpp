@@ -25,7 +25,7 @@
 // tell them apart), and whatever the arrangement refuses (surfaces that touch, four through a point).
 #pragma once
 
-namespace ek {
+namespace geonel::exact {
 namespace steptrim_detail {
 
 // An open free-form surface as a solid, like thickSheet - the surface, walls from its four sides down to a plane, and
@@ -165,7 +165,7 @@ inline std::vector<int> cellsOfFile(const NurbsCsg& C, const std::vector<CellEdg
   }
   std::vector<int> keep((size_t)nF, 0); size_t kept = 0;
   for (int f = 0; f < nF; ++f) { const auto it = cls.find(find(f)); if (it != cls.end() && it->second != 2) { keep[(size_t)f] = it->second; ++kept; } }
-  if (std::getenv("EK_STEPDBG")) { int m[4] = {0, 0, 0, 0}; for (int f = 0; f < nF; ++f) ++m[mark[(size_t)f] == 2 ? 2 : mark[(size_t)f] == 0 ? 0 : mark[(size_t)f] > 0 ? 1 : 3]; std::fprintf(stderr, "dbg cells: %d cells of %d solids; marked by an edge: %d faces (+), %d faces (-), %d none, %d unmarked; faces in all: %zu\n", nF, nS, m[1], m[3], m[2], m[0], kept); }
+  if (std::getenv("GEONEL_STEPDBG")) { int m[4] = {0, 0, 0, 0}; for (int f = 0; f < nF; ++f) ++m[mark[(size_t)f] == 2 ? 2 : mark[(size_t)f] == 0 ? 0 : mark[(size_t)f] > 0 ? 1 : 3]; std::fprintf(stderr, "dbg cells: %d cells of %d solids; marked by an edge: %d faces (+), %d faces (-), %d none, %d unmarked; faces in all: %zu\n", nF, nS, m[1], m[3], m[2], m[0], kept); }
   if (kept == 0) throw Unsupported("no cell of the whole surfaces lies along an edge of the file");
   // every face lies on a surface of the file: its patch does - at three points inside the patch a surface of the file
   // that its carrier holds passes through the point, with the same normal up to the sign. (What a carrier was closed
@@ -201,4 +201,4 @@ inline std::vector<int> cellsOfFile(const NurbsCsg& C, const std::vector<CellEdg
 }
 
 }  // namespace steptrim_detail
-}  // namespace ek
+}  // namespace geonel::exact

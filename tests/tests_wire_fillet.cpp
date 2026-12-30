@@ -1,18 +1,18 @@
-// tests_fast_wire_fillet — arcs and straight cuts between two curves, and at every corner (include/ek/fast/fb_wire_fillet.hpp).
+// tests_wire_fillet — arcs and straight cuts between two curves, and at every corner (include/geonel/wire_fillet.hpp).
 //   FBF_N=n   random ones of each kind (default 200)   FBF_SEED=s
 // The referees: formulas for lines; for all others what a rounding is: an arc of that radius, whose ends lie on the two curves, that leaves each of them
 // without a corner, and comes nowhere nearer than its radius to either with its middle. Of a chamfer: each end is as far from the corner, straight across, as asked for, and
 // no other such place (found by going along the curve in small steps) is nearer to where the curve was chosen.
-#include "fast/fb_wire_fillet.hpp"
+#include "geonel/wire_fillet.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(1.0, std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static P3 flat(double r) { const double x = U(-r, r), y = U(-r, r); return {x, y, 0}; }
@@ -54,7 +54,7 @@ static void chamfers() {
 static void chance(int N) {
   int done = 0; for (int i = 0; i < N; ++i) {
     // two curves out of one corner, each a line, an arc or a free curve
-    const P3 o = flat(4); const double a0 = U(0, TWO_PI), a1 = a0 + U(0.4, 2.7) * (g() % 2 ? 1 : -1); auto one = [&](double a) { const P3 t{std::cos(a), std::sin(a), 0}, s{-t.y, t.x, 0}; const int k = (int)(g() % 3); if (k == 0) return linePath({o, o + t * U(4, 9)}); if (k == 1) { const double r = U(4, 12), sg = g() % 2 ? 1 : -1; Frame f; f.o = o + s * (sg * r); f.x = s * -sg; f.y = t; f.z = cross(f.x, f.y); return Path{strandOf(circleCurve(f, r), 0, U(0.6, 1.5))}; } return interpPath({o, o + t * 3 + s * U(-0.5, 0.5), o + t * 6 + s * U(-1.5, 1.5), o + t * 9 + s * U(-3, 3)}); }; Path a = one(a0), b = one(a1); const double r = U(0.1, 1.2); const bool la = g() % 2, lb = g() % 2; if (la) a = fsweep::backwards(a); if (lb) b = fsweep::backwards(b); const std::string w = "chance " + std::to_string(i) + ", radius " + num(r); if (crossWires(a, b).size() != 1) continue; std::array<Path, 3> q; try { q = filletWires(a, la, b, lb, r, How::Natural, 0.5, 0.5); } catch (const FastError& e) { ok(e.kind == "radius", w + ": " + e.kind + " " + e.what()); continue; } ++done;
+    const P3 o = flat(4); const double a0 = U(0, TWO_PI), a1 = a0 + U(0.4, 2.7) * (g() % 2 ? 1 : -1); auto one = [&](double a) { const P3 t{std::cos(a), std::sin(a), 0}, s{-t.y, t.x, 0}; const int k = (int)(g() % 3); if (k == 0) return linePath({o, o + t * U(4, 9)}); if (k == 1) { const double r = U(4, 12), sg = g() % 2 ? 1 : -1; Frame f; f.o = o + s * (sg * r); f.x = s * -sg; f.y = t; f.z = cross(f.x, f.y); return Path{strandOf(circleCurve(f, r), 0, U(0.6, 1.5))}; } return interpPath({o, o + t * 3 + s * U(-0.5, 0.5), o + t * 6 + s * U(-1.5, 1.5), o + t * 9 + s * U(-3, 3)}); }; Path a = one(a0), b = one(a1); const double r = U(0.1, 1.2); const bool la = g() % 2, lb = g() % 2; if (la) a = fsweep::backwards(a); if (lb) b = fsweep::backwards(b); const std::string w = "chance " + std::to_string(i) + ", radius " + num(r); if (crossWires(a, b).size() != 1) continue; std::array<Path, 3> q; try { q = filletWires(a, la, b, lb, r, How::Natural, 0.5, 0.5); } catch (const Error& e) { ok(e.kind == "radius", w + ": " + e.kind + " " + e.what()); continue; } ++done;
     const Strand& s = q[1][0]; near(w + ": the radius", s.c.r, r, 1e-9); const P3 pa = la ? fsweep::last(q[0].back()) : fsweep::first(q[0][0]), pb = lb ? fsweep::last(q[2].back()) : fsweep::first(q[2][0]); ok(dist(fsweep::first(s), pa) < 1e-7 && dist(fsweep::last(s), pb) < 1e-7, w + ": from one to the other"); const Path x = la ? q[0] : fsweep::backwards(q[0]), y = lb ? fsweep::backwards(q[2]) : q[2]; Path all = x; all.push_back(s); all.insert(all.end(), y.begin(), y.end()); ok(smooth(all, false, 1e-7), w + ": without a corner"); const double da = chords(a, s.c.f.o), db = chords(b, s.c.f.o); ok(std::fabs(da - r) < 1e-4 && std::fabs(db - r) < 1e-4, w + ": it touches both: " + num(da) + " " + num(db)); ok(s.t1 - s.t0 < PI && s.t1 > s.t0, w + ": less than half round"); double off = 0; for (int k = 0; k <= 10; ++k) off = std::max({off, chords(a, wireAt(q[0], (double)q[0].size() * k / 10)), chords(b, wireAt(q[2], (double)q[2].size() * k / 10))}); ok(off < 1e-5, w + ": the rest is what was there"); }
   ok(done > N / 2, "enough of them: " + std::to_string(done)); }
 
@@ -66,10 +66,10 @@ static void chanceChamfers(int N) {
     // going along it in small steps: every place that is da away, by its length from the corner
     const WireRuler r(a); std::vector<double> at; P3 p = o; double was = -da, step = 1; bool close = false; const int M = 4000; const double size = r.length(); for (int k = 1; k <= M; ++k) { const double s = size * k / M; p = wireAt(a, r.place(s)); const double f = dist(p, o) - da; if ((f > 0) != (was > 0)) at.push_back(s - size / M * f / (f - was)); if ((f - was) * step < 0 && std::fabs(f) < 2e-3 * size) close = true; step = f - was; was = f; } if (close || std::fabs(dist(p, o) - da) < 1e-3 * size) continue;   // (it turns back just at the distance: chamfers() has that)
     const double s = r.upTo(pick); std::sort(at.begin(), at.end(), [&](double x, double y) { return std::fabs(x - s) < std::fabs(y - s); }); if (at.size() > 1 && std::fabs(at[1] - s) - std::fabs(at[0] - s) < 2e-3 * size) continue; std::array<Path, 3> q; const double u = la ? n - pick : pick;
-    try { q = chamferWires(fext::turned(a, la), la, fext::turned(b, lb), lb, da, db, How::Natural, u, 0.5); } catch (const FastError& e) { ok(e.kind == "radius" && at.empty(), w + ": " + e.kind + " " + e.what() + ", places " + std::to_string(at.size())); ++never; continue; }
+    try { q = chamferWires(fext::turned(a, la), la, fext::turned(b, lb), lb, da, db, How::Natural, u, 0.5); } catch (const Error& e) { ok(e.kind == "radius" && at.empty(), w + ": " + e.kind + " " + e.what() + ", places " + std::to_string(at.size())); ++never; continue; }
     ++done; several += at.size() > 1; ok(!at.empty(), w + ": it is nowhere that far away"); if (at.empty()) continue; const P3 x = cutEnd(q[0], la), y = cutEnd(q[2], lb); near(w + ": from the corner", dist(x, o), da, 1e-10); near(w + ": from the corner on the other", dist(y, o), db, 1e-10); near(w + ": what stays", wireLength(q[0]), size - at[0], 1e-3 * size); ok(chords(a, x) < 1e-4 && dist(fsweep::first(q[1][0]), x) < 1e-9 && dist(fsweep::last(q[1][0]), y) < 1e-9, w + ": from the one to the other"); }
   ok(done > N / 3 && several > N / 20 && never > N / 50, "enough of each: " + std::to_string(done) + " " + std::to_string(several) + " " + std::to_string(never)); }
 
 int main() {
   const int N = std::getenv("FBF_N") ? std::atoi(std::getenv("FBF_N")) : 200; g.seed(std::getenv("FBF_SEED") ? (unsigned)std::atoi(std::getenv("FBF_SEED")) : 1u);
-  known(); chamfers(); chance(N); chanceChamfers(2 * N); std::printf("tests_fast_wire_fillet: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  known(); chamfers(); chance(N); chanceChamfers(2 * N); std::printf("tests_wire_fillet: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

@@ -14,7 +14,7 @@
 #include <functional>
 #include <numeric>
 
-namespace ek {
+namespace geonel::exact {
 
 struct RingPiece { int piece = -1; bool reversed = false; int from = -1, to = -1; };  // a piece of the arrangement, run from vertex `from` to `to`;
                                                                                     // reversed: against its own direction (left to right, or upward)
@@ -877,7 +877,7 @@ inline SurfaceBrep cylinderEndsBrep(const NurbsSolid& A, const Cylinder& S, cons
     if (built) { bool all = true; for (const LoopTree& t : tree) all = all && t.nDecided == t.L; if (all) break; }
     const V3 m = f1 * Q(BigInt((long long)mm[0]), BigInt(1LL)) + f2 * Q(BigInt((long long)mm[1]), BigInt(1LL));
     std::array<std::vector<Ev>, 2> w; ++planes;
-    try { w = walk(m); } catch (const Unsupported& e) { if (std::getenv("EK_SF_DEBUG")) std::fprintf(stderr, "  plane %d: %s\n", planes, e.what()); continue; } catch (const CadError& e) { if (std::getenv("EK_SF_DEBUG")) std::fprintf(stderr, "  plane %d: %s\n", planes, e.what()); continue; }
+    try { w = walk(m); } catch (const Unsupported& e) { if (std::getenv("GEONEL_SF_DEBUG")) std::fprintf(stderr, "  plane %d: %s\n", planes, e.what()); continue; } catch (const CadError& e) { if (std::getenv("GEONEL_SF_DEBUG")) std::fprintf(stderr, "  plane %d: %s\n", planes, e.what()); continue; }
     for (const auto& hw : w) for (const Ev& e : hw) if (e.end >= 0) {  // which arcs are inside
       Crease& cr = crease[e.end];
       if (e.gap < 0) { if (cr.circle >= 0 && cr.circle != (int)e.inA) throw PatchArrangeError("a circle without points of the rim lies inside and outside the solid (internal error)"); cr.circle = e.inA; }
@@ -1052,4 +1052,4 @@ inline CylinderBrep cylinderSolidBrep(const NurbsSolid& A, const CylinderSolid& 
   return nbrep_detail::cutCylinderBrep(A, B.cyl, &B.h0, &B.h1, side);
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

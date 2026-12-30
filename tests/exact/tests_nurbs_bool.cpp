@@ -3,16 +3,16 @@
 // with the Boolean: a free-form solid cut by a plane, as the Boolean with a large block that has one face in that
 // plane. Compared: the volumes of the two parts (splitByPlane: flux through the classified boundary) and the number of
 // pieces each part falls into (cutBrep: the shells of the exact table of faces, edges and vertices).
-#include "generic.hpp"
-#include "ops.hpp"
-#include "patch_solid.hpp"
-#include "nurbs_brep.hpp"
-#include "nurbs_cut3.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/patch_solid.hpp"
+#include "geonel/exact/nurbs_brep.hpp"
+#include "geonel/exact/nurbs_cut3.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
 #include <string>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
@@ -35,7 +35,7 @@ static NurbsCurve polyline(const std::vector<V3>& p) { std::vector<Q> k{q(0)}; f
 struct CutResult { bool ok = false; int piecesLo = 0, piecesHi = 0; double err = 0, seconds = 0; };
 static CutResult compareCut(const char* name, const NurbsSolid& s, const MixedSolid& M, const V3& nrm, const V3& x0) {
   CutResult r; const Q d = dot(nrm, x0); const double total = volume(s); const auto t0 = std::chrono::steady_clock::now();
-  const ek::PlaneSplit sp = splitByPlane(s, nrm, d); const CutBrep below = cutBrep(s, nrm, d, -1), above = cutBrep(s, nrm, d, +1);
+  const geonel::exact::PlaneSplit sp = splitByPlane(s, nrm, d); const CutBrep below = cutBrep(s, nrm, d, -1), above = cutBrep(s, nrm, d, +1);
   const MixedSolid B = blockBelow(nrm, x0), lo = boolean(M, B, Op::Intersection), hi = boolean(M, B, Op::Difference);
   const double vlo = lo.faces.empty() ? 0 : volume(lo), vhi = hi.faces.empty() ? 0 : volume(hi);
   r.piecesLo = lo.faces.empty() ? 0 : (int)shells(lo).size(); r.piecesHi = hi.faces.empty() ? 0 : (int)shells(hi).size();

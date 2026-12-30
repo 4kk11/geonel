@@ -4,9 +4,9 @@
 //   kind: 0 square holes on the grid, 1 round holes, 2 dimples (balls that touch the lower face - a degenerate contact),
 //         3 square holes each turned a little (all planes different), 4 turned square holes and round holes in turn
 //   generic: 1 the generic engine, 0 the special-purpose code only
-#include "display.hpp"
+#include "geonel/exact/display.hpp"
 #include <chrono>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static MixedSolid box(Q x0, Q x1, Q y0, Q y1, Q z0, Q z1) { return toMixed(makeBox(x0, y0, z0, x1, y1, z1)); }
 static MixedSolid cyl(V3 c, V3 a, Q r2, Q h0, Q h1) { return toMixed(CylinderSolid{Cylinder{c, a, r2}, h0, h1}); }

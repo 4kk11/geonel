@@ -1,9 +1,9 @@
 // gallery_freeform.cpp — examples for the viewer of Booleans of free-form solids (nurbs_boolean.hpp): the faces that an
 // operation keeps, as triangles. Writes gallery/freeform/models.json (the page gallery/freeform/index.html reads it).
-#include "nurbs_csg.hpp"
+#include "geonel/exact/nurbs_csg.hpp"
 #include <cstdio>
 #include <fstream>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static V3 v3(Q x, Q y, Q z) { return V3(x, y, z); }
 static const V3 O = v3(q(0), q(0), q(0)), EX = v3(q(1), q(0), q(0)), EY = v3(q(0), q(1), q(0)), EZ = v3(q(0), q(0), q(1));

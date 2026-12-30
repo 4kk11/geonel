@@ -8,7 +8,7 @@ the ways after it). docs/DECISIONS.md 2026-12-22 "読み込みの許容差".
         environment: another probe): spec = abs:1e-5 (the default until 2026-12-22), rel:1e-6 (the default since),
         rel:1e-5, ..., or tb (the same solid as a B-rep of trimmed faces - a volume that does not pass through
         the rounding). Records: build/read_tol/<spec><tag>.jsonl; what is recorded is skipped.
-        The reading until 2026-12-22 is abs:1e-5 with EK_HEAL_SIMPLEST=1 in the environment (heal.hpp: every
+        The reading until 2026-12-22 is abs:1e-5 with GEONEL_HEAL_SIMPLEST=1 in the environment (heal.hpp: every
         length the simplest rational within the tolerance); the records of 2026-12-22 are in
         samples/read_tol_v1_records (abs_1e-5: until then; rel_1e-5_tolerance_alone: 1e-5 of the size, the
         rounding as it was; rel_1e-6: since; tb; report_final.json: `report --old abs:1e-5 --new rel:1e-6_v3`,

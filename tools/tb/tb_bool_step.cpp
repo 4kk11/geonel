@@ -19,12 +19,12 @@
 // reltol: the tolerance of reading as a part of the size of the solid (default 1e-5).
 // A solid is read by tbSolidOfBrep, and where that stops at a tangent edge (or the solid has a vertex in which three
 // curves touch: ttKissInBrep, as tbSolidOfBrepAny chooses) by ttSolidOfBrep ("via").
-#include "step_tb_tangent.hpp"
-#include "tb_boolean.hpp"
+#include "geonel/exact/step_tb_tangent.hpp"
+#include "geonel/exact/tb_boolean.hpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
-using namespace ek;
+using namespace geonel::exact;
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static std::string esc(const std::string& s) { std::string o; for (char c : s) { if (c == '"' || c == 92) o += (char)92; if ((unsigned char)c >= 32) o += c; } return o; }
 static void measure(const char* name, const TbSolid& T) {
@@ -42,7 +42,7 @@ static bool sizeOf(const LooseBrep& b, double lo[3], double hi[3]) {
 static int sharedTaken = 0, sharedAgain = 0;  // (of the solid read last: were surfaces taken from the list of the file's surfaces - tbShared; was it refused with them and read once more without)
 static bool readSolid(const LooseBrep& b, double tol, TbSolid& T, std::string& why, const char*& via) {
   // (with the list of the surfaces of the solid read before, as tbSolidOfBrepAny: each way with the list, then without)
-  sharedTaken = sharedAgain = 0; ek::TbShared* const sh = ek::tbShared();
+  sharedTaken = sharedAgain = 0; geonel::exact::TbShared* const sh = geonel::exact::tbShared();
   auto told = [&](bool ok) { if (sh) { if (sh->again) sharedAgain = 1; if (ok) sharedTaken = sh->taken; } return ok; };
   via = "tb"; if (told(tbReadShared([&]() -> bool { why.clear(); return tbSolidOfBrep(b, tol, T, why); }))) return true;
   // (as tbSolidOfBrepAny chooses the way; since 2026-12-10 it also goes on for a solid refused for the points of an edge)
@@ -101,11 +101,11 @@ static bool readMoved(const LooseBrep& b, double tol, bool tangent, const Move& 
 }
 // how many pairs of flat surfaces with a face, one of each solid, lie in one plane (exactly): flush faces if they overlap
 static int samePlanes(const TbSolid& A, const TbSolid& B) {
-  auto planes = [](const TbSolid& T) { std::set<int> withFace; for (const TbFace& F : T.faces) withFace.insert(F.surf); std::vector<ek::nbool_detail::FlatPatch> v;
-    for (int s : withFace) { if (T.surfaces[(size_t)s].empty()) continue; const ek::nbool_detail::FlatPatch fp = ek::nbool_detail::flatPatch(T.surfaces[(size_t)s][0]); bool flat = fp.flat; for (const BezierPatch& bp : T.surfaces[(size_t)s]) if (!ek::nbool_detail::flatPatch(bp).flat) flat = false; if (flat) v.push_back(fp); }
+  auto planes = [](const TbSolid& T) { std::set<int> withFace; for (const TbFace& F : T.faces) withFace.insert(F.surf); std::vector<geonel::exact::nbool_detail::FlatPatch> v;
+    for (int s : withFace) { if (T.surfaces[(size_t)s].empty()) continue; const geonel::exact::nbool_detail::FlatPatch fp = geonel::exact::nbool_detail::flatPatch(T.surfaces[(size_t)s][0]); bool flat = fp.flat; for (const BezierPatch& bp : T.surfaces[(size_t)s]) if (!geonel::exact::nbool_detail::flatPatch(bp).flat) flat = false; if (flat) v.push_back(fp); }
     return v; };
-  const std::vector<ek::nbool_detail::FlatPatch> a = planes(A), b = planes(B); int n = 0;
-  for (const ek::nbool_detail::FlatPatch& x : a) for (const ek::nbool_detail::FlatPatch& y : b) { if (!isZero(cross(x.n, y.n))) continue; int k = 0; while (k < 3 && y.n[k].sign() == 0) ++k; if (k == 3) continue; V3 pt(Q(0), Q(0), Q(0)); pt[k] = y.d / y.n[k]; if (dot(x.n, pt) == x.d) ++n; }
+  const std::vector<geonel::exact::nbool_detail::FlatPatch> a = planes(A), b = planes(B); int n = 0;
+  for (const geonel::exact::nbool_detail::FlatPatch& x : a) for (const geonel::exact::nbool_detail::FlatPatch& y : b) { if (!isZero(cross(x.n, y.n))) continue; int k = 0; while (k < 3 && y.n[k].sign() == 0) ++k; if (k == 3) continue; V3 pt(Q(0), Q(0), Q(0)); pt[k] = y.d / y.n[k]; if (dot(x.n, pt) == x.d) ++n; }
   return n;
 }
 // A plane with a face of one solid that touches a cylinder with a face of the other (exactly): on which side of the
@@ -113,11 +113,11 @@ static int samePlanes(const TbSolid& A, const TbSolid& B) {
 // the cylinder ("shaft") or outside ("hole"). By the signs of the faces alone: whether the faces reach the line of
 // contact is not asked. (For the tables: which tangent placements could have a result that is a solid.)
 static std::string crossTouch(const TbSolid& A, const TbSolid& B) {
-  using namespace ek::tbf_detail; std::string out;
+  using namespace geonel::exact::tbf_detail; std::string out;
   const TbSolid* T[2] = {&A, &B};
   for (int x = 0; x < 2; ++x) { const TbSolid& X = *T[x]; const TbSolid& Y = *T[1 - x];
     std::map<int, int> ps, cs; for (const TbFace& F : X.faces) ps[F.surf] = F.sign; for (const TbFace& F : Y.faces) cs[F.surf] = F.sign;
-    for (const auto& pp : ps) { if (X.surfaces[(size_t)pp.first].size() != 1) continue; const ek::nbool_detail::FlatPatch fp = ek::nbool_detail::flatPatch(X.surfaces[(size_t)pp.first][0]); if (!fp.flat || fp.orient == 0) continue;
+    for (const auto& pp : ps) { if (X.surfaces[(size_t)pp.first].size() != 1) continue; const geonel::exact::nbool_detail::FlatPatch fp = geonel::exact::nbool_detail::flatPatch(X.surfaces[(size_t)pp.first][0]); if (!fp.flat || fp.orient == 0) continue;
       for (const auto& cc : cs) { const TbQuadric qd = quadricOf(Y.surfaces[(size_t)cc.first]); TbAxis cy; if (!qd.ok || !cylinderOf(qd, cy)) continue;
         if (dot(fp.n, cy.a).sign() != 0) continue; const Q h = dot(fp.n, cy.c) - fp.d; if (h.sign() == 0 || !(h * h == cy.r2 * dot(fp.n, fp.n))) continue;
         const int sg = sideOfQuadric(qd, Y.surfaces[(size_t)cc.first]); if (sg == 0) continue;
@@ -126,11 +126,11 @@ static std::string crossTouch(const TbSolid& A, const TbSolid& B) {
   return out;
 }
 // what the three patches of the search that failed are, and how two of them lie to each other (exact; for the tables)
-struct Kind3 { int kind = 0; ek::nbool_detail::FlatPatch fl; ek::tbf_detail::TbQuadric q; ek::tbf_detail::TbAxis cy; };  // 0 other, 1 plane, 2 cylinder, 3 sphere, 4 another quadric
+struct Kind3 { int kind = 0; geonel::exact::nbool_detail::FlatPatch fl; geonel::exact::tbf_detail::TbQuadric q; geonel::exact::tbf_detail::TbAxis cy; };  // 0 other, 1 plane, 2 cylinder, 3 sphere, 4 another quadric
 static Kind3 kindOf(const BezierPatch& bp) {
-  Kind3 k; k.fl = ek::nbool_detail::flatPatch(bp); if (k.fl.flat) { k.kind = 1; return k; }
-  k.q = ek::tbf_detail::quadricOf({bp}); if (!k.q.ok) return k;
-  if (ek::tbf_detail::cylinderOf(k.q, k.cy)) { k.kind = 2; return k; }
+  Kind3 k; k.fl = geonel::exact::nbool_detail::flatPatch(bp); if (k.fl.flat) { k.kind = 1; return k; }
+  k.q = geonel::exact::tbf_detail::quadricOf({bp}); if (!k.q.ok) return k;
+  if (geonel::exact::tbf_detail::cylinderOf(k.q, k.cy)) { k.kind = 2; return k; }
   const auto& c = k.q.c; k.kind = (c[3].sign() == 0 && c[4].sign() == 0 && c[5].sign() == 0 && c[0] == c[1] && c[1] == c[2]) ? 3 : 4; return k;
 }
 static std::string relation(const Kind3& x, const Kind3& y) {
@@ -152,15 +152,15 @@ static std::string relation(const Kind3& x, const Kind3& y) {
 }
 // ---- two surfaces that are all but one surface: how far the one is from the other (doubles; for the tables only).
 // A surface by its kind (a plane, a quadric by its form; anything else by its patches) and the box of its points.
-struct SurfK { int kind = 0; ek::nbool_detail::FlatPatch fl; ek::tbf_detail::TbQuadric q; ek::tbf_detail::TbAxis cy; std::vector<ek::tb_detail::PatchD> D; std::vector<BezierPatch> P; double lo[3], hi[3]; };  // kind as Kind3
+struct SurfK { int kind = 0; geonel::exact::nbool_detail::FlatPatch fl; geonel::exact::tbf_detail::TbQuadric q; geonel::exact::tbf_detail::TbAxis cy; std::vector<geonel::exact::tb_detail::PatchD> D; std::vector<BezierPatch> P; double lo[3], hi[3]; };  // kind as Kind3
 static SurfK surfK(const std::vector<BezierPatch>& S) {
   SurfK k; k.P = S; for (int c = 0; c < 3; ++c) { k.lo[c] = 1e300; k.hi[c] = -1e300; }
   for (const BezierPatch& bp : S) { k.D.emplace_back(bp); for (const H4& h : bp.h) { const double w = h[3].toDouble(); for (int c = 0; c < 3; ++c) { const double x = h[(size_t)c].toDouble() / w; k.lo[c] = std::min(k.lo[c], x); k.hi[c] = std::max(k.hi[c], x); } } }
   if (S.empty()) return k;
-  k.fl = ek::nbool_detail::flatPatch(S[0]); bool flat = k.fl.flat; for (const BezierPatch& bp : S) if (!ek::nbool_detail::flatPatch(bp).flat) flat = false;
+  k.fl = geonel::exact::nbool_detail::flatPatch(S[0]); bool flat = k.fl.flat; for (const BezierPatch& bp : S) if (!geonel::exact::nbool_detail::flatPatch(bp).flat) flat = false;
   if (flat) { k.kind = 1; return k; }
-  k.fl.flat = false; k.q = ek::tbf_detail::quadricOf(S); if (!k.q.ok) return k;
-  if (ek::tbf_detail::cylinderOf(k.q, k.cy)) { k.kind = 2; return k; }
+  k.fl.flat = false; k.q = geonel::exact::tbf_detail::quadricOf(S); if (!k.q.ok) return k;
+  if (geonel::exact::tbf_detail::cylinderOf(k.q, k.cy)) { k.kind = 2; return k; }
   const auto& c = k.q.c; k.kind = (c[3].sign() == 0 && c[4].sign() == 0 && c[5].sign() == 0 && c[0] == c[1] && c[1] == c[2]) ? 3 : 4; return k;
 }
 // the distance from x to the surface (a plane: exact up to rounding; a quadric: to first order, q / |grad q|; else the foot on its patches)
@@ -170,12 +170,12 @@ static double distTo(const SurfK& K, const double x[3]) {
     const double q = c[0] * x[0] * x[0] + c[1] * x[1] * x[1] + c[2] * x[2] * x[2] + c[3] * x[0] * x[1] + c[4] * x[0] * x[2] + c[5] * x[1] * x[2] + c[6] * x[0] + c[7] * x[1] + c[8] * x[2] + c[9];
     const double g[3] = {2 * c[0] * x[0] + c[3] * x[1] + c[4] * x[2] + c[6], 2 * c[1] * x[1] + c[3] * x[0] + c[5] * x[2] + c[7], 2 * c[2] * x[2] + c[4] * x[0] + c[5] * x[1] + c[8]};
     const double gl = std::sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]); return gl > 0 ? std::fabs(q) / gl : 1e300; }
-  return ek::steptb_detail::footOn(K.D, {{x[0], x[1], x[2]}}).dist;
+  return geonel::exact::steptb_detail::footOn(K.D, {{x[0], x[1], x[2]}}).dist;
 }
 // the farthest of 9 points of every patch of A (those in the box lo..hi, when given) from B; -1: no point asked
 static double devOf(const SurfK& A, const SurfK& B, const double* lo = nullptr, const double* hi = nullptr, double stopAt = 1e300) {
   double worst = -1; static const double at[3] = {0.2, 0.5, 0.8};
-  for (const ek::tb_detail::PatchD& d : A.D) for (double u : at) for (double v : at) { double X[3]; d.eval(u, v, X);
+  for (const geonel::exact::tb_detail::PatchD& d : A.D) for (double u : at) for (double v : at) { double X[3]; d.eval(u, v, X);
     if (lo) { bool in = true; for (int c = 0; c < 3; ++c) if (X[c] < lo[c] || X[c] > hi[c]) in = false; if (!in) continue; }
     worst = std::max(worst, distTo(B, X)); if (worst > stopAt) return worst; }
   return worst;
@@ -204,7 +204,7 @@ static void sayShared(const TbSolid& A, const TbSolid& B, double size, const dou
     const double d2 = devOf(y.second, x.second, lo, hi, stop); if (d2 > nearRel * size || (d1 < 0 && d2 < 0)) continue;
     const int ex = sameExact(x.second, y.second); const double dev = std::max(d1, d2);
     std::printf("%s{\"a\": %d, \"b\": %d, \"kind\": \"%s\", \"exact\": %d, \"dev\": %.3g", any ? ", " : "", x.first, y.first, kindNames[x.second.kind], ex, dev); any = true;
-    if (x.second.kind == 2) { const ek::tbf_detail::TbAxis &p = x.second.cy, &q = y.second.cy; const double pa[3] = {p.a[0].toDouble(), p.a[1].toDouble(), p.a[2].toDouble()}, qa[3] = {q.a[0].toDouble(), q.a[1].toDouble(), q.a[2].toDouble()};
+    if (x.second.kind == 2) { const geonel::exact::tbf_detail::TbAxis &p = x.second.cy, &q = y.second.cy; const double pa[3] = {p.a[0].toDouble(), p.a[1].toDouble(), p.a[2].toDouble()}, qa[3] = {q.a[0].toDouble(), q.a[1].toDouble(), q.a[2].toDouble()};
       const double la = std::sqrt(pa[0] * pa[0] + pa[1] * pa[1] + pa[2] * pa[2]), lb = std::sqrt(qa[0] * qa[0] + qa[1] * qa[1] + qa[2] * qa[2]); const V3 cr = cross(p.a, q.a);
       const double sn = std::sqrt(dot(cr, cr).toDouble()) / (la * lb); const V3 d0 = q.c - p.c; double d[3] = {d0[0].toDouble(), d0[1].toDouble(), d0[2].toDouble()}; const double al = (d[0] * pa[0] + d[1] * pa[1] + d[2] * pa[2]) / (la * la);
       for (int c = 0; c < 3; ++c) d[c] -= al * pa[c];
@@ -215,7 +215,7 @@ static void sayShared(const TbSolid& A, const TbSolid& B, double size, const dou
 // the same question of the FILE's own numbers: the planes, cylinders, spheres, cones and tori with a face, one of each
 // solid, that are within nearRel of the size of each other - by how much the file's numbers differ (0: the same numbers)
 static void sayFileShared(const LooseBrep& A, const LooseBrep& B, double size, double nearRel) {
-  using namespace ek::steptrim_detail;
+  using namespace geonel::exact::steptrim_detail;
   auto used = [](const LooseBrep& b) { std::set<int> s; for (const LooseBFace& f : b.faces) if (f.surf >= 0 && f.surf < (int)b.surfs.size() && b.surfs[(size_t)f.surf].kind >= 0 && b.surfs[(size_t)f.surf].kind <= 4) s.insert(f.surf); return s; };
   static const char* fileKind[5] = {"plane", "cylinder", "sphere", "cone", "torus"};
   std::printf(", \"file_near\": ["); bool any = false; const double eps = nearRel * size;
@@ -233,7 +233,7 @@ static void sayFileShared(const LooseBrep& A, const LooseBrep& B, double size, d
   std::printf("]");
 }
 static void sayTriple() {
-  const std::vector<BezierPatch>& t = ek::tbb_detail::tbLastTriple(); if (t.size() != 3) return;
+  const std::vector<BezierPatch>& t = geonel::exact::tbb_detail::tbLastTriple(); if (t.size() != 3) return;
   static const char* names[5] = {"other", "plane", "cylinder", "sphere", "quadric"};
   Kind3 k[3]; for (int i = 0; i < 3; ++i) k[i] = kindOf(t[(size_t)i]);
   std::printf(", \"triple\": [\"%s\", \"%s\", \"%s\"], \"triple_rel\": [", names[k[0].kind], names[k[1].kind], names[k[2].kind]);
@@ -241,10 +241,10 @@ static void sayTriple() {
   std::printf("]");
   // (two of the three that are all but one surface, and not one: [i, j, how far apart, the size of the patches])
   SurfK s[3]; for (int i = 0; i < 3; ++i) s[i] = surfK({t[(size_t)i]});
-  // (with EK_TBDBG - exact signs, doubles only for the size: a plane along a cylinder, by how much the plane is farther from
+  // (with GEONEL_TBDBG - exact signs, doubles only for the size: a plane along a cylinder, by how much the plane is farther from
   //  the axis than the radius (> 0: no common point, < 0: the plane cuts the cylinder in two lines); two cylinders with
   //  parallel axes, by how much the axes are farther apart than r1 + r2 (outside each other) or nearer than |r1 - r2|)
-  if (std::getenv("EK_TBDBG")) { std::printf(", \"triple_gap\": ["); any = false;
+  if (std::getenv("GEONEL_TBDBG")) { std::printf(", \"triple_gap\": ["); any = false;
     for (int i = 0; i < 3; ++i) for (int j = i + 1; j < 3; ++j) { const Kind3 &x = k[i], &y = k[j]; const Kind3 &pl = x.kind == 1 ? x : y, &cy = x.kind == 1 ? y : x;
       if (pl.kind == 1 && cy.kind == 2 && dot(pl.fl.n, cy.cy.a).sign() == 0) { const Q h = dot(pl.fl.n, cy.cy.c) - pl.fl.d, nn = dot(pl.fl.n, pl.fl.n); const int sg = (h * h - cy.cy.r2 * nn).sign();
         std::printf("%s[%d, %d, \"plane-cylinder\", %d, %.3g, %.6g]", any ? ", " : "", i, j, sg, std::sqrt((h * h / nn).toDouble()) - std::sqrt(cy.cy.r2.toDouble()), std::sqrt(cy.cy.r2.toDouble())); any = true; }
@@ -271,7 +271,7 @@ static double fOf(const SurfK& K, const double x[3], double n[3]) {
     const double q = c[0] * x[0] * x[0] + c[1] * x[1] * x[1] + c[2] * x[2] * x[2] + c[3] * x[0] * x[1] + c[4] * x[0] * x[2] + c[5] * x[1] * x[2] + c[6] * x[0] + c[7] * x[1] + c[8] * x[2] + c[9];
     const double g[3] = {2 * c[0] * x[0] + c[3] * x[1] + c[4] * x[2] + c[6], 2 * c[1] * x[1] + c[3] * x[0] + c[5] * x[2] + c[7], 2 * c[2] * x[2] + c[4] * x[0] + c[5] * x[1] + c[8]};
     const double gl = std::sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]); for (int k = 0; k < 3; ++k) n[k] = gl > 0 ? g[k] / gl : 0; return gl > 0 ? q / gl : 1e300; }
-  const ek::steptb_detail::SFoot f = ek::steptb_detail::footOn(K.D, {{x[0], x[1], x[2]}}); if (f.patch < 0) { n[0] = n[1] = n[2] = 0; return 1e300; }
+  const geonel::exact::steptb_detail::SFoot f = geonel::exact::steptb_detail::footOn(K.D, {{x[0], x[1], x[2]}}); if (f.patch < 0) { n[0] = n[1] = n[2] = 0; return 1e300; }
   double P[3]; K.D[(size_t)f.patch].eval(f.u, f.v, P); const double l = std::sqrt(f.N[0] * f.N[0] + f.N[1] * f.N[1] + f.N[2] * f.N[2]); double d = 0;
   for (int c = 0; c < 3; ++c) { n[c] = l > 0 ? f.N[(size_t)c] / l : 0; d += (x[c] - P[c]) * n[c]; } return d;
 }
@@ -283,9 +283,9 @@ static bool solve3(double J[3][3], const double r[3], double lam, double dx[3]) 
   for (int i = 0; i < 3; ++i) dx[i] = A[i][3] / A[i][i]; return true;
 }
 static void sayTouch() {
-  const std::vector<BezierPatch>& t = ek::tbb_detail::tbLastTriple(); if (t.size() != 3) return;
+  const std::vector<BezierPatch>& t = geonel::exact::tbb_detail::tbLastTriple(); if (t.size() != 3) return;
   SurfK s[3]; double ext[3]; for (int i = 0; i < 3; ++i) { s[i] = surfK({t[(size_t)i]}); ext[i] = 0; for (int c = 0; c < 3; ++c) ext[i] = std::max(ext[i], s[i].hi[c] - s[i].lo[c]); }
-  const int xk = ek::tbb_detail::tbLastTripleX(); const int c3 = xk >= 0 && xk < 3 ? xk : 2, a3 = c3 == 0 ? 1 : 0, b3 = 3 - a3 - c3;
+  const int xk = geonel::exact::tbb_detail::tbLastTripleX(); const int c3 = xk >= 0 && xk < 3 ? xk : 2, a3 = c3 == 0 ? 1 : 0, b3 = 3 - a3 - c3;
   const double scale = std::min(ext[0], std::min(ext[1], ext[2])), h = 1e-6 * scale;
   // G = (f_a, f_b, m): m = det(n_a, n_b, n_c) (mode 1) or f_c (mode 0)
   auto G = [&](const double x[3], int mode, double g[3]) { double na[3], nb[3], nc[3]; g[0] = fOf(s[a3], x, na); g[1] = fOf(s[b3], x, nb); const double fc = fOf(s[c3], x, nc);
@@ -317,24 +317,24 @@ static void sayTouch() {
       double n[3]; fpm[sgn] = fOf(s[c3], x, n); }
     bend = (fpm[0] + fpm[1] - 2 * g0) / (step * step); }
   // how far the point is from the points along the edge (and the longest span between two neighbours of those)
-  const std::vector<std::array<double, 3>>& ep = ek::tbb_detail::tbLastEdgePts(); double dEdge = -1, span = 0;
+  const std::vector<std::array<double, 3>>& ep = geonel::exact::tbb_detail::tbLastEdgePts(); double dEdge = -1, span = 0;
   for (size_t i = 0; i < ep.size(); ++i) { double d = 0; for (int c = 0; c < 3; ++c) d += (ep[i][(size_t)c] - best[c]) * (ep[i][(size_t)c] - best[c]); d = std::sqrt(d); if (dEdge < 0 || d < dEdge) dEdge = d;
     if (i) { double l = 0; for (int c = 0; c < 3; ++c) l += (ep[i][(size_t)c] - ep[i - 1][(size_t)c]) * (ep[i][(size_t)c] - ep[i - 1][(size_t)c]); span = std::max(span, std::sqrt(l)); } }
   std::printf(", \"touch\": {\"x\": %d, \"at\": [%.9g, %.9g, %.9g], \"scale\": %.4g, \"gap\": %.3g, \"bend\": %.3g, \"sin_ab\": %.3g, \"sin_ac\": %.3g, \"sin_bc\": %.3g, \"residual\": %.2g, \"edge_dist\": %.3g, \"edge_span\": %.3g}", xk, best[0], best[1], best[2], scale, g0, bend, sn(na, nb), sn(na, nc), sn(nb, nc), bestRes, dEdge, span);
 }
 static int runOp(const TbSolid& A, const TbSolid& B, Op op) {
-  double t0 = now(); TbSolid R; ek::tbFlushContact() = -1;
+  double t0 = now(); TbSolid R; geonel::exact::tbFlushContact() = -1;
   try { R = tbBoolean(A, B, op); }
-  catch (const BoolError& e) { sayTriple(); if (std::getenv("EK_TBDBG")) sayTouch(); std::printf(",\"status\": \"%s\", \"stage\": \"%s\", \"seconds\": %.3f, \"why\": \"%s\"}\n", e.stage == "internal" ? "error" : "refused", esc(e.stage).c_str(), now() - t0, esc(e.what()).c_str()); return 0; }
+  catch (const BoolError& e) { sayTriple(); if (std::getenv("GEONEL_TBDBG")) sayTouch(); std::printf(",\"status\": \"%s\", \"stage\": \"%s\", \"seconds\": %.3f, \"why\": \"%s\"}\n", e.stage == "internal" ? "error" : "refused", esc(e.stage).c_str(), now() - t0, esc(e.what()).c_str()); return 0; }
   // (contact: 1 the two solids overlap or lie against each other over an area, 0 they do not - by the pieces of the flush faces' Boolean; -1: the other way was taken, not asked)
-  std::printf(", \"seconds\": %.3f, \"contact\": %d", now() - t0, ek::tbFlushContact()); std::fflush(stdout);
+  std::printf(", \"seconds\": %.3f, \"contact\": %d", now() - t0, geonel::exact::tbFlushContact()); std::fflush(stdout);
   // (2026-12-19: a curve of the two solids along a side of a patch - tb_detail::seamPieces - was met: told only then)
-  { const ek::tb_detail::TbSeamStats& ss = ek::tb_detail::tbSeamStats(); if (ss.pieces) std::printf(", \"seam\": {\"pieces\": %d, \"outside\": %d, \"refused\": %d, \"moved\": %d}", ss.pieces, ss.outside, ss.refused, ss.moved); }
+  { const geonel::exact::tb_detail::TbSeamStats& ss = geonel::exact::tb_detail::tbSeamStats(); if (ss.pieces) std::printf(", \"seam\": {\"pieces\": %d, \"outside\": %d, \"refused\": %d, \"moved\": %d}", ss.pieces, ss.outside, ss.refused, ss.moved); }
   // (TB_POINTS=n: a referee that knows nothing of the Boolean - n random rational points, half of them in the box of the
   //  smaller solid, asked of the two operands and of the result by tbPointInSolid; `wrong`: points where the result is not the operation)
   if (const char* pe = std::getenv("TB_POINTS")) { const int n = std::max(1, std::atoi(pe)); const double tp = now(); int told = 0, wrong = 0; double lo[6], hi[6], small = 1e300; bool have = false;
     for (int k = 0; k < 6; ++k) { lo[k] = 1e300; hi[k] = -1e300; }
-    for (const TbSolid* T : {&A, &B}) { ek::tb_detail::Ctx C(*T); double l[3], h[3]; if (!ek::tbb_detail::solidBox(C, l, h)) continue; have = true; for (int k = 0; k < 3; ++k) { lo[k] = std::min(lo[k], l[k]); hi[k] = std::max(hi[k], h[k]); }
+    for (const TbSolid* T : {&A, &B}) { geonel::exact::tb_detail::Ctx C(*T); double l[3], h[3]; if (!geonel::exact::tbb_detail::solidBox(C, l, h)) continue; have = true; for (int k = 0; k < 3; ++k) { lo[k] = std::min(lo[k], l[k]); hi[k] = std::max(hi[k], h[k]); }
       const double sz = (h[0] - l[0]) * (h[1] - l[1]) * (h[2] - l[2]); if (sz < small) { small = sz; for (int k = 0; k < 3; ++k) { lo[3 + k] = l[k]; hi[3 + k] = h[k]; } } }
     unsigned long long seed = 88172645463325252ULL; auto rnd = [&]() { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; return (double)(seed % 4095 + 1) / 4096.0; };
     if (have) for (int i = 0; i < n; ++i) { const double* l = i % 2 ? lo + 3 : lo; const double* h = i % 2 ? hi + 3 : hi; V3 pt(Q(0), Q(0), Q(0)); for (int c = 0; c < 3; ++c) pt[c] = Q::fromDouble(l[c] + rnd() * (h[c] - l[c]));
@@ -349,12 +349,12 @@ static int twoSolids(const std::vector<LooseBrep>& bs, const std::string& mode, 
   const bool shared = mode == "shared", pair = mode == "pair" || shared; const size_t k2 = pair ? (size_t)std::atoi(argv[4]) : k1; if (k2 >= bs.size()) { std::printf("{\"status\": \"no such solid\"}\n"); return 2; }
   const int opArg = shared ? 0 : std::atoi(argv[pair ? 5 : 4]); const Op op = opArg == 0 ? Op::Union : opArg == 1 ? Op::Intersection : Op::Difference;
   const int variant = pair ? 0 : std::atoi(argv[5]); const double rel = shared ? 1e-5 : argc > 6 ? std::atof(argv[6]) : 1e-5;
-  TbSolid T[2]; double lo[3], hi[3]; ek::TbShared fileSurfaces;
+  TbSolid T[2]; double lo[3], hi[3]; geonel::exact::TbShared fileSurfaces;
   std::printf("{\"mode\": \"%s\"", mode.c_str());
   // (two solids of one file: read in one unit of length, that of the larger - the planes they share in the file are then the same planes)
   if (pair) { double size = 0; for (int i = 0; i < 2; ++i) { if (!sizeOf(bs[i ? k2 : k1], lo, hi)) continue; size = std::max(size, std::sqrt((hi[0] - lo[0]) * (hi[0] - lo[0]) + (hi[1] - lo[1]) * (hi[1] - lo[1]) + (hi[2] - lo[2]) * (hi[2] - lo[2]))); }
-    if (size > 0 && !std::getenv("EK_TB_OWNUNIT")) ek::tbReadUnit() = ek::tbUnitOf(size);
-    if (ek::tbReadUnit() > 0 && !std::getenv("EK_TB_NOSHARED")) { fileSurfaces.eps = ek::tbSharedEps(ek::tbReadUnit()); ek::tbShared() = &fileSurfaces; } }  // (and with the list of the surfaces of the first for the second)
+    if (size > 0 && !std::getenv("GEONEL_TB_OWNUNIT")) geonel::exact::tbReadUnit() = geonel::exact::tbUnitOf(size);
+    if (geonel::exact::tbReadUnit() > 0 && !std::getenv("GEONEL_TB_NOSHARED")) { fileSurfaces.eps = geonel::exact::tbSharedEps(geonel::exact::tbReadUnit()); geonel::exact::tbShared() = &fileSurfaces; } }  // (and with the list of the surfaces of the first for the second)
   for (int i = 0; i < (pair ? 2 : 1); ++i) {
     const LooseBrep& b = bs[i ? k2 : k1];
     if (!sizeOf(b, lo, hi)) { std::printf(", \"status\": \"not read\", \"which\": %d, \"why\": \"nothing to measure\"}\n", i); return 0; }
@@ -368,7 +368,7 @@ static int twoSolids(const std::vector<LooseBrep>& bs, const std::string& mode, 
       std::printf(", \"read1_seconds\": %.3f", now() - t0); measure("solid2", T[1]); std::fflush(stdout);
     }
   }
-  ek::tbReadUnit() = 0; ek::tbShared() = nullptr;
+  geonel::exact::tbReadUnit() = 0; geonel::exact::tbShared() = nullptr;
   std::printf(", \"same_planes\": %d", samePlanes(T[0], T[1]));
   std::printf(", \"cross_touch\": [%s]", crossTouch(T[0], T[1]).c_str());
   if (shared) {  // (the box of the two solids, a tenth larger: the points of the patches asked)
@@ -399,15 +399,15 @@ static int twoSolids(const std::vector<LooseBrep>& bs, const std::string& mode, 
   // (TB_APART=1: only the question "are the two solids apart, proved?" - tbSolidsApart, tb_boolean.hpp - and how long it takes)
   if (std::getenv("TB_APART")) { std::string why; bool apart = false;
     // (TB_APART_BUDGET=cells,lines,points: other limits than tbApartBudget's, to measure what a proof needs)
-    if (const char* b = std::getenv("TB_APART_BUDGET")) { ek::TbApartBudget& g = ek::tbApartBudget(); std::sscanf(b, "%d,%d,%d", &g.cells, &g.lines, &g.points); }
+    if (const char* b = std::getenv("TB_APART_BUDGET")) { geonel::exact::TbApartBudget& g = geonel::exact::tbApartBudget(); std::sscanf(b, "%d,%d,%d", &g.cells, &g.lines, &g.points); }
     const double t0 = now();
-    try { apart = ek::tbSolidsApart(T[0], T[1], SsiOptions(), &why); } catch (const std::exception& e) { why = std::string("thrown: ") + e.what(); }
-    { const ek::TbApartUsed& u = ek::tbApartUsed(); std::printf(", \"used\": {\"cells\": %lld, \"cells2\": %lld, \"lines\": %lld, \"points\": %lld, \"pairs_with_lines\": %lld, \"covers\": %lld}", u.cells, u.cells2, u.lines, u.points, u.pairsWithLines, u.covers); }
+    try { apart = geonel::exact::tbSolidsApart(T[0], T[1], SsiOptions(), &why); } catch (const std::exception& e) { why = std::string("thrown: ") + e.what(); }
+    { const geonel::exact::TbApartUsed& u = geonel::exact::tbApartUsed(); std::printf(", \"used\": {\"cells\": %lld, \"cells2\": %lld, \"lines\": %lld, \"points\": %lld, \"pairs_with_lines\": %lld, \"covers\": %lld}", u.cells, u.cells2, u.lines, u.points, u.pairsWithLines, u.covers); }
     std::printf(", \"apart\": %s, \"why\": \"%s\", \"seconds\": %.3f, \"status\": \"apart\"}%c", apart ? "true" : "false", esc(why).c_str(), now() - t0, 10);
     // (where the proof gave up at its deepest level: the distance of the two PATCHES near there, in doubles - a measurement, it decides nothing.
     //  Levenberg's steps on |S(u, v) - P(s, t)|^2 from the middles of the two rectangles, the parameters kept in [0, 1].)
-    const ek::tb_detail::CoverDeepest& d = ek::tb_detail::tbCoverDeepest();
-    if (!apart && d.have) { const ek::tb_detail::PatchD S(T[0].surfaces[(size_t)d.s[0]][(size_t)d.p[0]]), P(T[1].surfaces[(size_t)d.s[1]][(size_t)d.p[1]]);
+    const geonel::exact::tb_detail::CoverDeepest& d = geonel::exact::tb_detail::tbCoverDeepest();
+    if (!apart && d.have) { const geonel::exact::tb_detail::PatchD S(T[0].surfaces[(size_t)d.s[0]][(size_t)d.p[0]]), P(T[1].surfaces[(size_t)d.s[1]][(size_t)d.p[1]]);
       double x[4] = {d.u[0], d.v[0], d.u[1], d.v[1]}, lam = 1e-3, best = 1e300; double X0[3], Y0[3]; S.eval(x[0], x[1], X0); P.eval(x[2], x[3], Y0); const double start = std::sqrt((X0[0] - Y0[0]) * (X0[0] - Y0[0]) + (X0[1] - Y0[1]) * (X0[1] - Y0[1]) + (X0[2] - Y0[2]) * (X0[2] - Y0[2]));
       auto dist = [&](const double* y, double* r, double J[3][4]) { double X[3], Xu[3], Xv[3], Y[3], Ys[3], Yt[3]; S.eval(y[0], y[1], X, Xu, Xv); P.eval(y[2], y[3], Y, Ys, Yt); double q = 0; for (int c = 0; c < 3; ++c) { r[c] = X[c] - Y[c]; q += r[c] * r[c]; if (J) { J[c][0] = Xu[c]; J[c][1] = Xv[c]; J[c][2] = -Ys[c]; J[c][3] = -Yt[c]; } } return q; };
       for (int it = 0; it < 400; ++it) { double r[3], J[3][4]; const double q0 = dist(x, r, J); best = std::min(best, q0); double M[4][5];
@@ -425,7 +425,7 @@ static int twoSolids(const std::vector<LooseBrep>& bs, const std::string& mode, 
 }
 int main(int argc, char** argv) {
   if (argc < 3) { std::printf("{\"status\": \"usage\"}\n"); return 2; }
-  ek::tbProfFromEnv();
+  geonel::exact::tbProfFromEnv();
   const std::string mode = argv[1]; const bool other = mode == "pair" || mode == "moved" || mode == "boxes" || mode == "shared";
   if (!other && argc < 4) { std::printf("{\"status\": \"usage\"}\n"); return 2; }
   std::ifstream f(argv[other ? 2 : 1], std::ios::binary); if (!f) { std::printf("{\"status\": \"no file\"}\n"); return 2; }

@@ -19,7 +19,7 @@
 #include <cstdlib>
 #include <map>
 
-namespace ek {
+namespace geonel::exact {
 
 struct LooseFace { std::vector<std::vector<std::array<double, 3>>> loops; };  // loops[0]: the outer loop, counter-clockwise seen from outside
 struct LooseSolid { std::vector<LooseFace> faces; };
@@ -66,8 +66,8 @@ inline Q simplestNear(double x, double tol) {
 // chance, and a number with noise on it that is kept as it is no longer meets its neighbour that was put to 3/1000;
 // from 12 digits it is one in some ten thousand. A double that passes by chance is taken as the decimal next to
 // it, less than a last place away - no other number than the file's either.)
-// EK_HEAL_SIMPLEST in the environment: 3 alone, as it was (for comparing).
-inline bool& fileLengthsKept() { static bool on = std::getenv("EK_HEAL_SIMPLEST") == nullptr; return on; }
+// GEONEL_HEAL_SIMPLEST in the environment: 3 alone, as it was (for comparing).
+inline bool& fileLengthsKept() { static bool on = std::getenv("GEONEL_HEAL_SIMPLEST") == nullptr; return on; }
 inline bool decimalOf(double x, Q& out) {
   if (!std::isfinite(x)) return false;
   if (x == 0) { out = Q(0); return true; }
@@ -223,4 +223,4 @@ inline LooseSolid loosened(const Solid& s) {
   return out;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

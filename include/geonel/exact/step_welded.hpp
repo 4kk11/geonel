@@ -28,7 +28,7 @@
 // trimmed face, a cylinder cut by anything but its own circles and lines), a band that no free-form surface leads to.
 #pragma once
 
-namespace ek {
+namespace geonel::exact {
 namespace steptrim_detail {
 inline bool& weldedLast() { static bool f = false; return f; }  // (the last solid that trimmedSolidOfBrep read was read here)
 
@@ -260,4 +260,4 @@ inline bool weldedSolidOfBrep(const LooseBrep& in, double tol, NurbsSolid& out, 
   out = std::move(ns); return true;
 }
 }  // namespace steptrim_detail
-}  // namespace ek
+}  // namespace geonel::exact

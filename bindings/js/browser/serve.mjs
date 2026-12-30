@@ -1,16 +1,16 @@
-// node bindings/js/browser/serve.mjs <folder with ek_fast.mjs, ek_fast_mt.mjs and their .wasm> [folder of operands, as for compare_threads.mjs] [how many of them, 13]
+// node bindings/js/browser/serve.mjs <folder with geonel.mjs, geonel_mt.mjs and their .wasm> [folder of operands, as for compare_threads.mjs] [how many of them, 13]
 // The module in a real browser, tried by hand: the same page from three servers of this machine (127.0.0.1 only; Ctrl+C ends them):
 //   http://localhost:8781  with the two headers that threads need (docs/USAGE.md, 1.1): the page has to say "threads: 8" (or the cores, if fewer)
 //   http://localhost:8782  without them: "threads: 1"
-//   http://localhost:8783  with them but for ek_fast_mt.mjs, so that the browser stops its workers: "threads: 1" too, soon
+//   http://localhost:8783  with them but for geonel_mt.mjs, so that the browser stops its workers: "threads: 1" too, soon
 // It serves the files of the list below and no other: a path of a request is looked up, never opened.
 import { createServer } from "node:http";
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
 const [build, parts, many = "13"] = process.argv.slice(2); if (!build) { console.error("usage: node bindings/js/browser/serve.mjs <build/wasm> [folder of operands] [how many]"); process.exit(4); }
-const at = (p) => new URL(p, import.meta.url), files = new Map([["/", at("page.html")], ["/page.js", at("page.js")], ["/worker.js", at("worker.js")], ["/ek_fast_api.mjs", at("../ek_fast_api.mjs")]]);
-for (const f of ["ek_fast.mjs", "ek_fast.wasm", "ek_fast_mt.mjs", "ek_fast_mt.wasm"]) files.set(`/${f}`, join(resolve(build), f));
+const at = (p) => new URL(p, import.meta.url), files = new Map([["/", at("page.html")], ["/page.js", at("page.js")], ["/worker.js", at("worker.js")], ["/geonel_api.mjs", at("../geonel_api.mjs")]]);
+for (const f of ["geonel.mjs", "geonel.wasm", "geonel_mt.mjs", "geonel_mt.wasm"]) files.set(`/${f}`, join(resolve(build), f));
 for (const f of ["box_mm", "ball_mm"]) files.set(`/${f}.step`, at(`../../../samples/geonel/rhino8_${f}.step`));
 let count = 0;
 if (parts) { const there = new Set(await readdir(parts)), all = [...there].filter((f) => /_k\d+\.step$/.test(f) && there.has(f.replace(/\.step$/, "_c.step"))).sort(), step = Math.max(1, Math.floor(all.length / Number(many)));
@@ -25,4 +25,4 @@ function serve(port, headers) {
     const f = files.get(path); if (!f) { r.writeHead(404, more).end(); return; }
     try { const b = await readFile(f); r.writeHead(200, { ...more, "Content-Type": type[path === "/" ? "html" : path.split(".").pop()] ?? "text/plain" }).end(b); } catch { r.writeHead(500, more).end(); }
   }).listen(port, "127.0.0.1", () => console.log(`http://localhost:${port}`)); }
-serve(8781, () => heads); serve(8782, () => ({})); serve(8783, (p) => (p === "/ek_fast_mt.mjs" ? {} : heads));
+serve(8781, () => heads); serve(8782, () => ({})); serve(8783, (p) => (p === "/geonel_mt.mjs" ? {} : heads));

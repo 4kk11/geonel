@@ -40,7 +40,7 @@
 #include <set>
 #include <vector>
 
-namespace ek {
+namespace geonel::exact {
 
 struct SsiNode {
   int kind = 0;   // 0: the curve crosses the boundary of the box here (an edge of one patch), 1: a turning point,
@@ -182,9 +182,9 @@ struct SsiOptions {
 // the first call, 1.8 s the 120th, the ends 6,265 digits long). An exact interval narrower than 2^-260 of the number's
 // size is narrow enough: no enclosure gets better by more. A call that starts from a root as it is isolated does what
 // it did (200 halvings do not reach 2^-260 from an interval wider than 2^-60); the calls after it do at most 60 more.
-// EK_SSI_OLDREFINE in the environment: as before (to compare).
+// GEONEL_SSI_OLDREFINE in the environment: as before (to compare).
 inline bool narrowEnough(const AlgReal& x) {
-  static const bool old = std::getenv("EK_SSI_OLDREFINE") != nullptr;
+  static const bool old = std::getenv("GEONEL_SSI_OLDREFINE") != nullptr;
   return !old && !x.isRational() && x.relWidth() < std::ldexp(1.0, -260);
 }
 // (2026-12-21) The same growth, one step earlier. The third equation is checked at each common zero of the other two
@@ -202,7 +202,7 @@ inline bool narrowEnough(const AlgReal& x) {
 // evaluation is a proof whenever it is given, and the exact sign (valueAt(F, x, y).sign()) is taken otherwise - how
 // narrow the intervals are when it is taken changes its cost, never its value.
 // (An interval that still holds zero has no size to compare with: 2^-260 of 1, as narrowEnough.)
-// EK_SSI_OLDSIGN in the environment: signAt as before (to compare).
+// GEONEL_SSI_OLDSIGN in the environment: signAt as before (to compare).
 inline bool doublesSeeNoFurther(const AlgReal& x) {
   if (x.isRational()) return true;
   const AlgReal r = x.baseRoot(); const Q lo = r.lo(), hi = r.hi();
@@ -211,7 +211,7 @@ inline bool doublesSeeNoFurther(const AlgReal& x) {
   return (hi - lo) * Q(BigInt::pow2(80), BigInt(1)) < small;
 }
 inline int signAtPoint(const BiPoly& F, const AlgReal& x, const AlgReal& y) {
-  static const bool old = std::getenv("EK_SSI_OLDSIGN") != nullptr;
+  static const bool old = std::getenv("GEONEL_SSI_OLDSIGN") != nullptr;
   if (old) return signAt(F, x, y);
   if (F.isZero()) return 0;
   for (int it = 0; it < 3; ++it) {
@@ -302,7 +302,7 @@ inline std::vector<EdgeCross> edgeCrossings(const std::vector<H4>& a, const std:
 
 namespace nssi_detail {
 using ncut_detail::Unsupported;
-// Where the time of intersectPatches goes (for a tool; measured only while `on` is set - tb.hpp, EK_TBPROF - and never
+// Where the time of intersectPatches goes (for a tool; measured only while `on` is set - tb.hpp, GEONEL_TBPROF - and never
 // read by the kernel): 0 the eight sides, 1 the turning points, 2 following the curves, 3 the exact crossings of two sides.
 struct SsiProf { bool on = false; double t[4] = {0, 0, 0, 0}; long long n[4] = {0, 0, 0, 0}; };
 inline SsiProf& ssiProf() { static SsiProf p; return p; }
@@ -455,7 +455,7 @@ inline Poly2 enclose(const Grid& g) {
 //      plane: the third equation is then the plane's equation on the other patch alone, however the plane lies to
 //      the coordinate axes (measured: a cut through the axis of a turned part, the axis along (2, -1, 2) / 3, took
 //      75 s in the complete searches; along a coordinate axis 0.9 s).
-// (pairFrame: further down, after flatPatch. EK_PAIRFRAME=0 turns it off, for measuring.)
+// (pairFrame: further down, after flatPatch. GEONEL_PAIRFRAME=0 turns it off, for measuring.)
 struct PairFrame { bool on = false; V3 c{Q(0), Q(0), Q(0)}; V3 m[3] = {V3(Q(1), Q(0), Q(0)), V3(Q(0), Q(1), Q(0)), V3(Q(0), Q(0), Q(1))}; };
 inline PairFrame pairFrame(const BezierPatch& Pb, const BezierPatch& Qb);
 inline IPatch prepare(const BezierPatch& B, const PairFrame* fr = nullptr) {
@@ -956,7 +956,7 @@ inline bool seamRun(const BezierPatch& Pb, const BezierPatch& Qb, const IPatch& 
       // Until this date a miss in such a box decided nothing and the next tau was tried: up to 2^20 exact tests for one
       // call (measured: 181,315 tests and 70 s for a run a sixth of the side long, 1 hit), and the caller calls again.
       const double over = std::max(std::max(-A0.lo, A0.hi - 1), std::max(-A1.lo, A1.hi - 1)); const bool inside = A0.lo > 0 && A0.hi < 1 && A1.lo > 0 && A1.hi < 1;
-      static const bool oldMiss = std::getenv("EK_SSI_OLDSEAMMISS") != nullptr;  // (the behaviour before this date, to compare)
+      static const bool oldMiss = std::getenv("GEONEL_SSI_OLDSEAMMISS") != nullptr;  // (the behaviour before this date, to compare)
       const bool padded = !inside && !oldMiss && over >= 0 && over < 1;
       const std::vector<EdgeCross> xs = pointOnPatch(other, edgePoint(tau), padded ? Q::fromDouble(over) + Q(BigInt(1), BigInt(4096)) : Q(0), bx); bool hit = false;
       for (const EdgeCross& x : xs) if (within(zOf(x.tauP), A0) && within(zOf(x.tauQ), A1)) hit = true;
@@ -1505,7 +1505,7 @@ inline FlatPatch flatPatch(const BezierPatch& B) {
 // The frame for the equations of two patches (PairFrame, above). Doubles only choose it; the frame itself is exact.
 inline PairFrame pairFrame(const BezierPatch& Pb, const BezierPatch& Qb) {
   PairFrame f;
-  static const bool off = [] { const char* e = std::getenv("EK_PAIRFRAME"); return e && e[0] == '0'; }();
+  static const bool off = [] { const char* e = std::getenv("GEONEL_PAIRFRAME"); return e && e[0] == '0'; }();
   if (off) return f;
   // the middle of what the boxes of the two control nets have in common (where they have nothing in common in a
   // coordinate: the middle of the gap), on a grid of a sixteenth of the smaller patch - short numbers
@@ -3193,4 +3193,4 @@ inline SurfaceIntersection intersectSurfaces(const std::vector<BezierPatch>& A, 
   return R;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

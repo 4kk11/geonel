@@ -1,4 +1,4 @@
-// fast/fb_flat.hpp — one open face, curved two ways, laid flat (Rhino: Smash, Squish, SquishBack).
+// geonel/flat.hpp — one open face, curved two ways, laid flat (Rhino: Smash, Squish, SquishBack).
 //
 //   smashFace(S, face, options) -> Flat     roughly: the lines of the surface of one direction are taken to be straight and
 //                                           laid side by side, each as long as it is, at the distance and the angle the lines
@@ -13,7 +13,7 @@
 //   squishPoint(flat, p), squishWire(flat, path)    the other way: a point or a curve of the face onto the pattern
 //   flatSheet(flat)                         the pattern as a flat sheet (its border and holes as smooth curves broken at the corners of the face)
 //
-// How: the face is cut into triangles (fb_mesh.hpp, finer than for the eye: sag 1e-4 of its size by default; on what is not a plane, a
+// How: the face is cut into triangles (mesh.hpp, finer than for the eye: sag 1e-4 of its size by default; on what is not a plane, a
 // cylinder or a cone, needle-thin pairs turned and sides longer than FlatOptions::side, or than 0.05 / sqrt|K| (K: the Gaussian curvature), cut, so
 // that a straight border can bend and the pattern does not hang on how the face was cut) and the triangles are
 // laid flat; a point goes between face and pattern by the triangle it is in, at the same weights of the three corners, and then onto
@@ -21,14 +21,14 @@
 // A face that goes all the way round (a band of a cylinder) is cut along the seam of its surface (splitSeams; Rhino's SplitSeams);
 // a face round a pole (a cap of a ball) is not cut for Squish. Trims and holes stay what they are.
 //
-// Refused (FastError): input (no such face, a closed surface, a face with a handle, a point not on the plane of the pattern); config (it goes round and
+// Refused (Error): input (no such face, a closed surface, a face with a handle, a point not on the plane of the pattern); config (it goes round and
 // splitSeams is off); check (the triangles cannot be made, do not hang together, are not one disc with holes once cut, the pattern folds
 // over or runs into itself, or Smash meets a pole inside the face); miss (a point that is not on the face or the pattern); budget (too many triangles).
 // Not done (docs/LIMITS.md): Rhino's Deformation (bias to stretch or to compress), PreserveBoundary, Material, Smash's
 // RelativeTolerance; no bar against a fold (Squish refuses one). Compared with Rhino 8 on six faces only (docs/LIMITS.md).
 #pragma once
-#include "fb_cap.hpp"
-#include "fb_mesh.hpp"
+#include "cap.hpp"
+#include "mesh.hpp"
 #include <complex>
 #include <functional>
 #include <numeric>
@@ -36,7 +36,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
-namespace fb {
+namespace geonel {
 
 enum class FlatLine { Natural, U, V };  // Smash: which lines of the surface are taken to be straight (U: those of one u, running along v)
 struct FlatOptions {
@@ -124,22 +124,22 @@ inline Net weld(const FaceMesh& m, double size) {
 // edges, the border, and that the triangles are one oriented piece
 inline Topo topoOf(const Net& N) {
   const long long n = (long long)N.p.size(); const size_t nt = N.t.size() / 3; std::unordered_map<long long, int> half; half.reserve(N.t.size() * 2);
-  for (size_t t = 0; t < nt; ++t) for (int i = 0; i < 3; ++i) { const int a = N.t[3 * t + (size_t)i], b = N.t[3 * t + (size_t)((i + 1) % 3)]; if (!half.insert({key(a, b, n), (int)t}).second) throw FastError("check", "two triangles run the same way along one edge: the triangles of the face are not one sheet"); }
+  for (size_t t = 0; t < nt; ++t) for (int i = 0; i < 3; ++i) { const int a = N.t[3 * t + (size_t)i], b = N.t[3 * t + (size_t)((i + 1) % 3)]; if (!half.insert({key(a, b, n), (int)t}).second) throw Error("check", "two triangles run the same way along one edge: the triangles of the face are not one sheet"); }
   std::vector<int> up(nt); std::iota(up.begin(), up.end(), 0); auto top = [&](int i) { while (up[(size_t)i] != i) i = up[(size_t)i] = up[(size_t)up[(size_t)i]]; return i; };
   Topo T; std::vector<int> next((size_t)n, -1); long long inner = 0, outer = 0;
   for (size_t t = 0; t < nt; ++t) for (int i = 0; i < 3; ++i) { const int a = N.t[3 * t + (size_t)i], b = N.t[3 * t + (size_t)((i + 1) % 3)]; const auto it = half.find(key(b, a, n));
     if (it != half.end()) { ++inner; const int x = top((int)t), y = top(it->second); if (x != y) up[(size_t)std::max(x, y)] = std::min(x, y); continue; }
-    ++outer; if (next[(size_t)a] >= 0) throw FastError("check", "the border of the triangles touches itself at a corner"); next[(size_t)a] = b; }
+    ++outer; if (next[(size_t)a] >= 0) throw Error("check", "the border of the triangles touches itself at a corner"); next[(size_t)a] = b; }
   int parts = 0; for (size_t t = 0; t < nt; ++t) if (top((int)t) == (int)t) ++parts;
-  if (parts != 1) throw FastError("check", "the triangles of the face fall apart into " + std::to_string(parts) + " pieces");
+  if (parts != 1) throw Error("check", "the triangles of the face fall apart into " + std::to_string(parts) + " pieces");
   T.edges = inner / 2 + outer; std::vector<char> seen((size_t)n, 0);
-  for (long long a = 0; a < n; ++a) { if (next[(size_t)a] < 0 || seen[(size_t)a]) continue; std::vector<int> l; int x = (int)a; while (!seen[(size_t)x]) { seen[(size_t)x] = 1; l.push_back(x); x = next[(size_t)x]; if (x < 0) throw FastError("check", "the border of the triangles is not closed"); } T.loops.push_back(l); }
+  for (long long a = 0; a < n; ++a) { if (next[(size_t)a] < 0 || seen[(size_t)a]) continue; std::vector<int> l; int x = (int)a; while (!seen[(size_t)x]) { seen[(size_t)x] = 1; l.push_back(x); x = next[(size_t)x]; if (x < 0) throw Error("check", "the border of the triangles is not closed"); } T.loops.push_back(l); }
   return T; }
 
 inline void disc(const Net& N, const Topo& T, bool given) {  // given: the face as it came (a handle is its own), else as cut here
   const long long chi = (long long)N.p.size() - T.edges + (long long)(N.t.size() / 3), b = (long long)T.loops.size();
-  if (b == 0) throw FastError("input", "the face is closed: it has no border to be laid out from");
-  if (chi != 2 - b) throw FastError(given ? "input" : "check", given ? "the face is not one disc with holes (it has a handle): it would have to be cut more than at its seams" : "cut at its seams, the face is still not one disc with holes"); }
+  if (b == 0) throw Error("input", "the face is closed: it has no border to be laid out from");
+  if (chi != 2 - b) throw Error(given ? "input" : "check", given ? "the face is not one disc with holes (it has a handle): it would have to be cut more than at its seams" : "cut at its seams, the face is still not one disc with holes"); }
 
 inline double period(const Surf& s, int d) { return d ? s.periodV() : s.periodU(); }
 inline double seamAt(const Surf& s, int d) { return s.kind == Surf::BSpline ? (d ? s.kv.lo() : s.ku.lo()) : 0; }
@@ -167,7 +167,7 @@ inline int cut(Net& N, const Surf& s, const Topo& T, bool split, int least) {
   bool need[2] = {false, false};
   for (int d = 0; d < 2; ++d) { if (!periodic(s, d)) continue; int k = 0; for (const auto& l : T.loops) if (turns(N, l, d, period(s, d)) != 0) ++k; need[d] = k >= least; }
   if (!need[0] && !need[1]) return 0;
-  if (!split) throw FastError("config", "the face goes all the way round: it can be laid flat only cut along its seam (splitSeams)");
+  if (!split) throw Error("config", "the face goes all the way round: it can be laid flat only cut along its seam (splitSeams)");
   std::unordered_map<long long, int> made; Net M; const long long n = (long long)N.p.size();
   for (size_t t = 0; t < N.t.size() / 3; ++t) { long long idx[3][2] = {{0, 0}, {0, 0}, {0, 0}};
     for (int d = 0; d < 2; ++d) { if (!need[d]) continue; const double P = period(s, d), c0 = seamAt(s, d); double a[3]; int base = -1, cnt = 0; double m = 0;
@@ -266,7 +266,7 @@ inline void refine(Net& N, const Surf& s, double h, double bend, double size, si
       while (m[k] >= 0) ++k;  // two cut: k is the side not cut; the corner between the two cut sides is v[(k + 2) % 3]
       const int a = v[k], b = v[(k + 1) % 3], c = v[(k + 2) % 3], mb = m[(k + 1) % 3], mc = m[(k + 2) % 3];  // mb on b c, mc on c a
       t2.insert(t2.end(), {mc, mb, c}); if (dist(N.p[(size_t)a], N.p[(size_t)mb]) <= dist(N.p[(size_t)b], N.p[(size_t)mc])) t2.insert(t2.end(), {a, b, mb, a, mb, mc}); else t2.insert(t2.end(), {a, b, mc, b, mb, mc}); }
-    N.t = std::move(t2); if (N.t.size() / 3 > budget) throw FastError("budget", "too many triangles: " + std::to_string(N.t.size() / 3)); } }
+    N.t = std::move(t2); if (N.t.size() / 3 > budget) throw Error("budget", "too many triangles: " + std::to_string(N.t.size() / 3)); } }
 
 // how long an edge is along the face, not its chord (else a band of a cylinder is laid out as long as its chords: a stretch of sag / (3 r))
 inline double along(const Net& N, const Surf& s, int a, int b) {
@@ -374,7 +374,7 @@ inline RigidRun rigid(const Net& N, const std::vector<Tri>& T, std::vector<UV>& 
   auto el = [&](size_t i, size_t j) -> double& { return Lf[at[i] + (j - first[i])]; };  // j in [first[i], i]
   if (direct) { for (size_t i = 0; i < n; ++i) { const size_t v = (size_t)ord[i]; if (v == held) { el(i, i) = 1; continue; } el(i, i) = diag[v]; for (const auto& e : row[v]) { if ((size_t)e.first == held) continue; const size_t j = (size_t)pos[(size_t)e.first]; if (j < i) el(i, j) += e.second; } }
     for (size_t i = 0; i < n; ++i) { for (size_t j = first[i]; j <= i; ++j) { double s = el(i, j); const size_t k0 = std::max(first[i], first[j]); for (size_t k = k0; k < j; ++k) s -= el(i, k) * el(j, k);
-        if (j < i) el(i, j) = s / el(j, j); else { if (!(s > 0)) throw FastError("check", "the triangles cannot be laid out (a matrix of theirs is not positive)"); el(i, i) = std::sqrt(s); } } } }
+        if (j < i) el(i, j) = s / el(j, j); else { if (!(s > 0)) throw Error("check", "the triangles cannot be laid out (a matrix of theirs is not positive)"); el(i, i) = std::sqrt(s); } } } }
   std::vector<double> r(n), z(n), p(n), Ap(n), y(n);
   auto apply = [&](const std::vector<double>& x, std::vector<double>& o) { for (size_t i = 0; i < n; ++i) { double s = diag[i] * x[i]; for (const auto& e : row[i]) s += e.second * x[(size_t)e.first]; o[i] = i == held ? 0 : s; } };
   auto solve = [&](std::vector<double> b, std::vector<double>& x) {
@@ -428,7 +428,7 @@ inline RigidRun rigid(const Net& N, const std::vector<Tri>& T, std::vector<UV>& 
 // Smash: the lines of one direction straight, each as long as it is, laid side by side
 inline std::vector<UV> smash(const Net& N, const Surf& s, FlatLine& line, int lines, double sag, double size, bool flip) {
   double lo[2] = {1e300, 1e300}, hi[2] = {-1e300, -1e300}; for (size_t i = 0; i < N.p.size(); ++i) for (int d = 0; d < 2; ++d) { const double x = co(N.uv[i], d); lo[d] = std::min(lo[d], x); hi[d] = std::max(hi[d], x); }
-  for (int d = 0; d < 2; ++d) if (!(hi[d] > lo[d])) throw FastError("check", "the face has no width in its parameters");
+  for (int d = 0; d < 2; ++d) if (!(hi[d] > lo[d])) throw Error("check", "the face has no width in its parameters");
   auto at = [&](double u, double v, P3* der) { return evalAt(s, u, v, der); };
   // which lines are the straighter: the largest distance of a line from its chord, by its length
   auto bend = [&](int along) { double worst = 0; for (int i = 0; i <= 8; ++i) { const double c = lo[1 - along] + (hi[1 - along] - lo[1 - along]) * i / 8; std::vector<P3> p; double L = 0;
@@ -502,14 +502,14 @@ inline Flat finish(const Net& N, const std::vector<Tri>& T, std::vector<UV> q, c
   // no fold
   int folded = 0; F.s1.resize(nt); F.s2.resize(nt); double e = 0;
   for (size_t t = 0; t < nt; ++t) { sv(T[t], q[(size_t)N.t[3 * t]], q[(size_t)N.t[3 * t + 1]], q[(size_t)N.t[3 * t + 2]], F.s1[t], F.s2[t]); if (!(F.s2[t] > 1e-9)) ++folded; }
-  if (folded) throw FastError("check", "the pattern folds over itself in " + std::to_string(folded) + " of " + std::to_string(nt) + " triangles");
+  if (folded) throw Error("check", "the pattern folds over itself in " + std::to_string(folded) + " of " + std::to_string(nt) + " triangles");
   // the border: loops, the outer one first; no two of its pieces cross
   { Topo Tp = topoOf(N); std::vector<std::pair<double, size_t>> by; for (size_t l = 0; l < Tp.loops.size(); ++l) { double a = 0; const auto& L = Tp.loops[l]; for (size_t i = 0; i < L.size(); ++i) { const UV &p = q[(size_t)L[i]], &r = q[(size_t)L[(i + 1) % L.size()]]; a += p.u * r.v - p.v * r.u; } by.push_back({-std::fabs(a), l}); }
     std::sort(by.begin(), by.end()); for (const auto& b : by) F.border.push_back(Tp.loops[b.second]);
     std::vector<std::array<int, 2>> seg; std::vector<std::array<P3, 2>> box; for (const auto& L : F.border) for (size_t i = 0; i < L.size(); ++i) { const int a = L[i], b = L[(i + 1) % L.size()]; seg.push_back({a, b}); const UV &p = q[(size_t)a], &r = q[(size_t)b]; box.push_back({P3{std::min(p.u, r.u), std::min(p.v, r.v), 0}, P3{std::max(p.u, r.u), std::max(p.v, r.v), 0}}); }
     Flat::Grid g; gridOf(g, box, 0); int crossing = 0;
     for (size_t c = 0; c + 1 < g.start.size() && !crossing; ++c) for (int i = g.start[c]; i < g.start[c + 1] && !crossing; ++i) for (int j = i + 1; j < g.start[c + 1]; ++j) { const auto &a = seg[(size_t)g.item[(size_t)i]], &b = seg[(size_t)g.item[(size_t)j]]; if (a[0] == b[0] || a[0] == b[1] || a[1] == b[0] || a[1] == b[1]) continue; if (segsCross(q[(size_t)a[0]], q[(size_t)a[1]], q[(size_t)b[0]], q[(size_t)b[1]])) { crossing = 1; break; } }
-    if (crossing) throw FastError("check", "laid flat, the border of the face runs into itself"); }
+    if (crossing) throw Error("check", "laid flat, the border of the face runs into itself"); }
   // strain
   FlatStrain& S = F.strain; A3 = 0; for (const Tri& r : T) A3 += r.area; S.area3 = A3; S.longest = -1e300; S.shortest = 1e300;
   for (size_t t = 0; t < nt; ++t) { const double a = T[t].area, s1 = F.s1[t], s2 = F.s2[t]; e += a * ((s1 - 1) * (s1 - 1) + (s2 - 1) * (s2 - 1)); S.maxStretch = std::max(S.maxStretch, s1 - 1); S.maxCompress = std::max(S.maxCompress, 1 - s2);
@@ -532,19 +532,19 @@ inline Flat finish(const Net& N, const std::vector<Tri>& T, std::vector<UV> q, c
   return F; }
 
 inline Flat make(const Solid& S, int face, const FlatOptions& o, bool squish) {
-  if (face < 0 || face >= (int)S.f.size()) throw FastError("input", "no such face");
-  const Face& Fc = S.f[(size_t)face]; if (Fc.rings.empty()) throw FastError("input", "the face is a whole closed surface: it has no border to be laid out from");
-  if (!(o.sag >= 0) || !(o.side >= 0) || !(o.bend >= 0) || !(o.turn > 0) || o.most < 2 || o.rounds < 0 || !(o.settle >= 0)) throw FastError("input", "options out of range");
-  double size = sizeOfFace(S, Fc); if (!(size > 0) || !std::isfinite(size)) throw FastError("input", "a face of no size");
+  if (face < 0 || face >= (int)S.f.size()) throw Error("input", "no such face");
+  const Face& Fc = S.f[(size_t)face]; if (Fc.rings.empty()) throw Error("input", "the face is a whole closed surface: it has no border to be laid out from");
+  if (!(o.sag >= 0) || !(o.side >= 0) || !(o.bend >= 0) || !(o.turn > 0) || o.most < 2 || o.rounds < 0 || !(o.settle >= 0)) throw Error("input", "options out of range");
+  double size = sizeOfFace(S, Fc); if (!(size > 0) || !std::isfinite(size)) throw Error("input", "a face of no size");
   Solid T; T.v = S.v; T.e = S.e; T.f = {Fc}; T.tol = S.tol; MeshOptions mo; mo.sag = o.sag > 0 ? o.sag : 1e-4 * size; mo.turn = o.turn; mo.most = o.most;
   SolidMesh M = meshSolid(T, mo);
   // the size of the face is that of its triangles, not only of its border (a ball with a small hole is as large as the ball): measured again, and cut again at that size
   if (M.f[0].ok) { Box w; for (const P3& q : M.f[0].p) w.add(q); const double whole = w.size(); if (std::isfinite(whole) && whole > 1.5 * size) { size = whole; if (!(o.sag > 0)) { mo.sag = 1e-4 * size; M = meshSolid(T, mo); } } }
   const double sag = mo.sag; const FaceMesh& m = M.f[0];
-  if (!m.ok) throw FastError("check", "the face cannot be cut into triangles: " + m.why);
-  if (m.crossed) throw FastError("check", "the border of the face crosses itself in its triangles");
-  if (m.tri.size() / 3 > o.budget) throw FastError("budget", "too many triangles: " + std::to_string(m.tri.size() / 3));
-  Net N = weld(m, size); if (N.t.empty()) throw FastError("check", "no triangle of the face has an area");
+  if (!m.ok) throw Error("check", "the face cannot be cut into triangles: " + m.why);
+  if (m.crossed) throw Error("check", "the border of the face crosses itself in its triangles");
+  if (m.tri.size() / 3 > o.budget) throw Error("budget", "too many triangles: " + std::to_string(m.tri.size() / 3));
+  Net N = weld(m, size); if (N.t.empty()) throw Error("check", "no triangle of the face has an area");
   params(N, Fc.s, size);
   Topo Tp = topoOf(N); disc(N, Tp, true);
   // Squish leaves a face round a smooth pole whole (a cap of a ball); round a sharp point (the apex of a cone: what is missing of the full turn
@@ -559,7 +559,7 @@ inline Flat make(const Solid& S, int face, const FlatOptions& o, bool squish) {
   if (cuts || finer) { Tp = topoOf(N); disc(N, Tp, cuts == 0); }
   // Smash lays the lines of the surface side by side: round a pole inside the face (not on its border once cut) they are closed and cannot be
   if (!squish) { std::vector<char> rim(N.p.size(), 0); for (const auto& l : Tp.loops) for (int v : l) rim[(size_t)v] = 1;
-    for (size_t v = 0; v < N.p.size(); ++v) if (N.pole[v] && !rim[v]) throw FastError("check", "Smash: the lines of the surface go round a pole inside the face and no border opens them there (Squish lays it flat)"); }
+    for (size_t v = 0; v < N.p.size(); ++v) if (N.pole[v] && !rim[v]) throw Error("check", "Smash: the lines of the surface go round a pole inside the face and no border opens them there (Squish lays it flat)"); }
   unwrap(N, Fc.s);
   Along memo; const std::vector<Tri> Tr = trisOf(N, Fc.s, &memo); FlatLine line = o.line; std::vector<UV> q; RigidRun run; run.settled = true;
   if (squish) { q = conformal(N, Tr); double a2 = 0, a3 = 0; for (size_t t = 0; t < Tr.size(); ++t) { const UV &a = q[(size_t)N.t[3 * t]], &b = q[(size_t)N.t[3 * t + 1]], &c = q[(size_t)N.t[3 * t + 2]]; a2 += 0.5 * ((b.u - a.u) * (c.v - a.v) - (b.v - a.v) * (c.u - a.u)); a3 += Tr[t].area; }
@@ -587,14 +587,14 @@ inline Flat squishFace(const Solid& S, int face, const FlatOptions& o = {}) { re
 
 // a point of the pattern on the face again
 inline P3 squishBack(const Flat& F, const P3& p) {
-  const P3 l = F.at.local(p); if (!(std::fabs(l.z) <= 1e-7 * F.size)) throw FastError("input", "the point is not on the plane of the pattern");
-  double w[3]; const int t = fflat::locate2(F, {l.x, l.y}, w, 2 * F.sag); if (t < 0) throw FastError("miss", "the point is not on the pattern");
+  const P3 l = F.at.local(p); if (!(std::fabs(l.z) <= 1e-7 * F.size)) throw Error("input", "the point is not on the plane of the pattern");
+  double w[3]; const int t = fflat::locate2(F, {l.x, l.y}, w, 2 * F.sag); if (t < 0) throw Error("miss", "the point is not on the pattern");
   P3 m; UV h; double most = -1; for (int k = 0; k < 3; ++k) { const int v = F.tri[3 * (size_t)t + (size_t)k]; m = m + F.p[(size_t)v] * w[k]; if (w[k] > most) { most = w[k]; h = F.uv[(size_t)v]; } }
   const UV q = F.s.nearest(m, &h); return F.s.eval(q.u, q.v); }
 
 // a point of the face onto the pattern: the triangle that the normal of the surface through it meets
 inline P3 squishPoint(const Flat& F, const P3& p) {
-  const UV f = F.s.nearest(p); const P3 X = F.s.eval(f.u, f.v), n = F.s.normal(f.u, f.v); if (!(dist(X, p) <= 1e-6 * F.size + F.reach)) throw FastError("miss", "the point is not on the face");
+  const UV f = F.s.nearest(p); const P3 X = F.s.eval(f.u, f.v), n = F.s.normal(f.u, f.v); if (!(dist(X, p) <= 1e-6 * F.size + F.reach)) throw Error("miss", "the point is not on the face");
   int cnt = 0; const int* it = fflat::cell(F.g3, X, cnt); int best = -1; double bt = 1e300, w[3] = {0, 0, 0}, far = 1e300;
   for (int i = 0; i < cnt; ++i) { const size_t t = (size_t)it[i]; const P3 &a = F.p[(size_t)F.tri[3 * t]], &b = F.p[(size_t)F.tri[3 * t + 1]], &c = F.p[(size_t)F.tri[3 * t + 2]]; const P3 nt = cross(b - a, c - a); const double A2 = norm(nt), dn = dot(n, nt);
     if (std::fabs(dn) > 0.2 * A2) { const double s = dot(a - X, nt) / dn; const P3 Y = X + n * s; const double l0 = dot(cross(b - Y, c - Y), nt) / (A2 * A2), l1 = dot(cross(c - Y, a - Y), nt) / (A2 * A2), l2 = 1 - l0 - l1;
@@ -603,7 +603,7 @@ inline P3 squishPoint(const Flat& F, const P3& p) {
     // beside the triangles (between the true border and its chords): the nearest point of a triangle, if near enough
     const P3 P[3] = {a, b, c}; for (int k = 0; k < 3; ++k) { const P3 &u = P[k], &v = P[(k + 1) % 3]; const P3 d = v - u; const double L = dot(d, d), s = L > 0 ? std::min(1.0, std::max(0.0, dot(X - u, d) / L)) : 0; const double e = dist(u + d * s, X);
       if (e < far && e <= F.reach + 1e-9 * F.size) { far = e; best = (int)t; double ww[3] = {0, 0, 0}; ww[k] = 1 - s; ww[(k + 1) % 3] = s; w[0] = ww[0]; w[1] = ww[1]; w[2] = ww[2]; } } }
-  if (best < 0) throw FastError("miss", "the point is not on the face");
+  if (best < 0) throw Error("miss", "the point is not on the face");
   UV q; for (int k = 0; k < 3; ++k) { const UV& z = F.q[(size_t)F.tri[3 * (size_t)best + (size_t)k]]; q.u += w[k] * z.u; q.v += w[k] * z.v; } return F.world(q); }
 
 namespace fflat {
@@ -611,21 +611,21 @@ namespace fflat {
 template <class M> std::vector<P3> mapped(const Path& p, M map, double tol) {
   std::vector<P3> r; for (const Strand& s : p) { auto at = [&](double t) { return s.c.eval(s.rev ? s.t1 - (t - s.t0) : t); }; const int n0 = 16; P3 a = map(at(s.t0)); if (r.empty() || dist(r.back(), a) > 0) r.push_back(a);
     std::function<void(double, double, const P3&, const P3&, int)> go = [&](double ta, double tb, const P3& A, const P3& B, int depth) { const double tm = 0.5 * (ta + tb); const P3 Mm = map(at(tm));
-      if (depth < 24 && dist(Mm, (A + B) * 0.5) > tol) { if (r.size() > 200000) throw FastError("budget", "the curve needs too many points"); go(ta, tm, A, Mm, depth + 1); go(tm, tb, Mm, B, depth + 1); return; } r.push_back(Mm); r.push_back(B); };
+      if (depth < 24 && dist(Mm, (A + B) * 0.5) > tol) { if (r.size() > 200000) throw Error("budget", "the curve needs too many points"); go(ta, tm, A, Mm, depth + 1); go(tm, tb, Mm, B, depth + 1); return; } r.push_back(Mm); r.push_back(B); };
     for (int i = 0; i < n0; ++i) { const double ta = s.t0 + (s.t1 - s.t0) * i / n0, tb = s.t0 + (s.t1 - s.t0) * (i + 1) / n0; const P3 B = map(at(tb)); go(ta, tb, a, B, 0); a = B; } }
   return r; }
 inline Path through(std::vector<P3> p, bool closed, double size) {
   std::vector<P3> r; for (const P3& x : p) if (r.empty() || dist(r.back(), x) > 1e-9 * size) r.push_back(x); if (closed && r.size() > 2 && dist(r[0], r.back()) <= 1e-9 * size) r.pop_back();
-  if (r.size() < 2) throw FastError("input", "the curve is no longer than a point"); return interpPath(r, closed && r.size() >= 3); }
+  if (r.size() < 2) throw Error("input", "the curve is no longer than a point"); return interpPath(r, closed && r.size() >= 3); }
 }  // namespace fflat
 
 // a curve of the pattern on the face again: points of it, each on the face, and the cubic curve through them
 inline Path squishBackWire(const Flat& F, const Path& p, std::vector<P3>* points = nullptr) {
-  if (p.empty()) throw FastError("input", "no curve"); const std::vector<P3> r = fflat::mapped(p, [&](const P3& x) { return squishBack(F, x); }, 0.25 * F.sag); if (points) *points = r; return fflat::through(r, wireClosed(p), F.size); }
+  if (p.empty()) throw Error("input", "no curve"); const std::vector<P3> r = fflat::mapped(p, [&](const P3& x) { return squishBack(F, x); }, 0.25 * F.sag); if (points) *points = r; return fflat::through(r, wireClosed(p), F.size); }
 
 // a curve of the face onto the pattern
 inline Path squishWire(const Flat& F, const Path& p, std::vector<P3>* points = nullptr) {
-  if (p.empty()) throw FastError("input", "no curve"); const std::vector<P3> r = fflat::mapped(p, [&](const P3& x) { return squishPoint(F, x); }, 0.25 * F.sag); if (points) *points = r; return fflat::through(r, wireClosed(p), F.size); }
+  if (p.empty()) throw Error("input", "no curve"); const std::vector<P3> r = fflat::mapped(p, [&](const P3& x) { return squishPoint(F, x); }, 0.25 * F.sag); if (points) *points = r; return fflat::through(r, wireClosed(p), F.size); }
 
 // the pattern as a flat sheet. Its border and holes: smooth curves through the corners of the triangles on them, broken only where
 // the border turns by more than 0.35 radians at a point (a corner of the face), so that a loop is one edge or one edge from corner to corner;
@@ -640,7 +640,7 @@ inline Solid flatSheet(const Flat& F) {
         const Path piece = q.size() == 2 ? linePath(q) : interpPath(q); w.insert(w.end(), piece.begin(), piece.end()); }
       l.push_back(w); }
     return planarSheets(l, o); };
-  std::vector<Solid> r; try { r = make(true); } catch (const FastError&) { r.clear(); } if (r.size() == 1) return r[0];
-  r = make(false); if (r.size() != 1) throw FastError("check", "the pattern does not make one flat sheet (" + std::to_string(r.size()) + ")"); return r[0]; }
+  std::vector<Solid> r; try { r = make(true); } catch (const Error&) { r.clear(); } if (r.size() == 1) return r[0];
+  r = make(false); if (r.size() != 1) throw Error("check", "the pattern does not make one flat sheet (" + std::to_string(r.size()) + ")"); return r[0]; }
 
-}  // namespace fb
+}  // namespace geonel

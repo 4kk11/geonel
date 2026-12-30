@@ -12,14 +12,14 @@
 //   WRONG    anything else: another volume, not closed, other faces, or a result where the size 1 refuses
 // Why: parts of a few millimetres in files in metres are common, and fixed lengths in the code (a grid of 1/64, a
 // margin of 1, a bound of 1e-7 on a volume) did give wrong solids there (docs/DECISIONS.md, 2026-12-08, twice).
-#include "step_trimmed.hpp"
+#include "geonel/exact/step_trimmed.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <functional>
 #include <map>
 #include <fstream>
 #include <sstream>
-using namespace ek;
+using namespace geonel::exact;
 static int g_checks = 0, g_fail = 0;
 #define CHECK(c) do { ++g_checks; if (!(c)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #c); } } while (0)
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }

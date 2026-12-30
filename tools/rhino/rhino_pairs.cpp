@@ -1,17 +1,17 @@
 // rhino_pairs.cpp - writes pairs of solids as STEP files, with the kernel's own volumes of their union, intersection
 // and difference, for a comparison with Rhino's Booleans of the same two files (tools/rhino/rhino_boolcheck.py, run through
 // rhino-cli). Usage: build/rhino_pairs <directory> [special]   (writes <name>_A.step, <name>_B.step and manifest.json)
-#include "display.hpp"
-#include "generic.hpp"
-#include "ops.hpp"
-#include "patch_boolean.hpp"
-#include "step.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/patch_boolean.hpp"
+#include "geonel/exact/step.hpp"
 #include <fstream>
 #include <chrono>
 #include <cstdio>
 #include <random>
 #include <string>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static std::vector<Q> qs(std::initializer_list<long long> v) { std::vector<Q> r; for (long long x : v) r.push_back(q(x)); return r; }
 static V3 v3(Q x, Q y, Q z) { return V3(x, y, z); }

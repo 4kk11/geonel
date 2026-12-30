@@ -16,29 +16,29 @@
 // difference: a - b. A file with several solids: --solid-a / --solid-b choose one (default 0; `info` lists them).
 // The two files must state the same unit of length; the result is written in that unit, the numbers as they are.
 //
-// --contacts: a result that touches itself in lines or points is given too, and the places are told (fast/fb_contact.hpp;
+// --contacts: a result that touches itself in lines or points is given too, and the places are told (geonel/contact.hpp;
 // the fast engine only). Without it such a result is refused.
 //
-// many: ALL solids of the files (fast/fb_many.hpp; the fast engine only). union: of everything given. difference: each
+// many: ALL solids of the files (geonel/many.hpp; the fast engine only). union: of everything given. difference: each
 // solid of the files before --with, without any solid of the files after it. intersection: what is common to all solids;
 // with --with: of each solid before it what lies in some solid after it. <out.step> may hold several solids.
 //
 // split: every solid of the files before --with, cut by the open surfaces (surfaces, polysurfaces that do not close) and
-// the solids of the files after it (fast/fb_split.hpp). All parts go into <out.step>, each a closed solid; --keep front:
+// the solids of the files after it (geonel/split.hpp). All parts go into <out.step>, each a closed solid; --keep front:
 // only those on the side to which the normals of the cutter point, back: only the others. A surface that ends inside
 // the solid does not cut it: refused (sub "open").
 //
-// fillet: edges of one solid rounded by a ball of a constant radius (fast/fb_fillet.hpp), in the unit of the file. Which:
+// fillet: edges of one solid rounded by a ball of a constant radius (geonel/fillet.hpp), in the unit of the file. Which:
 // --edge by number (N:r with a radius of its own), --near the sharp edge nearest to a point, --all sharp ones, all --convex
 // or all --concave ones; these add up. An edge brings those it goes on to smoothly. edges: the numbers, kinds, angles, lengths
 // and middles of the edges (--near: the nearest first). The numbers hold for the same file read by the same version.
-// A ball wider than a face beside the edge goes past it, on to the next (fast/fb_swallow.hpp), and that is told: "beyond".
+// A ball wider than a face beside the edge goes past it, on to the next (geonel/swallow.hpp), and that is told: "beyond".
 //
-// chamfer: the same edges cut off flat, --distance from the edge on both sides (fast/fb_chamfer.hpp). What it cut that nobody
+// chamfer: the same edges cut off flat, --distance from the edge on both sides (geonel/chamfer.hpp). What it cut that nobody
 // asked for (a chamfer wider than the face beside its edge) is told: "beyond" in the JSON, and a note.
 //
-// Two engines (--engine): `fast` solves in doubles with a tolerance (include/ek/fast/, milliseconds), `exact` proves every
-// decision. auto, the default: fast first; where it refuses, or its result does not pass its checks (fast/fb_entry.hpp),
+// Two engines (--engine): `fast` solves in doubles with a tolerance (include/geonel/, milliseconds), `exact` proves every
+// decision. auto, the default: fast first; where it refuses, or its result does not pass its checks (geonel/entry.hpp),
 // exact. The JSON says which one answered ("engine"), and why the fast one did not ("fast").
 //
 // --merge (the fast engine only): faces of the result that are neighbours on one plane (planes, the default), or on one
@@ -57,7 +57,7 @@
 //   that is there already or cannot be written)   5 a check of the kernel's own did not pass, or an unexpected error.
 //
 // Output: a few lines for a person; with --json ONE line of JSON instead (status, kind, sub, why, seconds, the
-// volumes and numbers of faces of the two solids and of the result). The kinds of refusal: ek_entry.hpp, ekClassify.
+// volumes and numbers of faces of the two solids and of the result). The kinds of refusal: entry.hpp, classify.
 //
 // The limit of time (--timeout, default 300 s) counts reading, the operation, making the text of the file and the
 // check; a watching thread of this process ends the process when it is passed (as tools/tb/tb_tool_step.cpp does).
@@ -65,16 +65,16 @@
 // it, "<out.step>.ek-tmp-…") is written.
 //
 // build (Windows, llvm-mingw; `make geonel`):
-//   clang++ -std=c++17 -O2 -Iinclude/ek cli/geonel.cpp -o build/geonel.exe -static -Wl,--stack,8388608
+//   clang++ -std=c++17 -O2 -Iinclude cli/geonel.cpp -o build/geonel.exe -static -Wl,--stack,8388608
 //
-// EK_FAST_ONLY: without the exact engine (no header of it is taken in; CMakeLists.txt, all platforms). auto is then the
+// GEONEL_FAST_ONLY: without the exact engine (no header of it is taken in; CMakeLists.txt, all platforms). auto is then the
 // same as fast, --engine exact and classify are errors of usage; the options, the JSON and the exit codes stay.
-#ifdef EK_FAST_ONLY
-#include "ek_label.hpp"
+#ifdef GEONEL_FAST_ONLY
+#include "geonel/label.hpp"
 #else
-#include "ek_entry.hpp"
+#include "geonel/exact/entry.hpp"
 #endif
-#include "fast/fb_entry.hpp"
+#include "geonel/entry.hpp"
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -89,10 +89,10 @@
 #include <unistd.h>
 #endif
 
-namespace ekbool {
-using namespace ek;
+namespace geonelbool {
+using namespace geonel::exact;
 namespace fs = std::filesystem;
-#ifdef EK_FAST_ONLY
+#ifdef GEONEL_FAST_ONLY
 constexpr bool kFastOnly = true;
 #else
 constexpr bool kFastOnly = false;
@@ -128,7 +128,7 @@ struct Clock {
 };
 static Clock& theClock() { static Clock c; return c; }
 [[noreturn]] static void timeUp(Clock& c) {  // (c.mu is held: the main thread is not past its last disarm, so no file is being written)
-  Obj o; o.str("status", "timeout").n("exit", 3).str("kind", "timeout").str("sub", "").str("label", ekLabel("timeout")).str("phase", c.phase).num("limit", c.limit).b("written", false);
+  Obj o; o.str("status", "timeout").n("exit", 3).str("kind", "timeout").str("sub", "").str("label", label("timeout")).str("phase", c.phase).num("limit", c.limit).b("written", false);
   if (c.json) std::printf("%s\n", o.done().c_str());
   else std::printf("geonel: TIMEOUT after %g s (while: %s). Nothing was written.\n", c.limit, c.phase.c_str());
   std::fflush(stdout); std::_Exit(3);
@@ -142,7 +142,7 @@ static void watch() {
 // ---- arguments
 struct Args {
   std::vector<std::string> pos; long long solidA = 0, solidB = 0; double timeout = 300; long long maxMb = 256;
-  bool json = false, check = false, force = false, placed = false, noRead = false, noFit = false, help = false, contacts = false; std::string engine = "auto"; int merge = 1; long long withAt = -1; std::string keep = "all"; fb::FilletWant fillet; double distance = 0; bool chosen = false;  // withAt: how many positions stand before --with
+  bool json = false, check = false, force = false, placed = false, noRead = false, noFit = false, help = false, contacts = false; std::string engine = "auto"; int merge = 1; long long withAt = -1; std::string keep = "all"; geonel::FilletWant fillet; double distance = 0; bool chosen = false;  // withAt: how many positions stand before --with
 };
 static bool wholeNumber(const std::string& s, long long most, long long& out) {
   if (s.empty() || s.size() > 9) return false; for (char c : s) if (c < '0' || c > '9') return false;
@@ -152,7 +152,7 @@ static bool numbers(const std::string& s, size_t n, std::vector<double>& out) { 
   out.clear(); size_t i = 0; while (i <= s.size()) { const size_t j = std::min(s.find(',', i), s.size()); const std::string w = s.substr(i, j - i); char* end = nullptr; const double x = std::strtod(w.c_str(), &end); if (w.empty() || *end || !std::isfinite(x)) return false; out.push_back(x); if (out.size() > n) return false; i = j + 1; }
   return out.size() == n;
 }
-static bool edgeList(const std::string& s, std::vector<fb::FilletPick>& out) {  // "3,5:0.2"
+static bool edgeList(const std::string& s, std::vector<geonel::FilletPick>& out) {  // "3,5:0.2"
   size_t i = 0; while (i <= s.size()) { const size_t j = std::min(s.find(',', i), s.size()), c = std::min(s.find(':', i), j); long long e; if (!wholeNumber(s.substr(i, c - i), 100000000, e)) return false; std::vector<double> r{0}; if (c < j && (!numbers(s.substr(c + 1, j - c - 1), 1, r) || !(r[0] > 0))) return false; out.push_back({(int)e, r[0]}); i = j + 1; }
   return true;
 }
@@ -252,7 +252,7 @@ struct Result { int code = 0; std::string json, human; };
 static Result finish(int code, Obj& o, const std::string& human) { Result r; r.code = code; o.n("exit", code); r.json = o.done(); r.human = human; return r; }
 static Result usageError(const std::string& msg) { Obj o; o.str("status", "usage").str("why", msg).b("written", false); return finish(4, o, "geonel: " + msg + "\n" + usageText()); }
 
-#ifndef EK_FAST_ONLY
+#ifndef GEONEL_FAST_ONLY
 static std::string boxText(const LooseBrep& b) { double lo[3], hi[3]; if (!entry_detail::sizeOf(b, lo, hi)) return "null"; char buf[200]; std::snprintf(buf, sizeof buf, "[%.9g, %.9g, %.9g, %.9g, %.9g, %.9g]", lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]); return buf; }
 // Does the assembly structure of the file place a solid elsewhere than its own coordinates? (readStep with and without)
 static bool placedDiffers(const std::string& text, const std::vector<LooseBrep>& plain) {
@@ -262,7 +262,7 @@ static bool placedDiffers(const std::string& text, const std::vector<LooseBrep>&
   } catch (const std::exception&) {}
   return false;
 }
-static std::string operandJson(const std::string& file, long long k, const EkOperand& o) {
+static std::string operandJson(const std::string& file, long long k, const PairOperand& o) {
   Obj j; j.str("file", file).n("solid", k).b("read", o.ok).n("file_faces", (long long)o.fileFaces);
   if (o.ok) j.n("faces", (long long)o.faces).num("volume", o.volume).str("via", o.via).b("own_unit", o.ownUnit);
   j.sec("seconds", o.seconds); return j.done();
@@ -273,17 +273,17 @@ static std::string operandJson(const std::string& file, long long k, const EkOpe
 static Result info(const Args& A) {
   if (A.pos.size() != 1) return usageError("info: one file is expected");
   std::string text, err; const int rc = readFile(A.pos[0], A.maxMb, text, err);
-  if (rc) { const EkClass c{"input_unreadable", "file"}; Obj o; o.str("status", rc == 4 ? "usage" : "unreadable"); if (rc != 4) o.str("kind", c.cat).str("sub", c.sub); o.str("why", err); return finish(rc, o, "geonel: " + err + "\n"); }
+  if (rc) { const RefusalKind c{"input_unreadable", "file"}; Obj o; o.str("status", rc == 4 ? "usage" : "unreadable"); if (rc != 4) o.str("kind", c.cat).str("sub", c.sub); o.str("why", err); return finish(rc, o, "geonel: " + err + "\n"); }
   Clock& ck = theClock(); const double t0 = now(); std::string fastErr = "the file holds no solid";
   if (kFastOnly || (A.engine != "exact" && !A.noRead)) {
-    ck.arm("reading the file"); std::vector<fb::StepSolid> v, pl; fb::ReadOptions ro; ro.placed = A.placed; bool all = false;
-    try { v = fb::readStepFast(text, ro); all = !v.empty(); if (!kFastOnly) for (const fb::StepSolid& q : v) all = all && q.ok; if (all && !A.placed && fb::mayPlace(text)) { ro.placed = true; pl = fb::readStepFast(text, ro); } } catch (const std::exception& e) { all = false; fastErr = e.what(); }
+    ck.arm("reading the file"); std::vector<geonel::StepSolid> v, pl; geonel::ReadOptions ro; ro.placed = A.placed; bool all = false;
+    try { v = geonel::readStep(text, ro); all = !v.empty(); if (!kFastOnly) for (const geonel::StepSolid& q : v) all = all && q.ok; if (all && !A.placed && geonel::mayPlace(text)) { ro.placed = true; pl = geonel::readStep(text, ro); } } catch (const std::exception& e) { all = false; fastErr = e.what(); }
     if (all) {
-      const bool look = !A.placed && fb::mayPlace(text); bool differ = look && pl.size() != v.size(); std::string list, human; char buf[600]; size_t nRead = 0, u = 0; while (u + 1 < v.size() && !v[u].ok) ++u; const bool stated = v[u].s.unitInMetres > 0;
+      const bool look = !A.placed && geonel::mayPlace(text); bool differ = look && pl.size() != v.size(); std::string list, human; char buf[600]; size_t nRead = 0, u = 0; while (u + 1 < v.size() && !v[u].ok) ++u; const bool stated = v[u].s.unitInMetres > 0;
       for (size_t k = 0; k < v.size(); ++k) {
         if (!v[k].ok) { Obj j; j.n("solid", (long long)k).str("name", v[k].name).b("read", false).str("kind", "input_unreadable").str("sub", "").str("why", v[k].why); list += (k ? ", " : "") + j.done(); human += "  [" + std::to_string(k) + "] read: NO " + v[k].why + "\n"; continue; }
-        ++nRead; const fb::Solid& q = v[k].s; const fb::Box x = fb::fvol::edgeBox(q); const double t1 = now(), V = v[k].volume;
-        if (look && !differ && pl[k].ok) { const fb::Box y = fb::fvol::edgeBox(pl[k].s); differ = fb::dist(x.lo, y.lo) + fb::dist(x.hi, y.hi) > 1e-9 * x.size(); }
+        ++nRead; const geonel::Solid& q = v[k].s; const geonel::Box x = geonel::fvol::edgeBox(q); const double t1 = now(), V = v[k].volume;
+        if (look && !differ && pl[k].ok) { const geonel::Box y = geonel::fvol::edgeBox(pl[k].s); differ = geonel::dist(x.lo, y.lo) + geonel::dist(x.hi, y.hi) > 1e-9 * x.size(); }
         std::snprintf(buf, sizeof buf, "[%.9g, %.9g, %.9g, %.9g, %.9g, %.9g]", x.lo.x, x.lo.y, x.lo.z, x.hi.x, x.hi.y, x.hi.z);
         Obj j; j.n("solid", (long long)k).str("name", v[k].name).n("file_faces", (long long)q.f.size()).raw("box", buf).str("unit", stated ? q.unit : "millimetre").num("unit_metres", stated ? q.unitInMetres : 0.001).b("read", true).n("faces", (long long)q.f.size()).num("volume", V).str("via", "fast").sec("seconds", now() - t1);
         list += (k ? ", " : "") + j.done(); std::snprintf(buf, sizeof buf, "  [%zu] %zu faces in the file  read: yes  %zu faces, volume %.9g\n", k, q.f.size(), q.f.size(), V); human += buf; }
@@ -291,7 +291,7 @@ static Result info(const Args& A) {
       if (differ) human += "  note: the file places its parts in an assembly; the solids above are in the coordinates of their own parts (--placed applies the places)\n";
       Obj o; o.str("status", "info").str("file", A.pos[0]).n("solids", (long long)v.size()).n("read", (long long)nRead).b("placed", A.placed).b("places_differ", differ).sec("seconds", now() - t0).raw("list", "[" + list + "]"); return finish(0, o, human); }
     ck.disarm(); }
-#ifdef EK_FAST_ONLY
+#ifdef GEONEL_FAST_ONLY
   Obj o; o.str("status", "unreadable").str("kind", "input_unreadable").str("sub", fastErr.find("holds no solid") != std::string::npos ? "no_solid" : "file").str("why", fastErr); return finish(2, o, "geonel: the file is not read: " + fastErr + "\n");
 }
 #else
@@ -306,13 +306,13 @@ static Result info(const Args& A) {
     Obj j; j.n("solid", (long long)k).str("name", bs[k].name).n("file_faces", (long long)bs[k].faces.size()).raw("box", boxText(bs[k])).str("unit", bs[k].length.name).num("unit_metres", bs[k].length.metres);
     std::snprintf(buf, sizeof buf, "  [%zu] %zu faces in the file", k, bs[k].faces.size()); human += buf;
     if (!A.noRead) {
-      EkOperand o; std::string thrown; ck.arm("reading a solid");
-      try { o = ekReadOne(bs[k]); } catch (const std::exception& e) { thrown = e.what(); }
+      PairOperand o; std::string thrown; ck.arm("reading a solid");
+      try { o = readOne(bs[k]); } catch (const std::exception& e) { thrown = e.what(); }
       ck.disarm();
       if (!thrown.empty()) { j.b("read", false).str("kind", "internal").str("sub", "").str("why", thrown); human += "  read: NO [internal] " + thrown + "\n"; }
       else if (o.ok) { ++nRead; j.b("read", true).n("faces", (long long)o.faces).num("volume", o.volume).str("via", o.via).sec("seconds", o.seconds);
         std::snprintf(buf, sizeof buf, "  read: yes  %zu faces, volume %.9g  (%.2f s)\n", o.faces, o.volume, o.seconds); human += buf; }
-      else { const EkClass c = ekClassify(EkPhase::Read, "", o.why); j.b("read", false).str("kind", c.cat).str("sub", c.sub).str("why", o.why).sec("seconds", o.seconds);
+      else { const RefusalKind c = classify(Phase::Read, "", o.why); j.b("read", false).str("kind", c.cat).str("sub", c.sub).str("why", o.why).sec("seconds", o.seconds);
         human += std::string("  read: NO [") + c.cat + (c.sub[0] ? std::string("/") + c.sub : "") + "] " + o.why + "\n"; }
     } else human += "\n";
     list += (k ? ", " : "") + j.done();
@@ -328,8 +328,8 @@ static Result info(const Args& A) {
 static Result boolean2(const Args& A) {
   if (A.pos.size() != 4) return usageError("four arguments are expected: <a.step> <b.step> <union|intersection|difference> <out.step>");
   const std::string &fa = A.pos[0], &fb_ = A.pos[1], &opName = A.pos[2], &out = A.pos[3];
-  fb::Op fop;
-  if (opName == "union") fop = fb::Op::Union; else if (opName == "intersection") fop = fb::Op::Intersection; else if (opName == "difference") fop = fb::Op::Difference;
+  geonel::Op fop;
+  if (opName == "union") fop = geonel::Op::Union; else if (opName == "intersection") fop = geonel::Op::Intersection; else if (opName == "difference") fop = geonel::Op::Difference;
   else return usageError("the operation must be union, intersection or difference, got '" + opName + "'");
   // (the output: not there unless --force, its folder there, and not one of the inputs)
   { std::error_code ec; const fs::path po = pathOf(out);
@@ -346,11 +346,11 @@ static Result boolean2(const Args& A) {
   std::string fastWhy, fastNote;  // why the fast engine did not answer
   // ---- the fast engine first
   if (A.engine != "exact") {
-    ck.arm("the fast engine"); fb::FastLimits fl; fl.merge = A.merge; fl.contacts = A.contacts; const fb::FastAnswer F = fb::fastAnswer(text[0], text[1], (size_t)A.solidA, (size_t)A.solidB, fop, A.placed, fl); ck.disarm();
+    ck.arm("the fast engine"); geonel::Limits fl; fl.merge = A.merge; fl.contacts = A.contacts; const geonel::Answer F = geonel::answer(text[0], text[1], (size_t)A.solidA, (size_t)A.solidB, fop, A.placed, fl); ck.disarm();
     if (F.ok) {
       for (int i = 0; i < 2; ++i) if (F.placesDiffer[i]) warnings += std::string(warnings.empty() ? "" : "; ") + "file " + (i ? "b" : "a") + " places its parts in an assembly: its solids are taken in the coordinates of their own parts (--placed applies the places)";
       if (!F.unitStated) warnings += std::string(warnings.empty() ? "" : "; ") + "a file states no unit of length: taken as millimetres";
-      auto side = [&](const std::string& f, long long k, const fb::FastOperand& q) { Obj j; j.str("file", f).n("solid", k).b("read", true).n("file_faces", (long long)q.faces).n("faces", (long long)q.faces).num("volume", q.volume).str("via", "fast"); return j.done(); };
+      auto side = [&](const std::string& f, long long k, const geonel::Operand& q) { Obj j; j.str("file", f).n("solid", k).b("read", true).n("file_faces", (long long)q.faces).n("faces", (long long)q.faces).num("volume", q.volume).str("via", "fast"); return j.done(); };
       Obj o; o.str("engine", "fast").raw("a", side(fa, A.solidA, F.a)).raw("b", side(fb_, A.solidB, F.b)).str("op", opName).str("unit", F.unit).num("unit_metres", F.unitInMetres).str("file_unit", "millimetre");
       char head[400]; std::snprintf(head, sizeof head, "  a: %zu faces, volume %.9g   b: %zu faces, volume %.9g   (unit: %s)\n", F.a.faces, F.a.volume, F.b.faces, F.b.volume, F.unit.c_str());
       { Obj r; r.n("faces", (long long)F.faces).num("volume", F.volume).str("kind", "fast"); o.raw("result", r.done()); }
@@ -358,10 +358,10 @@ static Result boolean2(const Args& A) {
       auto secs = [&]() { Obj s; s.sec("read", F.tRead).sec("boolean", F.tBool).sec("write", F.tWrite).sec("check", F.tCheck).sec("total", now() - t0); return s.done(); };
       if (F.touching) warnings += std::string(warnings.empty() ? "" : "; ") + "the two solids only touch along an edge or in a point: both are left as solids of their own";
       std::string touch;  // the places where the result touches itself
-      if (A.contacts) { std::string l; const auto xyz = [](const fb::P3& p) { char b[96]; std::snprintf(b, sizeof b, "[%.17g,%.17g,%.17g]", p.x, p.y, p.z); return std::string(b); };
-        for (const fb::Contact& c : F.contacts) { Obj j; j.str("type", c.line ? "line" : "point"); if (!c.line) j.raw("at", xyz(c.p)); else { j.str("curve", c.c.kind == fb::Curve::Line ? "line" : c.c.kind == fb::Curve::Circle ? "circle" : "free").raw("from", xyz(fb::ftouch::at(c, 0))).raw("middle", xyz(fb::ftouch::at(c, 0.5))).raw("to", xyz(fb::ftouch::at(c, 1))).num("length", fb::ftouch::length(c.c, c.t0, c.t1)); if (c.c.kind == fb::Curve::Circle) j.raw("centre", xyz(c.c.f.o)).raw("axis", xyz(c.c.f.z)).num("radius", c.c.r); }
+      if (A.contacts) { std::string l; const auto xyz = [](const geonel::P3& p) { char b[96]; std::snprintf(b, sizeof b, "[%.17g,%.17g,%.17g]", p.x, p.y, p.z); return std::string(b); };
+        for (const geonel::Contact& c : F.contacts) { Obj j; j.str("type", c.line ? "line" : "point"); if (!c.line) j.raw("at", xyz(c.p)); else { j.str("curve", c.c.kind == geonel::Curve::Line ? "line" : c.c.kind == geonel::Curve::Circle ? "circle" : "free").raw("from", xyz(geonel::ftouch::at(c, 0))).raw("middle", xyz(geonel::ftouch::at(c, 0.5))).raw("to", xyz(geonel::ftouch::at(c, 1))).num("length", geonel::ftouch::length(c.c, c.t0, c.t1)); if (c.c.kind == geonel::Curve::Circle) j.raw("centre", xyz(c.c.f.o)).raw("axis", xyz(c.c.f.z)).num("radius", c.c.r); }
           std::string fs_; for (int f : {c.fa, c.fb}) { size_t s = 0, k = (size_t)f; while (s + 1 < F.facesOf.size() && k >= F.facesOf[s]) k -= F.facesOf[s++]; Obj q; q.n("solid", (long long)s).n("face", (long long)k); fs_ += (fs_.empty() ? "" : ",") + q.done(); } j.raw("faces", "[" + fs_ + "]").num("tolerance", c.tol); l += (l.empty() ? "" : ",") + j.done();
-          const fb::P3 p = fb::ftouch::at(c, 0), q = fb::ftouch::at(c, 1); char b[240]; if (c.line) std::snprintf(b, sizeof b, "  touches itself in a line from %.9g,%.9g,%.9g to %.9g,%.9g,%.9g\n", p.x, p.y, p.z, q.x, q.y, q.z); else std::snprintf(b, sizeof b, "  touches itself in the point %.9g,%.9g,%.9g\n", p.x, p.y, p.z); touch += b; }
+          const geonel::P3 p = geonel::ftouch::at(c, 0), q = geonel::ftouch::at(c, 1); char b[240]; if (c.line) std::snprintf(b, sizeof b, "  touches itself in a line from %.9g,%.9g,%.9g to %.9g,%.9g,%.9g\n", p.x, p.y, p.z, q.x, q.y, q.z); else std::snprintf(b, sizeof b, "  touches itself in the point %.9g,%.9g,%.9g\n", p.x, p.y, p.z); touch += b; }
         o.raw("contacts", "[" + l + "]").b("contacts_complete", !F.untold); if (F.untold) warnings += std::string(warnings.empty() ? "" : "; ") + "the result touches itself, or may do so, in a place that cannot be told: not all are in the list"; }
       if (F.sums < 0) warnings += std::string(warnings.empty() ? "" : "; ") + "the sum of the volumes could not be checked (the companion operation is refused)";
       if (F.empty) { o.str("status", "empty").raw("seconds", secs()).b("written", false); if (!warnings.empty()) o.str("warnings", warnings); return finish(0, o, std::string("geonel: solved, and the result is EMPTY (") + opName + "). No file was written.\n" + head); }
@@ -372,21 +372,21 @@ static Result boolean2(const Args& A) {
       return finish(0, o, std::string(line) + head + touch + tl + (warnings.empty() ? "" : "  note: " + warnings + "\n")); }
     { Obj j; j.str("kind", F.kind).str("why", F.why); fastWhy = j.done(); } fastNote = "  (the fast engine did not answer [" + F.kind + "]: " + F.why + ")\n";
     if (kFastOnly && F.kind == "solid") return usageError(F.why + " (geonel info lists them)");
-    if (kFastOnly && F.kind == "units") { Obj o; o.raw("fast", fastWhy).str("status", "unreadable").str("kind", "input_unreadable").str("sub", "units").str("label", ekLabel("input_unreadable")).str("why", F.why).sec("seconds", now() - t0).b("written", false); return finish(2, o, "geonel: NOT READ [input_unreadable/units] " + F.why + "\n  Nothing was written.\n"); }
+    if (kFastOnly && F.kind == "units") { Obj o; o.raw("fast", fastWhy).str("status", "unreadable").str("kind", "input_unreadable").str("sub", "units").str("label", label("input_unreadable")).str("why", F.why).sec("seconds", now() - t0).b("written", false); return finish(2, o, "geonel: NOT READ [input_unreadable/units] " + F.why + "\n  Nothing was written.\n"); }
     if ((kFastOnly || A.engine == "fast") && F.kind != "solid" && F.kind != "units") {
       const bool rd = F.kind == "read" || F.kind == "input"; const char* kind = rd ? "input_unreadable" : F.kind == "near" ? "near_contact" : F.kind == "config" ? "unsupported_config" : F.kind == "budget" ? "budget" : "internal"; const bool in = std::string(kind) == "internal";
-      Obj o; o.str("engine", "fast").str("status", rd ? "unreadable" : in ? "error" : "refused").str("kind", kind).str("sub", "").str("label", ekLabel(kind)).str("why", F.why).raw("fast", fastWhy).sec("seconds", now() - t0).b("written", false);
+      Obj o; o.str("engine", "fast").str("status", rd ? "unreadable" : in ? "error" : "refused").str("kind", kind).str("sub", "").str("label", label(kind)).str("why", F.why).raw("fast", fastWhy).sec("seconds", now() - t0).b("written", false);
       return finish(rd ? 2 : in ? 5 : 1, o, std::string("geonel: ") + (rd ? "NOT READ" : in ? "ERROR" : "REFUSED") + " [" + kind + "] " + F.why + "\n  Nothing was written.\n"); }
   }
-#ifdef EK_FAST_ONLY
+#ifdef GEONEL_FAST_ONLY
   return usageError("no engine is chosen");  // (not reached: the fast engine has answered above)
 }
 #else
-  const Op op = fop == fb::Op::Union ? Op::Union : fop == fb::Op::Intersection ? Op::Intersection : Op::Difference; double tRead = 0, tBool = 0, tWrite = 0, tCheck = 0;
+  const Op op = fop == geonel::Op::Union ? Op::Union : fop == geonel::Op::Intersection ? Op::Intersection : Op::Difference; double tRead = 0, tBool = 0, tWrite = 0, tCheck = 0;
   auto unreadable = [&](const char* which, const char* sub, const std::string& why, const std::string& stage) {
-    const EkClass c = sub ? EkClass{"input_unreadable", sub} : ekClassify(EkPhase::Read, stage, why);
-    Obj o; if (!fastWhy.empty()) o.raw("fast", fastWhy); o.str("status", "unreadable").str("kind", c.cat).str("sub", c.sub).str("label", ekLabel(c.cat)).str("which", which).str("why", why).sec("seconds", now() - t0).b("written", false);
-    return finish(std::string(c.cat) == "internal" ? 5 : 2, o, std::string("geonel: NOT READ (solid ") + which + ") [" + c.cat + (c.sub[0] ? std::string("/") + c.sub : "") + "] " + ekLabel(c.cat) + "\n  reason: " + why + "\n" + fastNote + "  Nothing was written.\n");
+    const RefusalKind c = sub ? RefusalKind{"input_unreadable", sub} : classify(Phase::Read, stage, why);
+    Obj o; if (!fastWhy.empty()) o.raw("fast", fastWhy); o.str("status", "unreadable").str("kind", c.cat).str("sub", c.sub).str("label", label(c.cat)).str("which", which).str("why", why).sec("seconds", now() - t0).b("written", false);
+    return finish(std::string(c.cat) == "internal" ? 5 : 2, o, std::string("geonel: NOT READ (solid ") + which + ") [" + c.cat + (c.sub[0] ? std::string("/") + c.sub : "") + "] " + label(c.cat) + "\n  reason: " + why + "\n" + fastNote + "  Nothing was written.\n");
   };
   // ---- the files
   std::vector<LooseBrep> bs[2];
@@ -406,8 +406,8 @@ static Result boolean2(const Args& A) {
   }
   if (!ba.length.stated || !bb.length.stated) warnings += std::string(warnings.empty() ? "" : "; ") + "a file states no unit of length: taken as millimetres";
   // ---- the two solids
-  EkOperand S[2]; double t1 = now(); ck.arm("reading the two solids");
-  try { ekReadPair(ba, bb, S[0], S[1]); }
+  PairOperand S[2]; double t1 = now(); ck.arm("reading the two solids");
+  try { readPair(ba, bb, S[0], S[1]); }
   catch (const BoolError& e) { ck.disarm(); return unreadable("a or b", nullptr, e.what(), e.stage); }
   catch (const std::exception& e) { ck.disarm(); return unreadable("a or b", nullptr, e.what(), "internal"); }
   ck.disarm(); tRead = now() - t1;
@@ -415,28 +415,28 @@ static Result boolean2(const Args& A) {
   Obj o; o.str("engine", "exact"); if (!fastWhy.empty()) o.raw("fast", fastWhy); o.raw("a", operandJson(fa, A.solidA, S[0])).raw("b", operandJson(fb_, A.solidB, S[1])).str("op", opName).str("unit", ba.length.name).num("unit_metres", ba.length.metres);
   char head[400]; std::snprintf(head, sizeof head, "  a: %zu faces, volume %.9g   b: %zu faces, volume %.9g   (unit: %s)\n", S[0].faces, S[0].volume, S[1].faces, S[1].volume, ba.length.name.c_str());
   auto seconds = [&]() { Obj s; s.sec("read", tRead).sec("boolean", tBool).sec("write", tWrite).sec("check", tCheck).sec("total", now() - t0); return s.done(); };
-  auto refused = [&](EkPhase ph, const std::string& stage, const std::string& why) {
-    const EkClass c = ekClassify(ph, stage, why); const bool internal = std::string(c.cat) == "internal", input = std::string(c.cat) == "input_unreadable";
-    o.str("status", internal ? "error" : input ? "unreadable" : "refused").str("kind", c.cat).str("sub", c.sub).str("label", ekLabel(c.cat)).str("phase", ph == EkPhase::Write ? "write" : "boolean").str("stage", stage).str("why", why).raw("seconds", seconds()).b("written", false);
+  auto refused = [&](Phase ph, const std::string& stage, const std::string& why) {
+    const RefusalKind c = classify(ph, stage, why); const bool internal = std::string(c.cat) == "internal", input = std::string(c.cat) == "input_unreadable";
+    o.str("status", internal ? "error" : input ? "unreadable" : "refused").str("kind", c.cat).str("sub", c.sub).str("label", label(c.cat)).str("phase", ph == Phase::Write ? "write" : "boolean").str("stage", stage).str("why", why).raw("seconds", seconds()).b("written", false);
     if (!warnings.empty()) o.str("warnings", warnings);
-    return finish(internal ? 5 : input ? 2 : 1, o, std::string("geonel: ") + (internal ? "ERROR" : input ? "NOT READ" : "REFUSED") + " [" + c.cat + (c.sub[0] ? std::string("/") + c.sub : "") + "] " + ekLabel(c.cat) + "\n  reason: " + why + "\n" + fastNote + head + "  Nothing was written.\n");
+    return finish(internal ? 5 : input ? 2 : 1, o, std::string("geonel: ") + (internal ? "ERROR" : input ? "NOT READ" : "REFUSED") + " [" + c.cat + (c.sub[0] ? std::string("/") + c.sub : "") + "] " + label(c.cat) + "\n  reason: " + why + "\n" + fastNote + head + "  Nothing was written.\n");
   };
   // ---- the operation
   AnySolid R; t1 = now(); ck.arm("the operation");
-  try { R = ekBoolean(S[0], S[1], op); }
-  catch (const BoolError& e) { ck.disarm(); tBool = now() - t1; return refused(EkPhase::Boolean, e.stage, e.what()); }
-  catch (const std::bad_alloc&) { ck.disarm(); tBool = now() - t1; return refused(EkPhase::Boolean, "internal", "out of memory"); }
-  catch (const std::exception& e) { ck.disarm(); tBool = now() - t1; return refused(EkPhase::Boolean, "internal", e.what()); }
+  try { R = pairBoolean(S[0], S[1], op); }
+  catch (const BoolError& e) { ck.disarm(); tBool = now() - t1; return refused(Phase::Boolean, e.stage, e.what()); }
+  catch (const std::bad_alloc&) { ck.disarm(); tBool = now() - t1; return refused(Phase::Boolean, "internal", "out of memory"); }
+  catch (const std::exception& e) { ck.disarm(); tBool = now() - t1; return refused(Phase::Boolean, "internal", e.what()); }
   ck.disarm(); tBool = now() - t1;
   if (R.empty()) {
     o.str("status", "empty").raw("result", "{\"faces\": 0, \"volume\": 0}").raw("seconds", seconds()).b("written", false); if (!warnings.empty()) o.str("warnings", warnings);
     return finish(0, o, std::string("geonel: solved, and the result is EMPTY (") + opName + "). No file was written.\n" + head);
   }
   // ---- the text of the file, and the check
-  EkOperand res; res.ok = true; res.solid = R; std::string stepText; TbStepReport rep; t1 = now(); ck.arm("writing the result");
+  PairOperand res; res.ok = true; res.solid = R; std::string stepText; TbStepReport rep; t1 = now(); ck.arm("writing the result");
   try { entry_detail::measure(res); TbStepOptions so; so.length = ba.length; stepText = anyWriteStep(R, "geonel result", &rep, so); }
-  catch (const BoolError& e) { ck.disarm(); tWrite = now() - t1; return refused(EkPhase::Write, e.stage, e.what()); }
-  catch (const std::exception& e) { ck.disarm(); tWrite = now() - t1; return refused(EkPhase::Write, "internal", e.what()); }
+  catch (const BoolError& e) { ck.disarm(); tWrite = now() - t1; return refused(Phase::Write, e.stage, e.what()); }
+  catch (const std::exception& e) { ck.disarm(); tWrite = now() - t1; return refused(Phase::Write, "internal", e.what()); }
   ck.disarm(); tWrite = now() - t1;
   { Obj r; r.n("faces", (long long)res.faces).num("volume", res.volume).str("kind", R.isTb() ? "tb" : "mixed"); o.raw("result", r.done()); }
   std::string checkHuman;
@@ -453,7 +453,7 @@ static Result boolean2(const Args& A) {
     ck.disarm(); tCheck = now() - t1;
     cj.str("verdict", verdict > 0 ? "same" : verdict == 0 ? "not read back" : "ANOTHER SOLID").str("why", why); o.raw("check", cj.done());
     if (verdict < 0) {
-      o.str("status", "error").str("kind", "internal").str("sub", "check").str("label", ekLabel("internal")).str("phase", "check").str("why", "the file read back is another solid: " + why).raw("seconds", seconds()).b("written", false);
+      o.str("status", "error").str("kind", "internal").str("sub", "check").str("label", label("internal")).str("phase", "check").str("why", "the file read back is another solid: " + why).raw("seconds", seconds()).b("written", false);
       return finish(5, o, "geonel: ERROR [internal/check] the STEP file of the result, read back, is ANOTHER solid: " + why + "\n  Nothing was written.\n");
     }
     checkHuman = verdict > 0 ? "  check: the file read back is the same solid\n" : "  check: the file could NOT be read back by the kernel's reader (no verdict): " + why + "\n";
@@ -475,7 +475,7 @@ static std::string outWrong(const std::string& out, bool force, const std::vecto
   if (fs::exists(po, ec)) { if (!force) return "the output file is there already (--force replaces it): " + out; if (!fs::is_regular_file(po, ec)) return "the output is there and is not a file: " + out; }
   for (const std::string& f : in) { std::error_code e2; if (fs::exists(po, e2) && fs::exists(pathOf(f), e2) && fs::equivalent(po, pathOf(f), e2)) return "the output is one of the inputs: " + out; }
   return ""; }
-static Result answered(const Args& A, const fb::FastManyAnswer& F, const std::string& opName, const std::string& out, double t0) {
+static Result answered(const Args& A, const geonel::ManyAnswer& F, const std::string& opName, const std::string& out, double t0) {
   std::string warnings, err; auto warn = [&](const std::string& w) { warnings += (warnings.empty() ? "" : "; ") + w; };
   if (F.placesDiffer) warn("a file can place its parts in an assembly: its solids are taken in the coordinates of their own parts (--placed applies the places)");
   if (!F.unitStated) warn("a file states no unit of length: taken as millimetres");
@@ -484,14 +484,14 @@ static Result answered(const Args& A, const fb::FastManyAnswer& F, const std::st
   if (!F.choiceAt.empty()) { std::string s = "edges that stand out and hollow ones meet in " + std::to_string(F.choiceAt.size()) + " corner(s) where the shape depends on which is rounded first: one of the shapes is given"; for (size_t i = 0; i < F.choiceOrder.size() && i < 8; ++i) { const auto& l = F.choiceOrder[i]; s += i ? "," : ", as rounded one kind after the other:"; if (l.empty()) { s += " (order not known)"; continue; } for (size_t k = 0; k < l.size(); ++k) s += std::string(k ? " then" : "") + " edge " + std::to_string(l[k]) + (F.choiceKinds[i][k] == '+' ? " (convex)" : " (concave)"); } warn(s); }
   if (F.beyond.any()) { const std::string what = opName == "chamfer" ? "chamfer" : "round"; std::string s = "the " + what + (F.beyond.wider ? " is wider than the face beside the edge" : " cut more than was asked for"); if (F.beyond.swallowed) s += ", " + std::to_string(F.beyond.swallowed) + " face(s) are gone"; if (F.beyond.cutEdges) s += ", " + std::to_string(F.beyond.cutEdges) + " edge(s) nobody asked for are cut"; if (F.beyond.cutDeep > 0) { char d[40]; std::snprintf(d, sizeof d, ", %.4g deep", F.beyond.cutDeep); s += d; } warn(s); }
   if (F.unchecked) warn("the sum of the volumes could not be checked in " + std::to_string(F.unchecked) + " step(s)");
-  auto side = [](const std::vector<fb::FastOperand>& v) { std::string s = "["; for (size_t i = 0; i < v.size(); ++i) { Obj j; j.b("read", v[i].read).n("faces", (long long)v[i].faces).num("volume", v[i].volume); s += (i ? ", " : "") + j.done(); } return s + "]"; };
+  auto side = [](const std::vector<geonel::Operand>& v) { std::string s = "["; for (size_t i = 0; i < v.size(); ++i) { Obj j; j.b("read", v[i].read).n("faces", (long long)v[i].faces).num("volume", v[i].volume); s += (i ? ", " : "") + j.done(); } return s + "]"; };
   Obj o; o.str("engine", "fast").raw("a", side(F.a)).raw("b", side(F.b)).str("op", opName).str("unit", F.unit).num("unit_metres", F.unitInMetres).str("file_unit", "millimetre");
   auto secs = [&]() { Obj s; s.sec("read", F.tRead).sec("boolean", F.tBool).sec("write", F.tWrite).sec("check", F.tCheck).sec("total", now() - t0); return s.done(); };
   if (!F.ok) {
     const bool filletKind = F.kind == "radius" || F.kind == "reach" || F.kind == "size" || F.kind == "end" || F.kind == "corner" || F.kind == "domain" || F.kind == "smooth";
     const bool rd = F.kind == "read" || F.kind == "input" || F.kind == "units"; const char* kind = rd ? "input_unreadable" : F.kind == "near" ? "near_contact" : F.kind == "config" || F.kind == "open" || filletKind ? "unsupported_config" : F.kind == "budget" ? "budget" : "internal"; const bool in = std::string(kind) == "internal";
-    o.str("status", rd ? "unreadable" : in ? "error" : "refused").str("kind", kind).str("sub", F.kind == "units" ? "units" : F.kind == "open" || filletKind ? F.kind : "").str("label", ekLabel(kind)).str("why", F.why).raw("seconds", secs()).b("written", false); if (!warnings.empty()) o.str("warnings", warnings);
-    std::string fits; if (!F.fits.each.empty()) { std::string l; for (size_t i = 0; i < F.fits.each.size(); ++i) { const fb::FilletFit& f = F.fits.each[i]; Obj j; j.n("edge", f.edge).num("asked", f.asked); { char d[40]; std::snprintf(d, sizeof d, "%.12g", f.radius); j.raw("radius", d); } l += (i ? ", " : "") + j.done(); char b[120]; if (i < 20) { std::snprintf(b, sizeof b, "    edge %d: %.3g (asked %.6g)\n", f.edge, f.radius, f.asked); fits += b; } else if (i == 20) fits += "    ... and " + std::to_string(F.fits.each.size() - 20) + " more (--json tells all)\n"; }
+    o.str("status", rd ? "unreadable" : in ? "error" : "refused").str("kind", kind).str("sub", F.kind == "units" ? "units" : F.kind == "open" || filletKind ? F.kind : "").str("label", label(kind)).str("why", F.why).raw("seconds", secs()).b("written", false); if (!warnings.empty()) o.str("warnings", warnings);
+    std::string fits; if (!F.fits.each.empty()) { std::string l; for (size_t i = 0; i < F.fits.each.size(); ++i) { const geonel::FilletFit& f = F.fits.each[i]; Obj j; j.n("edge", f.edge).num("asked", f.asked); { char d[40]; std::snprintf(d, sizeof d, "%.12g", f.radius); j.raw("radius", d); } l += (i ? ", " : "") + j.done(); char b[120]; if (i < 20) { std::snprintf(b, sizeof b, "    edge %d: %.3g (asked %.6g)\n", f.edge, f.radius, f.asked); fits += b; } else if (i == 20) fits += "    ... and " + std::to_string(F.fits.each.size() - 20) + " more (--json tells all)\n"; }
       fits = std::string("  Smaller radii that were solved, ") + (F.fits.together ? "all at once" : "each edge by itself and not all at once") + " (unit: " + F.unit + "):\n" + fits; Obj j; j.b("together", F.fits.together).raw("edges", "[" + l + "]").sec("seconds", F.tFit); o.raw("fits", j.done()); }
     return finish(rd ? 2 : in ? 5 : 1, o, std::string("geonel: ") + (rd ? "NOT READ" : in ? "ERROR" : "REFUSED") + " [" + kind + "] " + F.why + "\n" + fits + "  Nothing was written.\n"); }
   { std::string s = "["; for (size_t i = 0; i < F.parts.size(); ++i) { Obj j; j.n("faces", (long long)F.parts[i].faces).num("volume", F.parts[i].volume).n("from", F.parts[i].from).n("side", F.parts[i].side); s += (i ? ", " : "") + j.done(); } o.raw("parts", s + "]"); }
@@ -517,14 +517,14 @@ static bool readFiles(const Args& A, const std::vector<std::string>& names, std:
   return true; }
 static Result many(const Args& A) {
   if (A.pos.size() < 3) return usageError("many: an operation, the output and at least one file are expected");
-  const std::string& opName = A.pos[0]; const std::string& out = A.pos[1]; fb::Op op;
-  if (opName == "union") op = fb::Op::Union; else if (opName == "intersection") op = fb::Op::Intersection; else if (opName == "difference") op = fb::Op::Difference; else return usageError("many: the operation is union, intersection or difference, got '" + opName + "'");
+  const std::string& opName = A.pos[0]; const std::string& out = A.pos[1]; geonel::Op op;
+  if (opName == "union") op = geonel::Op::Union; else if (opName == "intersection") op = geonel::Op::Intersection; else if (opName == "difference") op = geonel::Op::Difference; else return usageError("many: the operation is union, intersection or difference, got '" + opName + "'");
   if (A.engine == "exact") return usageError("many: only the fast engine does this"); if (A.solidA || A.solidB) return usageError("many: all solids of the files are taken (--solid-a and --solid-b do not apply)");
   const size_t at = A.withAt < 0 ? A.pos.size() : (size_t)A.withAt; if (at < 3) return usageError("many: --with stands after the first files"); const std::vector<std::string> fa(A.pos.begin() + 2, A.pos.begin() + (long long)at), fb_(A.pos.begin() + (long long)at, A.pos.end());
-  if (A.withAt >= 0 && fb_.empty()) return usageError("many: no file after --with"); if (op == fb::Op::Difference && fb_.empty()) return usageError("many difference: the files of what is taken off are expected after --with");
+  if (A.withAt >= 0 && fb_.empty()) return usageError("many: no file after --with"); if (op == geonel::Op::Difference && fb_.empty()) return usageError("many difference: the files of what is taken off are expected after --with");
   { std::vector<std::string> in(A.pos.begin() + 2, A.pos.end()); const std::string w = outWrong(out, A.force, in); if (!w.empty()) return usageError(w); }
   const double t0 = now(); std::vector<std::string> ta, tb; long long left = A.maxMb * 1048576; Result bad; if (!readFiles(A, fa, ta, left, bad) || !readFiles(A, fb_, tb, left, bad)) return bad;
-  Clock& ck = theClock(); ck.arm("the fast engine"); fb::FastLimits fl; fl.merge = A.merge; const fb::FastManyAnswer F = fb::fastManyAnswer(ta, tb, op, A.placed, fl); ck.disarm(); return answered(A, F, opName, out, t0);
+  Clock& ck = theClock(); ck.arm("the fast engine"); geonel::Limits fl; fl.merge = A.merge; const geonel::ManyAnswer F = geonel::manyAnswer(ta, tb, op, A.placed, fl); ck.disarm(); return answered(A, F, opName, out, t0);
 }
 
 static Result split(const Args& A) {
@@ -533,38 +533,38 @@ static Result split(const Args& A) {
   if (A.engine == "exact") return usageError("split: only the fast engine does this"); if (A.solidA || A.solidB) return usageError("split: all solids of the files are taken (--solid-a and --solid-b do not apply)");
   { std::vector<std::string> in(A.pos.begin() + 1, A.pos.end()); const std::string w = outWrong(out, A.force, in); if (!w.empty()) return usageError(w); }
   const double t0 = now(); std::vector<std::string> ta, tb; long long left = A.maxMb * 1048576; Result bad; if (!readFiles(A, fa, ta, left, bad) || !readFiles(A, fb_, tb, left, bad)) return bad;
-  Clock& ck = theClock(); ck.arm("the fast engine"); fb::FastLimits fl; fl.merge = A.merge; const fb::FastManyAnswer F = fb::fastSplitAnswer(ta, tb, A.keep == "front" ? 1 : A.keep == "back" ? -1 : 0, A.placed, fl); ck.disarm(); return answered(A, F, "split", out, t0);
+  Clock& ck = theClock(); ck.arm("the fast engine"); geonel::Limits fl; fl.merge = A.merge; const geonel::ManyAnswer F = geonel::splitAnswer(ta, tb, A.keep == "front" ? 1 : A.keep == "back" ? -1 : 0, A.placed, fl); ck.disarm(); return answered(A, F, "split", out, t0);
 }
 
 static Result fillet(const Args& A) {
   if (A.pos.size() != 2) return usageError("fillet: the output and one file are expected"); if (A.engine == "exact") return usageError("fillet: only the fast engine does this"); if (A.solidB) return usageError("fillet: one solid is taken (--solid-a)");
-  if (!A.chosen) return usageError("fillet: which edges? (--edge, --near, --all, --convex, --concave)"); bool all = A.fillet.near.empty() && !A.fillet.convex && !A.fillet.concave; for (const fb::FilletPick& p : A.fillet.edges) all = all && p.r > 0; if (!all && !(A.fillet.radius > 0)) return usageError("fillet: --radius is expected");
+  if (!A.chosen) return usageError("fillet: which edges? (--edge, --near, --all, --convex, --concave)"); bool all = A.fillet.near.empty() && !A.fillet.convex && !A.fillet.concave; for (const geonel::FilletPick& p : A.fillet.edges) all = all && p.r > 0; if (!all && !(A.fillet.radius > 0)) return usageError("fillet: --radius is expected");
   const std::string& out = A.pos[0]; { const std::string w = outWrong(out, A.force, {A.pos[1]}); if (!w.empty()) return usageError(w); }
   const double t0 = now(); std::vector<std::string> t; long long left = A.maxMb * 1048576; Result bad; if (!readFiles(A, {A.pos[1]}, t, left, bad)) return bad;
-  Clock& ck = theClock(); ck.arm("the fast engine"); fb::FastLimits fl; fl.merge = A.merge; fb::FilletWant want = A.fillet; want.fit = A.noFit ? 0 : 2; const fb::FastManyAnswer F = fb::fastFilletAnswer(t[0], (size_t)A.solidA, want, A.placed, fl); ck.disarm();
+  Clock& ck = theClock(); ck.arm("the fast engine"); geonel::Limits fl; fl.merge = A.merge; geonel::FilletWant want = A.fillet; want.fit = A.noFit ? 0 : 2; const geonel::ManyAnswer F = geonel::filletAnswer(t[0], (size_t)A.solidA, want, A.placed, fl); ck.disarm();
   if (F.kind == "pick") return usageError("fillet: " + F.why); return answered(A, F, "fillet", out, t0);
 }
 static Result edges(const Args& A) {
   if (A.pos.size() != 1) return usageError("edges: one file is expected"); if (A.fillet.near.size() > 1) return usageError("edges: one point is expected after --near"); if (A.fillet.convex || A.fillet.concave || !A.fillet.edges.empty() || A.fillet.radius > 0) return usageError("edges: --edge, --all, --convex, --concave and --radius belong to `geonel fillet`");
   std::vector<std::string> t; long long left = A.maxMb * 1048576; Result bad; if (!readFiles(A, A.pos, t, left, bad)) return bad;
   auto no = [&](const std::string& why) { theClock().disarm(); Obj o; o.str("status", "unreadable").str("kind", "input_unreadable").str("sub", "").str("why", why); return finish(2, o, "geonel: NOT READ: " + why + "\n"); };
-  theClock().arm("reading the file"); fb::ReadOptions ro; ro.placed = A.placed; std::vector<fb::StepSolid> v; try { v = fb::readStepFast(t[0], ro); } catch (const std::exception& e) { return no(e.what()); }
-  if ((size_t)A.solidA >= v.size()) return no("no such solid in the file: it has " + std::to_string(v.size())); const fb::StepSolid& S = v[(size_t)A.solidA]; if (!S.ok) return no(S.why); std::vector<fb::EdgeInfo> E; try { E = fb::filletEdges(S.s); } catch (const std::exception& e) { return no(e.what()); }
-  std::vector<std::pair<double, size_t>> order; for (size_t i = 0; i < E.size(); ++i) { double d = 0; if (!A.fillet.near.empty()) { const fb::Edge& e = S.s.e[i]; fb::closestOnCurve(e.c, e.t0, e.t1, A.fillet.near[0], &d); } order.push_back({d, i}); } std::stable_sort(order.begin(), order.end(), [](const std::pair<double, size_t>& a, const std::pair<double, size_t>& b) { return a.first < b.first; }); theClock().disarm();
+  theClock().arm("reading the file"); geonel::ReadOptions ro; ro.placed = A.placed; std::vector<geonel::StepSolid> v; try { v = geonel::readStep(t[0], ro); } catch (const std::exception& e) { return no(e.what()); }
+  if ((size_t)A.solidA >= v.size()) return no("no such solid in the file: it has " + std::to_string(v.size())); const geonel::StepSolid& S = v[(size_t)A.solidA]; if (!S.ok) return no(S.why); std::vector<geonel::EdgeInfo> E; try { E = geonel::filletEdges(S.s); } catch (const std::exception& e) { return no(e.what()); }
+  std::vector<std::pair<double, size_t>> order; for (size_t i = 0; i < E.size(); ++i) { double d = 0; if (!A.fillet.near.empty()) { const geonel::Edge& e = S.s.e[i]; geonel::closestOnCurve(e.c, e.t0, e.t1, A.fillet.near[0], &d); } order.push_back({d, i}); } std::stable_sort(order.begin(), order.end(), [](const std::pair<double, size_t>& a, const std::pair<double, size_t>& b) { return a.first < b.first; }); theClock().disarm();
   std::string list, human; const std::string unit = S.s.unitInMetres > 0 ? S.s.unit : "millimetre"; char b[400];
-  for (const auto& w : order) { const fb::EdgeInfo& e = E[w.second]; const char* k = e.kind == 1 ? "convex" : e.kind == -1 ? "concave" : e.kind == 0 ? "smooth" : e.kind == 2 ? "seam" : "mixed"; Obj j; j.n("edge", (long long)w.second).str("kind", k).num("angle", e.angle * 180 / fb::PI).num("length", e.length).raw("middle", "[" + jnum(e.m.x) + ", " + jnum(e.m.y) + ", " + jnum(e.m.z) + "]").raw("begin", "[" + jnum(e.a.x) + ", " + jnum(e.a.y) + ", " + jnum(e.a.z) + "]").raw("end", "[" + jnum(e.b.x) + ", " + jnum(e.b.y) + ", " + jnum(e.b.z) + "]").raw("faces", "[" + std::to_string(e.f0) + ", " + std::to_string(e.f1) + "]"); if (!A.fillet.near.empty()) j.num("distance", w.first);
-    list += (list.empty() ? "" : ", ") + j.done(); std::snprintf(b, sizeof b, "  %5zu  %-8s %7.2f deg  length %-12.6g middle %.6g,%.6g,%.6g  from %.6g,%.6g,%.6g\n", w.second, k, e.angle * 180 / fb::PI, e.length, e.m.x, e.m.y, e.m.z, e.a.x, e.a.y, e.a.z); human += b; }
+  for (const auto& w : order) { const geonel::EdgeInfo& e = E[w.second]; const char* k = e.kind == 1 ? "convex" : e.kind == -1 ? "concave" : e.kind == 0 ? "smooth" : e.kind == 2 ? "seam" : "mixed"; Obj j; j.n("edge", (long long)w.second).str("kind", k).num("angle", e.angle * 180 / geonel::PI).num("length", e.length).raw("middle", "[" + jnum(e.m.x) + ", " + jnum(e.m.y) + ", " + jnum(e.m.z) + "]").raw("begin", "[" + jnum(e.a.x) + ", " + jnum(e.a.y) + ", " + jnum(e.a.z) + "]").raw("end", "[" + jnum(e.b.x) + ", " + jnum(e.b.y) + ", " + jnum(e.b.z) + "]").raw("faces", "[" + std::to_string(e.f0) + ", " + std::to_string(e.f1) + "]"); if (!A.fillet.near.empty()) j.num("distance", w.first);
+    list += (list.empty() ? "" : ", ") + j.done(); std::snprintf(b, sizeof b, "  %5zu  %-8s %7.2f deg  length %-12.6g middle %.6g,%.6g,%.6g  from %.6g,%.6g,%.6g\n", w.second, k, e.angle * 180 / geonel::PI, e.length, e.m.x, e.m.y, e.m.z, e.a.x, e.a.y, e.a.z); human += b; }
   Obj o; o.str("status", "ok").str("unit", unit).n("solid", A.solidA).raw("edges", "[" + list + "]"); return finish(0, o, "geonel: " + std::to_string(E.size()) + " edges of solid " + std::to_string(A.solidA) + " (unit: " + unit + "; the angle is between the normals of the two faces)\n" + human);
 }
 
 // lines "phase<TAB>stage<TAB>text" -> "kind<TAB>sub" (phase: read, boolean, write)
-#ifndef EK_FAST_ONLY
+#ifndef GEONEL_FAST_ONLY
 static int classifyLines() {
   std::string l;
   while (std::getline(std::cin, l)) {
     if (!l.empty() && l.back() == '\r') l.pop_back();
     const size_t t1 = l.find('\t'), t2 = t1 == std::string::npos ? t1 : l.find('\t', t1 + 1); if (t2 == std::string::npos) { std::printf("?\t\n"); continue; }
-    const std::string ph = l.substr(0, t1); const EkClass c = ekClassify(ph == "read" ? EkPhase::Read : ph == "write" ? EkPhase::Write : EkPhase::Boolean, l.substr(t1 + 1, t2 - t1 - 1), l.substr(t2 + 1));
+    const std::string ph = l.substr(0, t1); const RefusalKind c = classify(ph == "read" ? Phase::Read : ph == "write" ? Phase::Write : Phase::Boolean, l.substr(t1 + 1, t2 - t1 - 1), l.substr(t2 + 1));
     std::printf("%s\t%s\n", c.cat, c.sub);
   }
   return 0;
@@ -575,13 +575,13 @@ static int classifyLines() {
 // edges cut off flat
 static Result chamfer(const Args& A) {
   if (A.pos.size() != 2) return usageError("chamfer: the output and one file are expected"); if (A.engine == "exact") return usageError("chamfer: only the fast engine does this"); if (A.solidB) return usageError("chamfer: one solid is taken (--solid-a)");
-  if (!A.chosen) return usageError("chamfer: which edges? (--edge, --near, --all, --convex, --concave)"); bool all = A.fillet.near.empty() && !A.fillet.convex && !A.fillet.concave; for (const fb::FilletPick& p : A.fillet.edges) all = all && p.r > 0; if (!all && !(A.distance > 0)) return usageError("chamfer: --distance is expected");
+  if (!A.chosen) return usageError("chamfer: which edges? (--edge, --near, --all, --convex, --concave)"); bool all = A.fillet.near.empty() && !A.fillet.convex && !A.fillet.concave; for (const geonel::FilletPick& p : A.fillet.edges) all = all && p.r > 0; if (!all && !(A.distance > 0)) return usageError("chamfer: --distance is expected");
   const std::string& out = A.pos[0]; { const std::string w = outWrong(out, A.force, {A.pos[1]}); if (!w.empty()) return usageError(w); }
   const double t0 = now(); std::vector<std::string> t; long long left = A.maxMb * 1048576; Result bad; if (!readFiles(A, {A.pos[1]}, t, left, bad)) return bad;
-  Clock& ck = theClock(); ck.arm("the fast engine"); fb::FastLimits fl; fl.merge = A.merge; fb::FilletWant want = A.fillet; want.radius = A.distance; const fb::FastManyAnswer F = fb::fastChamferAnswer(t[0], (size_t)A.solidA, want, A.placed, fl); ck.disarm();
+  Clock& ck = theClock(); ck.arm("the fast engine"); geonel::Limits fl; fl.merge = A.merge; geonel::FilletWant want = A.fillet; want.radius = A.distance; const geonel::ManyAnswer F = geonel::chamferAnswer(t[0], (size_t)A.solidA, want, A.placed, fl); ck.disarm();
   if (F.kind == "pick") return usageError("chamfer: " + F.why); return answered(A, F, "chamfer", out, t0);
 }
-// what is printed. `json`: whether the JSON line is what is printed. (tests/tests_geonel.cpp calls this.)
+// what is printed. `json`: whether the JSON line is what is printed. (tests/exact/tests_geonel.cpp calls this.)
 static Result run(const std::vector<std::string>& a, bool* json = nullptr, double* timeout = nullptr) {
   if (a.size() == 1 && a[0] == "--version") { if (json) *json = false; Result r; r.code = 0; r.human = "geonel " GEONEL_VERSION "\n"; r.json = "{\"status\": \"version\", \"version\": \"" GEONEL_VERSION "\", \"exit\": 0}"; return r; }
   Args A; std::string err; const bool isInfo = !a.empty() && a[0] == "info", isMany = !a.empty() && a[0] == "many", isSplit = !a.empty() && a[0] == "split", isFillet = !a.empty() && a[0] == "fillet", isEdges = !a.empty() && a[0] == "edges", isChamfer = !a.empty() && a[0] == "chamfer";
@@ -597,7 +597,7 @@ static Result run(const std::vector<std::string>& a, bool* json = nullptr, doubl
   try { return isInfo ? info(A) : isMany ? many(A) : isSplit ? split(A) : isFillet ? fillet(A) : isChamfer ? chamfer(A) : isEdges ? edges(A) : boolean2(A); }
   catch (const std::exception& e) { theClock().disarm(); Obj o; o.str("status", "error").str("kind", "internal").str("sub", "").str("why", e.what()).b("written", false); return finish(5, o, std::string("geonel: ERROR (unexpected): ") + e.what() + "\n  Nothing was written.\n"); }
 }
-}  // namespace ekbool
+}  // namespace geonelbool
 
 #ifndef GEONEL_NO_MAIN
 #ifdef _WIN32
@@ -611,12 +611,12 @@ int main(int argc, char** argv) {
 #else
   for (int i = 1; i < argc; ++i) a.push_back(argv[i]);
 #endif
-#ifndef EK_FAST_ONLY
-  if (!a.empty() && a[0] == "classify") return ekbool::classifyLines();
+#ifndef GEONEL_FAST_ONLY
+  if (!a.empty() && a[0] == "classify") return geonelbool::classifyLines();
 #endif
   // (the limit of time is told before anything is read: the arguments are looked at twice, the first time for it alone)
-  { ekbool::Args A; std::string err; if (ekbool::parseArgs(a, !a.empty() && (a[0] == "info" || a[0] == "many" || a[0] == "split" || a[0] == "fillet" || a[0] == "chamfer" || a[0] == "edges") ? 1 : 0, A, err)) { ekbool::Clock& c = ekbool::theClock(); c.limit = A.timeout; c.json = A.json; std::thread(ekbool::watch).detach(); } }
-  bool json = false; const ekbool::Result r = ekbool::run(a, &json);
+  { geonelbool::Args A; std::string err; if (geonelbool::parseArgs(a, !a.empty() && (a[0] == "info" || a[0] == "many" || a[0] == "split" || a[0] == "fillet" || a[0] == "chamfer" || a[0] == "edges") ? 1 : 0, A, err)) { geonelbool::Clock& c = geonelbool::theClock(); c.limit = A.timeout; c.json = A.json; std::thread(geonelbool::watch).detach(); } }
+  bool json = false; const geonelbool::Result r = geonelbool::run(a, &json);
   std::fputs(json ? (r.json + "\n").c_str() : r.human.c_str(), stdout); std::fflush(stdout);
   std::_Exit(r.code);  // (the watching thread is still there: no destructors of statics under it)
 }

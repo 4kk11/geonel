@@ -1,4 +1,4 @@
-// fast/fb_ssi.hpp — a curve with a surface, a surface with a surface: doubles and a tolerance.
+// geonel/ssi.hpp — a curve with a surface, a surface with a surface: doubles and a tolerance.
 //
 //   Bvh                            a tree of boxes
 //   SurfMesh                       a grid on a free-form surface with a box a cell (each holds its piece of the surface)
@@ -12,12 +12,12 @@
 //                                  the others are traced to a Chain. `same`: it is one surface within tol. `tangent`
 //                                  curves: the two touch along them. nodes: where two of the curves cross. touch: single points.
 #pragma once
-#include "fb_face.hpp"
-#include "fb_par.hpp"
+#include "face.hpp"
+#include "par.hpp"
 #include <functional>
 #include <memory>
 
-namespace fb {
+namespace geonel {
 
 struct Bvh {
   struct N { Box b; int l = -1, r = -1, a = 0, n = 0; }; std::vector<N> t; std::vector<int> id; const std::vector<Box>* bx = nullptr;
@@ -289,7 +289,7 @@ inline void addTrace(const Patch& A, const Patch& B, Traced t, double tol, Ssi& 
   if (near) { Walk w = t.w[n / 2]; int h = there(A, B, t, tol, R, &w); double step = 0; for (size_t i = 0; i + 1 < n; ++i) step = std::max(step, dist(t.w[i].p, t.w[i + 1].p));
     if (h < 0 && box) { /* (where the faces cross at the angle x the place of a curve is known to tol / x: told apart by walking only if they are further from one another) */ P3 T; double gap = 1e300; for (const SsiCurve& c : R.c) { double d; if (c.c.kind == Curve::Chain) { closestOnCurve(c.c, c.t0, c.t1, w.p, &d); gap = std::min(gap, d); } } if (gap * crossing(*A.s, *B.s, w, T) < 10 * tol) box = nullptr; }
     for (int k = 0; k < 3 && h < 0 && box; ++k) { step /= 8; Traced u; if (!trace(A, B, *box, w, step, tol, u, &R.nodes)) break; t = u; h = there(A, B, t, tol, R, &w, 200); }
-    if (h < 0) throw FastError("near", "two curves of the same two faces run into one"); if (h) return; } R.c.push_back(chainOf(A, B, t)); }
+    if (h < 0) throw Error("near", "two curves of the same two faces run into one"); if (h) return; } R.c.push_back(chainOf(A, B, t)); }
 
 // near uv: the point of a where the distance to g has no slope, if it is 0 there and a saddle: two branches cross in it
 inline bool saddle(const Surf& a, const Surf& g, UV uv, double reach, double tol, P3& out) {
@@ -305,7 +305,7 @@ inline void walkOut(const Patch& A, const Patch& B, const Box& box, const Walk& 
   for (int again = 0;; ++again) { Traced t; Walk st = w; if (trace(A, B, box, w, hm, tol, t, &R.nodes, &st)) { addTrace(A, B, t, tol, R, &box); return; } P3 q; bool ok = again <= 4 && (sw ? saddle(*B.s, *A.s, st.b, 0.5 * hm, tol, q) : saddle(*A.s, *B.s, st.a, 0.5 * hm, tol, q)); for (const P3& o : R.nodes) if (ok && dist(o, q) < 1e-3 * hm) ok = false; if (!ok) {
       // a free form that lies along the other from here on: the curve as far as it goes. If it ends within both faces the cut is refused later
       if (A.s->kind == Surf::BSpline || B.s->kind == Surf::BSpline) { Traced u; if (trace(A, B, box, w, hm, tol, u, &R.nodes, nullptr, true)) addTrace(A, B, u, tol, R, &box); return; }
-      throw FastError("near", "two surfaces cross at a vanishing angle"); }
+      throw Error("near", "two surfaces cross at a vanishing angle"); }
     R.nodes.push_back(q);
     if (dist(q, w.p) < 1e-3 * hm) {  // begun in the node itself: the branches out of it, from a small circle round it
       const Patch &M = sw ? B : A, &G = sw ? A : B; const UV c = M.s->nearest(q, sw ? &w.b : &w.a); P3 d[5]; M.s->eval(c.u, c.v, d); const double lu = norm(d[0]), lv = norm(d[1]), rr = 0.05 * hm; if (!(lu > 0 && lv > 0)) return; auto uv = [&](double f) { return UV{c.u + rr * std::cos(f) / lu, c.v + rr * std::sin(f) / lv}; }; auto F = [&](double f) { const UV x = uv(f); return G.s->side(M.s->eval(x.u, x.v)); };
@@ -406,7 +406,7 @@ inline void traceMesh(const Patch& A, const Patch& B, const Box& box, double tol
         if (k == 0 && !s.closedU && ((q.u <= s.ku.lo() && su < 0) || (q.u >= s.ku.hi() && su > 0))) { gu = 0; continue; } if (k == 0 && !s.closedV && ((q.v <= s.kv.lo() && sv < 0) || (q.v >= s.kv.hi() && sv > 0))) { gv = 0; continue; }
         const double m = std::max({1.0, std::fabs(su) / (0.1 * pu), std::fabs(sv) / (0.1 * pv)}); q.u += su / m; q.v += sv / m; if (!s.closedU) q.u = std::min(std::max(q.u, s.ku.lo()), s.ku.hi()); if (!s.closedV) q.v = std::min(std::max(q.v, s.kv.lo()), s.kv.hi()); break; } }
     return false; };
-  auto start = [&](Walk w, double most = 1e300) { const Walk w0 = w; w.p = Curve::onBoth(a, b, w.p, &w.a, &w.b); if (off(a, w.p, w.a) > 0.05 * tol || off(b, w.p, w.b) > 0.05 * tol) { const double far = std::max(M.big, N.big); if (!slide(a, b, a.nearest(w0.p), b.nearest(w0.p), far, w, true) && !slide(b, a, b.nearest(w0.p), a.nearest(w0.p), far, w, false)) return; } Box q; q.add(w.p); if (!q.meets(box)) return; if (onOne(R, w.p, tol)) return; Traced t; const double hm = std::min(most, 0.5 * std::min(M.big, N.big)); P3 T; if (crossing(a, b, w, T) < 1e-5) return; if (!trace(A, B, box, w, hm, tol, t)) throw FastError("near", "two free-form surfaces cross at a vanishing angle"); addTrace(A, B, t, tol, R, &box); };
+  auto start = [&](Walk w, double most = 1e300) { const Walk w0 = w; w.p = Curve::onBoth(a, b, w.p, &w.a, &w.b); if (off(a, w.p, w.a) > 0.05 * tol || off(b, w.p, w.b) > 0.05 * tol) { const double far = std::max(M.big, N.big); if (!slide(a, b, a.nearest(w0.p), b.nearest(w0.p), far, w, true) && !slide(b, a, b.nearest(w0.p), a.nearest(w0.p), far, w, false)) return; } Box q; q.add(w.p); if (!q.meets(box)) return; if (onOne(R, w.p, tol)) return; Traced t; const double hm = std::min(most, 0.5 * std::min(M.big, N.big)); P3 T; if (crossing(a, b, w, T) < 1e-5) return; if (!trace(A, B, box, w, hm, tol, t)) throw Error("near", "two free-form surfaces cross at a vanishing angle"); addTrace(A, B, t, tol, R, &box); };
   for (int i = 0; i < (int)M.cell.size(); ++i) { Box q = M.cell[(size_t)i]; if (!q.meets(box)) continue; q.grow(tol); N.tree.query(q, [&](int j) { ++seen; const UV ua = ctr(M, i); const P3 pa = a.evalB(ua.u, ua.v, nullptr); (void)pa; P3 x; bool hit = false; for (int h = 0; h < 2 && !hit; ++h) for (int k = 0; k < 2 && !hit; ++k) { P3 s[3], t[3]; tri(M, i, h, s); tri(N, j, k, t); for (int e = 0; e < 3 && !hit; ++e) hit = segTri(s[e], s[(e + 1) % 3], t, x) || segTri(t[e], t[(e + 1) % 3], s, x); }
         if (hit) { Walk w; w.p = x; w.a = ua; w.b = ctr(N, j); start(w); } else if (std::fabs(dot(M.cn[(size_t)i], N.cn[(size_t)j])) >= std::cos(std::min(0.5 * PI, M.cw[(size_t)i] + N.cw[(size_t)j])) && pr.size() < 4000) { Pr p; p.i = i; p.j = j; pr.push_back(p); } }); }
   // a loop shallower than the feet can tell: the point of a where its distance from b (with a sign) has no slope. A least
@@ -435,7 +435,7 @@ inline void traceMesh(const Patch& A, const Patch& B, const Box& box, double tol
 // a curve that only crosses a narrow face runs between the lines of the grid; it ends on the edges, and there it is known
 inline void fromSeed(const Patch& A, const Patch& B, const Box& box, double tol, const P3& p, Ssi& R) {
   if (onOne(R, p, tol)) return; const Surf &a = *A.s, &b = *B.s; Walk w; w.a = a.nearest(p); w.b = b.nearest(p); w.p = Curve::onBoth(a, b, p, &w.a, &w.b); if (off(a, w.p, w.a) > 0.05 * tol || off(b, w.p, w.b) > 0.05 * tol || dist(w.p, p) > 1e3 * tol) return; P3 T; if (crossing(a, b, w, T) < 1e-4) return;
-  const double L = box.size(); double hm = 0.5 * L; for (const Patch* q : {&A, &B}) hm = std::min(hm, q->s->kind == Surf::BSpline ? 0.5 * q->mesh().big : 0.4 * minRadius(*q->s)); hm = std::max(hm, 1e-3 * L); if (a.kind == Surf::BSpline && b.kind == Surf::BSpline) { Traced t; if (!trace(A, B, box, w, hm, tol, t)) throw FastError("near", "two surfaces cross at a vanishing angle"); addTrace(A, B, t, tol, R, &box); return; }
+  const double L = box.size(); double hm = 0.5 * L; for (const Patch* q : {&A, &B}) hm = std::min(hm, q->s->kind == Surf::BSpline ? 0.5 * q->mesh().big : 0.4 * minRadius(*q->s)); hm = std::max(hm, 1e-3 * L); if (a.kind == Surf::BSpline && b.kind == Surf::BSpline) { Traced t; if (!trace(A, B, box, w, hm, tol, t)) throw Error("near", "two surfaces cross at a vanishing angle"); addTrace(A, B, t, tol, R, &box); return; }
   walkOut(A, B, box, w, hm, tol, R); }
 }  // namespace ssi
 
@@ -459,4 +459,4 @@ inline Ssi surfSurf(const Patch& A, const Patch& B, const Box& box0, double tol,
   bool sw = fb_; if (!fa && !fb_) { auto rank = [](const Surf& s) { return s.kind == Surf::Plane ? 0 : s.kind == Surf::Torus ? 3 : s.kind == Surf::Cone ? 1 : 2; }; const int ra = rank(a), rb = rank(b); sw = rb > ra || (ra == rb && b.r < a.r); }
   ssi::traceImplicit(sw ? B : A, sw ? A : B, box, tol, R); for (const P3& p : seeds) ssi::fromSeed(A, B, box, tol, p, R); return R; }
 
-}  // namespace fb
+}  // namespace geonel

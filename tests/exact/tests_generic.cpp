@@ -1,10 +1,10 @@
 // tests_generic.cpp — verification of the generic engine (docs/GENERIC_ENGINE.md):
 // polynomials in two variables, common zeros of two curves as "one algebraic number" points,
 // and the arrangement of algebraic curves in a chart.
-#include "cad.hpp"
-#include "display.hpp"
-#include "patch_solid.hpp"
-#include "nurbs_mesh.hpp"
+#include "geonel/exact/cad.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/patch_solid.hpp"
+#include "geonel/exact/nurbs_mesh.hpp"
 #include <cstdio>
 #include <random>
 #include <cstdlib>
@@ -13,7 +13,7 @@
 static inline int setenv(const char* k, const char* v, int) { return _putenv_s(k, v); }
 static inline int unsetenv(const char* k) { return _putenv_s(k, ""); }
 #endif
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
@@ -335,11 +335,11 @@ static void testNearTurning() {
 
 // The arcs that end in the vertices of a wall, found by their order (Cad::build: as many plain points of a curve on a
 // wall as the curve has arcs in the slab - the r-th arc ends in the r-th of them) or by a box around each vertex
-// (arcsInto; EK_SLOWARCS=1: always). The two ways must give the same arrangement, piece by piece.
+// (arcsInto; GEONEL_SLOWARCS=1: always). The two ways must give the same arrangement, piece by piece.
 // Known: the numbers of faces of testCadKnown, and Euler's formula (ARR). Degenerate: what must NOT be taken in order -
 // tangencies, cusps, nodes, isolated points, points on three curves, vertices on the sides of the window, vertices next
 // to a turning point - and what a chart of the Boolean is full of: extra vertices on one curve only (points that other
-// charts give), also many on one wall. Judge: the same build with EK_SLOWARCS.
+// charts give), also many on one wall. Judge: the same build with GEONEL_SLOWARCS.
 static bool sameCad(const Cad& a, const Cad& b) {
   if (a.walls.size() != b.walls.size() || a.wallOf != b.wallOf || a.through != b.through || a.wallVerts != b.wallVerts || a.pieces.size() != b.pieces.size() || a.slabs.size() != b.slabs.size() || a.rot.size() != b.rot.size()) return false;
   for (size_t p = 0; p < a.pieces.size(); ++p) { const CadPiece& x = a.pieces[p]; const CadPiece& y = b.pieces[p]; if (x.curve != y.curve || x.vS != y.vS || x.vE != y.vE || x.wall != y.wall || x.s0 != y.s0 || x.rank0 != y.rank0 || x.gapL != y.gapL || x.gapR != y.gapR) return false; }
@@ -349,7 +349,7 @@ static bool sameCad(const Cad& a, const Cad& b) {
 }
 static void testArcsInOrder() {
   std::printf("[the arcs at the vertices of a wall: by their order, and by a box around each vertex]\n");
-  struct Slow { Slow() { setenv("EK_SLOWARCS", "1", 1); } ~Slow() { unsetenv("EK_SLOWARCS"); } };
+  struct Slow { Slow() { setenv("GEONEL_SLOWARCS", "1", 1); } ~Slow() { unsetenv("GEONEL_SLOWARCS"); } };
   const BiPoly c1 = circle(q(0), q(0), q(1)), cusp = Y * Y - X * X * X, node = Y * Y - X * X * (X + K(1));
   const BiPoly lem = (X * X + Y * Y) * (X * X + Y * Y) - K(2) * (X * X - Y * Y);
   struct Set { int faces; std::vector<BiPoly> cs; Q w; };  // faces: the known number (-1: not stated); w: the window [-w, w]^2
@@ -769,10 +769,10 @@ static void testRootCharts() {
 // near its own, and in charts with many curves each curve only where it is needed. A plate with a grid of features of
 // five kinds is cut one feature at a time, and every step is compared with
 //   - the volume known in closed form,
-//   - the same Boolean with every curve of every surface in every chart (EK_NOPRUNE),
+//   - the same Boolean with every curve of every surface in every chart (GEONEL_NOPRUNE),
 //   - the special-purpose code (where there is no torus),
-//   - the same Boolean with the curves cut down in every chart, however small (EK_CLIPMIN=1), and every gap of every
-//     slab classified by its own sample point (EK_PARANOID: the gaps of one cell must agree).
+//   - the same Boolean with the curves cut down in every chart, however small (GEONEL_CLIPMIN=1), and every gap of every
+//     slab classified by its own sample point (GEONEL_PARANOID: the gaps of one cell must agree).
 static void testRelevance() {
   std::printf("[only the curves that matter: a plate with a grid of features]\n");
 #ifdef GENERIC_FAST
@@ -797,14 +797,14 @@ static void testRelevance() {
     // (arcs on a torus: the check volume is taken along a polyline, good to a few 1e-5 of the volume next to the arc)
     const bool tor = !(S.tori.empty() && k != 4);
     const double v = sound(name, R, expect, tor ? 2e-6 : 1e-7);
-    setenv("EK_NOPRUNE", "1", 1);
+    setenv("GEONEL_NOPRUNE", "1", 1);
     MixedSolid R0 = booleanGeneric(S, T, Op::Difference);
-    unsetenv("EK_NOPRUNE");
+    unsetenv("GEONEL_NOPRUNE");
     CHECK(near(vol(R0), v, 2e-5) && R0.faces.size() == R.faces.size() && R0.verts.size() == R.verts.size());
     if (!(near(vol(R0), v, 2e-5) && R0.faces.size() == R.faces.size() && R0.verts.size() == R.verts.size())) std::printf("    %s: %.9f / %zu faces / %zu vertices, with all curves %.9f / %zu / %zu\n", name, v, R.faces.size(), R.verts.size(), vol(R0), R0.faces.size(), R0.verts.size());
-    setenv("EK_CLIPMIN", "1", 1); setenv("EK_PARANOID", "1", 1);
+    setenv("GEONEL_CLIPMIN", "1", 1); setenv("GEONEL_PARANOID", "1", 1);
     MixedSolid R1 = booleanGeneric(S, T, Op::Difference);
-    unsetenv("EK_CLIPMIN"); unsetenv("EK_PARANOID");
+    unsetenv("GEONEL_CLIPMIN"); unsetenv("GEONEL_PARANOID");
     CHECK(near(sound(name, R1), v, 2e-5) && R1.faces.size() == R.faces.size() && R1.verts.size() == R.verts.size());
     if (S.tori.empty() && T.tori.empty()) CHECK(near(vol(booleanSpecial(S, T, Op::Difference)), v, 1e-9));
     // the other two operations on the same pair, against each other: I + D = S
@@ -828,9 +828,9 @@ static void testRelevance() {
       MixedSolid r = booleanGeneric(*c.a, *c.b, c.op);
       CHECK(r.faces.size() == c.faces && near(c.faces ? sound(c.name, r) : 0.0, c.v, 1e-9));
       if (!(r.faces.size() == c.faces)) std::printf("    %s: %zu faces\n", c.name, r.faces.size());
-      setenv("EK_NOPASS", "1", 1);
+      setenv("GEONEL_NOPASS", "1", 1);
       MixedSolid r0 = booleanGeneric(*c.a, *c.b, c.op);
-      unsetenv("EK_NOPASS");
+      unsetenv("GEONEL_NOPASS");
       // (a whole torus that gets a chart comes out as the four faces of its four patches; passed through, it stays one face)
       const bool whole = c.b == &tor;
       CHECK((whole || (r0.faces.size() == r.faces.size() && r0.verts.size() == r.verts.size())) && near(vol(r0), vol(r), 1e-9));
@@ -842,7 +842,7 @@ static void testRelevance() {
       MixedSolid tool = cylM(V3(q(2), q(2), q(0)), EZ, q(1, 4), q(-1), q(2));
       for (Op op : {Op::Difference, Op::Union, Op::Intersection}) {
         MixedSolid g = booleanGeneric(P2, tool, op);
-        setenv("EK_NOPASS", "1", 1); MixedSolid g0 = booleanGeneric(P2, tool, op); unsetenv("EK_NOPASS");
+        setenv("GEONEL_NOPASS", "1", 1); MixedSolid g0 = booleanGeneric(P2, tool, op); unsetenv("GEONEL_NOPASS");
         CHECK(near(sound("two pockets of one depth and a hole in one", g), vol(booleanSpecial(P2, tool, op)), 1e-9) && g.faces.size() == g0.faces.size() && g.verts.size() == g0.verts.size());
       }
     }
@@ -873,7 +873,7 @@ static void testRelevance() {
       const int r1 = g_engine.passRetries;
       for (const MixedSolid& tool : {cylM(V3(q(10), q(2), q(0)), EZ, q(1, 4), q(-1), q(3)), cylM(V3(q(0), q(2), q(1)), EX, q(1, 16), q(-1), q(4))}) {
         MixedSolid g = booleanGeneric(X, tool, Op::Difference);
-        setenv("EK_NOPASS", "1", 1); MixedSolid g0 = booleanGeneric(X, tool, Op::Difference); unsetenv("EK_NOPASS");
+        setenv("GEONEL_NOPASS", "1", 1); MixedSolid g0 = booleanGeneric(X, tool, Op::Difference); unsetenv("GEONEL_NOPASS");
         CHECK(near(sound("a cross-drilled plate and one more hole", g), vol(booleanSpecial(X, tool, Op::Difference)), 1e-9) && near(vol(g0), vol(g), 1e-9) && g.faces.size() == g0.faces.size() && g.verts.size() == g0.verts.size());
       }
       CHECK(g_engine.passRetries == r1);
@@ -906,7 +906,7 @@ static void testRelevance() {
         if (swap && op != Op::Difference) continue;
         const MixedSolid& A = swap ? t.t : H; const MixedSolid& B = swap ? H : t.t;
         MixedSolid g = booleanGeneric(A, B, op);
-        setenv("EK_NOASIDE", "1", 1); MixedSolid g0 = booleanGeneric(A, B, op); unsetenv("EK_NOASIDE");
+        setenv("GEONEL_NOASIDE", "1", 1); MixedSolid g0 = booleanGeneric(A, B, op); unsetenv("GEONEL_NOASIDE");
         const double vs = vol(booleanSpecial(A, B, op));
         const bool ok = near(sound(t.name, g), vs, 1e-9) && near(vol(g0), vs, 1e-9) && g.faces.size() == g0.faces.size() && g.verts.size() == g0.verts.size() && analyze(g).S == analyze(g0).S && analyze(g).R == analyze(g0).R && analyze(g).genus == analyze(g0).genus;
         CHECK(ok);
@@ -1061,7 +1061,7 @@ static void testOtherNappe() {
      // another axis - the part of the ring outside a coaxial cone through two of its circles. Those two circles cross
      // the other nappe of the first cone. Until the repair the union was refused ("the classification of the cells is
      // not constant along a curve"), and so was the intersection once the boxes of arcs were as wide as their circles
-     // (EK_WIDEARCS: more curves in the charts; "open boundary while tracing a loop"). About a minute.
+     // (GEONEL_WIDEARCS: more curves in the charts; "open boundary while tracing a loop"). About a minute.
      // (The volume of a solid with arcs on a torus follows sample points of the arcs: the sums agree to about 1e-8.)
     const V3 c(q(-1), q(0), q(-1, 2));
     MixedSolid A = boolean(cylM(V3(q(-7, 4), q(7, 4), q(1)), EZ, q(25, 16), q(-11, 4), q(2)), coneM(V3(q(-1), q(1, 2), q(-7, 4)), EZ, q(25, 16), q(0), q(11, 4)), Op::Union);
@@ -1073,10 +1073,10 @@ static void testOtherNappe() {
       const double vu = sound("the two together", U), vi = sound("their common part", I);
       CHECK(near(vu + vi, va + vr, 1e-6)); CHECK(vi > 0 && vi < vr); n += 2;
       for (const MixedSolid* m : {&U, &I}) CHECK(meshGaps(tessellate(*m, 24)) == 0);
-      setenv("EK_WIDEARCS", "1", 1);
+      setenv("GEONEL_WIDEARCS", "1", 1);
       try { const MixedSolid W = boolean(A, R, Op::Intersection); CHECK(near(sound("the same with wide boxes", W), vi, 1e-6) && W.faces.size() == I.faces.size()); ++n; } catch (const BoolError& e) { std::printf("    with wide boxes: %s\n", e.what()); CHECK(false); }
-      unsetenv("EK_WIDEARCS");
-    } catch (const BoolError& e) { unsetenv("EK_WIDEARCS"); std::printf("    cone and piece of a ring: %s\n", e.what()); CHECK(false); }
+      unsetenv("GEONEL_WIDEARCS");
+    } catch (const BoolError& e) { unsetenv("GEONEL_WIDEARCS"); std::printf("    cone and piece of a ring: %s\n", e.what()); CHECK(false); }
   }
 #endif
   std::printf("  %d Booleans through the generic engine, %d of them also through the special-purpose code\n", n, cmp);

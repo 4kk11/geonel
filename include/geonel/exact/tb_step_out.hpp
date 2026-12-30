@@ -81,7 +81,7 @@
 #include "tb_mesh.hpp"
 #include <chrono>
 
-namespace ek {
+namespace geonel::exact {
 
 struct TbStepReport {
   size_t solids = 0, voids = 0;   // MANIFOLD_SOLID_BREPs (or the one BREP_WITH_VOIDS) and the voids of it
@@ -703,9 +703,9 @@ inline std::string tbWriteStep(const TbSolid& T, const std::string& name = "part
         double emn[2] = {1e300, 1e300}, emx[2] = {-1e300, -1e300};
         for (const Span& sp : S.spans) { const int pch = first ? sp.pa : sp.pb; for (const std::array<double, 4>* y : {&sp.y0, &sp.y1}) for (int d = 0; d < 2; ++d) { const double g = where[(size_t)pch][(size_t)d] + (*y)[(size_t)((first ? 0 : 2) + d)]; emn[d] = std::min(emn[d], g); emx[d] = std::max(emx[d], g); } }
         for (int d = 0; d < 2; ++d) { mn[d] = std::min(mn[d], emn[d]); mx[d] = std::max(mx[d], emx[d]); if (emx[d] - emn[d] <= 1e-9) isos.push_back({d, 0.5 * (emn[d] + emx[d])}); }
-        if (std::getenv("EK_TBDBG")) std::printf("dbg: out: surface %d edge %d (%s): u %.12g .. %.12g, v %.12g .. %.12g\n", sf, u.edge, first ? "first" : "second", emn[0], emx[0], emn[1], emx[1]); } }
+        if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: out: surface %d edge %d (%s): u %.12g .. %.12g, v %.12g .. %.12g\n", sf, u.edge, first ? "first" : "second", emn[0], emx[0], emn[1], emx[1]); } }
     if (!(mn[0] <= mx[0])) continue;
-    if (std::getenv("EK_TBDBG")) { std::printf("dbg: out: free-form surface %d (%d x %d patches): faces in u %.12g .. %.12g, v %.12g .. %.12g; edges along iso-lines:", sf, O.nu, O.nv, mn[0], mx[0], mn[1], mx[1]); for (const auto& is : isos) std::printf(" %c=%.12g", is.first ? 'v' : 'u', is.second); std::printf("\n"); }
+    if (std::getenv("GEONEL_TBDBG")) { std::printf("dbg: out: free-form surface %d (%d x %d patches): faces in u %.12g .. %.12g, v %.12g .. %.12g; edges along iso-lines:", sf, O.nu, O.nv, mn[0], mx[0], mn[1], mx[1]); for (const auto& is : isos) std::printf(" %c=%.12g", is.first ? 'v' : 'u', is.second); std::printf("\n"); }
     // Only towards a border that is a curve of its own. Where the border is one point (a pole) or meets the border
     // across (a surface that closes), a face can lie beyond the outermost of its edges with no edge there - round
     // the pole, across the seam: all its edges on the one side of the iso-line say nothing then. (Found on a real
@@ -770,7 +770,7 @@ inline std::string tbWriteStep(const TbSolid& T, const std::string& name = "part
             if (start >= n) start -= n; } } }
       if (!(start > 0) || !(start < n)) { R.seamFaces += crossing; continue; }
       O.range[d][0] = start; O.range[d][1] = start + n; O.wrap[d] = lam; ++R.movedSeams;
-      if (std::getenv("EK_TBDBG")) std::printf("dbg: out: free-form surface %d closes in %c: %zu face(s) cross its start; written from %.12g\n", sf, d ? 'v' : 'u', crossing, start);
+      if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: out: free-form surface %d closes in %c: %zu face(s) cross its start; written from %.12g\n", sf, d ? 'v' : 'u', crossing, start);
     } }
 
   // ---- a torus starts its turn where its faces are not
@@ -826,7 +826,7 @@ inline std::string tbWriteStep(const TbSolid& T, const std::string& name = "part
       best = wdt; at = s; found = true; }
     if (!found) continue;
     O.ref = unitD(x0 * std::cos(at) + y0 * std::sin(at)); O.hasRef = true; ++R.turned;
-    if (std::getenv("EK_TBDBG")) std::printf("dbg: out: torus %d: the turn starts at %.6f (the middle of a free part %.6f wide)\n", sf, at, best);
+    if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: out: torus %d: the turn starts at %.6f (the middle of a free part %.6f wide)\n", sf, at, best);
   }
 
   // ---- a sphere has its poles, and the half circle between them, where its faces are not
@@ -878,7 +878,7 @@ inline std::string tbWriteStep(const TbSolid& T, const std::string& name = "part
       for (int i = 0; i < 300; ++i) { const double z = 1 - 2 * (i + 0.5) / 300, r = std::sqrt(std::max(0.0, 1 - z * z)), a = i * 2.399963229728653; const D3 p{{r * std::cos(a), r * std::sin(a), z}}; consider(p, anyPerpD(p)); }
     if (!(best > 1e-3)) { ++R.poleFaces; continue; }
     O.axis = bestAxis; O.ref = bestRef; O.hasRef = true; ++R.aimed;
-    if (std::getenv("EK_TBDBG")) std::printf("dbg: out: sphere %d: axis %.6f %.6f %.6f, the turn starts %.6f from every edge\n", sf, bestAxis[0], bestAxis[1], bestAxis[2], best);
+    if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: out: sphere %d: axis %.6f %.6f %.6f, the turn starts %.6f from every edge\n", sf, bestAxis[0], bestAxis[1], bestAxis[2], best);
   }
 
   // ================================================================================================ the text
@@ -1056,4 +1056,4 @@ inline TbStepBack tbStepReadBack(const TbSolid& T, const std::string& text, cons
   B.pointSeconds = since() - p0; B.verdict = B.wrong ? -1 : 1; B.seconds = since(); return B;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

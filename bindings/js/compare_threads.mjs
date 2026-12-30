@@ -1,14 +1,14 @@
-// node bindings/js/compare_threads.mjs <build/wasm/ek_fast.mjs> <folder of operands> [every 1] [shard 0/1] [threads 8] [rounds 1] [only: text in the name]
+// node bindings/js/compare_threads.mjs <build/wasm/geonel.mjs> <folder of operands> [every 1] [shard 0/1] [threads 8] [rounds 1] [only: text in the name]
 // The module without threads against the one with, on real parts (the folder: as for compare.mjs): the whole answer, the text of the
 // STEP file too, has to be the same to the last letter. Time: both one after the other for each call, which is first alternates; with
 // rounds > 1 the median of each. Several shards beside each other are for the answers, not for the times. Exit code 1 where one differs.
 import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { loadEkFast } from "./ek_fast_api.mjs";
+import { loadGeonel } from "./geonel_api.mjs";
 
 const [mod, folder, every = "1", shard = "0/1", threads = "8", rounds = "1", only = ""] = process.argv.slice(2), [me, of] = shard.split("/").map(Number);
-const url = pathToFileURL(resolve(mod)), E = [await loadEkFast(url, { threads: 1 }), await loadEkFast(url, { threads: Number(threads) })];
+const url = pathToFileURL(resolve(mod)), E = [await loadGeonel(url, { threads: 1 }), await loadGeonel(url, { threads: Number(threads) })];
 if (E[1].threads !== Number(threads)) { console.log(`no threads: ${E[1].why}`); process.exit(1); }
 const mid = (v, q = 0.5) => [...v].sort((x, y) => x - y)[Math.min(v.length - 1, Math.floor(q * v.length))] ?? NaN, sum = (v) => v.reduce((x, y) => x + y, 0), bare = ({ seconds, ...r }) => JSON.stringify(r);
 const t = [[], []]; let n = 0, solved = 0, refused = 0, bad = 0, stopped = 0;

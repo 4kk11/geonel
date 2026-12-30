@@ -15,15 +15,15 @@
 //     solids: random Booleans of blocks, cylinders, balls, cones and rings about upright and slanted axes, rounded rims
 //     (faces of a cone between two circles of a torus), and a screw. To show that the test can fail: shrunk by 2 % the
 //     boxes lose points of most faces.
-//  2. the result of a Boolean does not depend on the pruning: with all of it switched off (EK_NOPASSTORIC, EK_WIDEARCS,
-//     EK_NOHOLES) the same Booleans give the same volume and the same number of faces: 42 where a pin or a ball goes
+//  2. the result of a Boolean does not depend on the pruning: with all of it switched off (GEONEL_NOPASSTORIC, GEONEL_WIDEARCS,
+//     GEONEL_NOHOLES) the same Booleans give the same volume and the same number of faces: 42 where a pin or a ball goes
 //     through the hole of a rounded rim, a bead or a groove (boxes that meet but for the hole), and some hundreds of
 //     random ones of blocks, cylinders, balls, cones and rings.
 // Mutations of the box code, run once by hand on 2026-12-03 (not part of the suite): every pole of a sphere taken as
 // outside the face - 9488 checks of part 1 fail; an arc's box from its ends only - 1128; a cone's face never holding
 // the apex - 12; the hole 5 % too wide - 58.
-#include "ops.hpp"
-#include "display.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/display.hpp"
 #include <algorithm>
 #include <array>
 #include <chrono>
@@ -35,7 +35,7 @@
 static inline int setenv(const char* k, const char* v, int) { return _putenv_s(k, v); }
 static inline int unsetenv(const char* k) { return _putenv_s(k, ""); }
 #endif
-using namespace ek;
+using namespace geonel::exact;
 static int g_checks = 0, g_fail = 0;
 #define CHECK(c) do { ++g_checks; if (!(c)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #c); } } while (0)
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
@@ -130,12 +130,12 @@ static void checkBoxes(const MixedSolid& m, BoxStats& st) {
   auto room = [&](int f, int per) { const MFace& ff = m.faces[f]; return ff.sph >= 0 ? eps + std::sqrt(m.sphs[ff.sph].r2.toDouble()) * 6.2831853 / per / 4 : eps; };
   // points of each sphere that lie on the boundary of the solid (by the kernel's point classification, a little inside and a little outside the sphere).
   // The classification must not lean on the boxes under test: it uses none of faces on curved surfaces (insideRat without qbox_), and the boxes of
-  // planar faces' edges are made the old way for it (EK_WIDEARCS while the locator takes the solid in: every arc in the box of its whole circle).
+  // planar faces' edges are made the old way for it (GEONEL_WIDEARCS while the locator takes the solid in: every arc in the box of its whole circle).
   // (A point where another face passes - a plane that touches the sphere, say - is on the boundary without being on a face of the sphere: such
   // points are left out, by the distance to the other faces in the mesh.)
   const DisplayMesh fine = tessellate(m, 96);
   std::unique_ptr<PointLocator> loc;
-  if (!m.sphs.empty()) { setenv("EK_WIDEARCS", "1", 1); try { loc.reset(new PointLocator(m)); } catch (const BoolError&) {} unsetenv("EK_WIDEARCS"); }
+  if (!m.sphs.empty()) { setenv("GEONEL_WIDEARCS", "1", 1); try { loc.reset(new PointLocator(m)); } catch (const BoolError&) {} unsetenv("GEONEL_WIDEARCS"); }
   for (size_t si = 0; si < m.sphs.size() && loc; ++si) {
     std::vector<const detail::GenBooler::TestBox*> bs; for (size_t i = 0; i < m.faces.size(); ++i) if (m.faces[i].sph == (int)si) bs.push_back(of[i]);
     if (bs.empty()) continue;
@@ -285,9 +285,9 @@ static void testBoxesHoldFaces() {
 // The same Boolean with the pruning as it is and with all of it switched off.
 static void testPruningChangesNothing(bool holesOnly) {
   std::printf("[the same Booleans with and without the pruning]\n");
-  struct Off { Off() { setenv("EK_NOPASSTORIC", "1", 1); setenv("EK_WIDEARCS", "1", 1); setenv("EK_NOHOLES", "1", 1); setenv("EK_NORAYBOX", "1", 1); } ~Off() { unsetenv("EK_NOPASSTORIC"); unsetenv("EK_WIDEARCS"); unsetenv("EK_NOHOLES"); unsetenv("EK_NORAYBOX"); } };
+  struct Off { Off() { setenv("GEONEL_NOPASSTORIC", "1", 1); setenv("GEONEL_WIDEARCS", "1", 1); setenv("GEONEL_NOHOLES", "1", 1); setenv("GEONEL_NORAYBOX", "1", 1); } ~Off() { unsetenv("GEONEL_NOPASSTORIC"); unsetenv("GEONEL_WIDEARCS"); unsetenv("GEONEL_NOHOLES"); unsetenv("GEONEL_NORAYBOX"); } };
   int done = 0, both = 0, refusedBoth = 0, oneSided = 0, oneSidedInternal = 0, withTorus = 0, passed = 0, holeSaved = 0; long long holePairs = 0; double worst = 0, tOn = 0, tOff = 0;
-  const int only = std::getenv("EK_ONLY") ? std::atoi(std::getenv("EK_ONLY")) : 0; int asked = 0;  // (EK_ONLY=n: the n-th comparison alone)
+  const int only = std::getenv("GEONEL_ONLY") ? std::atoi(std::getenv("GEONEL_ONLY")) : 0; int asked = 0;  // (GEONEL_ONLY=n: the n-th comparison alone)
   double worstToric = 0; int sameShape = 0;
   // the faces of a solid by kind of surface, number of loops and number of edges
   auto shape = [](const MixedSolid& m) { std::vector<std::array<int, 3>> v; for (const MFace& f : m.faces) { int e = 0; for (const auto& l : f.loops) e += (int)l.size(); v.push_back({f.planar ? 0 : f.cyl >= 0 ? 1 : f.sph >= 0 ? 2 : f.cone >= 0 ? 3 : 4, (int)f.loops.size(), e}); } std::sort(v.begin(), v.end()); return v; };
@@ -313,8 +313,8 @@ static void testPruningChangesNothing(bool holesOnly) {
       }
       holePairs += n; holeSaved += n > 0;
     } catch (const BoolError&) {}
-    if (std::getenv("EK_PROGRESS")) std::fprintf(stderr, "  %d: %.2f s with, %.2f s without (faces %zu and %zu, tori %zu %zu)\n", done, std::chrono::duration<double>(t1 - t0).count(), std::chrono::duration<double>(t2 - t1).count(), A.faces.size(), B.faces.size(), A.tori.size(), B.tori.size());
-    if (!ok1 && !ok2) { ++refusedBoth; if (std::getenv("EK_PROGRESS")) std::fprintf(stderr, "    refused: %s | %s\n", why1.c_str(), why2.c_str()); return; }
+    if (std::getenv("GEONEL_PROGRESS")) std::fprintf(stderr, "  %d: %.2f s with, %.2f s without (faces %zu and %zu, tori %zu %zu)\n", done, std::chrono::duration<double>(t1 - t0).count(), std::chrono::duration<double>(t2 - t1).count(), A.faces.size(), B.faces.size(), A.tori.size(), B.tori.size());
+    if (!ok1 && !ok2) { ++refusedBoth; if (std::getenv("GEONEL_PROGRESS")) std::fprintf(stderr, "    refused: %s | %s\n", why1.c_str(), why2.c_str()); return; }
     if (ok1 != ok2) {
       // Solved one way only. The other way gave up with an internal error (never an answer): the pruning then did not change
       // an answer, it kept the engine away from a place where it fails (docs/STATUS.md lists these). The one answer there is
@@ -396,7 +396,7 @@ static void testPruningChangesNothing(bool holesOnly) {
 // display mesh, and the same cut with all the pruning off.
 static void testCutsAlongTheAxis() {
   std::printf("[a screw cut along its axis: rays against the boxes of the faces]\n");
-  struct Off { Off() { setenv("EK_NOPASSTORIC", "1", 1); setenv("EK_WIDEARCS", "1", 1); setenv("EK_NOHOLES", "1", 1); setenv("EK_NORAYBOX", "1", 1); } ~Off() { unsetenv("EK_NOPASSTORIC"); unsetenv("EK_WIDEARCS"); unsetenv("EK_NOHOLES"); unsetenv("EK_NORAYBOX"); } };
+  struct Off { Off() { setenv("GEONEL_NOPASSTORIC", "1", 1); setenv("GEONEL_WIDEARCS", "1", 1); setenv("GEONEL_NOHOLES", "1", 1); setenv("GEONEL_NORAYBOX", "1", 1); } ~Off() { unsetenv("GEONEL_NOPASSTORIC"); unsetenv("GEONEL_WIDEARCS"); unsetenv("GEONEL_NOHOLES"); unsetenv("GEONEL_NORAYBOX"); } };
   int cuts = 0, gapped = 0; double tOn = 0, tOff = 0, worst = 0, worstHalf = 0; const unsigned long long s0 = g_engine.raySurfacesSkipped, p0 = g_engine.rayPointsSkipped, l0 = g_engine.rayPointsLocated;
   unsigned long long locOff = 0;
   for (int ai : {0, 3, 5}) {
@@ -443,7 +443,7 @@ static void testCutsAlongTheAxis() {
 
 int main() {
   setvbuf(stdout, nullptr, _IOLBF, 0);
-  const char* part = std::getenv("EK_PART");  // (1 or 2: one half only, 3: of the second half the Booleans through a hole only - for work on the test itself)
+  const char* part = std::getenv("GEONEL_PART");  // (1 or 2: one half only, 3: of the second half the Booleans through a hole only - for work on the test itself)
   try { if (!part || part[0] == '1') testBoxesHoldFaces(); if (!part || part[0] == '4') testCutsAlongTheAxis(); if (!part || part[0] == '2' || part[0] == '3') testPruningChangesNothing(part && part[0] == '3'); }
   catch (const std::exception& e) { std::printf("EXCEPTION: %s\n", e.what()); return 2; }
   std::printf("\n%d checks, %d failed\n", g_checks, g_fail);

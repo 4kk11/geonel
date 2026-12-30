@@ -1,4 +1,4 @@
-// fast/fb_many.hpp — Booleans of MORE THAN TWO solids of the fast B-rep, out of the Boolean of two (fb_boolean.hpp).
+// geonel/many.hpp — Booleans of MORE THAN TWO solids of the fast B-rep, out of the Boolean of two (boolean.hpp).
 //
 //   uniteMany(S)             the union of all of them. Solids that stay apart come out as solids of their own
 //   commonMany(S)            what is in every one of them
@@ -7,7 +7,7 @@
 //
 // The order is free, and that is used: a step that is refused because its OWN result is no solid (two boxes that touch
 // along an edge) is put off, the others are done first, and it is tried again when one of its two solids has changed.
-// What cannot be done in any order is refused (FastError of the last refusal) - with one exception: in a union, two
+// What cannot be done in any order is refused (Error of the last refusal) - with one exception: in a union, two
 // solids that only touch (their intersection is empty) and whose union is no solid are both given back as they are:
 // together they are the union (Many::touching counts such pairs).
 // Tools that lie apart from each other (their boxes) are taken off in one step, and so are added what only meets one and the same solid.
@@ -15,13 +15,13 @@
 // Every step is checked as the entrance checks a Boolean of two: |A u B| + |A n B| = |A| + |B|, |A - B| + |A n B| = |A|,
 // within `sums` of |A| + |B|; a step that misses it is refused (kind "sums").
 #pragma once
-#include "fb_boolean.hpp"
-#include "fb_volume.hpp"
+#include "boolean.hpp"
+#include "volume.hpp"
 #include <algorithm>
 #include <map>
 #include <set>
 
-namespace fb {
+namespace geonel {
 
 struct ManyOptions { Options bo; double sums = 1e-5; bool check = true; };
 struct Many { std::vector<Solid> s; int steps = 0, putOff = 0, touching = 0, unchecked = 0; double worst = 0; };  // unchecked: steps whose companion was refused
@@ -30,16 +30,16 @@ namespace fmany {
 
 struct Item { Solid s; double v = 0; Box b; int gen = 0; };
 inline Box hull(const Solid& S) { std::vector<Box> eb; for (const Edge& e : S.e) eb.push_back(edgeBox(e)); Box b; for (size_t f = 0; f < S.f.size(); ++f) { const Box x = faceBox(S, (int)f, &eb); b.add(x.lo); b.add(x.hi); } b.grow(4 * S.tol + 1e-9 * b.size()); return b; }
-inline Item item(Solid s) { Item i; i.v = fastVolume(s); if (!(i.v > 0) || !std::isfinite(i.v)) throw FastError("check", "the volume of a solid is not told"); i.b = hull(s); i.s = std::move(s); return i; }
+inline Item item(Solid s) { Item i; i.v = volume(s); if (!(i.v > 0) || !std::isfinite(i.v)) throw Error("check", "the volume of a solid is not told"); i.b = hull(s); i.s = std::move(s); return i; }
 
 struct Run { ManyOptions o; Many m;
   // one step, checked; an empty result: v = 0
   Item step(const Item& A, const Item& B, Op op, const std::vector<int>* parts = nullptr) {
-    Options w = o.bo; w.parts = parts; Also also; also.op = op == Op::Intersection ? Op::Difference : Op::Intersection; Solid R = fastBoolean(A.s, B.s, op, w, o.check ? &also : nullptr); Item r; if (!R.f.empty()) r = item(std::move(R)); else { r.s = std::move(R); } ++m.steps; if (!o.check) return r;
-    const double sum = A.v + B.v; double other = -1; const Middle M = middle({&A.s, &B.s}); try { const Solid C = also.ok ? std::move(also.s) : fastBoolean(A.s, B.s, also.op, o.bo); other = volumeFrom(C, M.c, M.size); } catch (const FastError&) { ++m.unchecked; }
+    Options w = o.bo; w.parts = parts; Also also; also.op = op == Op::Intersection ? Op::Difference : Op::Intersection; Solid R = boolean(A.s, B.s, op, w, o.check ? &also : nullptr); Item r; if (!R.f.empty()) r = item(std::move(R)); else { r.s = std::move(R); } ++m.steps; if (!o.check) return r;
+    const double sum = A.v + B.v; double other = -1; const Middle M = middle({&A.s, &B.s}); try { const Solid C = also.ok ? std::move(also.s) : boolean(A.s, B.s, also.op, o.bo); other = volumeFrom(C, M.c, M.size); } catch (const Error&) { ++m.unchecked; }
     const double lo = op == Op::Union ? std::max(A.v, B.v) : op == Op::Difference ? std::max(0.0, A.v - B.v) : 0, hi = op == Op::Union ? sum : op == Op::Difference ? A.v : std::min(A.v, B.v), eps = o.sums * sum;
-    if (!(r.v >= lo - eps && r.v <= hi + eps)) throw FastError("sums", "the volume of a step is not possible for its operation");
-    if (other >= 0) { const double a = volumeFrom(A.s, M.c, M.size), miss = std::fabs(volumeFrom(r.s, M.c, M.size) + other - (op == Op::Union ? a + volumeFrom(B.s, M.c, M.size) : a)) / sum; m.worst = std::max(m.worst, miss); if (!(miss <= o.sums)) throw FastError("sums", "the volumes of a step and of its companion miss the sum"); }
+    if (!(r.v >= lo - eps && r.v <= hi + eps)) throw Error("sums", "the volume of a step is not possible for its operation");
+    if (other >= 0) { const double a = volumeFrom(A.s, M.c, M.size), miss = std::fabs(volumeFrom(r.s, M.c, M.size) + other - (op == Op::Union ? a + volumeFrom(B.s, M.c, M.size) : a)) / sum; m.worst = std::max(m.worst, miss); if (!(miss <= o.sums)) throw Error("sums", "the volumes of a step and of its companion miss the sum"); }
     return r; }
 
   // do these lie apart, with room for what the step takes for one place (tol: the largest tolerance in it)
@@ -58,7 +58,7 @@ struct Run { ManyOptions o; Many m;
     for (const Face& f : S.f) for (const Ring& r : f.rings) { if (r.pole >= 0 && !v(r.pole)) return false; for (const Half& h : r.h) { if (h.e > n) return false; if (h.e == n) { ++n; const Edge& e = S.e[(size_t)h.e]; if (!v(e.v0) || !v(e.v1)) return false; } } } return true; }
 
   std::vector<Item> unite(std::vector<Item> L) {
-    std::map<std::pair<int, int>, FastError> no; int gen = 0; for (Item& i : L) i.gen = gen++;
+    std::map<std::pair<int, int>, Error> no; int gen = 0; for (Item& i : L) i.gen = gen++;
     // the pairs whose boxes meet, the smallest first (few faces each: the steps stay cheap, as in a tree). What is made of two stands where the first of them stood
     struct P { size_t c, i, j; bool operator<(const P& o) const { return c != o.c ? c < o.c : i != o.i ? i < o.i : j < o.j; } }; std::set<P> open; std::vector<std::set<size_t>> with(L.size()); std::vector<char> gone(L.size(), 0), bad(L.size(), 0);  // bad: refused alone once
     struct Pace { size_t most = (size_t)-1, alone = 0, wait = 1; }; std::vector<Pace> pace(L.size());  // of a solid that takes several at once: how many, how many come one by one before that is tried again, and how many the next time
@@ -80,16 +80,16 @@ struct Run { ManyOptions o; Many m;
         size_t last = L.size(); if (l.size() == with[i].size()) { last = l.back(); l.pop_back(); } if (l.size() > pace[i].most) { last = l[pace[i].most]; l.resize(pace[i].most); }
         if (l.size() > 1) { bool ok = false; const size_t many = l.size(); if (apart(L, l, tol)) try { Item u; std::vector<int> parts; for (size_t k : l) { parts.insert(parts.end(), L[k].s.f.size(), parts.empty() ? 0 : parts.back() + 1); u.s = u.s.f.empty() ? L[k].s : beside(std::move(u.s), L[k].s); u.v += L[k].v; } Item x = step(L[i], u, Op::Union, &parts);
           // (the box of a face is not tight: with what was made, it may reach a solid that none of these does, and that one would have come in between)
-          Box these = L[i].b; for (size_t k : l) { these.add(L[k].b.lo); these.add(L[k].b.hi); } for (const Box& b : far) if (x.b.meets(b) && !these.meets(b)) throw FastError("parts", "the order of the solids is not told");
+          Box these = L[i].b; for (size_t k : l) { these.add(L[k].b.lo); these.add(L[k].b.hi); } for (const Box& b : far) if (x.b.meets(b) && !these.meets(b)) throw Error("parts", "the order of the solids is not told");
           // (numbers with gaps last only until the next step. That has to be one, not a solid laid beside)
-          if (!inOrder(x.s)) { if (last == L.size()) throw FastError("parts", "the order of the edges and vertices is not told"); Item y = step(x, L[last], Op::Union); if (y.s.e.size() == x.s.e.size() + L[last].s.e.size() && y.s.v.size() == x.s.v.size() + L[last].s.v.size()) throw FastError("parts", "the order of the edges and vertices is not told"); x = std::move(y); l.push_back(last); }
-          made(i, l, std::move(x)); ok = true; } catch (const FastError&) { ++m.putOff; } if (ok) { if (pace[i].most < L.size()) pace[i].most *= 2; continue; } pace[i].most = std::max<size_t>(2, many / 2); pace[i].alone = pace[i].wait; pace[i].wait *= 2; } }
+          if (!inOrder(x.s)) { if (last == L.size()) throw Error("parts", "the order of the edges and vertices is not told"); Item y = step(x, L[last], Op::Union); if (y.s.e.size() == x.s.e.size() + L[last].s.e.size() && y.s.v.size() == x.s.v.size() + L[last].s.v.size()) throw Error("parts", "the order of the edges and vertices is not told"); x = std::move(y); l.push_back(last); }
+          made(i, l, std::move(x)); ok = true; } catch (const Error&) { ++m.putOff; } if (ok) { if (pace[i].most < L.size()) pace[i].most *= 2; continue; } pace[i].most = std::max<size_t>(2, many / 2); pace[i].alone = pace[i].wait; pace[i].wait *= 2; } }
       for (size_t k : {i, j}) if (pace[k].alone) --pace[k].alone;
-      try { made(i, {j}, step(L[i], L[j], Op::Union)); } catch (const FastError& e) { bad[L[i].s.f.size() < L[j].s.f.size() ? i : j] = 1; no.insert({{std::min(L[i].gen, L[j].gen), std::max(L[i].gen, L[j].gen)}, e}); ++m.putOff; take(i, j); } }
+      try { made(i, {j}, step(L[i], L[j], Op::Union)); } catch (const Error& e) { bad[L[i].s.f.size() < L[j].s.f.size() ? i : j] = 1; no.insert({{std::min(L[i].gen, L[j].gen), std::max(L[i].gen, L[j].gen)}, e}); ++m.putOff; take(i, j); } }
     { size_t n = 0; for (size_t i = 0; i < L.size(); ++i) if (!gone[i]) { if (n != i) L[n] = std::move(L[i]); ++n; } L.resize(n); }
     // what is left over: pairs that were refused and did not change since. Both stay when they only touch.
     for (const Item& a : L) for (const Item& b : L) { if (a.gen >= b.gen) continue; const auto it = no.find({a.gen, b.gen}); if (it == no.end()) continue; bool touch = false;
-      if (it->second.kind == "config") { try { touch = fastBoolean(a.s, b.s, Op::Intersection, o.bo).f.empty(); } catch (const FastError&) {} } if (!touch) throw it->second; ++m.touching; }
+      if (it->second.kind == "config") { try { touch = boolean(a.s, b.s, Op::Intersection, o.bo).f.empty(); } catch (const Error&) {} } if (!touch) throw it->second; ++m.touching; }
     return L; }
 
   // a - t (op Difference), a n t (Intersection), one after the other. all: every t has to be used (the ones apart from a too)
@@ -99,22 +99,22 @@ struct Run { ManyOptions o; Many m;
       std::vector<std::vector<size_t>> lay; for (size_t i = 0; i < T.size(); ++i) { bool put = false; for (auto& l : lay) { bool ok = true; for (size_t j : l) if (T[i].b.meets(T[j].b)) { ok = false; break; } if (ok) { l.push_back(i); put = true; break; } } if (!put) lay.push_back({i}); }
       std::vector<Item> rest; for (const auto& l : lay) { if (l.size() < 2) { rest.push_back(std::move(T[l[0]])); continue; } if (a.s.f.empty()) return a;
         Item u; u.s = T[l[0]].s; u.v = T[l[0]].v; u.b = T[l[0]].b; for (size_t i = 1; i < l.size(); ++i) { u.s = beside(std::move(u.s), T[l[i]].s); u.v += T[l[i]].v; u.b.add(T[l[i]].b.lo); u.b.add(T[l[i]].b.hi); }
-        try { a = step(a, u, op); } catch (const FastError&) { ++m.putOff; for (size_t i : l) rest.push_back(std::move(T[i])); } }
+        try { a = step(a, u, op); } catch (const Error&) { ++m.putOff; for (size_t i : l) rest.push_back(std::move(T[i])); } }
       T = std::move(rest); }
-    while (!T.empty()) { if (a.s.f.empty()) return a; bool any = false; FastError last("near", "no step"); std::vector<Item> later;
-      for (Item& t : T) { if (a.s.f.empty()) return a; try { a = step(a, t, op); any = true; } catch (const FastError& e) { last = e; ++m.putOff; later.push_back(std::move(t)); } }
+    while (!T.empty()) { if (a.s.f.empty()) return a; bool any = false; Error last("near", "no step"); std::vector<Item> later;
+      for (Item& t : T) { if (a.s.f.empty()) return a; try { a = step(a, t, op); any = true; } catch (const Error& e) { last = e; ++m.putOff; later.push_back(std::move(t)); } }
       T = std::move(later); if (T.empty()) break; if (any) continue;
       if (T.size() < 2) throw last;
       // together they may be fine where each alone is not: the tools (of a cut: their common part) made one
       if (op == Op::Difference) { std::vector<Item> U = unite(T); if (U.size() >= T.size()) throw last; T = std::move(U); }
-      else { bool met = false; for (size_t i = 0; i < T.size() && !met; ++i) for (size_t j = i + 1; j < T.size() && !met; ++j) { try { Item c = step(T[i], T[j], Op::Intersection); if (c.s.f.empty()) return c; T.erase(T.begin() + (long long)j); T[i] = std::move(c); met = true; } catch (const FastError&) {} } if (!met) throw last; } }
+      else { bool met = false; for (size_t i = 0; i < T.size() && !met; ++i) for (size_t j = i + 1; j < T.size() && !met; ++j) { try { Item c = step(T[i], T[j], Op::Intersection); if (c.s.f.empty()) return c; T.erase(T.begin() + (long long)j); T[i] = std::move(c); met = true; } catch (const Error&) {} } if (!met) throw last; } }
     return a; } };
 
 inline std::vector<Item> items(const std::vector<Solid>& S) { std::vector<Item> L; for (const Solid& s : S) if (!s.f.empty()) L.push_back(item(s)); return L; }
 
 // refused: once more with the solids the other way round, then without making faces one on the way
 template <class F> Many tries(const std::vector<Solid>& S, const ManyOptions& o, F f) {
-  try { return f(S, o); } catch (const FastError& e) { if (S.size() < 2) throw; const std::vector<Solid> back(S.rbegin(), S.rend()); try { return f(back, o); } catch (const FastError&) {} if (o.bo.merge > 0) { ManyOptions p = o; p.bo.merge = 0; try { return f(S, p); } catch (const FastError&) {} } throw e; } }
+  try { return f(S, o); } catch (const Error& e) { if (S.size() < 2) throw; const std::vector<Solid> back(S.rbegin(), S.rend()); try { return f(back, o); } catch (const Error&) {} if (o.bo.merge > 0) { ManyOptions p = o; p.bo.merge = 0; try { return f(S, p); } catch (const Error&) {} } throw e; } }
 
 }  // namespace fmany
 
@@ -136,4 +136,4 @@ inline Many cutMany(const Solid& A, const std::vector<Solid>& T, const ManyOptio
     for (fmany::Item& t : r.unite(fmany::items(Q))) { if (!t.b.meets(a.b)) continue; fmany::Item c = r.step(a, t, Op::Intersection); if (!c.s.f.empty()) L.push_back(std::move(c)); }
     for (fmany::Item& i : r.unite(std::move(L))) r.m.s.push_back(std::move(i.s)); return r.m; }); }
 
-}  // namespace fb
+}  // namespace geonel

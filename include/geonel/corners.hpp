@@ -1,13 +1,13 @@
-// fb_corners.hpp - the corners of a solid or a sheet taken by the hand, each to its own place (Rhino: SolidPtOn).
+// corners.hpp - the corners of a solid or a sheet taken by the hand, each to its own place (Rhino: SolidPtOn).
 //   cornersOf(S)            the corners that can be taken: their numbers in S.v, and the straight edges between them
 //   moveCorners(S, l)       those of the list stand somewhere else, the others stay. Moved alike, or turned together: moveParts, which takes curved edges along too. Each to a place of its own
 //                           (scaled, or one after the other): the edges at them are straight, and the faces beside stay flat, or bend if they have four edges
-// Refused (FastError): input; miss: nothing is moved; gone: something comes to nothing, or runs through something else; config: a curved edge or face beside it, a flat face of more edges that
+// Refused (Error): input; miss: nothing is moved; gone: something comes to nothing, or runs through something else; config: a curved edge or face beside it, a flat face of more edges that
 // would have to bend, or one with a hole; and what moveParts refuses
 #pragma once
-#include "fb_push.hpp"
+#include "push.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct CornerTo { int v = -1; P3 to; };
 struct Corners { std::vector<int> v; std::vector<std::array<int, 2>> line; };  // line: places in v
@@ -51,36 +51,36 @@ inline bool wedged(const P3& p0, const P3& p1, const P3& a0, const P3& a1, const
 // facesCross, where two bent faces that go on in one another in a place of their common edge are told by that
 inline bool crossing(const Solid& R) {
   fcross::Asker Q(R); const int n = (int)R.f.size(); auto bent = [&](int f) { const Face& F = R.f[(size_t)f]; return F.s.kind == Surf::BSpline && F.s.cp.size() == 4 && F.rings.size() == 1 && F.rings[0].h.size() == 4; };
-  for (int a = 0; a < n; ++a) for (int b = a + 1; b < n; ++b) { if (!Q.fbx[(size_t)a].meets(Q.fbx[(size_t)b])) continue; P3 p; try { if (Q.crossed(a, b, p)) return true; } catch (const FastError& e) {
+  for (int a = 0; a < n; ++a) for (int b = a + 1; b < n; ++b) { if (!Q.fbx[(size_t)a].meets(Q.fbx[(size_t)b])) continue; P3 p; try { if (Q.crossed(a, b, p)) return true; } catch (const Error& e) {
       if (e.kind != "near" || !bent(a) || !bent(b)) throw; int common = -1, many = 0; for (const Half& h : R.f[(size_t)a].rings[0].h) for (const Half& g : R.f[(size_t)b].rings[0].h) if (h.e == g.e) { common = h.e; ++many; } if (many != 1) throw;
-      const int v0 = R.e[(size_t)common].v0, v1 = R.e[(size_t)common].v1; auto beside = [&](int f, int v) { for (const Half& h : R.f[(size_t)f].rings[0].h) { const Edge& E = R.e[(size_t)h.e]; if (h.e == common) continue; if (E.v0 == v) return R.v[(size_t)E.v1].p; if (E.v1 == v) return R.v[(size_t)E.v0].p; } throw FastError("input", "a border that does not close"); };
+      const int v0 = R.e[(size_t)common].v0, v1 = R.e[(size_t)common].v1; auto beside = [&](int f, int v) { for (const Half& h : R.f[(size_t)f].rings[0].h) { const Edge& E = R.e[(size_t)h.e]; if (h.e == common) continue; if (E.v0 == v) return R.v[(size_t)E.v1].p; if (E.v1 == v) return R.v[(size_t)E.v0].p; } throw Error("input", "a border that does not close"); };
       if (wedged(R.v[(size_t)v0].p, R.v[(size_t)v1].p, beside(a, v0), beside(a, v1), beside(b, v0), beside(b, v1))) return true; } }
   return false; }
 }  // namespace fcorner
 
 inline Solid moveCorners(const Solid& S, const std::vector<CornerTo>& l) {
-  const size_t nf = S.f.size(), ne = S.e.size(), nv = S.v.size(); if (l.empty()) throw FastError("input", "nothing is chosen");
+  const size_t nf = S.f.size(), ne = S.e.size(), nv = S.v.size(); if (l.empty()) throw Error("input", "nothing is chosen");
   const bool open = foff::isOpen(S); const double size = boxOf(S).size(), tiny = 1e-9 * size; std::vector<char> seen(nv, 0), vm(nv, 0); Parts parts; std::vector<P3> from, to; bool alike = true;
-  for (const CornerTo& c : l) { if (c.v < 0 || c.v >= (int)nv || seen[(size_t)c.v]) throw FastError("input", "no such corner"); if (!std::isfinite(norm(c.to))) throw FastError("input", "a place is missing"); seen[(size_t)c.v] = 1; parts.verts.push_back(c.v); from.push_back(S.v[(size_t)c.v].p); to.push_back(c.to); }
+  for (const CornerTo& c : l) { if (c.v < 0 || c.v >= (int)nv || seen[(size_t)c.v]) throw Error("input", "no such corner"); if (!std::isfinite(norm(c.to))) throw Error("input", "a place is missing"); seen[(size_t)c.v] = 1; parts.verts.push_back(c.v); from.push_back(S.v[(size_t)c.v].p); to.push_back(c.to); }
   for (size_t i = 1; i < from.size(); ++i) alike = alike && dist(to[i] - from[i], to[0] - from[0]) <= tiny;
-  if (alike) try { return moveParts(S, parts, to[0] - from[0]); } catch (const FastError& e) { if (e.kind != "near") throw; }  // (two that bend and go on in one another somewhere: told below)
+  if (alike) try { return moveParts(S, parts, to[0] - from[0]); } catch (const Error& e) { if (e.kind != "near") throw; }  // (two that bend and go on in one another somewhere: told below)
   { Frame m; if (fcorner::together(from, to, tiny, m)) return moveParts(S, parts, m); }
   // each to its own place
   Solid R = S; for (size_t i = 0; i < from.size(); ++i) if (dist(from[i], to[i]) > tiny) { R.v[(size_t)parts.verts[i]].p = to[i]; vm[(size_t)parts.verts[i]] = 1; }
-  std::vector<char> ch(ne, 0); for (size_t e = 0; e < ne; ++e) { const Edge& E = S.e[e]; if (!vm[(size_t)E.v0] && !vm[(size_t)E.v1]) continue; if (E.c.kind != Curve::Line) throw FastError("config", "a curved edge beside it cannot be stretched"); const P3 p = R.v[(size_t)E.v0].p, q = R.v[(size_t)E.v1].p; if (dist(p, q) <= 1e-7 * size) throw FastError("gone", "an edge comes to nothing"); R.e[e].c = lineCurve(p, q); R.e[e].t0 = 0; R.e[e].t1 = dist(p, q); ch[e] = 1; }
+  std::vector<char> ch(ne, 0); for (size_t e = 0; e < ne; ++e) { const Edge& E = S.e[e]; if (!vm[(size_t)E.v0] && !vm[(size_t)E.v1]) continue; if (E.c.kind != Curve::Line) throw Error("config", "a curved edge beside it cannot be stretched"); const P3 p = R.v[(size_t)E.v0].p, q = R.v[(size_t)E.v1].p; if (dist(p, q) <= 1e-7 * size) throw Error("gone", "an edge comes to nothing"); R.e[e].c = lineCurve(p, q); R.e[e].t0 = 0; R.e[e].t1 = dist(p, q); ch[e] = 1; }
   bool again = false, bent = false; std::vector<char> mv(nf, 0), touched(nf, 0);
-  for (size_t f = 0; f < nf; ++f) { const Face& F = S.f[f]; for (const Ring& r : F.rings) { if (r.pole >= 0 && vm[(size_t)r.pole]) throw FastError("config", "a face beside it can neither lean nor be stretched"); for (const Half& h : r.h) if (ch[(size_t)h.e]) touched[f] = 1; } if (!touched[f]) continue;
+  for (size_t f = 0; f < nf; ++f) { const Face& F = S.f[f]; for (const Ring& r : F.rings) { if (r.pole >= 0 && vm[(size_t)r.pole]) throw Error("config", "a face beside it can neither lean nor be stretched"); for (const Half& h : r.h) if (ch[(size_t)h.e]) touched[f] = 1; } if (!touched[f]) continue;
     const bool four = F.s.kind == Surf::BSpline && F.s.cp.size() == 4 && F.rings.size() == 1 && F.rings[0].h.size() == 4;  // one that was bent before
-    if (F.s.kind != Surf::Plane && !four) { for (const Ring& r : F.rings) for (const Half& h : r.h) if (ch[(size_t)h.e]) for (int i = 0; i <= 8; ++i) if (F.s.kind == Surf::BSpline || std::fabs(F.s.side(ftidy::along(R.e[(size_t)h.e], i / 8.0))) > tiny) throw FastError("config", "a face beside it can neither lean nor be stretched"); continue; }
-    const Ring* out = nullptr; double big = -1; for (const Ring& r : F.rings) { const double a = norm(fcorner::turn(S, r)); if (a > big) { big = a; out = &r; } } if (!out || out->h.empty()) throw FastError("config", "a face without a border");
-    const P3 a = fcorner::turn(R, *out); if (!(norm(a) > 1e-9 * big)) throw FastError("gone", "a face comes to nothing"); const P3 n = unit(a), o = ftidy::along(R.e[(size_t)out->h[0].e], 0); auto off = [&](const Ring& r) { double d = 0; for (const Half& h : r.h) for (int i = 0; i <= 8; ++i) d = std::max(d, std::fabs(dot(ftidy::along(R.e[(size_t)h.e], i / 8.0) - o, n))); return d; };
+    if (F.s.kind != Surf::Plane && !four) { for (const Ring& r : F.rings) for (const Half& h : r.h) if (ch[(size_t)h.e]) for (int i = 0; i <= 8; ++i) if (F.s.kind == Surf::BSpline || std::fabs(F.s.side(ftidy::along(R.e[(size_t)h.e], i / 8.0))) > tiny) throw Error("config", "a face beside it can neither lean nor be stretched"); continue; }
+    const Ring* out = nullptr; double big = -1; for (const Ring& r : F.rings) { const double a = norm(fcorner::turn(S, r)); if (a > big) { big = a; out = &r; } } if (!out || out->h.empty()) throw Error("config", "a face without a border");
+    const P3 a = fcorner::turn(R, *out); if (!(norm(a) > 1e-9 * big)) throw Error("gone", "a face comes to nothing"); const P3 n = unit(a), o = ftidy::along(R.e[(size_t)out->h[0].e], 0); auto off = [&](const Ring& r) { double d = 0; for (const Half& h : r.h) for (int i = 0; i <= 8; ++i) d = std::max(d, std::fabs(dot(ftidy::along(R.e[(size_t)h.e], i / 8.0) - o, n))); return d; };
     if (off(*out) <= tiny) { if (!four && norm(cross(n, F.s.f.z)) < 1e-12 && dot(n, F.s.f.z) * (F.flip ? -1 : 1) > 0 && std::fabs(F.s.side(o)) <= tiny) continue; Surf s; s.kind = Surf::Plane; const Edge& E = R.e[(size_t)out->h[0].e]; s.f = frameZ(o, F.flip ? n * -1 : n, four ? R.v[(size_t)E.v1].p - R.v[(size_t)E.v0].p : F.s.f.x); R.f[f].s = s; mv[f] = 1; for (const Ring& r : F.rings) if (off(r) > tiny) again = true; continue; }
-    if (F.rings.size() > 1 || out->h.size() != 4) throw FastError("config", "a flat face beside it would have to bend, and has more than four edges or a hole"); P3 c[4]; for (size_t i = 0; i < 4; ++i) { const Half& h = out->h[i]; const Edge& E = R.e[(size_t)h.e]; if (E.c.kind != Curve::Line) throw FastError("config", "a flat face with a curved edge would have to bend"); c[i] = R.v[(size_t)(h.rev ? E.v1 : E.v0)].p; }
+    if (F.rings.size() > 1 || out->h.size() != 4) throw Error("config", "a flat face beside it would have to bend, and has more than four edges or a hole"); P3 c[4]; for (size_t i = 0; i < 4; ++i) { const Half& h = out->h[i]; const Edge& E = R.e[(size_t)h.e]; if (E.c.kind != Curve::Line) throw Error("config", "a flat face with a curved edge would have to bend"); c[i] = R.v[(size_t)(h.rev ? E.v1 : E.v0)].p; }
     Surf s; s.kind = Surf::BSpline; s.ku.deg = s.kv.deg = 1; s.ku.t = s.kv.t = {0, 0, 1, 1}; s.cp = {c[0], c[3], c[1], c[2]}; R.f[f].s = s; R.f[f].flip = false; mv[f] = bent = true; }
-  if (again) { if (bent) throw FastError("config", "a hole in a face that leans, beside one that bends"); std::vector<Surf> s; for (const Face& f : R.f) s.push_back(f.s); const Solid Q = reface(S, s, mv); for (size_t v = 0; v < nv; ++v) if (vm[v] && dist(Q.v[v].p, R.v[v].p) > 1e-6 * size) throw FastError("config", "a hole in a face that leans, beside one that is cut again"); return Q; }
+  if (again) { if (bent) throw Error("config", "a hole in a face that leans, beside one that bends"); std::vector<Surf> s; for (const Face& f : R.f) s.push_back(f.s); const Solid Q = reface(S, s, mv); for (size_t v = 0; v < nv; ++v) if (vm[v] && dist(Q.v[v].p, R.v[v].p) > 1e-6 * size) throw Error("config", "a hole in a face that leans, beside one that is cut again"); return Q; }
   R.tol = 1e-7 * boxOf(R).size(); for (size_t e = 0; e < ne; ++e) if (ch[e]) for (int k = 0; k < 2; ++k) { const Edge& E = R.e[e]; Vertex& w = R.v[(size_t)(k ? E.v1 : E.v0)]; w.tol = std::max(w.tol, dist(w.p, E.c.eval(k ? E.t1 : E.t0))); }
-  for (size_t f = 0; f < nf; ++f) { if (!touched[f]) continue; double w = 0; for (const Ring& r : R.f[f].rings) for (const Half& h : r.h) w = std::max(w, edgeBox(R.e[(size_t)h.e]).size()); if (!(fastArea(faceSheet(R, (int)f)) > 1e-6 * size * w)) throw FastError("gone", "a face comes to nothing"); }
-  CheckOptions c; c.sheet = open; std::string why; if (!fastCheck(R, &why, c)) throw FastError("gone", "what comes out does not hang together: " + why); if (!open && !(fastVolume(R) > 1e-12 * size * size * size)) throw FastError("gone", "the solid would turn inside out");
-  if (fcorner::crossing(R)) throw FastError("gone", "the faces would run through one another"); return R; }
+  for (size_t f = 0; f < nf; ++f) { if (!touched[f]) continue; double w = 0; for (const Ring& r : R.f[f].rings) for (const Half& h : r.h) w = std::max(w, edgeBox(R.e[(size_t)h.e]).size()); if (!(area(faceSheet(R, (int)f)) > 1e-6 * size * w)) throw Error("gone", "a face comes to nothing"); }
+  CheckOptions c; c.sheet = open; std::string why; if (!check(R, &why, c)) throw Error("gone", "what comes out does not hang together: " + why); if (!open && !(volume(R) > 1e-12 * size * size * size)) throw Error("gone", "the solid would turn inside out");
+  if (fcorner::crossing(R)) throw Error("gone", "the faces would run through one another"); return R; }
 
-}  // namespace fb
+}  // namespace geonel

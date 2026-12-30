@@ -8,14 +8,14 @@
 // Configurations refused as "unsupported" are counted by reason.
 //
 //   usage: fuzz_torus [configurations = 50] [seed = 1] [only this one = -1] [two tori = 0]
-#include "display.hpp"
+#include "geonel/exact/display.hpp"
 #include <chrono>
 #include <cstdio>
 #include <functional>
 #include <map>
 #include <random>
 #include <string>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static double vol(const MixedSolid& m) { return m.faces.empty() ? 0.0 : volume(m); }
 using In = std::function<bool(double, double, double)>;

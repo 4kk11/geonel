@@ -1,11 +1,11 @@
-// fast/fb_hidden.hpp — a drawing of bodies seen along a direction: flat lines, those one sees apart from the hidden ones (Rhino: Make2D).
+// geonel/hidden.hpp — a drawing of bodies seen along a direction: flat lines, those one sees apart from the hidden ones (Rhino: Make2D).
 //
 //   Drawing hiddenLines(bodies, d, up, options)    d: from the bodies to the eye. The drawing lies in z = 0: x to the right, y up (up: what is up in it; none: z, or y where one looks along z).
 //                                                  A point p of space lies at (p . x, p . y) of drawingFrame(d, up)
 //   array<Drawing, 3> threeViews(bodies, options)  the front (seen from -y), the top and the right side, side by side and in line: in the third angle (the top over the front, the right side to
 //                                                  the right of it) or the first (the top below, the right side to the left)
 //
-// The lines are the outline of bent faces, the edges with an angle and the free edges (fb_silhouette.hpp), and the smooth edges where asked (tangent). All bodies, solids and sheets, hide one another.
+// The lines are the outline of bent faces, the edges with an angle and the free edges (silhouette.hpp), and the smooth edges where asked (tangent). All bodies, solids and sheets, hide one another.
 // Where lines fall on one another in the drawing one is given, and it is seen if one of them is. Bodies that run into one another hide one another rightly, but the line where they
 // meet is not drawn.
 //
@@ -15,7 +15,7 @@
 // it, the line's own, is met at a depth that goes to nothing with the step aside; if it does not, that is another part of the same face, in front. Covered on both sides: hidden. On one side only: what
 // covers it ends just there, so that its border, which is seen, lies on this line: seen. Where the places within do not agree the change is looked for and cut there.
 //
-// Refused (FastError): input: no body, no direction, a number that is none; loose: a body whose tolerance, or that of an edge of it, is more than 1.25e-4 of its own size: its lines are too far off its faces to tell
+// Refused (Error): input: no body, no direction, a number that is none; loose: a body whose tolerance, or that of an edge of it, is more than 1.25e-4 of its own size: its lines are too far off its faces to tell
 // (of its own, not of the whole drawing: a small rough body beside a large one would else pass, with lines that are off by much of it); unsure: whether a line is seen cannot be told (the place is in the words), or two lines were found to cross where they are not cut
 // (by another way than the cuts were found); budget: too much work.
 // Lines nearer to one another than 1.25e-4 of the size need not be told apart: where it cannot be told between them, one that lies by a line that is seen is put to it (Drawing::joined: where; none that is seen is put to a hidden
@@ -24,10 +24,10 @@
 // more), a bit all of which lies within 1.25e-4 of the size of other lines (by a cusp, where lines touch), and the place where a line goes under right by a cusp. Drawing::untold: where these are; bits: how
 // long they are together. These bounds hold however loose the bodies are: what would need more is refused.
 #pragma once
-#include "fb_silhouette.hpp"
-#include "fb_wire_cross.hpp"
+#include "silhouette.hpp"
+#include "wire_cross.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct HiddenOptions { double tol = 0; bool hidden = true, tangent = false; double most = 4e7; bool first = false; double gap = 0; };  // tol 0: 1e-6 of the size, more where the bodies are loose, up to six times what the edges are loose, and 1.25e-4, where it cannot be told otherwise: lines so near in the drawing are one. hidden: false: those are left out. tangent: smooth edges too. most: work for each outline. first, gap: of threeViews (0: a fifth of the size)
 // a stretch of a line of which it was not told whether it is seen, and that was given the answer of what is beside it on its line. w: where it is in the drawing. from, to: its ends in space.
@@ -36,7 +36,7 @@ struct Untold { Path w; P3 from, to; double length = 0; bool hidden = false, cha
 struct Drawing { std::vector<Path> seen, hidden; std::vector<Untold> untold, joined; double all = 0, doubled = 0, bits = 0, tol = 0; };  // all: the length of all lines as pressed flat; doubled: of those left out because another lies there; tol: how near lines were taken for one
 
 inline Frame drawingFrame(const P3& d, P3 up = {0, 0, 0}) {
-  if (!(norm(d) > 0) || !std::isfinite(norm(d)) || !std::isfinite(norm(up))) throw FastError("input", "a direction is needed");
+  if (!(norm(d) > 0) || !std::isfinite(norm(d)) || !std::isfinite(norm(up))) throw Error("input", "a direction is needed");
   Frame f; f.z = unit(d); if (!(norm(cross(up, f.z)) > 1e-9 * norm(up))) up = std::hypot(f.z.x, f.z.y) > 1e-9 ? P3{0, 0, 1} : P3{0, 1, 0};
   f.x = unit(cross(up, f.z)); f.y = cross(f.z, f.x); return f; }
 
@@ -58,7 +58,7 @@ struct Scene {
   P3 flat(const P3& p) const { const P3 q = p - f.o; return {dot(q, f.x), dot(q, f.y), 0}; } P3 turned(const P3& v) const { return {dot(v, f.x), dot(v, f.y), 0}; } double depth(const P3& p) const { return dot(p - f.o, f.z); }
 
   Scene(const std::vector<const Solid*>& S, const Frame& view, double tol_) : f(view) {
-    Box all; double most = 0; for (const Solid* s : S) { if (s->f.empty()) continue; const Box b = fmeet::boxOfAll(*s); all.add(b.lo); all.add(b.hi); most = std::max(most, s->tol); } size = all.size(); if (!(size > 0) || !std::isfinite(size)) throw FastError("input", "a body with a size is needed");
+    Box all; double most = 0; for (const Solid* s : S) { if (s->f.empty()) continue; const Box b = fmeet::boxOfAll(*s); all.add(b.lo); all.add(b.hi); most = std::max(most, s->tol); } size = all.size(); if (!(size > 0) || !std::isfinite(size)) throw Error("input", "a body with a size is needed");
     f.o = (all.lo + all.hi) * 0.5; tol = std::max(tol_ > 0 ? tol_ : 1e-6 * size, std::min(6 * most, Rough * size)); eps = std::max(most, 1e-7 * size); least = std::min(std::max(5e-5 * size, 4 * tol), longest()); low = -0.51 * size - 10 * tol; high = -low;
     size_t n = 0; for (const Solid* s : S) n += s->f.size(); face.resize(n); n = 0; for (const Solid* s : S) { ++bodies; for (size_t i = 0; i < s->f.size(); ++i) { Side& q = face[n++]; q.body = bodies; q.D = faceDomain(*s, (int)i); q.P.s = &s->f[i].s; q.P.box = faceBox(*s, (int)i); q.tol = std::max(s->tol, 1e-9 * size); for (const Arc& a : q.D.arcs) q.tol = std::max(q.tol, a.tol); q.P.box.grow(2 * q.tol); patchRange(q.D, q.P);
       for (int k = 0; k < 8; ++k) { const P3 c = flat({k & 1 ? q.P.box.hi.x : q.P.box.lo.x, k & 2 ? q.P.box.hi.y : q.P.box.lo.y, k & 4 ? q.P.box.hi.z : q.P.box.lo.z}); q.x0 = std::min(q.x0, c.x); q.x1 = std::max(q.x1, c.x); q.y0 = std::min(q.y0, c.y); q.y1 = std::max(q.y1, c.y); } } } }
@@ -75,14 +75,14 @@ struct Scene {
       auto slow = [&](double x) { P3 d; c.eval(x, &d); const double n = norm(d); return n > 0 ? norm(turned(d)) / n : 0; }; std::vector<double> v; for (double x : t) v.push_back(slow(x)); std::vector<double> stop;
       for (size_t i = 0; i < t.size(); ++i) { if ((i && v[i] > v[i - 1]) || (i + 1 < t.size() && v[i] > v[i + 1]) || v[i] > 0.3) continue; double a = t[i ? i - 1 : 0], b = t[std::min(i + 1, t.size() - 1)]; for (int k = 0; k < 50; ++k) { const double x = a + 0.381966 * (b - a), y = b - 0.381966 * (b - a); if (slow(x) < slow(y)) b = y; else a = x; } const double x = 0.5 * (a + b); if (x > s.t0 + 1e-7 * L && x < s.t1 - 1e-7 * L && (stop.empty() || x > stop.back() + 1e-7 * L)) stop.push_back(x); }
       at.push_back(s.t0); size_t k = 0; double turn = 0; P3 was; bool have = false; for (size_t i = 0; i < t.size(); ++i) { while (k < stop.size() && stop[k] <= t[i]) { at.push_back(stop[k++]); turn = 0; have = false; } P3 d; l.c.eval(t[i], &d); if (!(norm(d) > 0)) continue; if (have) { const double g = std::fabs(std::atan2(was.x * d.y - was.y * d.x, dot(was, d))); if (turn + g > 1.5 && i + 1 < t.size() && t[i - 1] > at.back() + 1e-9 * L) { at.push_back(t[i - 1]); turn = 0; } turn += g; } was = d; have = true; } at.push_back(s.t1); }
-    else throw FastError("input", "a line of an unknown kind");
+    else throw Error("input", "a line of an unknown kind");
     line.push_back(l); for (size_t i = 0; i + 1 < at.size(); ++i) part(line.size() - 1, at[i], at[i + 1]); }
   void part(size_t i, double a, double b) {
     const Line& l = line[i]; Piece p; p.line = i; p.a = a; p.b = b; const int n = l.c.kind == Curve::Line ? 1 : 64; for (int k = 0; k <= n; ++k) p.z.push_back(l.c.eval(a + (b - a) * k / n)); const P3 A = p.z[0], B = p.z.back(); const double c = dist(A, B); if (l.c.kind == Curve::Line) { p.len = c; p.w = {strandOf(l.c, a, b)}; }
     else { bool even = c > 0; for (const P3& q : p.z) { p.len += dist(q, &q == &p.z[0] ? q : *(&q - 1)); if (even && fwx::toSegment(q, A, B - A, c * c) > 0.1 * tol) even = false; } if (p.len <= tol) return; if (even && p.len <= c + tol) { p.even = true; p.len = c; p.w = linePath({A, B}); p.z = {A, B}; } else { p.w = {strandOf(l.c, a, b)}; for (int k = 0; k < n; ++k) p.sag = std::max(p.sag, 1.5 * dist(l.c.eval(a + (b - a) * (k + 0.5) / n), (p.z[(size_t)k] + p.z[(size_t)k + 1]) * 0.5)); } }
     if (p.len <= tol) return; for (const P3& q : p.z) p.box.add(q); p.box.grow(p.sag + tol); (silent ? quiet : piece).push_back(std::move(p)); }
 
-  // the place of a piece nearest to q, as a share of it. (wireFoot of fb_wire_cross.hpp misses it on an ellipse as thin as a circle seen from its edge, where the arc begins a hair past the tip)
+  // the place of a piece nearest to q, as a share of it. (wireFoot of wire_cross.hpp misses it on an ellipse as thin as a circle seen from its edge, where the arc begins a hair past the tip)
   double foot(const Piece& p, const P3& q, double* d) const {
     const size_t n = p.z.size() - 1; double best = 1e300; size_t at_ = 0; for (size_t i = 0; i < n; ++i) { const P3 v = p.z[i + 1] - p.z[i]; const double e = fwx::toSegment(q, p.z[i], v, dot(v, v)); if (e < best) { best = e; at_ = i; } }
     if (n == 1) { const P3 v = p.z[1] - p.z[0]; *d = best; return std::min(1.0, std::max(0.0, dot(q - p.z[0], v) / dot(v, v))); }
@@ -101,7 +101,7 @@ struct Scene {
   void meet() {
     cut.assign(piece.size(), {}); sameOf.assign(piece.size(), {}); std::vector<size_t> o(piece.size()); for (size_t i = 0; i < o.size(); ++i) o[i] = i; std::sort(o.begin(), o.end(), [&](size_t a, size_t b) { return piece[a].box.lo.x < piece[b].box.lo.x; });
     std::vector<std::pair<size_t, size_t>> two; std::vector<size_t> live; for (size_t j : o) { size_t n = 0; for (size_t i : live) if (piece[i].box.hi.x >= piece[j].box.lo.x) { live[n++] = i; if (piece[i].box.meets(piece[j].box)) two.push_back({std::min(i, j), std::max(i, j)}); } live.resize(n); live.push_back(j); }
-    std::sort(two.begin(), two.end()); if (two.size() > 4000000) throw FastError("budget", "too many lines cross"); std::vector<std::vector<WireCross>> got(two.size()); CrossOptions c; c.tol = tol;
+    std::sort(two.begin(), two.end()); if (two.size() > 4000000) throw Error("budget", "too many lines cross"); std::vector<std::vector<WireCross>> got(two.size()); CrossOptions c; c.tol = tol;
     par::each(two.size(), [&](size_t k) { const Piece &p = piece[two[k].first], &q = piece[two[k].second]; const bool lp = p.z.size() == 2, lq = q.z.size() == 2;
       if (lp && lq) {  // two straight ones at an angle: a formula
         const P3 a = p.z[1] - p.z[0], b = q.z[1] - q.z[0], g = q.z[0] - p.z[0]; const double D = a.x * b.y - a.y * b.x; if (std::fabs(D) > 1e-3 * p.len * q.len) { const double u = (g.x * b.y - g.y * b.x) / D, v = (g.x * a.y - g.y * a.x) / D, eu = 2 * tol / p.len, ev = 2 * tol / q.len; if (u >= -eu && u <= 1 + eu && v >= -ev && v <= 1 + ev) { WireCross x; x.u0 = x.u1 = std::min(1.0, std::max(0.0, u)); x.v0 = x.v1 = std::min(1.0, std::max(0.0, v)); got[k] = {x}; } return; }
@@ -181,7 +181,7 @@ struct Scene {
       // from there to a cut the two stay within ten times the tolerance of one another: it belongs to that meeting (loose edges of a file that weave about each other)
       auto touching = [&](size_t g, size_t h, const P3& x) { double d; const double u = foot(piece[g], x, &d) ; std::vector<double> c{0, 1}; for (size_t m = begin[g]; m < begin[g + 1]; ++m) c.push_back(bit[m].u0); for (double e : c) { bool near = true; for (int k = 1; k <= 8 && near; ++k) { double o; foot(piece[h], wireAt(piece[g].w, u + (e - u) * k / 8), &o); near = o <= 10 * tol; } if (near) return true; } return false; };
       through(p.z, q.z, [&](size_t i, size_t j, const P3& x, double angle) { if (bad[t] || cutAt(x, 6 * tol / std::max(angle, 1e-3))) return; through(finer(p, i), finer(q, j), [&](size_t, size_t, const P3& y, double w) { if (w > 1e-5 && !cutAt(y, 6 * tol / std::max(w, 1e-3)) && !(touching(I[0], I[1], y) && touching(I[1], I[0], y))) bad[t] = 1; }); }); });
-    for (size_t t = 0; t < two.size(); ++t) if (bad[t]) throw FastError("unsure", "two lines cross where neither was cut"); }
+    for (size_t t = 0; t < two.size(); ++t) if (bad[t]) throw Error("unsure", "two lines cross where neither was cut"); }
 
   // those that lie on one another: one stays, and it is seen if one of them is
   std::vector<char> gone; void once() {
@@ -228,7 +228,7 @@ struct Scene {
     for (size_t a = 0; a < n; a = high[a]) { double run = 0; const size_t m = high[a] - a; for (size_t i = 0; i < 2 * m; ++i) { const size_t k = row[a + i % m]; if (!given[k]) { run = 0; if (i >= m) break; continue; } run += bit[k].len; if (run > longest()) refuse(bit[k]); if (i + 1 == m && m == (size_t)std::count_if(row.begin() + (long long)a, row.begin() + (long long)high[a], [&](size_t x) { return given[x] != 0; })) break; } }
     for (size_t k = 0; k < n; ++k) if (given[k]) taken.push_back({bit[k].piece, bit[k].u0, bit[k].u1, false}); }
   P3 place(size_t i, double u) const { const Piece& p = piece[i]; const Line& l = line[p.line]; return l.s.c.eval(l.back(at(p, u))); }
-  [[noreturn]] void refuse(const Bit& b) const { const P3 x = place(b.piece, 0.5 * (b.u0 + b.u1)); char t[200]; std::snprintf(t, sizeof t, "whether a line is seen cannot be told, at %.6g %.6g %.6g (a bit of it %.3g long)", x.x, x.y, x.z, b.len); throw FastError("unsure", t); }
+  [[noreturn]] void refuse(const Bit& b) const { const P3 x = place(b.piece, 0.5 * (b.u0 + b.u1)); char t[200]; std::snprintf(t, sizeof t, "whether a line is seen cannot be told, at %.6g %.6g %.6g (a bit of it %.3g long)", x.x, x.y, x.z, b.len); throw Error("unsure", t); }
 
   // the bits of a path that go on in one another and are of one kind, as paths; back at the place of the drawing
   void write(Drawing& R) const {
@@ -261,7 +261,7 @@ inline std::vector<Smooth> smooth(const Solid& S) {
   std::vector<std::vector<size_t>> of(S.e.size()); for (size_t f = 0; f < S.f.size(); ++f) for (const Ring& r : S.f[f].rings) for (const Half& h : r.h) of[(size_t)h.e].push_back(f); std::vector<Smooth> l;
   for (size_t e = 0; e < of.size(); ++e) { if (of[e].size() != 2 || of[e][0] == of[e][1]) continue; const Edge& E = S.e[e]; double most = 0; for (double k : {0.1, 0.5, 0.9}) { const P3 p = E.c.eval(E.t0 + k * (E.t1 - E.t0)); P3 n[2]; for (size_t i = 0; i < 2; ++i) { const Face& F = S.f[of[e][i]]; const UV q = F.s.nearest(p); n[i] = F.s.normal(q.u, q.v) * (F.flip ? -1.0 : 1.0); } most = std::max(most, norm(cross(n[0], n[1])) + (dot(n[0], n[1]) < 0 ? 1 : 0)); } if (most <= 1e-3) l.push_back({strandOf(E), of[e][0], of[e][1]}); } return l; }
 
-// The same body for fb_silhouette.hpp, which leaves out an outline that runs within four times what an edge of its face is loose of one: no more than what lies within Rough may go that way, for that is all that is taken for one line here
+// The same body for silhouette.hpp, which leaves out an outline that runs within four times what an edge of its face is loose of one: no more than what lies within Rough may go that way, for that is all that is taken for one line here
 inline Solid closer(const Solid& S) { Solid R = S; const double most = 0.25 * Rough * fmeet::boxOfAll(S).size(); for (Edge& e : R.e) e.tol = std::min(e.tol, most); R.tol = std::min(R.tol, most); return R; }
 
 }  // namespace fhid
@@ -269,20 +269,20 @@ inline Solid closer(const Solid& S) { Solid R = S; const double most = 0.25 * Ro
 namespace fhid {
 inline Drawing drawn(const std::vector<const Solid*>& S, const Frame& f, const std::vector<std::vector<Path>>& lines, const std::vector<std::vector<Smooth>>& soft, double tol) {
   Scene A(S, f, tol); size_t n = 0, from = 0; for (size_t i = 0; i < S.size(); ++i) { for (const Path& p : lines[i]) { ++n; for (const Strand& x : p) A.add(x, n, i + 1); } for (const Smooth& p : soft[i]) A.beyond(p.s, from + p.f, from + p.g); from += S[i]->f.size(); }
-  if (A.piece.size() > 60000) throw FastError("budget", "too many lines"); Drawing R; R.tol = A.tol; A.meet(); A.judge(); A.proof(); for (const Bit& b : A.bit) R.all += b.len; A.once(); A.settle(); for (size_t i = 0; i < A.bit.size(); ++i) if (A.gone[i]) R.doubled += A.bit[i].len; A.write(R); return R; }
+  if (A.piece.size() > 60000) throw Error("budget", "too many lines"); Drawing R; R.tol = A.tol; A.meet(); A.judge(); A.proof(); for (const Bit& b : A.bit) R.all += b.len; A.once(); A.settle(); for (size_t i = 0; i < A.bit.size(); ++i) if (A.gone[i]) R.doubled += A.bit[i].len; A.write(R); return R; }
 }  // namespace fhid
 
 inline Drawing hiddenLines(const std::vector<const Solid*>& bodies, const P3& d, const P3& up = {0, 0, 0}, const HiddenOptions& opt = {}) {
-  const Frame f = drawingFrame(d, up); std::vector<const Solid*> S; for (const Solid* s : bodies) if (s && !s->f.empty()) S.push_back(s); if (S.empty()) throw FastError("input", "a body is needed"); SilhouetteOptions o; o.creases = true; o.most = opt.most;
-  for (const Solid* s : S) { double t = s->tol; for (const Edge& e : s->e) t = std::max(t, e.tol); if (t > fhid::Rough * fmeet::boxOfAll(*s).size()) throw FastError("loose", "the edges of a body are too far off its faces to tell what is seen"); }
+  const Frame f = drawingFrame(d, up); std::vector<const Solid*> S; for (const Solid* s : bodies) if (s && !s->f.empty()) S.push_back(s); if (S.empty()) throw Error("input", "a body is needed"); SilhouetteOptions o; o.creases = true; o.most = opt.most;
+  for (const Solid* s : S) { double t = s->tol; for (const Edge& e : s->e) t = std::max(t, e.tol); if (t > fhid::Rough * fmeet::boxOfAll(*s).size()) throw Error("loose", "the edges of a body are too far off its faces to tell what is seen"); }
   std::vector<Solid> own; own.reserve(S.size()); for (const Solid*& s : S) { own.push_back(fhid::measured(*s)); s = &own.back(); }
   std::vector<std::vector<Path>> lines; std::vector<std::vector<fhid::Smooth>> soft; for (const Solid* s : S) { lines.emplace_back(); soft.emplace_back(); for (const Path& p : silhouette(fhid::closer(*s), View(f.z), o)) lines.back().push_back(plainWire(p)); for (const fhid::Smooth& p : fhid::smooth(*s)) { const Path w = plainWire({p.s}); if (opt.tangent) lines.back().push_back(w); else for (const Strand& x : w) soft.back().push_back({x, p.f, p.g}); } }
   // the edges of a file may be off their places by more than the tolerance: where it cannot be told what is seen, or much is taken from beside, lines a little farther apart are taken for one, but no farther than the edges are loose
   // (six times that: else what is thin would be lost, and nothing told of it), and the best of these answers is given
   Box b; double loose = 0; for (const Solid* s : S) { const Box c = fmeet::boxOfAll(*s); b.add(c.lo); b.add(c.hi); for (const Edge& e : s->e) loose = std::max(loose, e.tol); } const double size = b.size(), most = std::min(6 * loose, fhid::Rough * size); double tol = opt.tol; Drawing R; bool have = false; std::string why;
-  for (int go = 0; go < 4 && !(have && R.bits <= 1e-3 * size); ++go) { try { Drawing D = fhid::drawn(S, f, lines, soft, tol); if (D.bits > 1e-2 * size) throw FastError("unsure", "of too many short bits of lines it cannot be told whether they are seen"); if (!have || D.bits < 0.5 * R.bits) R = std::move(D); have = true; } catch (const FastError& e) { if (e.kind != "unsure") throw; if (why.empty()) why = e.what(); }
+  for (int go = 0; go < 4 && !(have && R.bits <= 1e-3 * size); ++go) { try { Drawing D = fhid::drawn(S, f, lines, soft, tol); if (D.bits > 1e-2 * size) throw Error("unsure", "of too many short bits of lines it cannot be told whether they are seen"); if (!have || D.bits < 0.5 * R.bits) R = std::move(D); have = true; } catch (const Error& e) { if (e.kind != "unsure") throw; if (why.empty()) why = e.what(); }
     const double next = std::min(std::max(tol, 1e-6 * size) * 5, most); if (!(next > 1.5 * std::max(tol, 1e-6 * size))) break; tol = next; }
-  if (!have) throw FastError("unsure", why); if (!opt.hidden) { R.hidden.clear(); for (Untold& u : R.untold) if (u.hidden) u.line = -1; } return R; }
+  if (!have) throw Error("unsure", why); if (!opt.hidden) { R.hidden.clear(); for (Untold& u : R.untold) if (u.hidden) u.line = -1; } return R; }
 inline Drawing hiddenLines(const Solid& S, const P3& d, const P3& up = {0, 0, 0}, const HiddenOptions& opt = {}) { return hiddenLines(std::vector<const Solid*>{&S}, d, up, opt); }
 
 inline std::array<Drawing, 3> threeViews(const std::vector<const Solid*>& S, const HiddenOptions& opt = {}) {
@@ -290,4 +290,4 @@ inline std::array<Drawing, 3> threeViews(const std::vector<const Solid*>& S, con
   const double g = opt.gap > 0 ? opt.gap : 0.2 * std::max(all.hi.x, all.hi.y); auto move = [&](Drawing& D, const P3& v) { Frame m; m.o = v; for (auto* l : {&D.seen, &D.hidden}) for (Path& p : *l) p = movedWire(p, m); for (Untold& u : D.untold) u.w = movedWire(u.w, m); };
   move(r[1], {0, opt.first ? b[0].lo.y - g - b[1].hi.y : b[0].hi.y + g - b[1].lo.y, 0}); move(r[2], {opt.first ? b[0].lo.x - g - b[2].hi.x : b[0].hi.x + g - b[2].lo.x, 0, 0}); return r; }
 
-}  // namespace fb
+}  // namespace geonel

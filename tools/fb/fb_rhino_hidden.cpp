@@ -1,15 +1,15 @@
-// fb_rhino_hidden.cpp - drawings with their hidden lines (fast/fb_hidden.hpp) held against HiddenLineDrawing of Rhino 8 (Make2D).
-//   c++ -std=c++17 -O2 -Iinclude/ek -Itests -o build/rhino_hidden tools/fb/fb_rhino_hidden.cpp && mkdir -p build/hidden
+// fb_rhino_hidden.cpp - drawings with their hidden lines (geonel/hidden.hpp) held against HiddenLineDrawing of Rhino 8 (Make2D).
+//   c++ -std=c++17 -O2 -Iinclude -Itests -o build/rhino_hidden tools/fb/fb_rhino_hidden.cpp && mkdir -p build/hidden
 //   build/rhino_hidden make build/hidden [parts.step ...]      the bodies as STEP files, and what ours makes of them (ours.jsonl). Parts: files of one's own choice, such as those of NIST; they are not in the repository
 //   python3 tools/rhino/mac_rhino.py run tools/rhino/compare_make2d.py build/hidden     the same drawings by Rhino (starts a Rhino of its own, and closes only that): lengths side by side, places of its lines (rhino.txt)
 //   build/rhino_hidden judge build/hidden [the same parts]     where the two say other things of a place, triangles thrown at it tell who is right
-#include "fast/fb_cap.hpp"
-#include "fast/fb_fillet.hpp"
-#include "fast/fb_hidden.hpp"
-#include "fast/fb_mesh.hpp"
-#include "fast/fb_step_in.hpp"
-#include "fast/fb_step_open.hpp"
-#include "tests_fast_shapes.hpp"
+#include "geonel/cap.hpp"
+#include "geonel/fillet.hpp"
+#include "geonel/hidden.hpp"
+#include "geonel/mesh.hpp"
+#include "geonel/step_in.hpp"
+#include "geonel/step_open.hpp"
+#include "tests_shapes.hpp"
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -20,7 +20,7 @@ static P3 any3(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r)
 static P3 way3() { for (;;) { const P3 p = any3(1); if (norm(p) > 0.1 && norm(p) < 1) return unit(p); } }
 static double total(const std::vector<Path>& l) { double s = 0; for (const Path& w : l) s += wireLength(w); return s; }
 static Box boxOf(const std::vector<Solid>& l) { Box b; for (const Solid& s : l) { const Box c = fmeet::boxOfAll(s); b.add(c.lo); b.add(c.hi); } return b; }
-static Solid someone(int i) { const Shape a = any(i % 9, frameZ(any3(0.4), way3(), way3()), 0, false); if (i % 3) return a.s; const Shape b = any((int)(rng() % 9), frameZ(any3(0.7), way3(), way3()), 0, false); const Op o = (Op)(rng() % 3); try { Solid r = fastBoolean(a.s, b.s, o); return r.f.empty() ? a.s : r; } catch (const FastError&) { return a.s; } }
+static Solid someone(int i) { const Shape a = any(i % 9, frameZ(any3(0.4), way3(), way3()), 0, false); if (i % 3) return a.s; const Shape b = any((int)(rng() % 9), frameZ(any3(0.7), way3(), way3()), 0, false); const Op o = (Op)(rng() % 3); try { Solid r = boolean(a.s, b.s, o); return r.f.empty() ? a.s : r; } catch (const Error&) { return a.s; } }
 // the waved upper face of a bumpy block, alone: an open sheet
 static Solid bent() {
   std::array<double, 16> h; for (double& x : h) x = U(-0.6, 0.6); const Solid B = makeBumpy(frameZ(any3(0.6), way3(), way3()), U(1, 2.5), U(1, 2.5), h); Solid S; S.tol = B.tol; for (Face F : B.f) { if (F.s.kind != Surf::BSpline) continue; std::map<int, int> e, v; for (Ring& r : F.rings) for (Half& x : r.h) { if (!e.count(x.e)) { Edge E = B.e[(size_t)x.e]; for (int* k : {&E.v0, &E.v1}) { if (!v.count(*k)) { v[*k] = (int)S.v.size(); S.v.push_back(B.v[(size_t)*k]); } *k = v[*k]; } e[x.e] = (int)S.e.size(); S.e.push_back(E); } x.e = e[x.e]; } S.f.push_back(F); break; } return S; }
@@ -28,12 +28,12 @@ static Solid bent() {
 static std::vector<Case> cases(int n, char** files) {
   const P3 front{0, -1, 0}, top{0, 0, 1}, slant{1, -2, 1.3}; const std::vector<P3> V{front, top, slant}; std::vector<Case> l; auto box = [](P3 a, P3 b) { return makeBox(a, b); }; const Frame F;
   l.push_back({"box", {box({0, 0, 0}, {4, 3, 2})}, V}); l.push_back({"behind", {box({0, 0, 0}, {4, 1, 4}), box({1, 3, 1}, {2, 4, 2})}, V}); l.push_back({"behind_half", {box({0, 0, 0}, {4, 1, 4}), box({3, 3, 1}, {6, 4, 2})}, V}); l.push_back({"side_by_side", {box({0, 0, 0}, {4, 1, 4}), box({4, 3, 0}, {6, 4, 4})}, V}); l.push_back({"sunk", {box({0, 0, 0}, {4, 4, 2}), box({1, 1, 1}, {2, 2, 3})}, V}); l.push_back({"rod_through_box", {box({0, 0, 0}, {4, 4, 2}), makeCylinder(frameZ({2, -1, 1}, {0, 1, 0}), 0.6, 6)}, V});
-  { Frame o; o.o = {5, 5, -1}; l.push_back({"plate_hole", {fastBoolean(box({0, 0, 0}, {10, 10, 2}), makeCylinder(o, 2, 4), Op::Difference)}, V}); } l.push_back({"rod", {makeCylinder(F, 2, 5)}, V}); l.push_back({"ball", {makeSphere(F, 3)}, V}); l.push_back({"cone", {makeCone(F, 2, 0, 5)}, V}); l.push_back({"ring", {makeTorus(F, 5, 2)}, {front, top, {1, 0, 0.5}, slant}}); l.push_back({"rounded", {rounded(F, 6, 4, 1, 2).s}, V}); l.push_back({"step", {makePrism(F, {{0, 0}, {4, 0}, {4, 1}, {2, 1}, {2, 3}, {0, 3}}, {}, 0, 5)}, {{0, 1, 0}, front, top, slant}}); l.push_back({"filleted", {fastFillet(box({0, 0, 0}, {6, 5, 4}), {{0, 0.7}, {1, 0.7}, {2, 0.7}})}, V});
+  { Frame o; o.o = {5, 5, -1}; l.push_back({"plate_hole", {boolean(box({0, 0, 0}, {10, 10, 2}), makeCylinder(o, 2, 4), Op::Difference)}, V}); } l.push_back({"rod", {makeCylinder(F, 2, 5)}, V}); l.push_back({"ball", {makeSphere(F, 3)}, V}); l.push_back({"cone", {makeCone(F, 2, 0, 5)}, V}); l.push_back({"ring", {makeTorus(F, 5, 2)}, {front, top, {1, 0, 0.5}, slant}}); l.push_back({"rounded", {rounded(F, 6, 4, 1, 2).s}, V}); l.push_back({"step", {makePrism(F, {{0, 0}, {4, 0}, {4, 1}, {2, 1}, {2, 3}, {0, 3}}, {}, 0, 5)}, {{0, 1, 0}, front, top, slant}}); l.push_back({"filleted", {fillet(box({0, 0, 0}, {6, 5, 4}), {{0, 0.7}, {1, 0.7}, {2, 0.7}})}, V});
   rng.seed(5); auto two = [] { const P3 a = way3(), b = way3(); return std::vector<P3>{a, b}; }; for (int i = 0; i < 12; ++i) { const Solid s = someone(i); l.push_back({"some" + std::to_string(i), {s}, two()}); } for (int i = 0; i < 6; ++i) { const Solid s = bent(); l.push_back({"sheet" + std::to_string(i), {s}, two()}); } for (int i = 0; i < 4; ++i) { const Solid a = bent(), b = someone(i + 20); l.push_back({"both" + std::to_string(i), {a, b}, two()}); }
-  for (int i = 0; i < n; ++i) { std::ifstream f(files[i], std::ios::binary); std::stringstream t; t << f.rdbuf(); const std::vector<Solid> s = solidsOfStepFast(t.str()); if (s.empty()) { std::printf("%s: no solid\n", files[i]); continue; } l.push_back({"part" + std::to_string(i), s, V}); }
+  for (int i = 0; i < n; ++i) { std::ifstream f(files[i], std::ios::binary); std::stringstream t; t << f.rdbuf(); const std::vector<Solid> s = solidsOfStep(t.str()); if (s.empty()) { std::printf("%s: no solid\n", files[i]); continue; } l.push_back({"part" + std::to_string(i), s, V}); }
   return l; }
 static std::string key(const Case& c, size_t v, int soft) { return c.name + " " + std::to_string(v + 1) + " " + std::to_string(soft); }
-static bool drawn(const Case& c, size_t v, int soft, Drawing& D) { std::vector<const Solid*> S; for (const Solid& s : c.s) S.push_back(&s); HiddenOptions o; o.tangent = soft != 0; try { D = hiddenLines(S, c.d[v], {}, o); return true; } catch (const FastError& e) { std::printf("%s: refused, %s: %s\n", key(c, v, soft).c_str(), e.kind.c_str(), e.what()); return false; } }
+static bool drawn(const Case& c, size_t v, int soft, Drawing& D) { std::vector<const Solid*> S; for (const Solid& s : c.s) S.push_back(&s); HiddenOptions o; o.tangent = soft != 0; try { D = hiddenLines(S, c.d[v], {}, o); return true; } catch (const Error& e) { std::printf("%s: refused, %s: %s\n", key(c, v, soft).c_str(), e.kind.c_str(), e.what()); return false; } }
 
 static void make(const std::string& dir, const std::vector<Case>& l) {
   std::ofstream o(dir + "/ours.jsonl"); int n = 0; for (const Case& c : l) { StepParts P; for (const Solid& s : c.s) { std::vector<int> u(s.e.size(), 0); for (const Face& f : s.f) for (const Ring& r : f.rings) for (const Half& h : r.h) ++u[(size_t)h.e]; (std::count(u.begin(), u.end(), 1) ? P.sheets : P.solids).push_back(s); } std::ofstream(dir + "/" + c.name + ".step") << writeStepParts(P);

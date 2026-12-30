@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ek_units_test.py [worker]: files of different units of length go through ek_worker as through the entrance (fb_entry.hpp).
+"""geonel_units_test.py [worker]: files of different units of length go through geonel_worker as through the entrance (entry.hpp).
 
 The same solid is written in millimetres and, with other numbers, in centimetres; every operation of the two, either first, has
 to give what the two in one unit give. Without a worker given it is built as tools/compare does it."""
@@ -18,8 +18,8 @@ def ask(exe, lines):
 
 
 def main():
-    exe = sys.argv[1] if len(sys.argv) > 1 else paths.exe("ek_worker")
-    if len(sys.argv) < 2: paths.compile(os.path.join(paths.HERE, "ek_worker.cpp"), exe)
+    exe = sys.argv[1] if len(sys.argv) > 1 else paths.exe("geonel_worker")
+    if len(sys.argv) < 2: paths.compile(os.path.join(paths.HERE, "geonel_worker.cpp"), exe)
     text = open(os.path.join(paths.ROOT, "samples", "vase.step"), encoding="utf-8").read(); assert UNIT.search(text)
     n = 0
     with tempfile.TemporaryDirectory() as d:

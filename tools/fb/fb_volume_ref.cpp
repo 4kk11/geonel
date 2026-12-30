@@ -1,16 +1,16 @@
-// fb_volume_ref <file.step>... — what the faces of free form of every solid hold (fvol::measureAnew, the way fastVolume goes), against a sum that shares neither the sum along a line, the told feet nor the rule of nine
+// fb_volume_ref <file.step>... — what the faces of free form of every solid hold (fvol::measureAnew, the way volume goes), against a sum that shares neither the sum along a line, the told feet nor the rule of nine
 // places with it: every edge cut at all its knots, every bit into 8, 16 and 32, the foot of every point looked for (every 16th from nowhere as well), between two feet the straight line, cut at the knots of the surface
 // too, three Gauss points on each bit; two counts and Richardson. What it does share: Form::at (the integral across) and Surf::nearest. One line a face that is off by more than 1e-12 of the solid (VOLUME_REF_ALL=1: every
 // face): file, solid, face, control points and degrees, error of the volume over that of the solid, how sure the sum is, how far the edges are off the surface, feet that were led astray. Then one line a solid.
 //   A face that fills its whole rectangle of (u, v) is summed over it instead, 20 by 20 Gauss points on every pair of spans, against 12 by 12 (`whole`): that shares neither Form::at nor nearest, and is the better one where it can be had.
-//   Build it with the headers of either version (-I<that tree>/include/ek) to see which of two is off. VOLUME_REF_LEAST=<x>: another bound than 1e-12
-#include "fast/fb_entry.hpp"
-#include "fast/fb_step_in.hpp"
+//   Build it with the headers of either version (-I<that tree>/include/geonel) to see which of two is off. VOLUME_REF_LEAST=<x>: another bound than 1e-12
+#include "geonel/entry.hpp"
+#include "geonel/step_in.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
-using namespace fb;
+using namespace geonel;
 struct Ref { double val[2] = {0, 0}, sure[2] = {0, 0}, far = 0; int lost = 0; };
 static std::vector<double> cutsOf(const Edge& e, int n) {
   const double w = e.t1 - e.t0; std::vector<double> t{e.t0}, r; if (e.c.kind == Curve::BSpline) { for (double q : e.c.k.t) if (q > t.back() + 1e-12 * w && q < e.t1 - 1e-12 * w) t.push_back(q); } else if (e.c.kind == Curve::Chain) { for (double q = std::floor(e.t0) + 1; q < e.t1 - 1e-12 * w; q += 1) t.push_back(q); } else for (int i = 1; i < 32; ++i) t.push_back(e.t0 + w * i / 32);
@@ -36,8 +36,8 @@ static bool wholeOf(const Solid& S, const Face& F, const P3& o, const fvol::Face
   R.val[0] = R.val[1] = got[1]; R.sure[0] = R.sure[1] = std::fabs(got[1] - got[0]); return true; }
 int main(int n, char** v) {
   const char *l = std::getenv("VOLUME_REF_LEAST"), *a = std::getenv("VOLUME_REF_ALL"); const double least = a && *a == '1' ? -1 : l ? std::atof(l) : 1e-12;
-  for (int i = 1; i < n; ++i) { std::ifstream f(v[i], std::ios::binary); std::stringstream ss; ss << f.rdbuf(); std::string stem = v[i]; stem = stem.substr(stem.find_last_of("/\\") + 1); std::vector<StepSolid> Q; try { Q = readStepFast(ss.str()); } catch (const std::exception& x) { std::printf("%s not read: %s\n", stem.c_str(), x.what()); continue; }
-    for (size_t k = 0; k < Q.size(); ++k) { if (!Q[k].ok) { std::printf("%s %zu not read: %s\n", stem.c_str(), k, Q[k].why.c_str()); continue; } const Solid& S = Q[k].s; const Box b = fvol::edgeBox(S); const P3 o = (b.lo + b.hi) * 0.5; const double V = fastVolume(S); double all = 0, sure = 0, worst = 0; int faces = 0, skipped = 0;
+  for (int i = 1; i < n; ++i) { std::ifstream f(v[i], std::ios::binary); std::stringstream ss; ss << f.rdbuf(); std::string stem = v[i]; stem = stem.substr(stem.find_last_of("/\\") + 1); std::vector<StepSolid> Q; try { Q = readStep(ss.str()); } catch (const std::exception& x) { std::printf("%s not read: %s\n", stem.c_str(), x.what()); continue; }
+    for (size_t k = 0; k < Q.size(); ++k) { if (!Q[k].ok) { std::printf("%s %zu not read: %s\n", stem.c_str(), k, Q[k].why.c_str()); continue; } const Solid& S = Q[k].s; const Box b = fvol::edgeBox(S); const P3 o = (b.lo + b.hi) * 0.5; const double V = volume(S); double all = 0, sure = 0, worst = 0; int faces = 0, skipped = 0;
       for (size_t j = 0; j < S.f.size(); ++j) { const Face& F = S.f[j]; if (F.s.kind != Surf::BSpline) continue; const fvol::FaceMeasure M = fvol::measureAnew(S, F, o, b.size(), false); if (!M.ok) { ++skipped; continue; } Ref R; const bool whole = wholeOf(S, F, o, M, R); if (!whole) R = refOf(S, F, o); const double m = M.bare(); const int w = std::fabs(R.val[0] - std::fabs(m)) < std::fabs(R.val[1] - std::fabs(m)) ? 0 : 1;
         const double r = m < 0 ? -R.val[w] : R.val[w], e = (m - r) / (3 * V), u = R.sure[w] / std::fabs(3 * V); if (std::fabs(m - r) > 1e-3 * std::fabs(m)) { ++skipped; if (least < 0) std::printf("%s %zu %zu not told: a ring goes round it, or it is all but closed\n", stem.c_str(), k, j); continue; }
         ++faces; all += e; sure += u; worst = std::max(worst, std::fabs(e)); if (std::fabs(e) > least) std::printf("%s %zu %zu %dx%d,%d,%d%s error %.2e sure %.0e off %.1e astray %d%s\n", stem.c_str(), k, j, F.s.ku.count(), F.s.kv.count(), F.s.ku.deg, F.s.kv.deg, F.s.w.empty() ? "" : ",w", e, u, R.far, R.lost, whole ? " whole" : ""); }

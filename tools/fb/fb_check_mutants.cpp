@@ -1,20 +1,20 @@
-// fb_check_mutants.cpp — does the check of the fast engine (fb_check.hpp) see a solid that is broken on purpose? Good solids (every solid
+// fb_check_mutants.cpp — does the check of the fast engine (check.hpp) see a solid that is broken on purpose? Good solids (every solid
 // of samples/ that is read and passes, and results of Booleans of made shapes) are broken in one way each, many times, and looked at by
-//   check   fastCheck alone
-//   after   what the entrance does with a result after the Boolean (fb_entry.hpp) but the sums: fastCheck, a volume more than 0, the
+//   check   check alone
+//   after   what the entrance does with a result after the Boolean (entry.hpp) but the sums: check, a volume more than 0, the
 //           text written and read back as as many faces and the same volume
 // Also counted: solids that are moved or turned only (good ones), and what the two say of them (a good solid that is refused is a fault too).
-//   g++ -std=c++17 -O2 -Iinclude/ek -o mut tools/fb/fb_check_mutants.cpp -lpthread && ./mut samples [seed] [made]
+//   g++ -std=c++17 -O2 -Iinclude -o mut tools/fb/fb_check_mutants.cpp -lpthread && ./mut samples [seed] [made]
 // One line per kind: how many, how many each saw, and what was missed with a volume within 1e-5 (the sums of the entrance would miss it too).
 // FBM_SHOW=kind prints the solids missed of that kind.
-#include "fast/fb_entry.hpp"
+#include "geonel/entry.hpp"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <map>
 #include <random>
 #include <sstream>
-using namespace fb;
+using namespace geonel;
 
 static std::mt19937_64 g_r;
 static double rnd(double a, double b) { return a + (b - a) * std::uniform_real_distribution<double>(0, 1)(g_r); }
@@ -69,7 +69,7 @@ static bool mutate(const Solid& S, int k, Solid& M) {
     case 8: { const double s = 0.5; Frame f; f.o = c * (1 - s); g_second = moved(S, f, s); append(M, g_second); return true; }
     case 10: {  // a small cube well inside the material (the Boolean says so: all of it is in the solid), and the solid, small, turned inside out within it
       const double h = 0.02 * z; for (size_t i = 0; i < S.f.size() && i < 12; ++i) { const Domain D = faceDomain(S, (int)i); UV q; P3 p; if (!D.inside(q, p)) continue; P3 n = S.f[i].s.normal(q.u, q.v); if (S.f[i].flip) n = n * -1.0; const P3 m = p - n * (0.06 * z);
-        const Solid cube = makeBox(m - P3{h, h, h}, m + P3{h, h, h}); double in = -1; try { in = fastVolume(fastBoolean(S, cube, Op::Intersection)); } catch (const FastError&) { continue; } if (!(std::fabs(in - 8 * h * h * h) <= 1e-9 * 8 * h * h * h)) continue;
+        const Solid cube = makeBox(m - P3{h, h, h}, m + P3{h, h, h}); double in = -1; try { in = volume(boolean(S, cube, Op::Intersection)); } catch (const Error&) { continue; } if (!(std::fabs(in - 8 * h * h * h) <= 1e-9 * 8 * h * h * h)) continue;
         const double sc = 1.6 * h / z; Frame f; f.o = m - c * sc; append(M, inverted(moved(S, f, sc))); return true; }
       return false; }
     case 9: { Frame f; f.o = P3{3 * z, 0, 0}; append(M, moved(S, f)); return true; }
@@ -80,34 +80,34 @@ static bool mutate(const Solid& S, int k, Solid& M) {
 
 // what the entrance does with a result after the Boolean, but the sums
 static std::string after(const Solid& R) {
-  std::string why; if (!fastCheck(R, &why)) return "check: " + why; why = fcheck::oneSolidFault(R); if (!why.empty()) return "one solid: " + why;
-  const fvol::Memo memo; const double v = fastVolume(R); if (!(v > 0) || !std::isfinite(v)) return "volume";
-  try { WriteReport rep; const std::string t = writeStepFast(R, {}, &rep); size_t nf = 0; double w = 0; const Middle m = middle({&R}); const double want = volumeFrom(R, m.c, m.size); const double metres = R.unitInMetres > 0 ? R.unitInMetres : 0.001; const fvol::Twins twins({&R}, fentry::inMillimetres(metres), m.size); const fentry::Like like(twins);  // (as the entrance: what is the same in every number is not measured twice)
-    for (StepSolid& s : readStepFast(t)) { if (!s.ok) return "back: " + s.why; nf += s.s.f.size(); w += fentry::volumeIn(s.s, metres, m.c, m.size); }
-    if (nf != rep.faces || !(std::fabs(w - want) <= 1e-5 * std::fabs(v))) return "back: another solid"; } catch (const FastError& e) { return std::string("back: ") + e.what(); }
+  std::string why; if (!check(R, &why)) return "check: " + why; why = fcheck::oneSolidFault(R); if (!why.empty()) return "one solid: " + why;
+  const fvol::Memo memo; const double v = volume(R); if (!(v > 0) || !std::isfinite(v)) return "volume";
+  try { WriteReport rep; const std::string t = writeStep(R, {}, &rep); size_t nf = 0; double w = 0; const Middle m = middle({&R}); const double want = volumeFrom(R, m.c, m.size); const double metres = R.unitInMetres > 0 ? R.unitInMetres : 0.001; const fvol::Twins twins({&R}, fentry::inMillimetres(metres), m.size); const fentry::Like like(twins);  // (as the entrance: what is the same in every number is not measured twice)
+    for (StepSolid& s : readStep(t)) { if (!s.ok) return "back: " + s.why; nf += s.s.f.size(); w += fentry::volumeIn(s.s, metres, m.c, m.size); }
+    if (nf != rep.faces || !(std::fabs(w - want) <= 1e-5 * std::fabs(v))) return "back: another solid"; } catch (const Error& e) { return std::string("back: ") + e.what(); }
   return {}; }
 
 int main(int argc, char** argv) {
   g_r.seed(argc > 2 ? std::strtoull(argv[2], nullptr, 10) : 1); const int made = argc > 3 ? std::atoi(argv[3]) : 40; const char* show = std::getenv("FBM_SHOW");
   std::vector<std::pair<std::string, Solid>> good;
   if (argc > 1 && std::string(argv[1]) != "-") { std::vector<std::string> f; for (auto& e : std::filesystem::recursive_directory_iterator(argv[1])) if (e.path().extension() == ".step" || e.path().extension() == ".stp") f.push_back(e.path().string()); std::sort(f.begin(), f.end());
-    for (const auto& p : f) { std::ifstream in(p); std::stringstream b; b << in.rdbuf(); std::vector<StepSolid> l; try { l = readStepFast(b.str()); } catch (const FastError&) { continue; } int k = 0; for (StepSolid& s : l) { ++k; if (!s.ok || s.s.f.empty() || !fastCheck(s.s)) continue; good.push_back({p.substr(p.find_last_of('/') + 1) + ":" + std::to_string(k), std::move(s.s)}); } } }
+    for (const auto& p : f) { std::ifstream in(p); std::stringstream b; b << in.rdbuf(); std::vector<StepSolid> l; try { l = readStep(b.str()); } catch (const Error&) { continue; } int k = 0; for (StepSolid& s : l) { ++k; if (!s.ok || s.s.f.empty() || !check(s.s)) continue; good.push_back({p.substr(p.find_last_of('/') + 1) + ":" + std::to_string(k), std::move(s.s)}); } } }
   { auto frame = [](const P3& o) { Frame f; const P3 z = unit(P3{rnd(-1, 1), rnd(-1, 1), rnd(0.2, 1)}), x = unit(cross(z, P3{0.3, 1, 0.1})); f.o = o; f.z = z; f.x = x; f.y = cross(z, x); return f; };
     auto shape = [&](int k) { const P3 o{rnd(-4, 4), rnd(-4, 4), rnd(-1, 1)}; return k == 0 ? makeSphere(frame(o), rnd(1, 3)) : k == 1 ? makeTorus(frame(o), rnd(2, 4), rnd(0.4, 1.2)) : k == 2 ? makeCylinder(frame(o), rnd(0.5, 2), rnd(4, 9)) : makeBox(o - P3{2, 2, 2}, o + P3{rnd(1, 3), rnd(1, 3), rnd(1, 3)}); };
     for (int i = 0; i < made; ++i) { Solid A = makeBox({-6, -6, -1}, {6, 6, 1}); if (i % 2) { Frame f; f.o = {-6, -6, -1}; std::array<double, 16> h; for (double& x : h) x = rnd(1.2, 3); A = makeBumpy(f, 12, 12, h); }
-      for (int k = 0; k < 4; ++k) { try { A = fastBoolean(A, shape((int)pick(4)), k % 2 ? Op::Union : Op::Difference); } catch (const FastError&) {} } if (!A.f.empty() && fastCheck(A)) good.push_back({"made " + std::to_string(i), A}); } }
+      for (int k = 0; k < 4; ++k) { try { A = boolean(A, shape((int)pick(4)), k % 2 ? Op::Union : Op::Difference); } catch (const Error&) {} } if (!A.f.empty() && check(A)) good.push_back({"made " + std::to_string(i), A}); } }
   std::printf("%zu good solids\n", good.size());
   int n[NK] = {}, seenC[NK] = {}, seenA[NK] = {}, quiet[NK] = {};  // quiet: missed by both, the volume within 1e-5
   std::map<std::string, int> why[NK];
-  for (const auto& g : good) { const double v0 = fastVolume(g.second);
+  for (const auto& g : good) { const double v0 = volume(g.second);
     for (int k0 = 0; k0 < NK; ++k0) for (int rep = 0; rep < (kinds[k0].bad ? 3 : 1); ++rep) { Solid M; if (!mutate(g.second, k0, M)) continue; int k = k0;
       // (the judge of "overlap" and "inside": the volume the Boolean finds the two shells share; none: two solids, good)
-      if (k0 == 7 || k0 == 8) { double iv = 1; try { const Solid I = fastBoolean(g.second, g_second, Op::Intersection); iv = I.f.empty() ? 0 : fastVolume(I); } catch (const FastError&) {} if (iv <= 1e-6 * std::fabs(v0)) k = k0 == 7 ? NK - 2 : NK - 1; }
+      if (k0 == 7 || k0 == 8) { double iv = 1; try { const Solid I = boolean(g.second, g_second, Op::Intersection); iv = I.f.empty() ? 0 : volume(I); } catch (const Error&) {} if (iv <= 1e-6 * std::fabs(v0)) k = k0 == 7 ? NK - 2 : NK - 1; }
       ++n[k];
-      std::string w; bool c = false; try { CheckOptions one; one.one = true; c = !fastCheck(M, &w, one); } catch (const std::exception& e) { c = true; w = std::string("thrown: ") + e.what(); }
+      std::string w; bool c = false; try { CheckOptions one; one.one = true; c = !check(M, &w, one); } catch (const std::exception& e) { c = true; w = std::string("thrown: ") + e.what(); }
       std::string a; try { a = after(M); } catch (const std::exception& e) { a = std::string("thrown: ") + e.what(); }
       if (c) ++seenC[k]; if (!a.empty()) ++seenA[k]; if (!a.empty()) ++why[k][a.substr(0, std::min<size_t>(a.size(), 48))];
-      if (a.empty() && kinds[k].bad) { const double v = fastVolume(M); const bool q = std::fabs(v - (k >= 7 && k <= 10 ? v : v0)) <= 1e-5 * std::fabs(v0); if (q || (k >= 7 && k <= 10)) ++quiet[k]; if (show && !std::strcmp(show, kinds[k].name)) std::printf("  missed %s: %s (volume %.9g, was %.9g)\n", kinds[k].name, g.first.c_str(), v, v0); }
+      if (a.empty() && kinds[k].bad) { const double v = volume(M); const bool q = std::fabs(v - (k >= 7 && k <= 10 ? v : v0)) <= 1e-5 * std::fabs(v0); if (q || (k >= 7 && k <= 10)) ++quiet[k]; if (show && !std::strcmp(show, kinds[k].name)) std::printf("  missed %s: %s (volume %.9g, was %.9g)\n", kinds[k].name, g.first.c_str(), v, v0); }
       if (!a.empty() && !kinds[k].bad && show && !std::strcmp(show, kinds[k].name)) std::printf("  refused %s: %s: %s\n", kinds[k].name, g.first.c_str(), a.c_str()); } }
   std::printf("%-10s %5s %6s %6s %6s %6s  %s\n", "kind", "good?", "n", "check", "after", "quiet", "(missed by after with the volume the same, or of a shell added)");
   for (int k = 0; k < NK; ++k) { std::printf("%-10s %5s %6d %6d %6d %6d\n", kinds[k].name, kinds[k].bad ? "bad" : "good", n[k], seenC[k], seenA[k], quiet[k]); if (std::getenv("FBM_WHY")) for (const auto& x : why[k]) std::printf("      %5d %s\n", x.second, x.first.c_str()); }

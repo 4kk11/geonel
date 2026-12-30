@@ -1,4 +1,4 @@
-// tests_fast_ssi — where curveSurf (include/ek/fast/fb_ssi.hpp) may leave out a search for the nearest point: SurfMesh::farther
+// tests_ssi — where curveSurf (include/geonel/ssi.hpp) may leave out a search for the nearest point: SurfMesh::farther
 // says no point of a free-form surface lies within r of p, from the boxes of the control points of its spans written as Bezier
 // patches and halved (de Casteljau). If it were wrong, a crossing of an edge with a face could be missed.
 //   FBS_N=n   random surfaces (default 300)   FBS_SEED=s   FBS_ONLY=k   that one alone
@@ -8,23 +8,23 @@
 // The referees: the Bezier nets against the B-spline itself (evalB) at random places of each span, by a de Casteljau of the test's
 // own; points of the surface and points straight off it at a known height (never "farther" than that); a dense grid of the
 // surface (a point said to be farther than r from it must be farther than r from every point of the grid); lines with known crossings.
-#include "fast/fb_boolean.hpp"
-#include "fast/fb_deform.hpp"
-#include "fast/fb_make.hpp"
-#include "fast/fb_push.hpp"
-#include "fast/fb_ssi.hpp"
-#include "fast/fb_step_in.hpp"
-#include "fast/fb_step_out.hpp"
-#include "fast/fb_sweep.hpp"
-#include "fast/fb_volume.hpp"
-#include "fast/fb_wire.hpp"
+#include "geonel/boolean.hpp"
+#include "geonel/deform.hpp"
+#include "geonel/make.hpp"
+#include "geonel/push.hpp"
+#include "geonel/ssi.hpp"
+#include "geonel/step_in.hpp"
+#include "geonel/step_out.hpp"
+#include "geonel/sweep.hpp"
+#include "geonel/volume.hpp"
+#include "geonel/wire.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <random>
 #include <sstream>
 #include <string>
-using namespace fb;
+using namespace geonel;
 #ifndef SSI_CASES
 #define SSI_CASES "tests/ssi_cases"
 #endif
@@ -91,9 +91,9 @@ static void lines() {
 }
 
 // a plane at a point of a body (the box beyond it holds the body but for a cap of depth d): touch within tol, a cut beyond it
-static double vol(const Solid& S) { return S.f.empty() ? 0 : fastVolume(S); }
+static double vol(const Solid& S) { return S.f.empty() ? 0 : volume(S); }
 struct Three { bool refused = false; double i = 0, u = 0, d = 0; size_t fi = 0, fd = 0; };
-static Three three(const Solid& T, const Solid& B) { Three r; try { const Solid I = fastBoolean(T, B, Op::Intersection), U = fastBoolean(T, B, Op::Union), D = fastBoolean(T, B, Op::Difference); r.i = vol(I); r.u = vol(U); r.d = vol(D); r.fi = I.f.size(); r.fd = D.f.size(); } catch (const FastError&) { r.refused = true; } return r; }
+static Three three(const Solid& T, const Solid& B) { Three r; try { const Solid I = boolean(T, B, Op::Intersection), U = boolean(T, B, Op::Union), D = boolean(T, B, Op::Difference); r.i = vol(I); r.u = vol(U); r.d = vol(D); r.fi = I.f.size(); r.fd = D.f.size(); } catch (const Error&) { r.refused = true; } return r; }
 static void touches() {
   const double VT = 2 * PI * PI * 0.09;
   for (int seam = 0; seam < 2; ++seam) for (int turn = 0; turn < 2; ++turn) for (double e : {0.0, 1e-14, 1e-12, 1e-10, 1e-9, 1e-8, 1e-7, 1e-6, -1e-12, -1e-7}) {  // ring R 1, r 0.3; the plane x = 1.3 - 0.3 e
@@ -119,26 +119,26 @@ static void touches() {
 // its points it slid along the rim, off the free form by 1e-7: STEP out refused the edge. The judge: the points of every Chain edge, by nearest on both
 // surfaces (not by the walk), and the solid written and read again
 static void rims() {
-  std::ifstream f(std::string(SSI_CASES) + "/e3_push_extrude.step", std::ios::binary); std::stringstream b; b << f.rdbuf(); std::vector<StepSolid> L; try { L = readStepFast(b.str()); } catch (const FastError& e) { ok(false, std::string("E3: read ") + SSI_CASES + "/e3_push_extrude.step: " + e.what()); return; } ok(!L.empty() && L[0].ok, "E3: read"); if (L.empty() || !L[0].ok) return;
-  Solid R; try { R = pushFace(L[0].s, 12, -0.2569, Push::Extrude); } catch (const FastError& e) { ok(false, std::string("E3: pushed: ") + e.what()); return; }
-  ok(std::fabs(fastVolume(R) - 2.24266035) <= 1e-8, "E3: the volume " + num(fastVolume(R)));
+  std::ifstream f(std::string(SSI_CASES) + "/e3_push_extrude.step", std::ios::binary); std::stringstream b; b << f.rdbuf(); std::vector<StepSolid> L; try { L = readStep(b.str()); } catch (const Error& e) { ok(false, std::string("E3: read ") + SSI_CASES + "/e3_push_extrude.step: " + e.what()); return; } ok(!L.empty() && L[0].ok, "E3: read"); if (L.empty() || !L[0].ok) return;
+  Solid R; try { R = pushFace(L[0].s, 12, -0.2569, Push::Extrude); } catch (const Error& e) { ok(false, std::string("E3: pushed: ") + e.what()); return; }
+  ok(std::fabs(volume(R) - 2.24266035) <= 1e-8, "E3: the volume " + num(volume(R)));
   double worst = 0; for (const Edge& e : R.e) { if (e.c.kind != Curve::Chain) continue; for (int k = 0; k <= 200; ++k) { const P3 p = e.c.eval(e.t0 + (e.t1 - e.t0) * k / 200); for (const Surf* s : {&e.c.sa, &e.c.sb}) { const UV q = s->nearest(p); worst = std::max(worst, dist(s->eval(q.u, q.v), p)); } } }
   ok(worst <= 1e-9, "E3: a point of a Chain edge off its surfaces by " + num(worst));
-  try { const auto B = readStepFast(writeStepFast(R)); ok(B.size() == 1 && B[0].ok && std::fabs(fastVolume(B[0].s) - 2.24266035) <= 1e-8, "E3: read again"); } catch (const FastError& e) { ok(false, std::string("E3: written: ") + e.what()); } }
+  try { const auto B = readStep(writeStep(R)); ok(B.size() == 1 && B[0].ok && std::fabs(volume(B[0].s) - 2.24266035) <= 1e-8, "E3: read again"); } catch (const Error& e) { ok(false, std::string("E3: written: ") + e.what()); } }
 
 // S3 (M4, found by bool): the apex of a cone in a face of a box, its axis in that face: the cut leaves two lines half a turn apart through the apex. The
-// face of the cone was told wrong in Domain (fb_face.hpp): at the apex both a loop and the loop the other way round jumped the same way (+pi), and all three
+// face of the cone was told wrong in Domain (face.hpp): at the apex both a loop and the loop the other way round jumped the same way (+pi), and all three
 // were refused ("two regions of a cut face lie over one another"). The judge: the common part by slices (half discs cut by the box), not by the engine
 static void apex() {
-  const double L = 1.25, H = 1.75; const Solid B = makeBox(Frame{}, L, L, H); const double VB = fastVolume(B); int n = 0;
+  const double L = 1.25, H = 1.75; const Solid B = makeBox(Frame{}, L, L, H); const double VB = volume(B); int n = 0;
   for (int side = 0; side < 2; ++side) for (double y : {0.3, 0.5, 0.8}) for (double z0 : {-0.5, -0.3, -0.1}) for (int turn = 0; turn < 2; ++turn) {
     const double x0 = side ? 0 : L; const P3 o{x0, y, z0}; const Frame f = frameZ(o, {0, 0, 1}, turn ? P3{0, 1, 0} : P3{1, 0, 0}); const Solid C = makeCone(f, 1, 0, H);
     // in the box: the half of the cone towards the box, z in [0, H], y in [0, L]; each slice a half disc of radius r(z), cut by y = 0 and y = L
     auto half = [&](double r) { if (!(r > 0)) return 0.0; auto F = [&](double t) { const double c = std::max(-1.0, std::min(1.0, t / r)); return 0.5 * r * r * (std::asin(c) + c * std::sqrt(1 - c * c)); }; return F(L - y) - F(-y); };
     const int m = 4000; double ref = 0; const double za = 0, zb = std::min(H, z0 + H); for (int k = 0; k < m; ++k) { const double z = za + (zb - za) * (k + 0.5) / m; ref += half((z0 + H - z) / H) * (zb - za) / m; }
     const std::string w = "apex " + std::to_string(++n) + " (side " + std::to_string(side) + ", y " + num(y) + ", z " + num(z0) + ", turn " + std::to_string(turn) + ")"; double v[3]; bool all = true;
-    for (int k = 0; k < 3; ++k) { try { const Solid R = fastBoolean(B, C, k == 0 ? Op::Union : k == 1 ? Op::Intersection : Op::Difference); v[k] = R.f.empty() ? 0 : fastVolume(R); } catch (const FastError& e) { ok(false, w + ": refused: " + e.what()); all = false; } }
-    if (!all) continue; const double VC = fastVolume(C); ok(std::fabs(v[1] - ref) <= 1e-6 * VB, w + ": common " + num(v[1]) + ", by slices " + num(ref)); ok(std::fabs(v[0] + v[1] - VB - VC) <= 1e-9 * VB, w + ": union + common"); ok(std::fabs(v[2] + v[1] - VB) <= 1e-9 * VB, w + ": difference + common"); } }
+    for (int k = 0; k < 3; ++k) { try { const Solid R = boolean(B, C, k == 0 ? Op::Union : k == 1 ? Op::Intersection : Op::Difference); v[k] = R.f.empty() ? 0 : volume(R); } catch (const Error& e) { ok(false, w + ": refused: " + e.what()); all = false; } }
+    if (!all) continue; const double VC = volume(C); ok(std::fabs(v[1] - ref) <= 1e-6 * VB, w + ": common " + num(v[1]) + ", by slices " + num(ref)); ok(std::fabs(v[0] + v[1] - VB - VC) <= 1e-9 * VB, w + ": union + common"); ok(std::fabs(v[2] + v[1] - VB) <= 1e-9 * VB, w + ": difference + common"); } }
 
 // S4 (M5, found by bool): a line that touches a torus, from inside (along the inner equator) or from outside (the outer one). rootsOf left the touch out
 // when a sample of the line fell right on it (h = 0, its neighbours below 0): it took the side of such a sample as above. The judge: where the line
@@ -154,16 +154,16 @@ static void tangentLines() {
     ok(R.h.size() == want, w + ": " + std::to_string(R.h.size()) + " hits, not " + std::to_string(want)); bool at = false; for (const CurveHit& x : R.h) if (dist(x.p, P3{-0.75, 0.25, z}) <= 1e-3) at = true; ok(at, w + ": the touch"); } }
 
 // S5 (M6, found by bool): the rim of a cylinder's end along a great circle of a ball through both of its poles. The circle runs over the poles in the
-// middle of one arc; in Domain (fb_face.hpp) the step from the pole on to the other meridian was half a turn the shorter way, the same for both halves of
+// middle of one arc; in Domain (face.hpp) the step from the pole on to the other meridian was half a turn the shorter way, the same for both halves of
 // the ball (both wound once), and all three were refused. The judge: the common part is a cap of height h of the half ball, pi (r^2 h - h^3 / 3)
 static void greatCircles() {
   const double r = 0.75; int n = 0;
   for (int ax = 0; ax < 4; ++ax) for (double h : {0.3, 0.5, 1.0}) for (double turn : {0.0, 1.0}) for (int seam = 0; seam < 2; ++seam) {
     const double phi = PI / 180 * (ax == 0 ? 0 : ax == 1 ? 30 : ax == 2 ? 90 : 135), c = ax == 2 ? 0 : std::cos(phi), sn = ax == 0 ? 0 : std::sin(phi);  // (0, 30, 90, 135 degrees; the axes along x and y exactly)
     Frame g; g.x = {std::cos(turn), std::sin(turn), 0}; g.y = {-std::sin(turn), std::cos(turn), 0}; const Solid S = makeSphere(g, r), C = makeCylinder(frameZ({0, 0, 0}, {c, sn, 0}, seam ? P3{sn, -c, 0} : P3{0, 0, 1}), r, h);  // (seam: where the circle begins, at a pole or on the equator)
-    const double VS = fastVolume(S), VC = fastVolume(C), ref = PI * (r * r * std::min(h, r) - std::pow(std::min(h, r), 3) / 3);
+    const double VS = volume(S), VC = volume(C), ref = PI * (r * r * std::min(h, r) - std::pow(std::min(h, r), 3) / 3);
     const std::string w = "great circle " + std::to_string(++n) + " (phi " + num(phi) + ", h " + num(h) + ", turn " + num(turn) + ", seam " + std::to_string(seam) + ")"; double v[3]; bool all = true;
-    for (int k = 0; k < 3; ++k) { try { const Solid R = fastBoolean(S, C, k == 0 ? Op::Union : k == 1 ? Op::Intersection : Op::Difference); v[k] = R.f.empty() ? 0 : fastVolume(R); } catch (const FastError& e) { ok(false, w + ": refused: " + e.what()); all = false; } }
+    for (int k = 0; k < 3; ++k) { try { const Solid R = boolean(S, C, k == 0 ? Op::Union : k == 1 ? Op::Intersection : Op::Difference); v[k] = R.f.empty() ? 0 : volume(R); } catch (const Error& e) { ok(false, w + ": refused: " + e.what()); all = false; } }
     if (!all) continue; ok(std::fabs(v[1] - ref) <= 1e-6 * VS, w + ": common " + num(v[1]) + ", by its formula " + num(ref)); ok(std::fabs(v[0] + v[1] - VS - VC) <= 1e-9 * VS, w + ": union + common"); ok(std::fabs(v[2] + v[1] - VS) <= 1e-9 * VS, w + ": difference + common"); } }
 
 // S7 (M12 of 2026-12-25): a bar 2 x 0.3 swept along 5 and twisted round 12 to 30 times, cut by a box. Its sides against a plane of the box
@@ -177,7 +177,7 @@ static Path barPath(double a, double b) { return linePath({{-a / 2, -b / 2, 0}, 
 static void twists() {
   // (grow: how far the box goes on past the bar. 1: wider than the cells of the sides are long, where the grid is not made finer and the walk takes long steps)
   struct Case { double turns, ox, oy, oz, grow; } C[] = {{20, -0.13, 0.011, -0.07, 0.1}, {20, -0.31, 0.05, 0.13, 0.1}, {20, -0.13, 0.011, -0.07, 1}, {12, -0.13, 0.011, -0.07, 0.1}, {30, 0.07, -0.21, -0.29, 0.1}};
-  for (const Case& k : C) { SweepOptions so; so.twist = k.turns * TWO_PI; const Solid S = fastSweep1(linePath({{0, 0, 0}, {0, 0, 5}}), barPath(2, 0.3), so);
+  for (const Case& k : C) { SweepOptions so; so.twist = k.turns * TWO_PI; const Solid S = sweep1(linePath({{0, 0, 0}, {0, 0, 5}}), barPath(2, 0.3), so);
     const Box B = fvol::edgeBox(S); const P3 c = (B.lo + B.hi) * 0.5, d = B.hi - B.lo; const Solid X = makeBox(c + P3{k.ox * d.x, k.oy * d.y, k.oz * d.z}, B.hi + d * k.grow);
     const std::string w = "twist " + num(k.turns) + " box (" + num(k.ox) + ", " + num(k.oy) + ", " + num(k.oz) + ", grow " + num(k.grow) + ")"; const double tol = std::max({S.tol, X.tol, 1e-9});
     for (size_t i = 0; i < S.f.size(); ++i) { const Surf& a = S.f[i].s; if (a.kind != Surf::BSpline) continue; Patch P; P.s = &a; P.box = faceBox(S, (int)i); P.box.grow(1.5 * tol); patchRange(faceDomain(S, (int)i), P);
@@ -213,8 +213,8 @@ static void twists() {
           for (size_t m = 0; m + 1 < t.w.size(); ++m) { const P3 mid = (t.w[m].p + t.w[m + 1].p) * 0.5; UV f = t.w[m].a; P3 x = mid; for (int it = 0; it < 30; ++it) { f = a.nearest(x, &f); const P3 y = a.eval(f.u, f.v), na = a.normal(f.u, f.v), nb = pl.f.z; const double da = dot(x - y, na), db = pl.side(x), cc = dot(na, nb), D = 1 - cc * cc; if (D < 1e-12) break; x = x - na * ((da - cc * db) / D) - nb * ((db - cc * da) / D); }
             if (dist(x, mid) > 0.05 * dist(t.w[m].p, t.w[m + 1].p) + 10 * tol) ++jumps; } } } }
       ok(n >= 200, w + ": walks from " + std::to_string(n) + " points"); ok(jumps == 0, w + ": the walk with steps up to 2: " + std::to_string(jumps) + " steps go to another curve"); }
-    const double V = fastVolume(S), VX = fastVolume(X); double v[3]; bool all = true;
-    for (int m = 0; m < 3; ++m) { try { const Solid Rs = fastBoolean(S, X, m == 0 ? Op::Union : m == 1 ? Op::Intersection : Op::Difference); v[m] = Rs.f.empty() ? 0 : fastVolume(Rs); } catch (const FastError& e) { ok(false, w + ": refused: " + e.what()); all = false; } }
+    const double V = volume(S), VX = volume(X); double v[3]; bool all = true;
+    for (int m = 0; m < 3; ++m) { try { const Solid Rs = boolean(S, X, m == 0 ? Op::Union : m == 1 ? Op::Intersection : Op::Difference); v[m] = Rs.f.empty() ? 0 : volume(Rs); } catch (const Error& e) { ok(false, w + ": refused: " + e.what()); all = false; } }
     if (all) { ok(std::fabs(v[0] + v[1] - V - VX) <= 1e-6 * std::max(V, VX), w + ": union + common " + num(v[0] + v[1]) + ", the two " + num(V + VX)); ok(std::fabs(v[2] + v[1] - V) <= 1e-6 * V, w + ": difference + common " + num(v[2] + v[1]) + ", the bar " + num(V)); } } }
 
 // R2 (M15 of 2026-12-25): a box twisted about its axis by -1.87 against a box with a wavy top, turned and moved (pair 737 of the Mac's
@@ -230,11 +230,11 @@ static void rimRuns() {
   const Solid B = moved(makeBumpy(frameZ({-1, -1, -.5}, {0, 0, 1}), 2, 2, h), f, 1); const double tol = std::max({A.tol, B.tol, 1e-9}); int pairs = 0, runs = 0;
   for (size_t i = 0; i < A.f.size(); ++i) for (size_t j = 0; j < B.f.size(); ++j) { if (A.f[i].s.kind != Surf::BSpline && B.f[j].s.kind != Surf::BSpline) continue; Patch P, Q; P.s = &A.f[i].s; P.box = faceBox(A, (int)i); P.box.grow(1.5 * tol); patchRange(faceDomain(A, (int)i), P);
       Q.s = &B.f[j].s; Q.box = faceBox(B, (int)j); Q.box.grow(1.5 * tol); patchRange(faceDomain(B, (int)j), Q); Box bx; bx.lo = {std::max(P.box.lo.x, Q.box.lo.x), std::max(P.box.lo.y, Q.box.lo.y), std::max(P.box.lo.z, Q.box.lo.z)}; bx.hi = {std::min(P.box.hi.x, Q.box.hi.x), std::min(P.box.hi.y, Q.box.hi.y), std::min(P.box.hi.z, Q.box.hi.z)};
-      if (!(bx.lo.x <= bx.hi.x && bx.lo.y <= bx.hi.y && bx.lo.z <= bx.hi.z)) continue; Ssi R; try { R = surfSurf(P, Q, bx, tol); } catch (const FastError&) { continue; } ++pairs;
+      if (!(bx.lo.x <= bx.hi.x && bx.lo.y <= bx.hi.y && bx.lo.z <= bx.hi.z)) continue; Ssi R; try { R = surfSurf(P, Q, bx, tol); } catch (const Error&) { continue; } ++pairs;
       for (const SsiCurve& k : R.c) if (k.c.kind == Curve::Chain) for (size_t m = 0; m + 1 < k.c.pts.size(); ++m) if (dist(k.c.pts[m], k.c.pts[m + 1]) < tol) { ++runs; ok(false, "rimRuns: face " + std::to_string(i) + " x " + std::to_string(j) + ": points " + std::to_string(m) + " and " + std::to_string(m + 1) + " of a chain " + num(dist(k.c.pts[m], k.c.pts[m + 1])) + " apart"); } }
   ok(pairs > 0, "rimRuns: " + std::to_string(pairs) + " pairs of faces"); if (!runs) ok(true, "rimRuns: no points of a chain nearer than tol");
-  const double VA = fastVolume(A), VB = fastVolume(B); double v[3]; bool all = true;
-  for (int m = 0; m < 3; ++m) { try { const Solid Rs = fastBoolean(A, B, m == 0 ? Op::Union : m == 1 ? Op::Intersection : Op::Difference); v[m] = Rs.f.empty() ? 0 : fastVolume(Rs); } catch (const FastError& e) { ok(false, std::string("rimRuns: refused: ") + e.what()); all = false; } }
+  const double VA = volume(A), VB = volume(B); double v[3]; bool all = true;
+  for (int m = 0; m < 3; ++m) { try { const Solid Rs = boolean(A, B, m == 0 ? Op::Union : m == 1 ? Op::Intersection : Op::Difference); v[m] = Rs.f.empty() ? 0 : volume(Rs); } catch (const Error& e) { ok(false, std::string("rimRuns: refused: ") + e.what()); all = false; } }
   if (all) { ok(std::fabs(v[0] + v[1] - VA - VB) <= 1e-6 * (VA + VB), "rimRuns: union + common " + num(v[0] + v[1]) + ", the two " + num(VA + VB)); ok(std::fabs(v[2] + v[1] - VA) <= 1e-6 * VA, "rimRuns: difference + common " + num(v[2] + v[1]) + ", the twisted box " + num(VA)); } }
 
 // R2, the second (pair 1132 of the Mac's regr 9): a bar swept and twisted 2.69 times against a turned box. A walk begun outside the box
@@ -243,7 +243,7 @@ static void rimRuns() {
 // inside and outside"). Referees: no chain lies on another (the middles of its steps in the box, brought onto both by a Newton of the test's
 // own, all within 1e-5 of the other, sampled 16 times a step); the three Booleans, by their sums
 static void stepTwice() {
-  SweepOptions so; so.twist = 2.6882213311037049 * TWO_PI; const Solid A = fastSweep1(linePath({{0, 0, -1.2}, {0, 0, 1.2}}), linePath({{-.7, -.25, -1.2}, {.7, -.25, -1.2}, {.7, .25, -1.2}, {-.7, .25, -1.2}}, true), so);
+  SweepOptions so; so.twist = 2.6882213311037049 * TWO_PI; const Solid A = sweep1(linePath({{0, 0, -1.2}, {0, 0, 1.2}}), linePath({{-.7, -.25, -1.2}, {.7, -.25, -1.2}, {.7, .25, -1.2}, {-.7, .25, -1.2}}, true), so);
   const Frame f = frameZ({0.053695920156314969, 0.26827637339010835, 0.35930710122920573}, unit(P3{-0.78678264562040567, -0.89610656164586544, -0.92409883113577962 + 1e-3}), unit(P3{0.63119268557056785, -0.92334344191476703, -0.31396671244874597 + 1e-3}));
   const Solid B = makeBox(f, 1.5, 1.3, 1.1); const double tol = std::max({A.tol, B.tol, 1e-9}); int pairs = 0, twice = 0;
   auto gap = [](const std::vector<P3>& q, const P3& y) { double best = 1e300; for (size_t m = 0; m + 1 < q.size(); ++m) { const P3 d = q[m + 1] - q[m]; const double l2 = dot(d, d), t = l2 > 0 ? std::min(1.0, std::max(0.0, dot(y - q[m], d) / l2)) : 0; best = std::min(best, dist(q[m] + d * t, y)); } return best; };
@@ -255,8 +255,8 @@ static void stepTwice() {
         for (size_t o = 0; o < R.c.size(); ++o) { if (o == k || R.c[o].c.kind != Curve::Chain) continue; std::vector<P3> dense; for (double t = R.c[o].t0; t <= R.c[o].t1 + 1e-12; t += 1.0 / 16) dense.push_back(R.c[o].c.eval(std::min(t, R.c[o].t1)));
           bool on = true; int in = 0; for (const P3& y : ask) { Box q; q.add(y); if (!q.meets(bx)) continue; ++in; if (gap(dense, y) > 1e-5) { on = false; break; } } if (on && in >= 1) { ++twice; ok(false, "stepTwice: face " + std::to_string(i) + " x " + std::to_string(j) + ": chain " + std::to_string(k) + " (" + std::to_string(p.size()) + " points) lies on chain " + std::to_string(o)); } } } }
   ok(pairs > 0, "stepTwice: " + std::to_string(pairs) + " pairs of faces"); if (!twice) ok(true, "stepTwice: no chain on another");
-  const double VA = fastVolume(A), VB = fastVolume(B); double v[3]; bool all = true;
-  for (int m = 0; m < 3; ++m) { try { const Solid Rs = fastBoolean(A, B, m == 0 ? Op::Union : m == 1 ? Op::Intersection : Op::Difference); v[m] = Rs.f.empty() ? 0 : fastVolume(Rs); } catch (const FastError& e) { ok(false, std::string("stepTwice: refused: ") + e.what()); all = false; } }
+  const double VA = volume(A), VB = volume(B); double v[3]; bool all = true;
+  for (int m = 0; m < 3; ++m) { try { const Solid Rs = boolean(A, B, m == 0 ? Op::Union : m == 1 ? Op::Intersection : Op::Difference); v[m] = Rs.f.empty() ? 0 : volume(Rs); } catch (const Error& e) { ok(false, std::string("stepTwice: refused: ") + e.what()); all = false; } }
   if (all) { ok(std::fabs(v[0] + v[1] - VA - VB) <= 1e-6 * (VA + VB), "stepTwice: union + common " + num(v[0] + v[1]) + ", the two " + num(VA + VB)); ok(std::fabs(v[2] + v[1] - VA) <= 1e-6 * VA, "stepTwice: difference + common " + num(v[2] + v[1]) + ", the bar " + num(VA)); } }
 
 // A narrow band wound like a thread, and a large wavy sheet across it (2026-12-26, after 00000122 k1 f). The cells of the sheet are large and flat only to a twentieth of their size: two cells cross beside the place where the
@@ -291,9 +291,9 @@ static int saddled(const std::string& nm, const Quad& d, double a, double b, con
   double lo = 0, hi = 0; const auto g0 = [&](double x, double y) { return w[0] * x + w[1] * y + w[2] * x * y + w[3] * x * x * y / 10 + w[4] * y * y * y / 20; }; for (int i = 0; i <= 40; ++i) for (int j = 0; j <= 40; ++j) { const double x = -1 + (a + 2) * i / 40, y = -1 + (b + 2) * j / 40, z = g0(x, y), e = d.at(x, y); lo = std::min({lo, z, z + e}); hi = std::max({hi, z, z + e}); } const double top = hi - lo + 2; const auto g = [&](double x, double y) { return g0(x, y) - lo + 1; };  /* (both solids stay solids) */
   const Solid lower = makeBumpy(Frame(), a, b, netOf([&](double x, double y) { return g(x, y) + d.at(x, y); }, 0, 0, a, b));
   Frame f; f.o = {-1, b + 1, top}; f.y = {0, -1, 0}; f.z = {0, 0, -1}; const Solid upper = makeBumpy(f, a + 2, b + 2, netOf([&](double x, double y) { return top - g(x - 1, b + 1 - y); }, 0, 0, a + 2, b + 2));
-  double I = 0; const int N = 20000; for (int i = 0; i < N; ++i) I += d.above(a * (i + .5) / N, 0, b) * a / N; const Solid &X = swap ? upper : lower, &Y = swap ? lower : upper; const double vx = fastVolume(X), vy = fastVolume(Y); int right = 0;
-  for (int k = 0; k < 3; ++k) try { std::vector<Contact> at; Options o; o.contacts = &at; const Solid R = fastBoolean(X, Y, k == 0 ? Op::Union : k == 1 ? Op::Difference : Op::Intersection, o); const double want = k == 0 ? vx + vy - I : k == 1 ? vx - I : I, v = fastVolume(R); std::string why; ok(fastCheck(R, &why), nm + ": " + why); const double lim = 4e-7 * a * b * top; ok(std::fabs(v - want) < lim, nm + " op " + std::to_string(k) + ": " + num(v) + " for " + num(want)); right += std::fabs(v - want) < lim; }
-    catch (const FastError& e) { if (std::getenv("FBS_WHY")) std::printf("  %s op %d: %s\n", nm.c_str(), k, e.what()); }
+  double I = 0; const int N = 20000; for (int i = 0; i < N; ++i) I += d.above(a * (i + .5) / N, 0, b) * a / N; const Solid &X = swap ? upper : lower, &Y = swap ? lower : upper; const double vx = volume(X), vy = volume(Y); int right = 0;
+  for (int k = 0; k < 3; ++k) try { std::vector<Contact> at; Options o; o.contacts = &at; const Solid R = boolean(X, Y, k == 0 ? Op::Union : k == 1 ? Op::Difference : Op::Intersection, o); const double want = k == 0 ? vx + vy - I : k == 1 ? vx - I : I, v = volume(R); std::string why; ok(check(R, &why), nm + ": " + why); const double lim = 4e-7 * a * b * top; ok(std::fabs(v - want) < lim, nm + " op " + std::to_string(k) + ": " + num(v) + " for " + num(want)); right += std::fabs(v - want) < lim; }
+    catch (const Error& e) { if (std::getenv("FBS_WHY")) std::printf("  %s op %d: %s\n", nm.c_str(), k, e.what()); }
   return right == 3; }
 // a cylinder whose side is written as a rational free form of degree 2 round and 1 along
 static Solid freeRod(const Frame& f, double R, double h) {
@@ -305,7 +305,7 @@ static void onBothTops(const std::string& nm, const Quad& d, double a, double b,
   const auto patch = [](const Solid& S) { Patch P; P.s = &S.f[1].s; P.lo = {0, 0}; P.hi = {1, 1}; P.box = faceBox(S, 1); return P; }; const Patch P = patch(A), Q = patch(B); std::vector<P3> seeds;  // (where the lines come to the border: a Boolean has them from the edges)
   for (int k = 0; k < 4; ++k) { const bool turn = k >= 2; const double m = turn ? a : b, u = k % 2 ? (turn ? b : a) : 0, U = u - (turn ? d.cy : d.cx), r = turn ? -d.p : d.r, q = turn ? -d.r : d.p, o = turn ? d.cx : d.cy, D = d.q * d.q * U * U + r * (q * U * U + d.e); /* q U^2 + 2 d.q U y - r y^2 + e = 0 */
     std::vector<double> y; if (std::fabs(r) < 1e-12) { if (d.q * U != 0) y = {o - (q * U * U + d.e) / (2 * d.q * U)}; } else if (D >= 0) y = {o + (d.q * U - std::sqrt(D)) / r, o + (d.q * U + std::sqrt(D)) / r}; for (double z : y) if (z >= 0 && z <= m) { const double X = turn ? z : u, Y = turn ? u : z; seeds.push_back({X, Y, 40 + g(X, Y)}); } }
-  Ssi R; try { R = surfSurf(P, Q, P.box, 1e-6, seeds); } catch (const FastError& e) { ok(!saddle, nm + ": " + e.what()); return; }
+  Ssi R; try { R = surfSurf(P, Q, P.box, 1e-6, seeds); } catch (const Error& e) { ok(!saddle, nm + ": " + e.what()); return; }
   double off = 0; for (const SsiCurve& k : R.c) for (int i = 0; i <= 200; ++i) { const P3 p = k.c.eval(k.t0 + (k.t1 - k.t0) * i / 200); off = std::max({off, std::fabs(p.z - 40 - g(p.x, p.y)), std::fabs(d.at(p.x, p.y))}); } if (d.e == 0 || std::fabs(d.e) > 1e-7) ok(off < 1e-6, nm + ": off the surfaces by " + num(off));
   if (saddle) { ok(R.nodes.size() == 1 && std::hypot(R.nodes[0].x - d.cx, R.nodes[0].y - d.cy) < 1e-5, nm + ": the point"); int ends = 0; for (const SsiCurve& k : R.c) for (const P3& p : {k.c.pts.front(), k.c.pts.back()}) ends += std::hypot(p.x - d.cx, p.y - d.cy) < 1e-5; ok(ends == 4 && R.c.size() == 4, nm + ": " + std::to_string(ends) + " branches end in it, of " + std::to_string(R.c.size()) + " curves"); }
   // the places of the lines d = 0, from the formula: each on one curve, no more and no less (nearer than a quarter of the way to the other line). A pair of lines closer than 1e-3 of tol is not told apart
@@ -320,7 +320,7 @@ static void passing(int N, unsigned seed) {
   // rods whose axes meet, their sides free forms, of radii that differ by 1e-9 to 1e-2: what they share, by a sum over the height (nothing of it is lost when both curves are), and by the same two as cylinders
   for (int i = 0; i < std::max(N, 12); ++i) { const double R = g.u(.5, 2), t = i == 0 ? 2.532581638596 : g.u(.4, PI - .4), e = (g.i(2) ? 1 : -1) * std::pow(10, i % 3 ? g.u(-9, -4) : g.u(-4, -2)), R_ = i == 0 ? 1.999198459366 : R, q = i == 0 ? 1.999198480984 : R + e, L = 14 * R_, a0 = g.u(0, 6), a1 = g.u(0, 6); auto rod = [&](const P3& z, double r, double turn, bool free) { Frame f; f.z = z; const P3 x = P3{0, 0, 1}, y = cross(z, x); f.x = x * std::cos(turn) + y * std::sin(turn); f.y = cross(z, f.x); f.o = z * (-.5 * L); return free ? freeRod(f, r, L) : makeCylinder(f, r, L); };
     const Solid A = rod({1, 0, 0}, R_, a0, true), B = rod({std::cos(t), std::sin(t), 0}, q, a1, true), A2 = rod({1, 0, 0}, R_, a0, false), B2 = rod({std::cos(t), std::sin(t), 0}, q, a1, false); const double I = shared(R_, q, t), va = PI * R_ * R_ * L, vb = PI * q * q * L; int right = 0; const std::string nm = "rods " + std::to_string(i) + ": R " + num(R_) + " and " + num(q) + " at " + num(t);
-    for (int k = 0; k < 3; ++k) { const Op op = k == 0 ? Op::Union : k == 1 ? Op::Difference : Op::Intersection; const double want = k == 0 ? va + vb - I : k == 1 ? va - I : I; for (int way = 0; way < 2; ++way) try { std::vector<Contact> at; Options o; o.contacts = &at; const Solid X = fastBoolean(way ? A2 : A, way ? B2 : B, op, o); const double v = fastVolume(X); ok(std::fabs(v - want) < 1e-6 * va, nm + (way ? " as cylinders" : "") + " op " + std::to_string(k) + ": " + num(v) + " for " + num(want)); std::string why; ok(fastCheck(X, &why), nm + ": " + why); right += !way; } catch (const FastError& x) { if (std::getenv("FBS_WHY")) std::printf("  %s way %d op %d: %s\n", nm.c_str(), way, k, x.what()); } }
+    for (int k = 0; k < 3; ++k) { const Op op = k == 0 ? Op::Union : k == 1 ? Op::Difference : Op::Intersection; const double want = k == 0 ? va + vb - I : k == 1 ? va - I : I; for (int way = 0; way < 2; ++way) try { std::vector<Contact> at; Options o; o.contacts = &at; const Solid X = boolean(way ? A2 : A, way ? B2 : B, op, o); const double v = volume(X); ok(std::fabs(v - want) < 1e-6 * va, nm + (way ? " as cylinders" : "") + " op " + std::to_string(k) + ": " + num(v) + " for " + num(want)); std::string why; ok(check(X, &why), nm + ": " + why); right += !way; } catch (const Error& x) { if (std::getenv("FBS_WHY")) std::printf("  %s way %d op %d: %s\n", nm.c_str(), way, k, x.what()); } }
     ++all; won += right == 3; } std::printf("rods of nearly one radius: %d of %d solved\n", won, all); ok(won * 3 > all, "some of the rods are solved");
   // two branches by a saddle, and two lines all the way side by side, from less than tol to a twentieth of the face
   for (int i = 0; i < N; ++i) { const double a = g.u(3, 6), b = g.u(3, 6), z = std::pow(10, g.u(-1.7, -.5)); std::array<double, 5> w; for (double& x : w) x = g.u(-.12, .12); Quad d{z * g.u(-1, 1), z * g.u(-1, 1), z * g.u(-1, 1), 0, g.u(.15, .85) * a, g.u(.15, .85) * b}; if (d.p * d.r + d.q * d.q < .05 * z * z) { d.q = z * (d.q < 0 ? -1 : 1); d.p = z * .3; d.r = z * .4; } d.e = (g.i(2) ? 1 : -1) * std::pow(10, g.u(-5.5, -1)) * z; onBothTops("two branches " + std::to_string(i), d, a, b, w, false);
@@ -329,12 +329,12 @@ static void passing(int N, unsigned seed) {
   { int n = 0; for (int i = 0; i < N; ++i) { const double R = g.u(.8, 1.2), q = i % 3 == 0 ? R + g.u(.3, 1) : i % 3 == 1 ? R + std::pow(10, g.u(-7, -3)) : R - g.u(.05, .3), t = g.u(.6, PI - .6), L = 30; auto rod = [&](const P3& z, double r) { Frame f; f.z = z; f.x = {0, 0, 1}; f.y = cross(z, f.x); f.o = z * (-.5 * L); return i % 2 ? freeRod(f, r, L) : makeCylinder(f, r, L); }; const Solid A = rod({1, 0, 0}, R), B = rod({std::cos(t), std::sin(t), 0}, q);
       auto patch = [](const Solid& S) { size_t f = 0; while (S.f[f].s.kind == Surf::Plane) ++f; Patch P; P.s = &S.f[f].s; P.box = faceBox(S, (int)f); patchRange(faceDomain(S, (int)f), P); return P; }; const Patch P = patch(A), Q = patch(B); const double tol = 1e-6; Box box = P.box; const std::string nm = "again " + std::to_string(i); Ssi R1; std::vector<ssi::Traced> had;
       for (int k = 0; k < 12; ++k) { /* a point of both: on the thinner rod at the angle f */ const bool thin = R <= q; const P3 za{1, 0, 0}, zb{std::cos(t), std::sin(t), 0}, z = thin ? za : zb, o = thin ? zb : za; const P3 x{0, 0, 1}, y = cross(z, x), y2 = cross(o, x); const double f = g.u(0, 2 * PI), r = std::min(R, q), big = std::max(R, q); const P3 c = (x * std::cos(f) + y * std::sin(f)) * r; const double h2 = big * big - r * r * std::cos(f) * std::cos(f); const double sg = k % 2 ? 1 : -1, s = (sg * std::sqrt(h2) - dot(c, y2)) / dot(z, y2); const P3 p = c + z * s;
-        ssi::Walk w; w.a = P.s->nearest(p); w.b = Q.s->nearest(p); w.p = p; ssi::Traced u; if (!ssi::trace(P, Q, box, w, g.u(.05, .5), tol, u)) continue; const size_t was = R1.c.size(); try { ssi::addTrace(P, Q, u, tol, R1); } catch (const FastError&) { continue; } if (R1.c.size() > was) had.push_back(u); }
+        ssi::Walk w; w.a = P.s->nearest(p); w.b = Q.s->nearest(p); w.p = p; ssi::Traced u; if (!ssi::trace(P, Q, box, w, g.u(.05, .5), tol, u)) continue; const size_t was = R1.c.size(); try { ssi::addTrace(P, Q, u, tol, R1); } catch (const Error&) { continue; } if (R1.c.size() > was) had.push_back(u); }
       const size_t m = R1.c.size(); ok(m <= 2, nm + ": " + std::to_string(m) + " curves"); if (i % 3 != 1) ok(m == 2, nm + ": " + std::to_string(m) + " curves of two");
       for (const auto& u : had) for (int k = 0; k < 5; ++k) { ssi::Traced v = u; const size_t n_ = v.w.size(); if (k == 1 || k == 4) std::reverse(v.w.begin(), v.w.end()); if (k == 2 && v.closed) { v.w.pop_back(); std::rotate(v.w.begin(), v.w.begin() + (long long)(1 + g.i((int)n_ - 2)), v.w.end()); v.w.push_back(v.w.front()); } if (k >= 3) { const size_t x = (size_t)g.i((int)n_ - 1), y = x + 1 + (size_t)g.i((int)(n_ - x - 1)); v.w = std::vector<ssi::Walk>(v.w.begin() + (long long)x, v.w.begin() + (long long)y + 1); v.closed = false; }
-          try { ssi::addTrace(P, Q, v, tol, R1); ok(R1.c.size() == m, nm + ": the same curve twice, way " + std::to_string(k) + ", " + std::to_string(v.w.size()) + " of " + std::to_string(n_)); } catch (const FastError& e) { ok(false, nm + " way " + std::to_string(k) + ": " + e.what()); } R1.c.resize(m); ++n; } } ok(n > 5 * N, "walked again: only " + std::to_string(n)); } }
+          try { ssi::addTrace(P, Q, v, tol, R1); ok(R1.c.size() == m, nm + ": the same curve twice, way " + std::to_string(k) + ", " + std::to_string(v.w.size()) + " of " + std::to_string(n_)); } catch (const Error& e) { ok(false, nm + " way " + std::to_string(k) + ": " + e.what()); } R1.c.resize(m); ++n; } } ok(n > 5 * N, "walked again: only " + std::to_string(n)); } }
 
 int main() { unsigned seed = 7; if (const char* s = std::getenv("FBS_SEED")) seed = (unsigned)std::atoi(s); const char* n = std::getenv("FBS_N"); const int N = n ? std::atoi(n) : 300; const char* o = std::getenv("FBS_ONLY"); const int only = o ? std::atoi(o) : -1;
   auto lap = [](const char* w) { std::printf("%-14s %d checks, %d failed\n", w, g_n, g_bad); };
   if (only == -3) { passing(N, seed); lap("passing"); return g_bad ? 1 : 0; }
-  if (only < 0) lines(); lap("lines"); surfaces(N, seed, only); lap("surfaces"); if (only < 0) { touches(); lap("touches"); rims(); lap("rims"); apex(); lap("apex"); tangentLines(); lap("tangentLines"); greatCircles(); if (only < 0) twists(); lap("greatCircles"); coils(); lap("coils"); rimRuns(); lap("rimRuns"); stepTwice(); lap("stepTwice"); passing(std::min(N, 60), seed); lap("passing"); } std::printf("tests_fast_ssi: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  if (only < 0) lines(); lap("lines"); surfaces(N, seed, only); lap("surfaces"); if (only < 0) { touches(); lap("touches"); rims(); lap("rims"); apex(); lap("apex"); tangentLines(); lap("tangentLines"); greatCircles(); if (only < 0) twists(); lap("greatCircles"); coils(); lap("coils"); rimRuns(); lap("rimRuns"); stepTwice(); lap("stepTwice"); passing(std::min(N, 60), seed); lap("passing"); } std::printf("tests_ssi: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

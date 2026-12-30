@@ -1,11 +1,11 @@
 // gallery.cpp — computes a set of showcase Booleans and writes gallery/models.json
 // (one model per line) for the browser viewer in gallery/index.html.
-#include "display.hpp"
-#include "ops.hpp"
-#include "step.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/step.hpp"
 #include <cstdio>
 #include <fstream>
-using namespace ek;
+using namespace geonel::exact;
 
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static Solid box(long long x0, long long y0, long long z0, long long x1, long long y1, long long z1) { return makeBox(q(x0), q(y0), q(z0), q(x1), q(y1), q(z1)); }

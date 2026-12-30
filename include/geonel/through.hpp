@@ -1,21 +1,21 @@
-// fast/fb_through.hpp — does a face that came from the one solid run through a face that came from the other, in the result of a Boolean?
+// geonel/through.hpp — does a face that came from the one solid run through a face that came from the other, in the result of a Boolean?
 //
 //   runsThrough(R, from, box, dom, tol, &where)    true: yes, which two and where.   from: 0 or 1 for every face   box: one that holds the face   dom(f): its Domain
 //
-// fastCheck (fb_check.hpp) looks at every face by itself: a wall that comes through a cap far from every edge of it is not seen there. A Boolean of two sound solids can only go wrong so where a face of
+// check (check.hpp) looks at every face by itself: a wall that comes through a cap far from every edge of it is not seen there. A Boolean of two sound solids can only go wrong so where a face of
 // the one meets a face of the other and the curve in which they do was missed, so only such pairs are asked. By the sign of the distance from a plane, a ball, a cylinder, a cone, a torus, no curve of
-// two surfaces is followed (facesCross of fb_cross.hpp does, and takes some forty times as long):
+// two surfaces is followed (facesCross of cross.hpp does, and takes some forty times as long):
 //   1  an edge that changes sides within the other face
 //   2  a face with places on both sides of the other surface, by its border and by where it comes nearest to that surface and goes farthest from it (the top of a ball, the flank of a cylinder): on the way
 //      from the one to the other it goes through, and that place is looked at
 // Not seen: what runs through a free-form face without an edge of that face going through the other one; two crossings of one curved edge closer than a sixteenth of it; crossings that the ways in 2 do not meet
-// (two rings in one another: some 3 in 100; two cones: one in several hundred, tests_fast_through).
+// (two rings in one another: some 3 in 100; two cones: one in several hundred, tests_through).
 // What only touches, or comes through by no more than four tolerances, is not told.
 #pragma once
-#include "fb_ssi.hpp"
+#include "ssi.hpp"
 #include <map>
 
-namespace fb {
+namespace geonel {
 
 struct Crossing { int a = -1, b = -1; P3 p; };
 
@@ -112,4 +112,4 @@ template <class Dom> struct Look {
 
 template <class Dom> inline bool runsThrough(const Solid& R, const std::vector<int>& from, const std::vector<Box>& box, Dom dom, double tol, Crossing* where = nullptr) { return fthru::Look<Dom>(R, from, box, dom, tol).run(where); }
 
-}  // namespace fb
+}  // namespace geonel

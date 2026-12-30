@@ -13,10 +13,10 @@
 //   A file read back as ANOTHER solid is not kept ("write": "withdrawn").
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_pair_out.cpp -o build/tb_pair_out.exe -Wl,--stack,8388608
-#include "tb_step_out.hpp"
-#include "step_tb_tangent.hpp"
-#include "tb_boolean.hpp"
+//   clang++ -std=c++17 -O2 -Iinclude tools/tb/tb_pair_out.cpp -o build/tb_pair_out.exe -Wl,--stack,8388608
+#include "geonel/exact/tb_step_out.hpp"
+#include "geonel/exact/step_tb_tangent.hpp"
+#include "geonel/exact/tb_boolean.hpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -28,7 +28,7 @@ namespace pairtool {
 #undef main
 }
 #pragma GCC diagnostic pop
-using namespace ek;
+using namespace geonel::exact;
 using pairtool::esc; using pairtool::now;
 
 // one solid written: what the writer reports, the box of the solid, and the file
@@ -68,10 +68,10 @@ int main(int argc, char** argv) {
     const size_t k[2] = {(size_t)std::atoi(argv[2]), (size_t)std::atoi(argv[3])}; if (k[0] >= bs.size() || k[1] >= bs.size()) { std::printf("{\"status\": \"no such solid\"}\n"); return 2; }
     const int opArg = std::atoi(argv[4]); const Op op = opArg == 0 ? Op::Union : opArg == 1 ? Op::Intersection : Op::Difference;
     // ---- reading: exactly the lines of twoSolids() of tools/tb/tb_bool_step.cpp for `pair`
-    TbSolid T[2]; double lo[3], hi[3]; ek::TbShared fileSurfaces; double size = 0;
+    TbSolid T[2]; double lo[3], hi[3]; geonel::exact::TbShared fileSurfaces; double size = 0;
     for (int i = 0; i < 2; ++i) { if (!pairtool::sizeOf(bs[k[i]], lo, hi)) continue; size = std::max(size, std::sqrt((hi[0] - lo[0]) * (hi[0] - lo[0]) + (hi[1] - lo[1]) * (hi[1] - lo[1]) + (hi[2] - lo[2]) * (hi[2] - lo[2]))); }
-    if (size > 0 && !std::getenv("EK_TB_OWNUNIT")) ek::tbReadUnit() = ek::tbUnitOf(size);
-    if (ek::tbReadUnit() > 0 && !std::getenv("EK_TB_NOSHARED")) { fileSurfaces.eps = ek::tbSharedEps(ek::tbReadUnit()); ek::tbShared() = &fileSurfaces; }
+    if (size > 0 && !std::getenv("GEONEL_TB_OWNUNIT")) geonel::exact::tbReadUnit() = geonel::exact::tbUnitOf(size);
+    if (geonel::exact::tbReadUnit() > 0 && !std::getenv("GEONEL_TB_NOSHARED")) { fileSurfaces.eps = geonel::exact::tbSharedEps(geonel::exact::tbReadUnit()); geonel::exact::tbShared() = &fileSurfaces; }
     std::printf("{\"mode\": \"pair out\"");
     for (int i = 0; i < 2; ++i) {
       const LooseBrep& b = bs[k[i]];
@@ -81,17 +81,17 @@ int main(int argc, char** argv) {
       if (!pairtool::readSolid(b, 1e-5 * diag, T[i], why, via)) { std::printf(", \"status\": \"not read\", \"which\": %d, \"why\": \"%s\"}\n", i, esc(why).c_str()); return 0; }
       std::printf(", \"via%d\": \"%s\"", i, via); std::fflush(stdout);
     }
-    ek::tbReadUnit() = 0; ek::tbShared() = nullptr;
+    geonel::exact::tbReadUnit() = 0; geonel::exact::tbShared() = nullptr;
     const StepLength length = bs[k[0]].length;
     std::printf(", \"unit\": \"%s\", \"unit_metres\": %.17g, \"unit_stated\": %s", length.name.c_str(), length.metres, length.stated ? "true" : "false");
     std::printf("%s", writeOne("a", T[0], prefix + "_a.step", length, operands).c_str());
     std::printf("%s", writeOne("b", T[1], prefix + "_b.step", length, operands).c_str()); std::fflush(stdout);
-    const double t0 = now(); TbSolid R; ek::tbFlushContact() = -1;
+    const double t0 = now(); TbSolid R; geonel::exact::tbFlushContact() = -1;
     try { R = tbBoolean(T[0], T[1], op); }
     catch (const BoolError& e) { std::printf(", \"status\": \"%s\", \"stage\": \"%s\", \"seconds\": %.3f, \"why\": \"%s\"}\n", e.stage == "internal" ? "error" : "refused", esc(e.stage).c_str(), now() - t0, esc(e.what()).c_str()); return 0; }
-    std::printf(", \"seconds\": %.3f, \"contact\": %d", now() - t0, ek::tbFlushContact()); std::fflush(stdout);
+    std::printf(", \"seconds\": %.3f, \"contact\": %d", now() - t0, geonel::exact::tbFlushContact()); std::fflush(stdout);
     std::printf("%s", writeOne("result", R, prefix + "_r.step", length, true).c_str());
-    std::printf(", \"cusps\": %d", ek::tbCusps(R));  // (tangent edges of the result whose two faces lie on one side of the auxiliary plane: tb.hpp, tbCusp)
+    std::printf(", \"cusps\": %d", geonel::exact::tbCusps(R));  // (tangent edges of the result whose two faces lie on one side of the auxiliary plane: tb.hpp, tbCusp)
     std::printf(", \"status\": \"solved\"}\n");
   } catch (const std::exception& e) { std::printf(", \"status\": \"error\", \"why\": \"%s\"}\n", esc(e.what()).c_str()); return 1; }
   return 0;

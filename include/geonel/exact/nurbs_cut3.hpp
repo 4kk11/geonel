@@ -9,7 +9,7 @@
 #pragma once
 #include "nurbs_cut2.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 struct CornerSplit {
   int planes = 0;
@@ -155,4 +155,4 @@ inline double volumeInBox(const NurbsSolid& A, const V3& lo, const V3& hi) {
   return v;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

@@ -1,18 +1,18 @@
-// tests_fast_wire_cells — the areas that flat curves enclose (include/ek/fast/fb_wire_cells.hpp).
+// tests_wire_cells — the areas that flat curves enclose (include/geonel/wire_cells.hpp).
 //   FBC_N=n   random nets (default 60), and as many with spikes   FBC_SEED=s
 // The referees: areas by formula; how often each closed curve goes round a point, counted over thousands of its chords: the signed area of a curve is the
 // sum over the cells of (times round the cell) x (area of the cell); knots - pieces + cells = groups; neighbours that no chord parts lie in one cell.
-#include "fast/fb_wire_cells.hpp"
+#include "geonel/wire_cells.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
 #include <set>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(1.0, std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static P3 flat(double r) { const double x = U(-r, r), y = U(-r, r); return {x, y, 0}; }
@@ -23,7 +23,7 @@ static std::vector<Where> places() { return {{Frame(), 1, "as it is"}, {frameZ({
 static bool turnsBack(const Path& p) { const double e = 1e-3 * wireLength(p); for (size_t i = 0; i < p.size(); ++i) { const Path a{p[(i + p.size() - 1) % p.size()]}, b{p[i]}; if (p.size() < 2) return false; const double la = wireLength(a), lb = wireLength(b), l = std::min({e, 0.5 * la, 0.5 * lb}); const P3 o = fsweep::first(p[i]), x = wireAt(a, 1 - l / la), y = wireAt(b, l / lb); if (dist(x, o) > 1e-9 * e && dist(y, o) > 1e-9 * e && dot(unit(x - o), unit(y - o)) > 1 - 1e-9) return true; } return false; }
 static void cells(const std::string& name, const std::vector<Path>& in, std::vector<double> want, double e = 1e-6) {
   std::sort(want.begin(), want.end()); for (const Where& w : places()) for (int way = 0; way < 2; ++way) { std::vector<Path> l; for (const Path& p : in) l.push_back(movedWire(way ? fsweep::backwards(p) : p, w.f, w.k)); if (way) std::reverse(l.begin(), l.end()); const std::string s = name + ", " + w.name; try { const WireMap m = wireMap(l); std::vector<double> a; std::vector<int> every; double all = 0, sum = 0; for (size_t k = 0; k < m.cell.size(); ++k) { a.push_back(m.cell[k].area / (w.k * w.k)); every.push_back((int)k); sum += a.back(); } std::sort(a.begin(), a.end()); std::string t; bool good = a.size() == want.size(); for (size_t k = 0; k < a.size(); ++k) { t += " " + num(a[k]); good = good && std::fabs(a[k] - want[k]) <= e * std::max(1.0, want[k]); } ok(good, s + ":" + t); if (every.empty()) continue;
-      bool closed = true, clean = true; for (const Path& p : cellOutline(m, every)) { closed = closed && wireClosed(p); clean = clean && !turnsBack(p); all += fwx::areaOf(p, m.f) / (w.k * w.k); } ok(closed, s + ": the outline is closed"); ok(clean, s + ": the outline does not turn back"); near(s + ": all of them together", all, sum, 1e-9 * (w.k == 1 ? 100 : 1)); } catch (const FastError& x) { ok(false, s + ": " + x.kind + " " + x.what()); } } }
+      bool closed = true, clean = true; for (const Path& p : cellOutline(m, every)) { closed = closed && wireClosed(p); clean = clean && !turnsBack(p); all += fwx::areaOf(p, m.f) / (w.k * w.k); } ok(closed, s + ": the outline is closed"); ok(clean, s + ": the outline does not turn back"); near(s + ": all of them together", all, sum, 1e-9 * (w.k == 1 ? 100 : 1)); } catch (const Error& x) { ok(false, s + ": " + x.kind + " " + x.what()); } } }
 
 static void known() {
   const Frame F; auto C = [](double x, double y, double r) { return circlePath(frameZ({x, y, 0}, {0, 0, 1}), r); }; auto R = [](double x, double y, double a, double b) { return linePath({{x, y, 0}, {x + a, y, 0}, {x + a, y + b, 0}, {x, y + b, 0}}, true); }; auto L = [](P3 a, P3 b) { return linePath({a, b}); };
@@ -65,13 +65,13 @@ static Path spiked(const Path& p) {
 
 static void chance(int N, bool spike) {
   for (int i = 0; i < N; ++i) {
-    std::vector<Path> l; const size_t n = 1 + g() % 5; for (size_t k = 0; k < n; ++k) l.push_back(closedOne()); if (spike) for (Path& p : l) for (int k = 1 + (int)(g() % 2); k > 0; --k) p = spiked(p); const std::string w = (spike ? "net with spikes " : "net ") + std::to_string(i); WireMap m; try { m = wireMap(l); } catch (const FastError& e) { ok(false, w + ": " + e.kind + " " + e.what()); continue; }
+    std::vector<Path> l; const size_t n = 1 + g() % 5; for (size_t k = 0; k < n; ++k) l.push_back(closedOne()); if (spike) for (Path& p : l) for (int k = 1 + (int)(g() % 2); k > 0; --k) p = spiked(p); const std::string w = (spike ? "net with spikes " : "net ") + std::to_string(i); WireMap m; try { m = wireMap(l); } catch (const Error& e) { ok(false, w + ": " + e.kind + " " + e.what()); continue; }
     // knots - pieces + cells = groups
     { std::vector<int> up(m.knot.size()); for (size_t k = 0; k < up.size(); ++k) up[k] = (int)k; auto root = [&](int k) { while (up[(size_t)k] != k) k = up[(size_t)k]; return k; }; int e = 0; std::set<int> v; for (const WirePiece& p : m.piece) if (p.on < 0 && !(p.a == p.b && wireLength(p.w) <= 20 * m.tol)) { ++e; v.insert(p.a); v.insert(p.b); up[(size_t)root(p.a)] = root(p.b); } std::set<int> c; for (int k : v) c.insert(root(k)); ok((int)v.size() - e + (int)m.cell.size() == (int)c.size(), w + ": knots " + std::to_string(v.size()) + ", pieces " + std::to_string(e) + ", cells " + std::to_string(m.cell.size()) + ", groups " + std::to_string(c.size())); }
     std::vector<Chords> ch; for (const Path& p : l) ch.push_back(chords(p)); std::vector<std::vector<int>> turns(m.cell.size()); bool one = true, none = true; for (int k = 0; k < 600; ++k) { const P3 x = flat(7); double gap = 1e300; std::vector<int> t; for (const Chords& c : ch) t.push_back(times(c, x, gap)); if (gap < 0.02) continue; const int c = cellAt(m, x); if (c < 0) { for (int y : t) none = none && y == 0; continue; } auto& s = turns[(size_t)c]; if (s.empty()) s = t; else one = one && s == t; } ok(one, w + ": every curve goes round all of a cell as often"); ok(none, w + ": outside, no curve goes round");
     double loose = 0; for (size_t c = 0; c < m.cell.size(); ++c) if (turns[c].empty()) loose += 4 * m.cell[c].area; for (size_t k = 0; k < n; ++k) { double s = 0; for (size_t c = 0; c < m.cell.size(); ++c) if (!turns[c].empty()) s += turns[c][k] * m.cell[c].area; const double a = fwx::areaOf(l[k], Frame()); ok(std::fabs(s - a) <= loose + 1e-4, w + ": the area of curve " + std::to_string(k) + ": " + num(a) + ", by the cells " + num(s) + " (not looked at " + num(loose) + ")"); }
     // some of them together
-    std::vector<int> pick; double want = 0; for (size_t c = 0; c < m.cell.size(); ++c) if (g() % 2) { pick.push_back((int)c); want += m.cell[c].area; } if (pick.empty()) continue; try { double a = 0; bool shut = true; for (const Path& p : cellOutline(m, pick)) { a += fwx::areaOf(p, m.f); shut = shut && dist(fsweep::first(p[0]), fsweep::last(p.back())) < 1e-4; for (size_t k = 0; k + 1 < p.size(); ++k) shut = shut && dist(fsweep::last(p[k]), fsweep::first(p[k + 1])) < 1e-4; } near(w + ": put together", a, want, 1e-5); ok(shut, w + ": closed"); } catch (const FastError& e) { ok(false, w + ": put together: " + e.what()); } } }
+    std::vector<int> pick; double want = 0; for (size_t c = 0; c < m.cell.size(); ++c) if (g() % 2) { pick.push_back((int)c); want += m.cell[c].area; } if (pick.empty()) continue; try { double a = 0; bool shut = true; for (const Path& p : cellOutline(m, pick)) { a += fwx::areaOf(p, m.f); shut = shut && dist(fsweep::first(p[0]), fsweep::last(p.back())) < 1e-4; for (size_t k = 0; k + 1 < p.size(); ++k) shut = shut && dist(fsweep::last(p[k]), fsweep::first(p[k + 1])) < 1e-4; } near(w + ": put together", a, want, 1e-5); ok(shut, w + ": closed"); } catch (const Error& e) { ok(false, w + ": put together: " + e.what()); } } }
 
 // a line that runs up to where it touches a circle, a little past that place, and back: there the circle and the line go the same way, and the short end says nothing of which is on which side (found in the outline of a chain
 // of features, seed 1279: with an arc in place of the circle the area inside it was left out, and nobody said so)
@@ -79,9 +79,9 @@ static void touching() {
   const double left = 2 * PI / 3 + std::sqrt(3.0) / 4, below = 3 - 0.5 * left; int n = 0; for (int arc = 0; arc < 2; ++arc) for (double up : {1e-5, 3e-5, 1e-4, 1e-3, 0.3}) for (double e : {0.0, 1e-9, 1e-8, 1e-7, 3e-7, 1e-6, -1e-9, -1e-8, -1e-7, -1e-6}) for (int turned = 0; turned < 4; ++turned) {
     Strand c; c.c = circlePath(Frame(), 1)[0].c; c.t0 = PI / 3; c.t1 = 5 * PI / 3; std::vector<Path> l{arc ? Path{c} : circlePath(Frame(), 1), linePath({{0.5, -3, 0}, {0.5, 2, 0}}), linePath({{0.7, -2, 0}, {-1.2, -2, 0}}), linePath({{-1 + e, -2.5, 0}, {-1 + e, up, 0}, {-1 + e, -2.6, 0}})}; const double k = turned == 2 ? 1e-3 : turned == 3 ? 1e3 : 1; if (turned) for (Path& p : l) p = movedWire(p, frameZ({3 * k, -k, 2 * k}, {0.3, turned * 0.4, 1}), k); if (turned == 1) std::reverse(l.begin(), l.end());
     const std::string w = std::string(arc ? "an arc" : "a circle") + " and a line that touches it and turns back, " + num(up) + " past, " + num(e) + " off, " + std::to_string(turned); const double want = below + (arc ? left : PI); try { const WireMap m = wireMap(l); double a = 0, b = 0; int large = 0; std::vector<int> every; for (size_t i = 0; i < m.cell.size(); ++i) { a += m.cell[i].area / (k * k); large += m.cell[i].area > 1e-3 * k * k; every.push_back((int)i); }
-      near(w, a, want, 1e-5); ok(large == (arc ? 2 : 3), w + ": " + std::to_string(large) + " areas"); for (const Path& p : cellOutline(m, every)) b += fwx::areaOf(p, m.f) / (k * k); near(w + ", all of them together", b, want, 1e-5); ++n; } catch (const FastError& x) { ok(false, w + ": refused: " + x.kind + " (" + x.what() + ")"); } }
+      near(w, a, want, 1e-5); ok(large == (arc ? 2 : 3), w + ": " + std::to_string(large) + " areas"); for (const Path& p : cellOutline(m, every)) b += fwx::areaOf(p, m.f) / (k * k); near(w + ", all of them together", b, want, 1e-5); ++n; } catch (const Error& x) { ok(false, w + ": refused: " + x.kind + " (" + x.what() + ")"); } }
   ok(n == 400, "lines that touch and turn back: " + std::to_string(n)); }
 
 int main() {
   const int N = std::getenv("FBC_N") ? std::atoi(std::getenv("FBC_N")) : 60; g.seed(std::getenv("FBC_SEED") ? (unsigned)std::atoi(std::getenv("FBC_SEED")) : 1u);
-  known(); spikes(); touching(); chance(N, false); chance(N, true); std::printf("tests_fast_wire_cells: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  known(); spikes(); touching(); chance(N, false); chance(N, true); std::printf("tests_wire_cells: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

@@ -8,23 +8,23 @@
 // side of a patch, in a general point, along a circle that is a side of patches), passes through an edge, has its rims
 // or vertices ON the other's surface, sits in a hollow of the other, shares a face with it while one is inside.
 // An experiment, not a test. Every answer is judged by a closed formula of the volume (where there is one) and by
-// POINTS (tests/tb_judge.hpp: random ones and points just inside and outside the faces of both solids).
+// POINTS (tests/exact/tb_judge.hpp: random ones and points just inside and outside the faces of both solids).
 //   "right"  solved, formula and points agree;  "WRONG"  solved, and one of them disagrees;  "refused: ..."
 //
 //   tb_attack37 [name ...]     without names: every arrangement.  -l: the names.  TB_ATTACK_POINTS=<n> (default 40 + 40)
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_attack37.cpp -o build/tb_attack37.exe -Wl,--stack,8388608
-#include "step_tb_tangent.hpp"
-#include "tb_boolean.hpp"
-#include "tb_any.hpp"
-#include "ops.hpp"
-#include "nurbs_csg.hpp"
-#include "../../tests/tb_judge.hpp"
+//   clang++ -std=c++17 -O2 -Iinclude tools/tb/tb_attack37.cpp -o build/tb_attack37.exe -Wl,--stack,8388608
+#include "geonel/exact/step_tb_tangent.hpp"
+#include "geonel/exact/tb_boolean.hpp"
+#include "geonel/exact/tb_any.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/nurbs_csg.hpp"
+#include "../../tests/exact/tb_judge.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstring>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static V3 v3(Q x, Q y, Q z) { return V3(x, y, z); }
 static const double PI = std::acos(-1.0);
@@ -32,7 +32,7 @@ static const V3 EX = v3(q(1), q(0), q(0)), EY = v3(q(0), q(1), q(0)), EZ = v3(q(
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 typedef std::array<double, 3> P3;
 static P3 d3(const V3& v) { return {v[0].toDouble(), v[1].toDouble(), v[2].toDouble()}; }
-// (the solids: as in tests/tests_tb_boolean.cpp and tools/tb/tb_seam36.cpp)
+// (the solids: as in tests/exact/tests_tb_boolean.cpp and tools/tb/tb_seam36.cpp)
 static NurbsCurve circleAt(const V3& c, const V3& e1, const V3& e2, const Q& r) {
   const long long X[9] = {1, 1, 0, -1, -1, -1, 0, 1, 1}, Y[9] = {0, 1, 1, 1, 0, -1, -1, -1, 0}, W[9] = {1, 1, 2, 2, 4, 4, 8, 8, 16};
   std::vector<V3> p; std::vector<Q> w; for (int i = 0; i < 9; ++i) { p.push_back(c + e1 * (r * q(X[i])) + e2 * (r * q(Y[i]))); w.push_back(q(W[i])); }
@@ -81,7 +81,7 @@ static TbSolid tbTorusDir(const V3& c, const Q& R, const Q& r, const V3& e1) {
 static TbSolid tbBallX(const V3& c, const Q& r) {  // the same ball on other patches: its poles on the line through c along x
   TbSpec sp; sp.surfaces.push_back(revolve(halfEllipseAt(c, r, r, EY, EX), c, EX).patches()); sp.faces = {{0, signFrom(sp.surfaces[0], d3(c))}}; return tbBuild(sp);
 }
-static TbSolid tbFrustum(const V3& c, int ax, const Q& m, const Q& t0, const Q& t1, int salt = 0) {  // (tests/tests_tb_boolean.cpp) the cone of radius m t at the height t from c, between t0 and t1
+static TbSolid tbFrustum(const V3& c, int ax, const Q& m, const Q& t0, const Q& t1, int salt = 0) {  // (tests/exact/tests_tb_boolean.cpp) the cone of radius m t at the height t from c, between t0 and t1
   const V3 E[3] = {EX, EY, EZ}; const V3 a = E[ax], e1 = E[(ax + 1) % 3], e2 = E[(ax + 2) % 3]; TbSpec sp; const Q T = t1 * q(10, 7); const double rd = (m * t1).toDouble() + t1.toDouble();
   sp.surfaces.push_back(revolve(NurbsCurve::make(1, {q(0), q(0), q(1), q(1)}, {c, c + a * T + e1 * (m * T)}, {q(1), q(1)}), c, a).patches());
   const int sg = signFrom(sp.surfaces[0], d3(c + a * ((t0 + t1) * q(1, 2)))); sp.faces.push_back({0, sg}); sp.tol = 1e-7 * rd;
@@ -99,7 +99,7 @@ static TbSolid tbTorus(const V3& c, int ax, const Q& R, const Q& r) {
   sp.faces = {{0, signFrom(sp.surfaces[0], {cd[0] + Rd * w[0] / rho, cd[1] + Rd * w[1] / rho, cd[2] + Rd * w[2] / rho})}}; return tbBuild(sp);
 }
 static TbSolid box(const Q& x0, const Q& y0, const Q& z0, const Q& x1, const Q& y1, const Q& z1) { return tbBox(v3(x0, y0, z0), v3(x1, y1, z1)); }
-static TbSolid tbBlock(const V3& o, const V3& U0, const V3& V0, const V3& W0) {  // (tests/tests_tb_boolean.cpp, by tbOfMixed)
+static TbSolid tbBlock(const V3& o, const V3& U0, const V3& V0, const V3& W0) {  // (tests/exact/tests_tb_boolean.cpp, by tbOfMixed)
   const MixedSolid m = toMixed(dot(cross(U0, V0), W0).sign() > 0 ? detail::makeBlock(o, U0, V0, W0) : detail::makeBlock(o, V0, U0, W0));
   TbSolid T; std::string why; if (!tbOfMixed(m, T, why)) throw std::runtime_error("a block is not made: " + why); return T;
 }
@@ -155,7 +155,7 @@ static void cutOf(int argc, char** argv, const char* name, const char* what, con
 }
 static double vball(double r) { return 4 * PI / 3 * r * r * r; }
 int main(int argc, char** argv) {
-  ek::tbProfFromEnv(); if (const char* e = std::getenv("TB_ATTACK_POINTS")) g_rand = g_near = std::atoi(e);
+  geonel::exact::tbProfFromEnv(); if (const char* e = std::getenv("TB_ATTACK_POINTS")) g_rand = g_near = std::atoi(e);
   for (int i = 1; i < argc; ++i) if (!std::strcmp(argv[i], "-l")) g_list = true;
   const Q h = q(1, 2); const double vb = vball(0.5), vr = 2 * PI * PI * 0.0625;
   auto unit = [] { return box(q(-1), q(-1), q(-1), q(1), q(1), q(1)); };

@@ -105,7 +105,7 @@ static void testPrismPairKnown() {
       const bool flush = c.a0 == c.b0 || c.a1 == c.b1 || c.a1 == c.b0 || c.a0 == c.b1;
       if (!(flush && (place == 1 || place == 3))) {
         const int got[3] = {(int)t.u.faces.size(), (int)t.i.faces.size(), (int)t.d.faces.size()}, want[3] = {c.fu, c.fi, c.fd};
-        if (place == 0 && std::getenv("EK_PP_FACES")) std::printf("    %s: faces %d %d %d\n", c.what, got[0], got[1], got[2]);
+        if (place == 0 && std::getenv("GEONEL_PP_FACES")) std::printf("    %s: faces %d %d %d\n", c.what, got[0], got[1], got[2]);
         for (int k = 0; k < 3; ++k) if (want[k] >= 0) { CHECK(got[k] == want[k]); if (got[k] != want[k]) std::printf("    place %d, %s: result %d has %d faces, expected %d\n", place, c.what, k, got[k], want[k]); }
       }
     } catch (const BoolError& e) { std::printf("    place %d, %s: %.300s\n", place, c.what, e.what()); CHECK(false); }
@@ -302,8 +302,8 @@ static void testPrismPairStepped() {
   std::printf("  %d Booleans against the judge: worst %.1e of the plate (%.0f s)\n", solved, worst, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
 }
 
-// (EK_PRISMPAIR_PART = letters of k s a t r: only these parts - for work on this file)
+// (GEONEL_PRISMPAIR_PART = letters of k s a t r: only these parts - for work on this file)
 static void testPrismPair() {
-  const char* part = std::getenv("EK_PRISMPAIR_PART"); auto on = [&](char c) { return !part || std::strchr(part, c); };
+  const char* part = std::getenv("GEONEL_PRISMPAIR_PART"); auto on = [&](char c) { return !part || std::strchr(part, c); };
   if (on('k')) testPrismPairKnown(); if (on('s')) testPrismPairSpecial(); if (on('a')) testPrismPairAgain(); if (on('t')) testPrismPairStepped(); if (on('r')) testPrismPairRandom();
 }

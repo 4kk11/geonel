@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""headers.py - every header of include/ek/fast can be taken by itself, all of them together in either order, and by two files of one program.
+"""headers.py - every header of include/geonel can be taken by itself, all of them together in either order, and by two files of one program.
 
   headers.py [--cxx clang++] [--jobs 4]        exit 0 where all of that holds; else the first error of each. It also tells whatever is included that is
                                                neither a header of ours nor one of the C++ standard library (pthread.h: of the system)
@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as d:
         return None if r.returncode == 0 else name + ": " + next((l for l in r.stderr.splitlines() if "error" in l), r.stderr[:200])
     inc = lambda l: "".join(f'#include "fast/{h}"\n' for h in l)
     with cf.ThreadPoolExecutor(a.jobs) as ex:
-        jobs = [ex.submit(cc, h, inc([h])) for h in H] + [ex.submit(cc, "all_a", inc(H) + "double other();\nint main() { return std::fabs(fb::fastVolume(fb::makeBox(fb::Frame(), 1, 2, 3)) + other() - 12) < 1e-12 ? 0 : 1; }\n", "-O0", "-c", "-o", os.path.join(d, "a.o")), ex.submit(cc, "all_b", inc(H[::-1]) + "double other() { return fb::fastVolume(fb::makeBox(fb::Frame(), 1, 2, 3)); }\n", "-O0", "-c", "-o", os.path.join(d, "b.o"))]
+        jobs = [ex.submit(cc, h, inc([h])) for h in H] + [ex.submit(cc, "all_a", inc(H) + "double other();\nint main() { return std::fabs(fb::volume(fb::makeBox(fb::Frame(), 1, 2, 3)) + other() - 12) < 1e-12 ? 0 : 1; }\n", "-O0", "-c", "-o", os.path.join(d, "a.o")), ex.submit(cc, "all_b", inc(H[::-1]) + "double other() { return fb::volume(fb::makeBox(fb::Frame(), 1, 2, 3)); }\n", "-O0", "-c", "-o", os.path.join(d, "b.o"))]
         bad += [r for r in (j.result() for j in jobs) if r]
     if not any(b.startswith("all_") for b in bad):
         exe = os.path.join(d, "both"); r = subprocess.run([a.cxx, os.path.join(d, "a.o"), os.path.join(d, "b.o"), "-pthread", "-o", exe], capture_output=True, text=True)

@@ -1,19 +1,19 @@
-// fast/fb_holed.hpp — a loft or a sweep of sections with holes in them, in one go.
+// geonel/holed.hpp — a loft or a sweep of sections with holes in them, in one go.
 //
-//   fastLoftHoled(outside, holes, opt)          outside: the sections, as for fastLoft. holes: for each hole its sections, as many as those of the outside
-//   fastSweepHoled(rail, outside, holes, opt)   outside: the section, as for fastSweep1. holes: for each hole its section
+//   loftHoled(outside, holes, opt)          outside: the sections, as for loft. holes: for each hole its sections, as many as those of the outside
+//   sweepHoled(rail, outside, holes, opt)   outside: the section, as for sweep1. holes: for each hole its section
 //   hollowed(S, holes)                          S with the solids `holes` taken out of it
 //
 // The outside and the holes are made each by itself. Where the two ends of a hole lie in the two ends of the outside, and its walls are shown to stay clear of all the others, nothing has to be
 // cut: the holes are turned over and the rings of their ends put into the ends of the outside. Where that is not shown (they cross, they touch, they are too near, or the ends do not lie in one
 // another) the holes are taken off by the Boolean, with its answers and its refusals. HoledReport says which way it went.
 #pragma once
-#include "fb_boolean.hpp"
-#include "fb_cross.hpp"
-#include "fb_skin.hpp"
-#include "fb_sweep.hpp"
+#include "boolean.hpp"
+#include "cross.hpp"
+#include "skin.hpp"
+#include "sweep.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct HoledReport { bool joined = false; std::string why; };  // joined: put together without a Boolean. why: why not
 
@@ -75,7 +75,7 @@ struct Hulls {
       if (da - db > margin * l) return true; const P3 w = *pa - *pb, e = w - v; const double ee = dot(e, e); if (!(ee > 0)) return false; const double t = std::min(1.0, std::max(0.0, -dot(v, e) / ee)); if (!(t > 0)) return false; v = v + e * t; }
     return false; }
   // are the faces a and b shown to be apart? cap: b is a plane, and what comes to it lies on its inner side, but for points on it (the ring that a wall ends in): that counts as apart
-  bool apart(int a, int b, bool cap = false) { try { return told(a, b, cap); } catch (const FastError&) { return false; } }  // (a piece too short to be halved)
+  bool apart(int a, int b, bool cap = false) { try { return told(a, b, cap); } catch (const Error&) { return false; } }  // (a piece too short to be halved)
   bool told(int a, int b, bool cap) {
     const std::vector<int>*x = of(a), *y = of(b); if (!x || !y) return false; x = &top[(size_t)a]; y = &top[(size_t)b]; std::vector<std::pair<int, int>> st; for (int i : *x) for (int j : *y) st.push_back({i, j}); const Face& F = S.f[(size_t)b]; const P3 z = F.s.f.z * (F.flip ? -1 : 1), o = F.s.f.o; int most = 1500;
     while (!st.empty()) { const auto q = st.back(); st.pop_back(); if (--left < 0 || --most < 0) return false; const Node &A = n[(size_t)q.first], &B = n[(size_t)q.second]; if (A.none || B.none || plane(A, B)) continue; if (cap) { bool in = true; for (const P3& p : A.p) { const double d = dot(p - o, z); in = in && (std::fabs(d) <= 0.1 * margin || d < -margin); } if (in) continue; }
@@ -102,26 +102,26 @@ inline bool joined(const Solid& S, const std::vector<Solid>& holes, Solid& R, st
     for (size_t f = 0; f + 2 < H.f.size(); ++f) { Face g = H.f[f]; g.flip = !g.flip; for (Ring& r : g.rings) r = turned(r); R.f.push_back(std::move(g)); from.push_back((int)i + 1); }
     for (size_t j = 0; j < 2; ++j) R.f[end + j].rings.push_back(turned(H.f[H.f.size() - 2 + (size_t)cap[j]].rings[0])); }
   R.tol = tol; try { fcross::Asker Q(R); Hulls X(R, Q); for (int a = 0; a < (int)R.f.size(); ++a) for (int b = std::max(a + 1, (int)S.f.size()); b < (int)R.f.size(); ++b) { if (from[(size_t)a] == from[(size_t)b] || a == (int)end || a == (int)end + 1 || !Q.fbx[(size_t)a].meets(Q.fbx[(size_t)b])) continue; if (!X.apart(a, b) && comes(Q, a, b)) return no("a hole comes to another wall"); }
-      for (int a : {(int)end, (int)end + 1}) for (int b = 0; b < (int)R.f.size(); ++b) { P3 p; if (b != a && from[(size_t)b] && Q.fbx[(size_t)a].meets(Q.fbx[(size_t)b]) && !X.apart(b, a, true) && Q.crossed(a, b, p)) return no("a hole goes through an end"); } } catch (const FastError&) { return no("not to be told"); }
+      for (int a : {(int)end, (int)end + 1}) for (int b = 0; b < (int)R.f.size(); ++b) { P3 p; if (b != a && from[(size_t)b] && Q.fbx[(size_t)a].meets(Q.fbx[(size_t)b]) && !X.apart(b, a, true) && Q.crossed(a, b, p)) return no("a hole goes through an end"); } } catch (const Error&) { return no("not to be told"); }
   return true; }
 }  // namespace fholed
 
 inline Solid hollowed(const Solid& S, const std::vector<Solid>& holes, bool check = true, HoledReport* report = nullptr) {
-  HoledReport rep; Solid R; if (holes.empty()) return S; rep.joined = fholed::joined(S, holes, R, rep.why); std::string bad; if (rep.joined && !fastCheck(R, &bad)) { rep.joined = false; rep.why = bad; }
-  if (!rep.joined) { R = S; Options o; o.merge = 0; o.check = check; for (const Solid& H : holes) R = fastBoolean(R, H, Op::Difference, o); } if (report) *report = rep; return R; }
+  HoledReport rep; Solid R; if (holes.empty()) return S; rep.joined = fholed::joined(S, holes, R, rep.why); std::string bad; if (rep.joined && !check(R, &bad)) { rep.joined = false; rep.why = bad; }
+  if (!rep.joined) { R = S; Options o; o.merge = 0; o.check = check; for (const Solid& H : holes) R = boolean(R, H, Op::Difference, o); } if (report) *report = rep; return R; }
 
 namespace fholed {
-// made: a part, with its own fastCheck (true) or without. First without, for that of the whole looks at the same faces and edges; anything that is found then is asked again the long way, so that what is said is said of the part
+// made: a part, with its own check (true) or without. First without, for that of the whole looks at the same faces and edges; anything that is found then is asked again the long way, so that what is said is said of the part
 template <class F> inline Solid whole(size_t holes, bool check, HoledReport* report, F made) {
-  if (check && holes) { try { const Solid S = made(0, false); std::vector<Solid> H; for (size_t i = 1; i <= holes; ++i) H.push_back(made(i, false)); HoledReport rep; Solid R; if ((rep.joined = joined(S, H, R, rep.why)) && fastCheck(R)) { if (report) *report = rep; return R; } } catch (const FastError&) {} }
+  if (check && holes) { try { const Solid S = made(0, false); std::vector<Solid> H; for (size_t i = 1; i <= holes; ++i) H.push_back(made(i, false)); HoledReport rep; Solid R; if ((rep.joined = joined(S, H, R, rep.why)) && check(R)) { if (report) *report = rep; return R; } } catch (const Error&) {} }
   const Solid S = made(0, true); std::vector<Solid> H; for (size_t i = 1; i <= holes; ++i) H.push_back(made(i, true)); return hollowed(S, H, check, report); }
 }  // namespace fholed
 
-inline Solid fastLoftHoled(const std::vector<Path>& outside, const std::vector<std::vector<Path>>& holes, const LoftOptions& opt = {}, HoledReport* report = nullptr) {
-  for (const auto& h : holes) if (h.size() != outside.size()) throw FastError("sections", "a hole with another number of sections than the outside");
-  return fholed::whole(holes.size(), opt.check, report, [&](size_t i, bool check) { LoftOptions o = opt; o.later = !check; return fastLoft(i ? holes[i - 1] : outside, o); }); }
+inline Solid loftHoled(const std::vector<Path>& outside, const std::vector<std::vector<Path>>& holes, const LoftOptions& opt = {}, HoledReport* report = nullptr) {
+  for (const auto& h : holes) if (h.size() != outside.size()) throw Error("sections", "a hole with another number of sections than the outside");
+  return fholed::whole(holes.size(), opt.check, report, [&](size_t i, bool check) { LoftOptions o = opt; o.later = !check; return loft(i ? holes[i - 1] : outside, o); }); }
 
-inline Solid fastSweepHoled(const Path& rail, const Path& outside, const std::vector<Path>& holes, const SweepOptions& opt = {}, HoledReport* report = nullptr) {
-  return fholed::whole(holes.size(), opt.check, report, [&](size_t i, bool check) { SweepOptions o = opt; o.check = opt.check && check; return fastSweep1(rail, i ? holes[i - 1] : outside, o); }); }
+inline Solid sweepHoled(const Path& rail, const Path& outside, const std::vector<Path>& holes, const SweepOptions& opt = {}, HoledReport* report = nullptr) {
+  return fholed::whole(holes.size(), opt.check, report, [&](size_t i, bool check) { SweepOptions o = opt; o.check = opt.check && check; return sweep1(rail, i ? holes[i - 1] : outside, o); }); }
 
-}  // namespace fb
+}  // namespace geonel

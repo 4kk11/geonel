@@ -1,4 +1,4 @@
-// node app/build.mjs <build/wasm/ek_app.js> <out.html> - the module, its worker, the list of commands and the page as one file that opens by a double click.
+// node app/build.mjs <build/wasm/geonel_app.js> <out.html> - the module, its worker, the list of commands and the page as one file that opens by a double click.
 import { readFile, writeFile } from "node:fs/promises";
 import { about } from "./about.mjs";
 const [glue, out] = process.argv.slice(2), here = (p) => readFile(new URL(p, import.meta.url), "utf8"), tree = JSON.parse(await here("../dashboard/tree/tree.json")), icons = await here("icons.js");

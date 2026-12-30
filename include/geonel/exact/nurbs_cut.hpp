@@ -14,7 +14,7 @@
 #include "nurbs_quad.hpp"
 #include <set>
 
-namespace ek {
+namespace geonel::exact {
 
 struct PatchSplit {
   bool inPlane = false;           // the whole patch lies in the plane
@@ -558,4 +558,4 @@ inline PlaneSplit splitByPlane(const NurbsSolid& A, const V3& n, const Q& d, con
   return R;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

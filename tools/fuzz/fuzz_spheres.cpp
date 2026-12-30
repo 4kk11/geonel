@@ -6,11 +6,11 @@
 // through the exact planar kernel (an independent judge). A failure prints the configuration.
 //
 //   usage: fuzz_spheres [configurations = 100] [seed = 1]
-#include "display.hpp"
+#include "geonel/exact/display.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static const double PI = std::acos(-1.0);
 static Solid latLong(int nLat, int nLon, double radius) {  // exactly planar faces, vertices just inside the sphere of that radius

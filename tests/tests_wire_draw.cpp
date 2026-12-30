@@ -1,16 +1,16 @@
-// tests_fast_wire_draw — curves drawn from points, and drawn on (include/ek/fast/fb_wire_draw.hpp).
+// tests_wire_draw — curves drawn from points, and drawn on (include/geonel/wire_draw.hpp).
 //   FBD_N=n   random ones of each kind (default 200)   FBD_SEED=s
 // The referees: a curve drawn on has to be the curve drawn at once through, or by, all the points; a line is the nearest if none beside it is nearer; what is
 // drawn by hand has to pass every point of the hand within the tolerance; bends across a joint from places alone.
-#include "fast/fb_wire_draw.hpp"
+#include "geonel/wire_draw.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static P3 any(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
@@ -38,4 +38,4 @@ static void chance(int N) {
 
 int main() {
   const int N = std::getenv("FBD_N") ? std::atoi(std::getenv("FBD_N")) : 200; g.seed(std::getenv("FBD_SEED") ? (unsigned)std::atoi(std::getenv("FBD_SEED")) : 1u);
-  known(); chance(N); std::printf("tests_fast_wire_draw: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  known(); chance(N); std::printf("tests_wire_draw: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

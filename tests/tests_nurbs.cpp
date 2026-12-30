@@ -1,17 +1,17 @@
-// tests_fast_nurbs — knots and degrees of B-spline curves and surfaces (include/ek/fast/fb_nurbs.hpp).
+// tests_nurbs — knots and degrees of B-spline curves and surfaces (include/geonel/nurbs.hpp).
 //   FBN_N=n   random ones of each kind (default 400)   FBN_SEED=s
 // The referee evaluates by the definition of the basis functions (recursion, long double), which nothing in the header uses, and by differences
 // of it for smoothness. Every shape is compared at many places before and after.
-#include "fast/fb_nurbs.hpp"
-#include "fast/fb_sweep.hpp"
+#include "geonel/nurbs.hpp"
+#include "geonel/sweep.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
-template <class F> static void refused(const std::string& w, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == "input", w + ": refused as " + e.kind); } }
+template <class F> static void refused(const std::string& w, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == "input", w + ": refused as " + e.kind); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static int I(int a, int b) { return a + (int)(g() % (unsigned)(b - a + 1)); }
@@ -67,8 +67,8 @@ static void surfaces(int N) {
 
 static void taken(int N) {
   // what does not go away without a move: the bound that is told holds, the ends stay, and it is as good as the best (nothing near is nearer to the points of the old net)
-  for (int i = 0; i < N; ++i) { const Made m{1, 0}; const bool round = i % 4 == 1; const Curve c = curve(m, round, i % 2 != 0, 5); nurbs::Net n = nurbs::netOf(c); const nurbs::Space s = nurbs::spaceOf(n); if (s.t.size() < 3 || (round && s.t.size() < (size_t)s.deg + 3)) continue; const size_t k = (size_t)I(1, (int)s.t.size() - 2); double off = 0; const std::string w = "taken away " + std::to_string(i); Curve q; try { q = nurbs::removeKnot(c, s.t[k], 1, &off); } catch (const FastError&) { continue; } double d = 0; for (double t : places(c.k, c.k.lo(), c.k.hi())) d = std::max(d, dist(at(c, t), at(q, t))); ok(d <= off * (1 + 1e-9) + 1e-12, w + ": no point moves more than told: " + num(d) + ", " + num(off)); if (!round) ok(dist(q.cp.front(), c.cp.front()) < 1e-13 && dist(q.cp.back(), c.cp.back()) < 1e-13, w + ": the ends stay"); ok(nurbs::periodic(q) == round, w + ": round or not as before");
-    if (s.deg > 1) { Curve l; try { l = nurbs::lower(c, s.deg - 1, &off); } catch (const FastError&) { continue; } d = 0; for (double t : places(c.k, c.k.lo(), c.k.hi())) d = std::max(d, dist(at(c, t), at(l, t))); ok(d <= off * (1 + 1e-9) + 1e-12 && l.k.deg == s.deg - 1, w + ": lowered, no point moves more than told: " + num(d) + ", " + num(off)); } }
+  for (int i = 0; i < N; ++i) { const Made m{1, 0}; const bool round = i % 4 == 1; const Curve c = curve(m, round, i % 2 != 0, 5); nurbs::Net n = nurbs::netOf(c); const nurbs::Space s = nurbs::spaceOf(n); if (s.t.size() < 3 || (round && s.t.size() < (size_t)s.deg + 3)) continue; const size_t k = (size_t)I(1, (int)s.t.size() - 2); double off = 0; const std::string w = "taken away " + std::to_string(i); Curve q; try { q = nurbs::removeKnot(c, s.t[k], 1, &off); } catch (const Error&) { continue; } double d = 0; for (double t : places(c.k, c.k.lo(), c.k.hi())) d = std::max(d, dist(at(c, t), at(q, t))); ok(d <= off * (1 + 1e-9) + 1e-12, w + ": no point moves more than told: " + num(d) + ", " + num(off)); if (!round) ok(dist(q.cp.front(), c.cp.front()) < 1e-13 && dist(q.cp.back(), c.cp.back()) < 1e-13, w + ": the ends stay"); ok(nurbs::periodic(q) == round, w + ": round or not as before");
+    if (s.deg > 1) { Curve l; try { l = nurbs::lower(c, s.deg - 1, &off); } catch (const Error&) { continue; } d = 0; for (double t : places(c.k, c.k.lo(), c.k.hi())) d = std::max(d, dist(at(c, t), at(l, t))); ok(d <= off * (1 + 1e-9) + 1e-12 && l.k.deg == s.deg - 1, w + ": lowered, no point moves more than told: " + num(d) + ", " + num(off)); } }
   // a smooth curve written with many knots needs few
   for (int i = 0; i < 12; ++i) { std::vector<P3> p; for (int k = 0; k <= 60; ++k) { const double a = 0.05 * k; p.push_back({10 * std::cos(a), 10 * std::sin(a), 0.3 * i * a}); } const Curve c = splinePath(p)[0].c; double off = 0; const double tol = i % 2 ? 1e-3 : 1e-5; const Curve q = nurbs::fewer(c, tol, &off); double d = 0; for (double t : places(c.k, c.k.lo(), c.k.hi())) d = std::max(d, dist(at(c, t), at(q, t))); ok(d <= off + 1e-12 && off <= tol && q.k.count() < (i % 2 ? 20 : 40), "fewer knots " + std::to_string(i) + ": " + std::to_string(q.k.count()) + " points of 61, off by " + num(d)); } }
 
@@ -109,9 +109,9 @@ static void keeps(int N) {
     for (size_t k = 1; k + 1 < s.t.size(); ++k) s.m[k] = I(s.m[k], s.deg); if (nurbs::knotsOf(s).t != n.k.t) n = nurbs::onto(n, s); s = nurbs::spaceOf(n); const Knots was = nurbs::knotsOf(s); if (was.t != n.k.t) continue; nurbs::Fewer F(n, was, s.round);
     for (int turn = 0; turn < 25; ++turn) { if (s.t.size() < 3) break; nurbs::Space z = s; const int go = I(1, 3); for (int q = 0; q < go; ++q) { const size_t at = (size_t)I(s.round ? 0 : 1, (int)z.t.size() - 2); if (z.m[at] < 1 || (at == 0 && z.m[0] < 2)) continue; --z.m[at]; if (at == 0) z.m.back() = z.m[0]; }
       nurbs::Space y; y.deg = z.deg; y.round = z.round; for (size_t q = 0; q < z.t.size(); ++q) if (z.m[q] > 0) { y.t.push_back(z.t[q]); y.m.push_back(z.m[q]); } if (y.t.size() < 2 || (s.round && y.t.size() <= (size_t)s.deg + 1)) break; const Knots k = nurbs::knotsOf(y); if (k.t == was.t) continue;
-      double a = -1, b = -1; nurbs::Net A, B; bool fa = false, fb_ = false; try { B = nurbs::least(s.round ? nurbs::betweenRound(k, was) : nurbs::between(k, was), n, k, s.round, &b); } catch (const FastError&) { fb_ = true; } const double enough = g() % 2 ? 1e300 : b * U(0.3, 2); try { A = F.best(n, k, &a, enough); } catch (const FastError&) { fa = true; }
+      double a = -1, b = -1; nurbs::Net A, B; bool fa = false, fb_ = false; try { B = nurbs::least(s.round ? nurbs::betweenRound(k, was) : nurbs::between(k, was), n, k, s.round, &b); } catch (const Error&) { fb_ = true; } const double enough = g() % 2 ? 1e300 : b * U(0.3, 2); try { A = F.best(n, k, &a, enough); } catch (const Error&) { fa = true; }
       ++tries; ok(fa == fb_, "kept rows: refused alike"); if (fa || fb_) continue; bool same = A.k.t == B.k.t && A.c == B.c; ok(same, "kept rows: the same points, " + num((double)i) + " turn " + num((double)turn)); if (b <= enough) ok(a == b, "kept rows: as far off " + num(a) + " " + num(b)); else { ++over; ok(a > enough, "kept rows: too far is told"); }
       if (g() % 2) { F.take(); s = y; ++held; } } }
   ok(tries > 4 * N && held > N && over > N / 4, "kept rows: tried " + std::to_string(tries) + ", gone on " + std::to_string(held) + ", too far " + std::to_string(over)); std::printf("  kept rows: %d tries, %d gone on from, %d too far\n", tries, held, over); }
 
-int main() { const char *n = std::getenv("FBN_N"), *s = std::getenv("FBN_SEED"); const int N = n ? std::atoi(n) : 400; g.seed(s ? (unsigned)std::atoi(s) : 1); known(); narrowSeam(); curves(N); surfaces(N); taken(N); together(N / 2); keeps(N); std::printf("tests_fast_nurbs: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+int main() { const char *n = std::getenv("FBN_N"), *s = std::getenv("FBN_SEED"); const int N = n ? std::atoi(n) : 400; g.seed(s ? (unsigned)std::atoi(s) : 1); known(); narrowSeam(); curves(N); surfaces(N); taken(N); together(N / 2); keeps(N); std::printf("tests_nurbs: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

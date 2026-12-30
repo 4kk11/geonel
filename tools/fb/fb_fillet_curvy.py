@@ -16,7 +16,7 @@ FAMILIES = ["lobes", "ellipse", "corners", "cross", "round", "neck", "wavy", "lo
 
 
 def one(exe, args, limit):
-    out, start, env = [], 0, dict(os.environ, EK_FB_THREADS="1", CURVY_LIMIT=str(limit))
+    out, start, env = [], 0, dict(os.environ, GEONEL_THREADS="1", CURVY_LIMIT=str(limit))
     while True:
         p = subprocess.run([exe] + args + [str(start)], capture_output=True, env=env); last = None
         for l in p.stdout.decode("utf-8", "replace").splitlines():

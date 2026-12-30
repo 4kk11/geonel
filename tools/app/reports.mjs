@@ -4,10 +4,10 @@
 //   node tools/app/reports.mjs stack [name ...]         the same causes together, made small, into tests/reports. [--dry]: only told. [--apart]: kept even if it looks like one that is there
 //   node tools/app/reports.mjs add <file.json>          what a page opened as a file has saved, taken over into the folder
 //   node tools/app/reports.mjs close <name> <why>       looked at, and nothing to be done
-//   node tools/app/reports.mjs test [ek_app.js] [--part 1/2]   all of tests/reports (ctest: wasm_reports). Not mended yet: told of, no failure. Mended: has to hold
+//   node tools/app/reports.mjs test [geonel_app.js] [--part 1/2]   all of tests/reports (ctest: wasm_reports). Not mended yet: told of, no failure. Mended: has to hold
 //   node tools/app/reports.mjs fix <case> (--volume | --area | --length "20*20*16 - pi*6^2*16" | --refused kind) --how "where that comes from" [--tol 1e-6] [--things 1] [--faces 7]
 //   node tools/app/reports.mjs time [--rounds 3]        how long those that were slow take (time the engine worked; no judgement)
-//   [--from folder] [--module build/wasm/ek_app.js] [--cases tests/reports]
+//   [--from folder] [--module build/wasm/geonel_app.js] [--cases tests/reports]
 // What came from a file (or may have) never goes into the repository: held() looks for itself, whatever the report says. A test holds numbers of the questions and nothing else: no bytes, no words of the user, no picture.
 // The engine runs in a child of its own, so that what stops it or never ends stops only that.
 import { createHash } from "node:crypto";
@@ -24,7 +24,7 @@ const kindOf = (x) => (x.dot ? "dot" : x.wire ? "wire" : x.poly ? "poly" : x.she
 
 // ---- the child: one engine
 async function child(glue) {
-  const m = await createRequire(import.meta.url)(glue)(), ask = new Function(`${readFileSync(join(root, "app", "kernel.js"), "utf8")}\nreturn ekApp;`)()(m), same = (a, b) => a && b && a.length === b.length && a.every((x, i) => x === b[i]);
+  const m = await createRequire(import.meta.url)(glue)(), ask = new Function(`${readFileSync(join(root, "app", "kernel.js"), "utf8")}\nreturn geonelApp;`)()(m), same = (a, b) => a && b && a.length === b.length && a.every((x, i) => x === b[i]);
   const held = ({ p, t }) => { let v = 0; for (let i = 0; i < t.length; i += 3) { const [a, b, c] = [0, 1, 2].map((k) => 3 * t[i + k]); v += p[a] * (p[b + 1] * p[c + 2] - p[b + 2] * p[c + 1]) + p[a + 1] * (p[b + 2] * p[c] - p[b] * p[c + 2]) + p[a + 2] * (p[b] * p[c + 1] - p[b + 1] * p[c]); } return v / 6; };
   // job: {puts: [{id, bytes}], steps: [{calls, out, plane, ids}], question, edges: [ids]}
   function run(job) {
@@ -112,7 +112,7 @@ export const signOf = (c, r, most) => `${state(r, most)} | ${c.steps.map((s) => 
 
 // ---- by hand
 async function main() {
-  const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; }, has = (k) => process.argv.includes(`--${k}`), flags = new Set(["dry", "apart"]), [what, ...rest] = process.argv.slice(2).filter((a, i, l) => !a.startsWith("--") && !(l[i - 1]?.startsWith("--") && !flags.has(l[i - 1].slice(2)))), dir = resolve(arg("from", folder())), glue = resolve(what === "test" && rest[0] ? rest[0] : arg("module", join(root, "build", "wasm", "ek_app.js"))), say = (t) => console.log(t), fail = (t) => { console.error(t); process.exit(1); };
+  const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; }, has = (k) => process.argv.includes(`--${k}`), flags = new Set(["dry", "apart"]), [what, ...rest] = process.argv.slice(2).filter((a, i, l) => !a.startsWith("--") && !(l[i - 1]?.startsWith("--") && !flags.has(l[i - 1].slice(2)))), dir = resolve(arg("from", folder())), glue = resolve(what === "test" && rest[0] ? rest[0] : arg("module", join(root, "build", "wasm", "geonel_app.js"))), say = (t) => console.log(t), fail = (t) => { console.error(t); process.exit(1); };
   const ledger = join(dir, "done.jsonl"), done = () => new Map((existsSync(ledger) ? readFileSync(ledger, "utf8").split("\n").filter(Boolean) : []).map((l) => { const x = JSON.parse(l); return [x.name, x.state]; })), mark = (name, state) => writeFileSync(ledger, `${JSON.stringify({ name, state })}\n`, { flag: "a", mode: 0o600 });
   const load = (names) => { if (!existsSync(dir)) fail(`${dir} がありません。まだ記録がありません`); const l = readdirSync(dir).filter((f) => /^\d{14}-[0-9a-f]{8}\.json$/.test(f)).sort(), want = !names.length || names[0] === "all" ? l : names.map((n) => { const f = l.filter((q) => q.includes(n)); if (f.length !== 1) fail(`${n}: ${f.length ? "いくつもあります" : "ありません"}`); return f[0]; }); return want.flatMap((f) => { try { const { picture, ...x } = JSON.parse(readFileSync(join(dir, f), "utf8")); return [{ ...form(x), name: f.slice(0, -5), picture }]; } catch (e) { say(`${f}: 読めません（${e.message}）`); return []; } }); };
   const need = () => { if (!existsSync(glue)) fail(`${glue} がありません。先に cmake --build --preset wasm --target app`); return bench(glue); }, line = (x) => `${x.name}  ${said[x.what]}  ${x.label ?? ""}${x.answer?.kind ? `  ${x.answer.kind}` : ""}${x.answer?.wall != null ? `  ${(x.answer.wall / 1000).toFixed(1)} 秒` : ""}`;

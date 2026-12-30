@@ -23,7 +23,7 @@ description: geonel のパッケージ（npm の `geonel`、今後の PyPI・NuG
 正は `docs/DECISIONS.md` の 2026-12-30「公開のライセンスは Apache-2.0」。
 
 - ライセンスは Apache-2.0。パッケージに `LICENSE` を入れ、中に組み込んだ他の物の表示も入れる。
-- 入れるのは速いエンジン（`include/ek/fast/`）だけ。入口は `include/ek/fast/fb_entry.hpp`（STEP の文字 → 検査済みの STEP の文字）。厳密なエンジンは入れない。
+- 入れるのは速いエンジン（`include/geonel/`）だけ。入口は `include/geonel/entry.hpp`（STEP の文字 → 検査済みの STEP の文字）。厳密なエンジンは入れない。
 - 断りは例外ではなく答え（`ok: false` と理由）。壊れた形は返さない。新しい言語の呼び口でも同じにする。
 - **公開は、利用者の了承を毎回 `ask_user` で取ってから。** 同じ版番号は出し直せず、後戻りできない。前の版の了承は次の版に使わない。
 - 公開するファイルに手元のパスやユーザー名が入っていないかを、公開の前に確かめる。

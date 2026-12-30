@@ -1,13 +1,13 @@
-// fast/fb_meet.hpp — where two shapes meet, as curves (Rhino: Section, Contour, Intersect, IntersectTwoSets, Project).
+// geonel/meet.hpp — where two shapes meet, as curves (Rhino: Section, Contour, Intersect, IntersectTwoSets, Project).
 //
 //   Meet            meetSolids(A, B, options)              what the faces of A and of B have in common: pieces of curves between vertices, and single points.
 //                                                          A and B: solids or sheets, in any mix. Every piece tells the faces it lies on
-//   vector<OnWire>  meetWires(meet, options)               the pieces one after the other as paths (fb_sweep.hpp)
+//   vector<OnWire>  meetWires(meet, options)               the pieces one after the other as paths (sweep.hpp)
 //   vector<OnWire>  sectionWires(S, o, n, options)         cut by the plane through o square to n (with `from` and `to`: only between these two points)
 //   vector<Slice>   contourWires(S, o, n, step, options)   the same for all planes a step apart, both ways from o
 //   vector<OnWire>  projectWire(path, S, d, options)       a curve moved along d, both ways, on to every face it meets
 //
-// The steps are those of the Boolean (fb_boolean.hpp, 1 - 5): it decides which things are the same, so the curves of two faces that share an
+// The steps are those of the Boolean (boolean.hpp, 1 - 5): it decides which things are the same, so the curves of two faces that share an
 // edge end in one vertex, and nothing is put together by distance. A curve lies only where both faces are, not on what was cut away of them.
 //   an edge that runs in a face of the other belongs to what they have in common. Two faces that lie on one another: the outline of what they share
 //   a line of touch is a piece as well; a single point of touch is told in `touch`
@@ -19,11 +19,11 @@
 // Looked at before it is given out: a crossing between points of a face on either side of the other must be a known one; round every vertex the
 // sides of the other have to fit. Refused as in the Boolean ("near", ...), and tried again with a finer and a coarser tolerance.
 #pragma once
-#include "fb_boolean.hpp"
-#include "fb_nurbs.hpp"
-#include "fb_wire.hpp"
+#include "boolean.hpp"
+#include "nurbs.hpp"
+#include "wire.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct MeetOptions { double tol = 0, eps = 0; bool retry = true; const P3 *from = nullptr, *to = nullptr; int only = -1; };  // only: this face of S alone (projectWire)
 struct MeetPiece { Curve c; double t0 = 0, t1 = 1; int v0 = -1, v1 = -1; int a[2] = {-1, -1}, b[2] = {-1, -1}; bool touch = false; };  // a, b: the faces of A and of B it lies on (two: along an edge). touch: A comes to B there and goes back, on the same side
@@ -33,7 +33,7 @@ struct Slice { double at = 0; std::vector<OnWire> w; };
 
 namespace fmeet {
 
-// the nearest place of a curve of any shape: closestOnCurve (fb_face.hpp) looks from a few places only, and may end beside another bend
+// the nearest place of a curve of any shape: closestOnCurve (face.hpp) looks from a few places only, and may end beside another bend
 inline double nearestOn(const Curve& c, double t0, double t1, const P3& p, double* d = nullptr) {
   if (c.kind == Curve::Line || c.kind == Curve::Circle) return closestOnCurve(c, t0, t1, p, d); std::vector<double> b, t, e; curveBreaks(c, t0, t1, b, 0.2); const int m = c.kind == Curve::BSpline ? 6 : c.kind == Curve::Chain ? 1 : 2; for (size_t i = 0; i + 1 < b.size(); ++i) for (int k = 0; k < m; ++k) t.push_back(b[i] + (b[i + 1] - b[i]) * k / m); t.push_back(t1); std::vector<P3> q; for (double x : t) { q.push_back(c.eval(x)); e.push_back(dist(q.back(), p)); }
   double best = 1e300, at = t0; auto take = [&](double x, double w) { if (w < best) { best = w; at = x; } }; for (size_t i = 0; i < t.size(); ++i) take(t[i], e[i]);
@@ -81,7 +81,7 @@ inline Strand strandOfRuns(const std::vector<Run>& r, bool closed, double eps) {
   const CurveAt at = [&](double x, P3& p, P3& d) { size_t i; const double t = of(x, i); if (!onChain(*r[i].c, t, r[i].t0, r[i].t1, p, d)) return false; if (r[i].rev) d = d * -1; return true; };
   std::vector<double> t{0}; for (size_t i = 0; i < r.size(); ++i) { const int n = std::max(1, (int)std::ceil((r[i].t1 - r[i].t0) / 3)); for (int k = 1; k <= n; ++k) t.push_back((double)i + (double)k / n); }
   { std::vector<P3> p; const size_t n = std::max<size_t>(t.size() - 1, 12); for (size_t i = 0; i <= n; ++i) { size_t j; const double x = of((double)r.size() * (double)i / (double)n, j); p.push_back(r[j].c->eval(x)); } Strand s; if (asLineOrArc(p, closed, 0.3 * eps, s)) return s; }
-  Curve c; if (splineThrough(at, t, closed, eps, c)) return strandOf(c, c.k.lo(), c.k.hi()); if (fitCurve(at, t, eps, c)) return strandOf(c, c.k.lo(), c.k.hi()); throw FastError("budget", "a curve of the two surfaces is not smooth enough to be written down"); }
+  Curve c; if (splineThrough(at, t, closed, eps, c)) return strandOf(c, c.k.lo(), c.k.hi()); if (fitCurve(at, t, eps, c)) return strandOf(c, c.k.lo(), c.k.hi()); throw Error("budget", "a curve of the two surfaces is not smooth enough to be written down"); }
 
 // ---- what two shapes have in common: the Boolean as far as its fifth step
 struct Missed { int a, b; P3 p; double near; };                                          // faces of A and of B that cross at p, where no curve was found; near: how far away a point of the face lies on the one side
@@ -118,11 +118,11 @@ struct Job : fbool::Job {
       auto into = [&](int f) { const P3 w = cross(outward(0, f, x), t); for (const Ring& r : S[0]->f[(size_t)f].rings) for (const Half& h : r.h) if (h.e == p.edge) return w * (h.rev ? -1.0 : 1.0); return w; };
       for (double k : {0.02, 0.1, 0.004}) { const double rho = k * len; const P3 nb = outward(1, g, x); auto sg = [&](int f, const P3& d) { if (has(flush[0][(size_t)f], g)) return -1; const double lean_ = dot(d, nb); if (std::fabs(lean_) > 0.01) return (lean_ > 0) != S[1]->f[(size_t)g].flip ? 1 : -1; if (!(rho > 50 * tol)) return 0; const double h = sideAway(0, f, x, d, rho, g); return std::fabs(h) <= 2 * tol ? 0 : h > 0 ? 1 : -1; }; if (p.side < 0) { const P3 d = cross(outward(0, f1, x), t); s1 = sg(f1, d); s2 = sg(f1, d * -1); } else { s1 = sg(f1, into(f1)); s2 = sg(f2, into(f2)); } if (s1 && s2) { sure = true; break; } }
       if (!sure) { none(); continue; } if (s1 != s2) { ++n[(size_t)v0]; ++n[(size_t)v1]; } else back[i] = 1; }
-    for (size_t v = 0; v < V.size(); ++v) if (!open_[v] && n[v] % 2) throw FastError("near", "a curve of the two ends where neither of them does"); }
+    for (size_t v = 0; v < V.size(); ++v) if (!open_[v] && n[v] % 2) throw Error("near", "a curve of the two ends where neither of them does"); }
 
   Meet run(const Solid& A, const Solid& B) {
     S[0] = &A; S[1] = &B; open = openA = lines = true; op = Op::Intersection; tol = opt.tol > 0 ? opt.tol : std::max(A.tol, B.tol); Meet M; if (A.f.empty() || B.f.empty()) return M; boxes(); if (!(tol > 0)) { Box b; for (const Box& x : eb[0]) { b.add(x.lo); b.add(x.hi); } for (const Face& f : A.f) if (f.rings.empty()) { const Box w = surfBox(f.s); b.add(w.lo); b.add(w.hi); } tol = 1e-7 * b.size(); }
-    M.tol = tol; if (!pairUp()) return M; vertices(); if (lean) { bool any = false; for (int s = 0; s < 2; ++s) for (int e : candE[s]) if (te[s][(size_t)e] > 2 * tol) any = true; if (!any) throw FastError("near", "no loose edges"); } edgesFaces(); edgePieces(); sections(); pierced(); probe();
+    M.tol = tol; if (!pairUp()) return M; vertices(); if (lean) { bool any = false; for (int s = 0; s < 2; ++s) for (int e : candE[s]) if (te[s][(size_t)e] > 2 * tol) any = true; if (!any) throw Error("near", "no loose edges"); } edgesFaces(); edgePieces(); sections(); pierced(); probe();
     std::vector<char> in(pc.size(), 0); for (size_t i = 0; i < pc.size(); ++i) { const fbool::Piece& p = pc[i]; if (p.side < 0) { in[i] = 1; continue; } std::vector<int> f[2]; int rims = 0; for (int k : conOf[i]) if (con[(size_t)k].side != p.side) { put(f[con[(size_t)k].side], con[(size_t)k].face); rims += con[(size_t)k].rim; } if (f[1 - p.side].empty()) continue; in[i] = 1;
       // between two faces that lie on the other shape on both sides: inside what they share, not its outline
       for (int k = 0; k < 2; ++k) if (faceOf(p.side, p.edge, k) >= 0) put(f[p.side], faceOf(p.side, p.edge, k)); if (faceOf(p.side, p.edge, 1) < 0 || rims == 1) continue; bool some = false; for (int x : f[0]) for (int y : f[1]) some = some || has(flush[0][(size_t)x], y); if (!some) continue;
@@ -165,8 +165,8 @@ inline Solid planeSheet(const Frame& f, double x0, double x1, double y0, double 
 typedef std::function<bool(int, int, double, Ssi&)> MeetKnown;  // the curves of a face of A and one of B, where the caller has them already (the third: the tolerance)
 inline Meet meetSolids(const Solid& A, const Solid& B, const MeetOptions& opt = {}, const MeetKnown& known = nullptr) {
   double tol = 0; std::vector<fmeet::Missed> seeds; auto once = [&](double k, int lean) { fmeet::Job j; j.seeds = seeds; if (known || !seeds.empty()) j.known = [&](int a, int b, Ssi& R) { return (known && known(a, b, j.tol, R)) || j.walked(a, b, R); }; j.opt.tol = tol > 0 ? tol * k : opt.tol; j.lean = lean; try { return j.run(A, B); } catch (...) { if (!(tol > 0)) tol = j.tol; throw; } };
-  auto go = [&](double k, int lean) { seeds.clear(); for (int i = 0;; ++i) { try { return once(k, lean); } catch (const fmeet::Missed& m) { if (i >= 8) throw FastError("near", "a face goes through another where no curve was found"); seeds.push_back(m); } } };
-  try { return go(1, 0); } catch (const FastError& e) { if (opt.retry && tol > 0 && e.kind != "input" && e.kind != "budget") { for (double k : {0.23, 4.3}) try { return go(k, 0); } catch (const FastError&) {} for (int l : {1, 2}) try { return go(1, l); } catch (const FastError&) {} } throw; } }
+  auto go = [&](double k, int lean) { seeds.clear(); for (int i = 0;; ++i) { try { return once(k, lean); } catch (const fmeet::Missed& m) { if (i >= 8) throw Error("near", "a face goes through another where no curve was found"); seeds.push_back(m); } } };
+  try { return go(1, 0); } catch (const Error& e) { if (opt.retry && tol > 0 && e.kind != "input" && e.kind != "budget") { for (double k : {0.23, 4.3}) try { return go(k, 0); } catch (const Error&) {} for (int l : {1, 2}) try { return go(1, l); } catch (const Error&) {} } throw; } }
 
 // sameB: faces of B with one number go on in one another without a corner (the parts of a wall over one curve)
 inline std::vector<OnWire> meetWires(const Meet& M, const MeetOptions& opt = {}, const std::vector<int>* sameB = nullptr) {
@@ -192,14 +192,14 @@ inline std::vector<OnWire> meetWires(const Meet& M, const MeetOptions& opt = {},
   return out; }
 
 inline std::vector<OnWire> sectionWires(const Solid& S, const P3& o, const P3& n, const MeetOptions& opt = {}) {
-  if (!(norm(n) > 0)) throw FastError("input", "a plane needs a direction"); if (S.f.empty()) return {}; const Box b = fmeet::boxOfAll(S); const P3 c = (b.lo + b.hi) * 0.5, z = unit(n), p = c - z * dot(c - o, z); if (std::fabs(dot(c - o, z)) > 0.51 * b.size()) return {}; Frame f = frameZ(p, z); const double r = 0.6 * b.size(); double x0 = -r, x1 = r;
-  if (opt.from && opt.to) { const P3 w = *opt.to - *opt.from, d = w - z * dot(w, z); if (!(norm(d) > 0)) throw FastError("input", "two different points are needed"); f = frameZ(p, z, d); x0 = std::max(-r, f.local(*opt.from).x); x1 = std::min(r, f.local(*opt.to).x); if (!(x1 > x0)) return {}; }
+  if (!(norm(n) > 0)) throw Error("input", "a plane needs a direction"); if (S.f.empty()) return {}; const Box b = fmeet::boxOfAll(S); const P3 c = (b.lo + b.hi) * 0.5, z = unit(n), p = c - z * dot(c - o, z); if (std::fabs(dot(c - o, z)) > 0.51 * b.size()) return {}; Frame f = frameZ(p, z); const double r = 0.6 * b.size(); double x0 = -r, x1 = r;
+  if (opt.from && opt.to) { const P3 w = *opt.to - *opt.from, d = w - z * dot(w, z); if (!(norm(d) > 0)) throw Error("input", "two different points are needed"); f = frameZ(p, z, d); x0 = std::max(-r, f.local(*opt.from).x); x1 = std::min(r, f.local(*opt.to).x); if (!(x1 > x0)) return {}; }
   return meetWires(meetSolids(S, fmeet::planeSheet(f, x0, x1, -r, r), opt), opt); }
 
 // lo, hi: only planes from lo to hi along n from o
 inline std::vector<Slice> contourWires(const Solid& S, const P3& o, const P3& n, double step, const MeetOptions& opt = {}, double lo = -1e300, double hi = 1e300, int most = 2000) {
-  if (!(step > 0) || !(norm(n) > 0)) throw FastError("input", "contours need a direction and a distance"); std::vector<Slice> out; if (S.f.empty()) return out; const Box b = fmeet::boxOfAll(S); const P3 z = unit(n); double a = 1e300, e = -1e300; for (int k = 0; k < 8; ++k) { const double h = dot(P3{k & 1 ? b.hi.x : b.lo.x, k & 2 ? b.hi.y : b.lo.y, k & 4 ? b.hi.z : b.lo.z} - o, z); a = std::min(a, h); e = std::max(e, h); }
-  a = std::max(a, lo) - 1e-7 * b.size(); e = std::min(e, hi) + 1e-7 * b.size(); const double k0 = std::ceil(a / step), k1 = std::floor(e / step); if (k1 - k0 > most) throw FastError("budget", "too many contours");
+  if (!(step > 0) || !(norm(n) > 0)) throw Error("input", "contours need a direction and a distance"); std::vector<Slice> out; if (S.f.empty()) return out; const Box b = fmeet::boxOfAll(S); const P3 z = unit(n); double a = 1e300, e = -1e300; for (int k = 0; k < 8; ++k) { const double h = dot(P3{k & 1 ? b.hi.x : b.lo.x, k & 2 ? b.hi.y : b.lo.y, k & 4 ? b.hi.z : b.lo.z} - o, z); a = std::min(a, h); e = std::max(e, h); }
+  a = std::max(a, lo) - 1e-7 * b.size(); e = std::min(e, hi) + 1e-7 * b.size(); const double k0 = std::ceil(a / step), k1 = std::floor(e / step); if (k1 - k0 > most) throw Error("budget", "too many contours");
   for (double k = k0; k <= k1; k += 1) { Slice s; s.at = k * step; s.w = sectionWires(S, o + z * s.at, z, opt); if (!s.w.empty()) out.push_back(std::move(s)); } return out; }
 
 namespace fmeet {
@@ -274,7 +274,7 @@ inline bool onPlane(const Atom& a, const Surf& s, const P3& d, double h, double 
 
 // OnWire::b: which strand of the path every strand comes from
 inline std::vector<OnWire> projectWire(const Path& path, const Solid& S0, const P3& dir, const MeetOptions& opt = {}) {
-  using namespace fmeet; if (path.empty()) throw FastError("input", "no curve is given"); if (!(norm(dir) > 0)) throw FastError("input", "a direction is needed"); Solid one; if (opt.only >= 0) { if (opt.only >= (int)S0.f.size()) throw FastError("input", "no such face"); one = S0; one.f = {S0.f[(size_t)opt.only]}; ftidy::compact(one); } const Solid& S = opt.only >= 0 ? one : S0; if (S.f.empty()) return {};
+  using namespace fmeet; if (path.empty()) throw Error("input", "no curve is given"); if (!(norm(dir) > 0)) throw Error("input", "a direction is needed"); Solid one; if (opt.only >= 0) { if (opt.only >= (int)S0.f.size()) throw Error("input", "no such face"); one = S0; one.f = {S0.f[(size_t)opt.only]}; ftidy::compact(one); } const Solid& S = opt.only >= 0 ? one : S0; if (S.f.empty()) return {};
   const P3 d = unit(dir); const Box b = boxOfAll(S); const P3 o = (b.lo + b.hi) * 0.5; const double size = b.size(), tol = opt.tol > 0 ? opt.tol : S.tol > 0 ? S.tol : 1e-7 * size; const Look L(o, d, d); const Seen s = look(path, L, 0.01 * tol); if (s.a.empty()) return {};
   std::vector<Atom> atom; Meet M; M.tol = tol; std::vector<int> cls; struct Joint { P3 p; int group; }; std::vector<Joint> ends; std::vector<int> of;
   const std::vector<Group> gs = groups(s, 10 * tol); for (size_t g = 0; g < gs.size(); ++g) { const Group& G = gs[g]; const Solid W = wall(G, d, -0.6 * size, 0.6 * size); MeetOptions q = opt; q.tol = tol; Meet m = meetSolids(S, W, q, [&](int f, int w, double t, Ssi& R) { return onPlane(G.a[(size_t)w], S.f[(size_t)f].s, d, 0.6 * size, size, t, R); }); const int nv = (int)M.v.size(), na = (int)atom.size(); M.tol = std::max(M.tol, m.tol); for (const Atom& a : G.a) { atom.push_back(a); cls.push_back(a.from); }
@@ -287,4 +287,4 @@ inline std::vector<OnWire> projectWire(const Path& path, const Solid& S0, const 
     for (MeetPiece& p : M.p) for (int* v : {&p.v0, &p.v1}) while (to[(size_t)*v] != *v) *v = to[(size_t)*v]; }
   std::vector<OnWire> r = meetWires(M, opt, &cls); for (OnWire& w : r) for (int& x : w.b) if (x >= 0) x = cls[(size_t)x]; return r; }
 
-}  // namespace fb
+}  // namespace geonel

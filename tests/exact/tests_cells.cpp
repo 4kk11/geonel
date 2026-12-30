@@ -17,15 +17,15 @@
 //    (the two parts add up; one part against the formula), and with a box (union + intersection = solid + box).
 // 7. Two feet on one plane (nurbs_solid.hpp: two loops of open edges in one plane, side by side, are two caps): a tube
 //    bent round half a turn against Pappus, cut and with a box; one loop round the other still refused; a family at random.
-#include "display.hpp"
-#include "generic.hpp"
-#include "ops.hpp"
-#include "step.hpp"
-#include "step_trimmed.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/step.hpp"
+#include "geonel/exact/step_trimmed.hpp"
 #include <cstdio>
 #include <functional>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(c) do { ++g_checks; if (!(c)) { ++g_fail; std::printf("    FAILED %s:%d: %s\n", __FILE__, __LINE__, #c); } } while (0)

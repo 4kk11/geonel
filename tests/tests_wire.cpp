@@ -1,20 +1,20 @@
-// tests_fast_wire — curves as things of their own (include/ek/fast/fb_wire.hpp).
+// tests_wire — curves as things of their own (include/geonel/wire.hpp).
 //   FBW_N=n   random ones of each kind (default 300)   FBW_SEED=s
 // The referees: lengths by formula and by fine chords; the points a curve has to go through; its second derivative by differences on both sides of
 // them; the way a helix is defined; volumes of what is extruded from a rounded outline, by the area formula; and Pappus for borders used again.
-#include "fast/fb_sweep.hpp"
-#include "fast/fb_volume.hpp"
-#include "fast/fb_wire.hpp"
+#include "geonel/sweep.hpp"
+#include "geonel/volume.hpp"
+#include "geonel/wire.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(1.0, std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static P3 any(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
@@ -22,7 +22,7 @@ static P3 at(const Strand& s, double k) { return s.c.eval(s.rev ? s.t1 - k * (s.
 static double chords(const Path& p) { double l = 0; for (const Strand& s : p) { double c[2] = {0, 0}; for (int k = 0; k < 2; ++k) { const int n = k ? 20000 : 10000; P3 a = at(s, 0); for (int i = 1; i <= n; ++i) { const P3 b = at(s, (double)i / n); c[k] += dist(a, b); a = b; } } l += c[1] + (c[1] - c[0]) / 3; } return l; }
 static double far(const Path& p, const P3& x) { return fsweep::nearTo(p, x).d; }
 static bool follows(const Path& p, double e) { for (size_t i = 0; i + 1 < p.size(); ++i) if (dist(fsweep::last(p[i]), fsweep::first(p[i + 1])) > e) return false; return true; }
-static double stand(const Path& rail, const Path& section) { return fastVolume(fastSweep1(rail, section, {}, nullptr, 0)); }
+static double stand(const Path& rail, const Path& section) { return volume(sweep1(rail, section, {}, nullptr, 0)); }
 
 static void known() {
   const Frame F; near("a line", wireLength(linePath({{0, 0, 0}, {3, 4, 12}})), 13, 1e-14); near("a circle", wireLength(circlePath(F, 2)), 4 * PI, 1e-14); near("an arc", wireLength(arcPath(F, 2, 0.5, 2)), 3, 1e-14);
@@ -51,7 +51,7 @@ static void corners(int N) {
   for (int i = 0; i < N; ++i) {  // the volume of what stands on it, by the area: a corner of the angle t loses r^2 (tan t/2 - t/2)
     const size_t n = 3 + g() % 6; const P3 o = any(5), z = any(1) + P3{0, 0, 2}, h = any(1); const Frame f = frameZ(o, z, h); std::vector<P3> c; std::vector<double> x, y; for (size_t k = 0; k < n; ++k) { const double a = TWO_PI * (k + U(0.1, 0.6)) / n, q = U(6, 12); x.push_back(q * std::cos(a)); y.push_back(q * std::sin(a)); c.push_back(f.at(x[k], y[k], 0)); }
     const double q = U(0.05, 0.6); double area = 0; for (size_t k = 0; k < n; ++k) { const size_t a = (k + n - 1) % n, d = (k + 1) % n; area += 0.5 * (x[k] * y[d] - x[d] * y[k]); const double s = std::atan2((x[k] - x[a]) * (y[d] - y[k]) - (y[k] - y[a]) * (x[d] - x[k]), (x[k] - x[a]) * (x[d] - x[k]) + (y[k] - y[a]) * (y[d] - y[k])), t = std::fabs(s); area -= (s > 0 ? 1 : -1) * q * q * (std::tan(t / 2) - t / 2); }
-    const std::string w = "a rounded outline of " + std::to_string(n) + ", " + std::to_string(i); try { const Path l = filletCorners(linePath(c, true), q); ok(follows(l, 1e-11) && wireClosed(l), w + ": it holds together"); double kink = 0; for (size_t k = 0; k < l.size(); ++k) kink = std::max(kink, fsweep::angle(fsweep::way(l[k], true), fsweep::way(l[(k + 1) % l.size()], false))); ok(kink < 1e-7, w + ": no corner is left: " + num(kink)); near(w + ": volume", stand(linePath({f.o, f.at(0, 0, 3)}), l), 3 * area, 1e-9); } catch (const FastError& e) { double least = 1e300; if (e.kind != "radius") for (const Strand& k : filletCorners(linePath(c, true), q)) least = std::min(least, wireLength({k})); ok(e.kind == "radius" || least < 1e-4, w + ": " + e.what()); } } }  // (a sweep refuses an outline with a side of almost nothing)
+    const std::string w = "a rounded outline of " + std::to_string(n) + ", " + std::to_string(i); try { const Path l = filletCorners(linePath(c, true), q); ok(follows(l, 1e-11) && wireClosed(l), w + ": it holds together"); double kink = 0; for (size_t k = 0; k < l.size(); ++k) kink = std::max(kink, fsweep::angle(fsweep::way(l[k], true), fsweep::way(l[(k + 1) % l.size()], false))); ok(kink < 1e-7, w + ": no corner is left: " + num(kink)); near(w + ": volume", stand(linePath({f.o, f.at(0, 0, 3)}), l), 3 * area, 1e-9); } catch (const Error& e) { double least = 1e300; if (e.kind != "radius") for (const Strand& k : filletCorners(linePath(c, true), q)) least = std::min(least, wireLength({k})); ok(e.kind == "radius" || least < 1e-4, w + ": " + e.what()); } } }  // (a sweep refuses an outline with a side of almost nothing)
 
 static void joined(int N) {
   for (int i = 0; i < N; ++i) {  // pieces put together again, in any order and direction
@@ -65,9 +65,9 @@ static void joined(int N) {
 static void taken() {
   const Frame F; const Solid box = makeBox(F, 2, 3, 5), rod = makeCylinder(F, 2, 7); size_t n = 0; for (int f = 0; f < 6; ++f) { const std::vector<Path> b = borderWires(box, f); ok(b.size() == 1 && wireClosed(b[0]) && b[0].size() == 4, "round a face of a box"); n += b[0].size(); } ok(n == 24, "every edge twice"); ok(borderWires(rod, 2).size() == 2, "round the wall of a cylinder: two circles"); ok(borderWires(makeCylinder(F, 2, 7, true), 2).size() == 2, "its seam is no border");
   refused("round a ball", "input", [&] { borderWires(makeSphere(F, 1), 0); }); refused("no such face", "input", [&] { borderWires(box, 6); }); refused("a closed solid has no rim", "input", [&] { rimWires(box); }); refused("no edges", "input", [&] { edgeWires(box, {}); }); ok(edgeWires(box, {0, 1, 2, 3}).size() == 1 && edgeWires(box, {0, 2}).size() == 2, "edges chosen: those that meet are one");
-  const Solid sheet = fastSweep1(linePath({{0, 0, 0}, {0, 0, 4}}), arcPath(F, 3, 0, 2), {}, nullptr, 0); const std::vector<Path> r = rimWires(sheet); ok(r.size() == 1 && wireClosed(r[0]), "the rim of a sheet"); near("its length", wireLength(r[0]), 2 * 6 + 2 * 4, 1e-9);
+  const Solid sheet = sweep1(linePath({{0, 0, 0}, {0, 0, 4}}), arcPath(F, 3, 0, 2), {}, nullptr, 0); const std::vector<Path> r = rimWires(sheet); ok(r.size() == 1 && wireClosed(r[0]), "the rim of a sheet"); near("its length", wireLength(r[0]), 2 * 6 + 2 * 4, 1e-9);
   near("the top of a box, extruded", stand(linePath({{0, 0, 5}, {0, 0, 6}}), borderWires(box, 1)[0]), 6, 1e-10); near("a pipe along an edge", stand(edgeWires(rod, {0})[0], circlePath(frameZ({2, 0, 0}, {0, 1, 0}), 0.5)), PI * 0.25 * TWO_PI * 2, 1e-6);
-  const Path h = helixPath(F, 5, 5, 12, 3); { const Solid coil = fastSweep1(h, circlePath(frameZ(fsweep::first(h[0]), fsweep::way(h[0], false)), 0.8), {}, nullptr, 0); ok(coil.f.size() == 3, "a spring is one wall and two ends: " + std::to_string(coil.f.size())); }
+  const Path h = helixPath(F, 5, 5, 12, 3); { const Solid coil = sweep1(h, circlePath(frameZ(fsweep::first(h[0]), fsweep::way(h[0], false)), 0.8), {}, nullptr, 0); ok(coil.f.size() == 3, "a spring is one wall and two ends: " + std::to_string(coil.f.size())); }
   { double e = 0; for (int i = 0; i <= 4000; ++i) { const P3 p = at(h[0], i / 4000.0); const double a = TWO_PI * 3 * p.z / 12; e = std::max(e, dist(p, {5 * std::cos(a), 5 * std::sin(a), p.z})); } ok(e < 5e-6, "and lies where it should: " + num(e)); const Path flat = helixPath(F, 1, 9, 0, 2.5); e = 0; for (int i = 0; i <= 4000; ++i) { const P3 p = at(flat[0], i / 4000.0); const double r = std::hypot(p.x, p.y), a = (r - 1) / 8 * TWO_PI * 2.5; e = std::max(e, dist(p, {r * std::cos(a), r * std::sin(a), 0}) / std::hypot(1, r * TWO_PI * 2.5 / 8)); } ok(e < 1.8e-5, "a flat spiral as well: " + num(e)); }
   near("a spring", stand(h, circlePath(frameZ(fsweep::first(h[0]), fsweep::way(h[0], false)), 0.8)), PI * 0.64 * std::hypot(TWO_PI * 15, 12), 3e-5);
   const Path s = interpPath({{0, 0, 0}, {5, 3, 1}, {9, -2, 4}, {15, 0, 3}}); near("a pipe through points", stand(s, circlePath(frameZ(fsweep::first(s[0]), fsweep::way(s[0], false)), 0.3)), PI * 0.09 * wireLength(s), 1e-5); ok(far(s, {5, 3, 1}) < 1e-9, "and it passes them"); }
@@ -82,4 +82,4 @@ static void ends() {
 
 int main() {
   const int N = std::getenv("FBW_N") ? std::atoi(std::getenv("FBW_N")) : 300; g.seed(std::getenv("FBW_SEED") ? (unsigned)std::atoi(std::getenv("FBW_SEED")) : 1u);
-  known(); through(N); corners(N); joined(N); taken(); ends(); std::printf("tests_fast_wire: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  known(); through(N); corners(N); joined(N); taken(); ends(); std::printf("tests_wire: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

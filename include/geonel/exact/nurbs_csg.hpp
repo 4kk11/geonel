@@ -34,7 +34,7 @@
 #include "nurbs_boolean.hpp"
 #include <exception>
 
-namespace ek {
+namespace geonel::exact {
 
 struct CsgFace {
   int solid = 0, patch = 0; bool flipped = false;
@@ -1478,9 +1478,9 @@ inline NurbsCsg booleanManyPicked(const std::vector<NurbsSolid>& solids, const C
   const std::vector<CsgPick> picks{pick};
   return booleanMany(solids, std::vector<std::function<bool(unsigned)>>{}, opt, &picks).front();
 }
-}  // namespace ek
+}  // namespace geonel::exact
 #include "nurbs_trim.hpp"  // (solids of which only a part of the boundary counts: CsgGroup, pickWithGroups)
-namespace ek {
+namespace geonel::exact {
 
 // ---------------------------------------------------------------- results used again
 // A result is kept as what it is made of: solids and a formula. Combining two of them is combining the formulas; the
@@ -1545,4 +1545,4 @@ inline NurbsCsg evaluate(const NurbsExpr& e, const SsiOptions& opt = SsiOptions(
   return booleanManyPicked(e.solids, [&e, nS](const NurbsCsg& cells) { return pickWithGroups(cells, nS, e.formula, e.groups); }, opt);
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

@@ -1,10 +1,10 @@
-// fast/fb_step_in.hpp — the text of a STEP file (AP203, AP214, AP242: ISO 10303-21) as solids of the fast engine.
+// geonel/step_in.hpp — the text of a STEP file (AP203, AP214, AP242: ISO 10303-21) as solids of the fast engine.
 //
-//   readStepFast(text, options) -> one StepSolid for every solid of the file (or for every place of it in an assembly):
-//                                  the fb::Solid, or why it could not be read
-//   readSheetsFast(text, options) -> the shells of the SHELL_BASED_SURFACE_MODELs, one StepSolid each, in the order of the file
+//   readStep(text, options) -> one StepSolid for every solid of the file (or for every place of it in an assembly):
+//                                  the geonel::Solid, or why it could not be read
+//   readSheets(text, options) -> the shells of the SHELL_BASED_SURFACE_MODELs, one StepSolid each, in the order of the file
 //                                  (open or closed; an edge of the rim has one face, volume is 0). None: an empty list, no error
-//   solidsOfStepFast(text)      -> the solids alone; throws FastError where one cannot be read
+//   solidsOfStep(text)      -> the solids alone; throws Error where one cannot be read
 //
 // The topology is the file's own, the surfaces too. Edges that lie loose beside their surfaces (many files: 1e-5 to 1e-4
 // of the size) are replaced by the curve of the two surfaces where that is clear (ReadOptions::tighten). How far a vertex or an edge is from what it
@@ -24,10 +24,10 @@
 // The text is not trusted: numbers must be finite, degrees and knots must fit, references may be missing, wrong or run
 // in circles, and what is built is bounded (ReadOptions::most...). A bad entity costs the solids that use it.
 #pragma once
-#include "fb.hpp"
-#include "fb_face.hpp"
-#include "fb_fit.hpp"
-#include "fb_volume.hpp"
+#include "core.hpp"
+#include "face.hpp"
+#include "fit.hpp"
+#include "volume.hpp"
 #include <cstring>
 #include <cfloat>
 #include <cctype>
@@ -40,7 +40,7 @@
 #include <unordered_map>
 #include <unordered_set>
 
-namespace fb {
+namespace geonel {
 
 struct ReadOptions {
   bool placed = false;          // every place of an assembly
@@ -701,28 +701,28 @@ struct Places { // (a DRAUGHTING_MODEL holds a saved view or a drawing: it shows
 };
 
 inline std::vector<StepSolid> readAll(const std::string& text, const ReadOptions& O, bool sheets) {
-  if (text.size() > 2000000000) throw FastError("input", "a STEP file of more than 2 GB"); File F; F.x = text; std::vector<StepSolid> out;
-  try { Parser(F).run(); Builder B(F, O); std::unique_ptr<Places> P; try { P = std::make_unique<Places>(F, O.placed, B); } catch (const Bad& e) { throw FastError("input", "STEP: the assembly cannot be followed: " + e.m); }
+  if (text.size() > 2000000000) throw Error("input", "a STEP file of more than 2 GB"); File F; F.x = text; std::vector<StepSolid> out;
+  try { Parser(F).run(); Builder B(F, O); std::unique_ptr<Places> P; try { P = std::make_unique<Places>(F, O.placed, B); } catch (const Bad& e) { throw Error("input", "STEP: the assembly cannot be followed: " + e.m); }
     double angle = -1;
     for (const auto& en : F.ents) { const Rec* s = nullptr; for (int i = en.second; i >= 0; i = F.r[(size_t)i].next) { const Rec& r = F.r[(size_t)i]; if (sheets) { if (r.type == "SHELL_BASED_SURFACE_MODEL") s = &r; } else if (r.type == "MANIFOLD_SOLID_BREP" || r.type == "FACETED_BREP") { if (!s) s = &r; } else if (r.type == "BREP_WITH_VOIDS") s = &r; } if (!s) continue;
      std::vector<int> shells; if (sheets) { const Par l = F.arg(*s, 1); if (l.t == 'l') for (int i = l.a; i < l.b; ++i) if (F.p[(size_t)i].t == 'r') shells.push_back(F.p[(size_t)i].a); } else shells.push_back(-1);
      for (int sh : shells) {
-      if (out.size() >= O.mostSolids) throw FastError("budget", "STEP: more solids than allowed"); StepSolid R; R.id = en.first; if (F.arg(*s, 0).t == 's') R.name = std::string(F.text(F.arg(*s, 0))); B.U = P->ofItem(en.first); if (B.U.radians != angle) { B.made.clear(); angle = B.U.radians; }
-      try { if (sheets) B.sheet(sh, R); else B.solid(*s, R); R.ok = true; } catch (const Bad& e) { R.why = e.m; R.s = Solid(); } catch (const FastError& e) { R.why = e.what(); R.s = Solid(); }
+      if (out.size() >= O.mostSolids) throw Error("budget", "STEP: more solids than allowed"); StepSolid R; R.id = en.first; if (F.arg(*s, 0).t == 's') R.name = std::string(F.text(F.arg(*s, 0))); B.U = P->ofItem(en.first); if (B.U.radians != angle) { B.made.clear(); angle = B.U.radians; }
+      try { if (sheets) B.sheet(sh, R); else B.solid(*s, R); R.ok = true; } catch (const Bad& e) { R.why = e.m; R.s = Solid(); } catch (const Error& e) { R.why = e.what(); R.s = Solid(); }
       if (!O.placed || !R.ok) { out.push_back(std::move(R)); continue; }
       std::vector<std::pair<int, Move>> at; auto ri = P->repsOf.find(en.first); if (ri != P->repsOf.end()) for (int rp : ri->second) if (P->up.count(P->root(rp))) { P->walk(rp, Move(), 0, O.mostSolids - out.size() + 1, at); break; }
-      if (at.empty()) { out.push_back(std::move(R)); continue; } if (out.size() + at.size() > O.mostSolids) throw FastError("budget", "STEP: more solids than allowed"); size_t cps = 0; for (const Face& f : R.s.f) cps += f.s.cp.size() + 1; for (const Edge& e : R.s.e) cps += e.c.cp.size() + 1;
-      for (const auto& a : at) { B.points += cps; if (B.points > O.mostPoints) throw FastError("budget", "STEP: more is placed than allowed"); StepSolid Q = R; a.second.solid(Q.s); Q.volume *= a.second.k * a.second.k * a.second.k; Q.gap *= a.second.k; const Units u = P->of(a.first); if (u.metres > 0) { Q.s.unitInMetres = u.metres; Q.s.unit = u.name; } out.push_back(std::move(Q)); } } }
-  } catch (const Bad& e) { throw FastError("input", "STEP: " + e.m); }
+      if (at.empty()) { out.push_back(std::move(R)); continue; } if (out.size() + at.size() > O.mostSolids) throw Error("budget", "STEP: more solids than allowed"); size_t cps = 0; for (const Face& f : R.s.f) cps += f.s.cp.size() + 1; for (const Edge& e : R.s.e) cps += e.c.cp.size() + 1;
+      for (const auto& a : at) { B.points += cps; if (B.points > O.mostPoints) throw Error("budget", "STEP: more is placed than allowed"); StepSolid Q = R; a.second.solid(Q.s); Q.volume *= a.second.k * a.second.k * a.second.k; Q.gap *= a.second.k; const Units u = P->of(a.first); if (u.metres > 0) { Q.s.unitInMetres = u.metres; Q.s.unit = u.name; } out.push_back(std::move(Q)); } } }
+  } catch (const Bad& e) { throw Error("input", "STEP: " + e.m); }
   return out; }
 }  // namespace fin
 
-inline std::vector<StepSolid> readStepFast(const std::string& text, const ReadOptions& O = {}) { std::vector<StepSolid> out = fin::readAll(text, O, false);
-  if (out.empty()) throw FastError("input", "STEP: the file holds no solid (no MANIFOLD_SOLID_BREP, BREP_WITH_VOIDS or FACETED_BREP)");
+inline std::vector<StepSolid> readStep(const std::string& text, const ReadOptions& O = {}) { std::vector<StepSolid> out = fin::readAll(text, O, false);
+  if (out.empty()) throw Error("input", "STEP: the file holds no solid (no MANIFOLD_SOLID_BREP, BREP_WITH_VOIDS or FACETED_BREP)");
   return out; }
 
-inline std::vector<StepSolid> readSheetsFast(const std::string& text, const ReadOptions& O = {}) { return fin::readAll(text, O, true); }
+inline std::vector<StepSolid> readSheets(const std::string& text, const ReadOptions& O = {}) { return fin::readAll(text, O, true); }
 
-inline std::vector<Solid> solidsOfStepFast(const std::string& text, const ReadOptions& O = {}) { std::vector<Solid> r; for (StepSolid& s : readStepFast(text, O)) { if (!s.ok) throw FastError("input", "STEP: solid #" + std::to_string(s.id) + ": " + s.why); r.push_back(std::move(s.s)); } return r; }
+inline std::vector<Solid> solidsOfStep(const std::string& text, const ReadOptions& O = {}) { std::vector<Solid> r; for (StepSolid& s : readStep(text, O)) { if (!s.ok) throw Error("input", "STEP: solid #" + std::to_string(s.id) + ": " + s.why); r.push_back(std::move(s.s)); } return r; }
 
-}  // namespace fb
+}  // namespace geonel

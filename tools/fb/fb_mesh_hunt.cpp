@@ -1,23 +1,23 @@
-// fb_mesh_hunt.cpp - looks for what is wrong with the triangles for the eye (fast/fb_mesh.hpp), the box (fast/fb_box.hpp) and the nearest
-// places (fast/fb_gap.hpp) of random Booleans of shapes at the extremes: needles, thin plates, tiny ones, free forms drawn to a point, far from
+// fb_mesh_hunt.cpp - looks for what is wrong with the triangles for the eye (geonel/mesh.hpp), the box (geonel/box.hpp) and the nearest
+// places (geonel/gap.hpp) of random Booleans of shapes at the extremes: needles, thin plates, tiny ones, free forms drawn to a point, far from
 // the origin. The referees are not the code they judge: every side of a triangle once each way (by the bits of the corners), the area of every face
-// (measureSolid), the normals of the surfaces, the volume (fastVolume); for the box, points of the triangles; for distances, the points of the triangles.
-//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/mesh_hunt tools/fb/fb_mesh_hunt.cpp -lpthread && build/mesh_hunt [n] [seed] [only]
+// (measureSolid), the normals of the surfaces, the volume (volume); for the box, points of the triangles; for distances, the points of the triangles.
+//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude -o build/mesh_hunt tools/fb/fb_mesh_hunt.cpp -lpthread && build/mesh_hunt [n] [seed] [only]
 //   prints a line for each solid with something wrong ("BAD"), and a sum at the end. FBMH_KEEP=i: the solid of number i to kept_i.step
-#include "fast/fb_boolean.hpp"
-#include "fast/fb_box.hpp"
-#include "fast/fb_gap.hpp"
-#include "fast/fb_make.hpp"
-#include "fast/fb_mesh.hpp"
-#include "fast/fb_prim.hpp"
-#include "fast/fb_step_out.hpp"
+#include "geonel/boolean.hpp"
+#include "geonel/box.hpp"
+#include "geonel/gap.hpp"
+#include "geonel/make.hpp"
+#include "geonel/mesh.hpp"
+#include "geonel/prim.hpp"
+#include "geonel/step_out.hpp"
 #include <chrono>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <random>
-using namespace fb;
+using namespace geonel;
 
 static std::mt19937_64 g;
 static double U(double a, double b) { return a + (b - a) * (double)(g() >> 11) * 0x1p-53; }
@@ -49,12 +49,12 @@ int main(int argc, char** argv) {
   for (int i = 0; i < n; ++i) { g.seed(seed * 1000003ull + (unsigned long long)i); if (only >= 0 && i != only) continue;
     double ta = 1, tb = 1; const int ka = (int)(g() % 12); const int kb = (int)(g() % 12); const int op = (int)(g() % 4);
     Solid A = one(ka, ta), B = one(kb, tb); Solid R; std::string what = std::to_string(ka) + (op == 0 ? "+" : op == 1 ? "&" : op == 2 ? "-" : " alone ") + std::to_string(kb);
-    try { R = op == 3 ? A : fastBoolean(A, B, op == 0 ? Op::Union : op == 1 ? Op::Intersection : Op::Difference); } catch (const FastError&) { ++refused; continue; }
+    try { R = op == 3 ? A : boolean(A, B, op == 0 ? Op::Union : op == 1 ? Op::Intersection : Op::Difference); } catch (const Error&) { ++refused; continue; }
     if (R.f.empty()) continue;
     // where: scale and far away
-    const int where = (int)(g() % 4); const double e1 = U(-5, -2), e2 = U(2, 5), k = where == 1 ? std::pow(10, e1) : where == 2 ? std::pow(10, e2) : 1; Frame m = somewhere(1); const double ox = U(-1, 1), oy = U(-1, 1), oz = U(-1, 1), oe = U(4, 7); if (where == 3) m.o = P3{ox, oy, oz} * std::pow(10, oe); const double home = fastVolume(R); R = moved(R, m, k);
+    const int where = (int)(g() % 4); const double e1 = U(-5, -2), e2 = U(2, 5), k = where == 1 ? std::pow(10, e1) : where == 2 ? std::pow(10, e2) : 1; Frame m = somewhere(1); const double ox = U(-1, 1), oy = U(-1, 1), oz = U(-1, 1), oe = U(4, 7); if (where == 3) m.o = P3{ox, oy, oz} * std::pow(10, oe); const double home = volume(R); R = moved(R, m, k);
     what += " w" + std::to_string(where);
-    if (const char* w = std::getenv("FBMH_KEEP")) if (std::atoi(w) == i) std::ofstream("kept_" + std::to_string(i) + ".step", std::ios::binary) << writeStepFast(R);
+    if (const char* w = std::getenv("FBMH_KEEP")) if (std::atoi(w) == i) std::ofstream("kept_" + std::to_string(i) + ".step", std::ios::binary) << writeStep(R);
     ++solids; const auto t0 = std::chrono::steady_clock::now(); MeshOptions mo; const int fine = (int)(g() % 4); if (fine == 1) { mo.sag = 4e-5 * fvol::edgeBox(R).size(); mo.turn = 0.08; } else if (fine == 2) { mo.sag = 4e-3 * fvol::edgeBox(R).size(); mo.turn = 0.6; } what += " f" + std::to_string(fine);
     SolidMesh M; try { M = meshSolid(R, mo); } catch (const std::exception& e) { std::printf("%d %s BAD mesh threw %s\n", i, what.c_str(), e.what()); ++bad; continue; }
     msMesh += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();

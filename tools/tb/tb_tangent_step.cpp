@@ -22,11 +22,11 @@
 //   tb_tangent_step refvol2 <file> <k> [say] the same for any solid of planes, cylinders, cones, spheres, tori and B-spline surfaces (rv2):
 //                                            with the file's curves as its edges, and with the edges on the curves of the file's surfaces
 //   tb_tangent_step moved <file> <k> [reltol] how far ttSpecOfBrep put the surfaces of solid k from the file's, face by face
-#include "step_tb_tangent.hpp"
+#include "geonel/exact/step_tb_tangent.hpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
-using namespace ek;
+using namespace geonel::exact;
 using namespace steptrim_detail;
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static std::string esc(const std::string& s) { std::string o; for (char c : s) { if (c == '"' || c == 92) o += (char)92; if ((unsigned char)c >= 32) o += c; } return o; }
@@ -349,7 +349,7 @@ static int rowCensus(const LooseBrep& in) {
     const std::string ty = ls.type == "SURFACE_OF_REVOLUTION" ? "REV" : ls.type == "SURFACE_OF_LINEAR_EXTRUSION" ? "EXT" : "BSP";
     std::string key = ty + ":" + std::to_string(da) + "x" + std::to_string(db) + (rational ? "r" : "p") + " " + std::string(1, B->type) + " " + shape + (rel.empty() ? "" : "/" + rel) + " row" + cls(rowDev) + " " + ang + (bs.kind == 0 ? std::string(" next") + cls(nextDev) : std::string());
     ++kinds[key]; (void)patch0;
-    if (std::getenv("EK_ROWDBG")) { std::printf("dbg %s | edge %zu side %d | B kind %d o %.9g %.9g %.9g a %.9g %.9g %.9g r %.9g r2 %.9g ang %.9g\n  knots:", key.c_str(), e, side, bs.kind, bo[0], bo[1], bo[2], ba[0], ba[1], ba[2], bs.r, bs.r2, bs.ang); for (double x : ka) std::printf(" %.6g", x); std::printf("\n");
+    if (std::getenv("GEONEL_ROWDBG")) { std::printf("dbg %s | edge %zu side %d | B kind %d o %.9g %.9g %.9g a %.9g %.9g %.9g r %.9g r2 %.9g ang %.9g\n  knots:", key.c_str(), e, side, bs.kind, bo[0], bo[1], bo[2], ba[0], ba[1], ba[2], bs.r, bs.r2, bs.ang); for (double x : ka) std::printf(" %.6g", x); std::printf("\n");
       for (int j = 0; j < n; ++j) { const size_t i = alongV ? (size_t)(i0 * nb.nv + j) : (size_t)(j * nb.nv + i0), i2 = alongV ? (size_t)(i1 * nb.nv + j) : (size_t)(j * nb.nv + i1); std::printf("  row %.12g %.12g %.12g w %.12g | next %.12g %.12g %.12g w %.12g\n", row[(size_t)j][0], row[(size_t)j][1], row[(size_t)j][2], nb.w.size() > i ? nb.w[i] : 1.0, nxt[(size_t)j][0], nxt[(size_t)j][1], nxt[(size_t)j][2], nb.w.size() > i2 ? nb.w[i2] : 1.0); } }
   }
   std::printf("{\"status\": \"rowcensus\", \"faces\": %zu, \"other\": %d, \"kinds\": {", nF, other);

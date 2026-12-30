@@ -2,12 +2,12 @@
 // coordinates of a vertex of an arrangement, as numbers built on one root. Referees: the cutting surface's own equation
 // evaluated at the coordinates (against the sign of its pull-back to the patch), the doubles, and the same point seen
 // from two patches.
-#include "nurbs_vertex.hpp"
-#include "nurbs_sphere.hpp"
+#include "geonel/exact/nurbs_vertex.hpp"
+#include "geonel/exact/nurbs_sphere.hpp"
 #include <cstdio>
 #include <map>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

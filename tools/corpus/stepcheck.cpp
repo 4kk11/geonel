@@ -2,13 +2,13 @@
 // furthest move of a vertex) or refused with the reason.   usage: stepcheck [-tol <length>] file.stp ...
 // The tolerance: 1e-6 of the size of each solid (readTolOfBrep, tb_any.hpp); -tol: one length for every solid, in the
 // units of the file (until 2026-12-22 the default was -tol 1e-5).
-#include "step_trimmed.hpp"
-#include "generic.hpp"
-#include "tb_any.hpp"
+#include "geonel/exact/step_trimmed.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/tb_any.hpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
-using namespace ek;
+using namespace geonel::exact;
 int main(int argc, char** argv) {
   double tolGiven = 0; bool placed = false; int taken = 0, refused = 0, files = 0; std::map<std::string, int> why;
   for (int i = 1; i < argc; ++i) {

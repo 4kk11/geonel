@@ -7,13 +7,13 @@
 // sideways and change their radius: no surface of revolution, no cone of the file's kinds), closed by two planes.
 // The judge shares nothing with the reader: every section across z is a circle, so the volume is the integral of
 // pi rho(z)^2 - closed forms (Cavalieri).
-#include "display.hpp"
-#include "ops.hpp"
-#include "step.hpp"
-#include "step_trimmed.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/step.hpp"
+#include "geonel/exact/step_trimmed.hpp"
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

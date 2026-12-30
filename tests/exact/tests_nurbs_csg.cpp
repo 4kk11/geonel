@@ -2,13 +2,13 @@
 // again. Judged by (1) the two-solid Boolean of nurbs_boolean.hpp (the same answer, table and all), (2) the kernel's
 // Booleans applied one after the other to the same shapes as analytic solids or as solids with faces on patches
 // (volume, shells, genus; nothing shared), (3) identities between the volumes of different formulas.
-#include "nurbs_csg.hpp"
-#include "patch_solid.hpp"
-#include "patch_boolean.hpp"
+#include "geonel/exact/nurbs_csg.hpp"
+#include "geonel/exact/patch_solid.hpp"
+#include "geonel/exact/patch_boolean.hpp"
 #include <chrono>
 #include <map>
 #include <cstdio>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

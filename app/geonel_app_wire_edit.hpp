@@ -1,4 +1,4 @@
-// ek_app_wire_edit.hpp - the operations 221 - 222 of ek_app.cpp (in its nameless namespace, before run()): a curve taken by its points (fast/fb_wire_edit.hpp).
+// geonel_app_wire_edit.hpp - the operations 221 - 222 of geonel_app.cpp (in its nameless namespace, before run()): a curve taken by its points (geonel/wire_edit.hpp).
 #pragma once
 
 void runWireEdit(int op, In& in, int& next, std::string& more) {

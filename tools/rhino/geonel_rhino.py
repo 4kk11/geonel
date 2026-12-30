@@ -18,7 +18,7 @@
 #       残すには環境変数 GEONEL_KEEP=1（フォルダの場所を表示する）。
 # 時間の上限: 既定 120 秒（環境変数 GEONEL_TIMEOUT）。geonel.exe が自分で止まり、止まらなければこのスクリプトが止める。
 #
-# 対話の部分は main() だけ。中身は ek_boolean()（Brep 2 つ → 結果の辞書）と ek_many()（いくつでも、切断も）で、対話なしに呼べる
+# 対話の部分は main() だけ。中身は geonel_boolean()（Brep 2 つ → 結果の辞書）と geonel_many()（いくつでも、切断も）で、対話なしに呼べる
 # （tools/rhino/geonel_rhino_test.py がそうして確かめる）。
 import json
 import os
@@ -41,7 +41,7 @@ LAYER_RHINO = "ek::rhino"
 NO_UNIT = [getattr(Rhino.UnitSystem, n) for n in ("None_", "None", "CustomUnits", "Unset") if hasattr(Rhino.UnitSystem, n)]
 AGREE_REL = 1e-5  # 体積の相対差がこれ以下なら「一致」と表示する（Rhino の演算は許容差つきなので 0 にはならない）
 
-# 断りの分類（include/ek/ek_entry.hpp の表の kind）を、利用者向けの日本語に
+# 断りの分類（include/geonel/exact/entry.hpp の表の kind）を、利用者向けの日本語に
 KINDS_JA = {
     "input_unreadable": "入力の立体を核が読めません",
     "near_contact": "ほぼ接する・ほぼ同じ点を通る配置で、厳密に決められません",
@@ -259,13 +259,13 @@ def _remove_tempdir(d):
         shutil.rmtree(real, ignore_errors=True)
 
 
-def ek_boolean(brep_a, brep_b, op, unit, tol, exe=None, timeout=120.0, keep=False, with_rhino=True):
+def geonel_boolean(brep_a, brep_b, op, unit, tol, exe=None, timeout=120.0, keep=False, with_rhino=True):
     """核の演算と Rhino の演算。対話なし。入力の Brep は変えない。
 
     unit: Rhino.UnitSystem（モデルの単位）。tol: Rhino 自身の演算に使う許容差（モデルの絶対許容差）。
     返す辞書:
       status   "solved" / "empty" / "refused" / "unreadable" / "timeout" / "error"
-      kind, sub, why          断り・読めない・時間切れのときの分類（ek_entry.hpp）と理由の原文
+      kind, sub, why          断り・読めない・時間切れのときの分類（entry.hpp）と理由の原文
       message                 日本語の 1 行
       kernel                  geonel の JSON（そのまま）
       breps                   解けたとき: 結果の Brep（モデルの単位）。それ以外は []
@@ -368,12 +368,12 @@ def ek_boolean(brep_a, brep_b, op, unit, tol, exe=None, timeout=120.0, keep=Fals
     return r
 
 
-def ek_many(A, B, op, unit, tol, exe=None, timeout=120.0, with_rhino=True):
+def geonel_many(A, B, op, unit, tol, exe=None, timeout=120.0, with_rhino=True):
     """いくつもの立体の演算と、面での切断。対話なし。入力の Brep は変えない。
 
     op: "union"（A と B の全部の和）/ "intersection"（A のそれぞれの、B のどれかの中の部分）/ "difference"（A のそれぞれから B を全部引く）
         "split"（A のそれぞれを B で切り分けた全部の部分）/ "front"・"back"（そのうち B の法線の側・反対側だけ）。
-    B に閉じていない面があるときは、切断（split / front / back）だけ。返す辞書は ek_boolean と同じ名前（kernel_volume は全部の和）で、ほかに
+    B に閉じていない面があるときは、切断（split / front / back）だけ。返す辞書は geonel_boolean と同じ名前（kernel_volume は全部の和）で、ほかに
       parts    核の言う、結果の立体ごとの体積（小さい順）。rhino["parts"]: Rhino 自身の結果の体積（小さい順）
     agree: 切断は部分ごとの体積で、ほかは体積の和で比べる。"""
     r = {"status": "error", "kind": "", "sub": "", "why": "", "message": "", "kernel": None, "breps": [], "kernel_volume": None, "imported_volume": None, "parts": [],
@@ -586,9 +586,9 @@ def main():
     keep = os.environ.get("GEONEL_KEEP", "") == "1"
     print("geonel: %s を計算しています（上限 %g 秒）…" % (OPS_JA[op], timeout))
     if len(A) == 1 and len(B) == 1 and op in OPS:
-        r = ek_boolean(A[0], B[0], op, doc.ModelUnitSystem, doc.ModelAbsoluteTolerance, exe=exe, timeout=timeout, keep=keep)
+        r = geonel_boolean(A[0], B[0], op, doc.ModelUnitSystem, doc.ModelAbsoluteTolerance, exe=exe, timeout=timeout, keep=keep)
     else:
-        r = ek_many(A, B, op, doc.ModelUnitSystem, doc.ModelAbsoluteTolerance, exe=exe, timeout=timeout)
+        r = geonel_many(A, B, op, doc.ModelUnitSystem, doc.ModelAbsoluteTolerance, exe=exe, timeout=timeout)
     print("geonel: " + r["message"])
     if r["why"]:
         print("  理由（原文）: " + r["why"])

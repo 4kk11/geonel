@@ -19,7 +19,7 @@
 #include <cstdlib>
 #include <functional>
 
-namespace ek {
+namespace geonel::exact {
 
 struct SurfaceFaces {
   int faces = 0, loops = 0; long long chi = 0; int poleInside = 0, planes = 0;
@@ -155,7 +155,7 @@ inline SurfaceFaces facesOnSurface(const NurbsSolid& A, const std::vector<Cad>& 
         if (!decided[f.loop]) { decided[f.loop] = 1; farInside[f.loop] = f.far; nearOf[f.loop] = f.nearRegion; ++nDecided; }
         else if (farInside[f.loop] != (char)f.far || nearOf[f.loop] != f.nearRegion) throw PatchArrangeError("two meridians disagree about a loop of the rim (internal error)");
       }
-    } catch (const Unsupported& e) { if (std::getenv("EK_SF_DEBUG")) std::fprintf(stderr, "  plane %d: %s\n", F.planes, e.what()); continue; } catch (const CadError& e) { if (std::getenv("EK_SF_DEBUG")) std::fprintf(stderr, "  plane %d: %s\n", F.planes, e.what()); continue; }
+    } catch (const Unsupported& e) { if (std::getenv("GEONEL_SF_DEBUG")) std::fprintf(stderr, "  plane %d: %s\n", F.planes, e.what()); continue; } catch (const CadError& e) { if (std::getenv("GEONEL_SF_DEBUG")) std::fprintf(stderr, "  plane %d: %s\n", F.planes, e.what()); continue; }
   }
   if (nDecided < L) throw Unsupported("faces on the cutting surface: some loops of the rim were met by none of the meridians tried");
   F.faces = rootInside > 0 ? 1 : 0; for (int j = 0; j < L; ++j) F.faces += farInside[j];
@@ -171,4 +171,4 @@ inline SurfaceFaces facesOnSurface(const NurbsSolid& A, const std::vector<Cad>& 
 }
 }  // namespace nfaces_detail
 
-}  // namespace ek
+}  // namespace geonel::exact

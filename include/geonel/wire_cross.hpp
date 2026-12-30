@@ -1,4 +1,4 @@
-// fast/fb_wire_cross.hpp — where curves meet, each other and themselves, and what is cut there (Rhino: Intersect, IntersectSelf, Split, Trim,
+// geonel/wire_cross.hpp — where curves meet, each other and themselves, and what is cut there (Rhino: Intersect, IntersectSelf, Split, Trim,
 // SubCrv, DeleteSubCrv, ExtractSubCrv of curves).
 //
 // A place on a Path is one number u: i + k is the share k (0 .. 1) of its piece i, as the path runs. A closed path goes on over its start.
@@ -20,12 +20,12 @@
 // between them within tol - become one, so that a touching is one point however flat it is. A stretch is told from a flat touching by its ends:
 // it runs from a joint or an end of one of the curves to another; a touching comes and goes by itself.
 #pragma once
-#include "fb_wire.hpp"
+#include "wire.hpp"
 #include <map>
 #include <queue>
 #include <tuple>
 
-namespace fb {
+namespace geonel {
 
 struct CrossOptions { double tol = 0; P3 along{}; };                                        // tol 0: 1e-6 of the size of what is given
 struct WireCross { double u0 = 0, u1 = 0, v0 = 0, v1 = 0; P3 p, q; double gap = 0; bool overlap = false; bool touch = false; };  // p on a at u0, q on b at v0. touch: they run the same way there
@@ -70,7 +70,7 @@ inline void arcsOf(const Strand& s, size_t i, const P3& along, std::vector<Arc>&
   else if (c.kind == Curve::BSpline) { const Knots& k = c.k; const int d = k.deg; const double all = k.hi() - k.lo(); for (int j = d; j < k.count(); ++j) { const double lo = k.t[(size_t)j], hi = k.t[(size_t)j + 1]; if (!(hi > lo)) continue; const double t0 = std::max(lo, s.t0), t1 = std::min(hi, s.t1); if (!(t1 - t0 > 1e-12 * all)) continue;
       auto make = [&](double a, double b) { Arc A; A.i = i; A.a = a; A.b = b; for (int m = 0; m <= d; ++m) { H q[26]; for (int r = 0; r <= d; ++r) { const size_t z = (size_t)(j - d + r); const double w = c.w.empty() ? 1 : c.w[z]; q[r] = {c.cp[z] * w, w}; }  // the polar form at d - m times a and m times b
         for (int r = 1; r <= d; ++r) { const double x = r <= d - m ? a : b; for (int z = d; z >= r; --z) { const double x0 = k.t[(size_t)(j - d + z)], x1 = k.t[(size_t)(j + 1 + z - r)], f = (x - x0) / (x1 - x0); q[z] = q[z - 1] * (1 - f) + q[z] * f; } } A.h.push_back(q[d]); } return A; }; fine(make, t0, t1, true, true, 0); } }
-  else throw FastError("input", "a curve of this kind has to be made a B-spline first"); }
+  else throw Error("input", "a curve of this kind has to be made a B-spline first"); }
 inline H value(const std::vector<H>& h, double x) { H q[26]; const size_t n = h.size(); for (size_t i = 0; i < n; ++i) q[i] = h[i]; for (size_t r = 1; r < n; ++r) for (size_t i = 0; i + r < n; ++i) q[i] = q[i] * (1 - x) + q[i + 1] * x; return q[0]; }
 
 inline double toBox(const Box& b, const P3& p) { const double x = std::max({b.lo.x - p.x, p.x - b.hi.x, 0.0}), y = std::max({b.lo.y - p.y, p.y - b.hi.y, 0.0}), z = std::max({b.lo.z - p.z, p.z - b.hi.z, 0.0}); return std::sqrt(x * x + y * y + z * z); }
@@ -85,9 +85,9 @@ struct Hit { double u0, u1, v0, v1, u, v, d; bool same; std::vector<std::array<d
 struct Finder {
   const Path &A, &B; const bool self; P3 along; double tol = 0, size = 0; bool ca, cb; std::vector<Arc> a, b; std::vector<Box> xa, xb; std::vector<std::array<double, 2>> ra, rb; std::vector<size_t> fa, fb; std::vector<Hit> hits; size_t spent = 0;  // fa, fb: where the arcs of each piece begin
   Finder(const Path& p, const Path& q, const CrossOptions& o, bool own) : A(p), B(q), self(own), along(norm(o.along) > 0 ? unit(o.along) : P3{}) {
-    if (p.empty() || q.empty()) throw FastError("input", "no curve is given"); for (const Path* w : {&p, &q}) for (const Strand& s : *w) if (!(s.t1 > s.t0) || !std::isfinite(s.t1 - s.t0)) throw FastError("input", "a curve of no range");
-    for (size_t i = 0; i < p.size(); ++i) arcsOf(p[i], i, along, a); if (!own) for (size_t i = 0; i < q.size(); ++i) arcsOf(q[i], i, along, b); Box x; for (const auto* l : {&a, &b}) for (const Arc& r : *l) { Box y; for (const H& h : r.h) { const P3 z = real(h); if (!(std::fabs(z.x) < 1e100 && std::fabs(z.y) < 1e100 && std::fabs(z.z) < 1e100)) throw FastError("input", "a point that is no number, or out of all bounds"); x.add(z); y.add(z); } (l == &a ? xa : xb).push_back(y); const double g = uAt(l == &a ? p : q, r, r.a), k = uAt(l == &a ? p : q, r, r.b); (l == &a ? ra : rb).push_back({std::min(g, k), std::max(g, k)}); }
-    size = x.size(); if (!(size > 0)) throw FastError("input", "it has no length"); tol = o.tol > 0 ? o.tol : 1e-6 * size; ca = wireClosed(p); cb = wireClosed(q);
+    if (p.empty() || q.empty()) throw Error("input", "no curve is given"); for (const Path* w : {&p, &q}) for (const Strand& s : *w) if (!(s.t1 > s.t0) || !std::isfinite(s.t1 - s.t0)) throw Error("input", "a curve of no range");
+    for (size_t i = 0; i < p.size(); ++i) arcsOf(p[i], i, along, a); if (!own) for (size_t i = 0; i < q.size(); ++i) arcsOf(q[i], i, along, b); Box x; for (const auto* l : {&a, &b}) for (const Arc& r : *l) { Box y; for (const H& h : r.h) { const P3 z = real(h); if (!(std::fabs(z.x) < 1e100 && std::fabs(z.y) < 1e100 && std::fabs(z.z) < 1e100)) throw Error("input", "a point that is no number, or out of all bounds"); x.add(z); y.add(z); } (l == &a ? xa : xb).push_back(y); const double g = uAt(l == &a ? p : q, r, r.a), k = uAt(l == &a ? p : q, r, r.b); (l == &a ? ra : rb).push_back({std::min(g, k), std::max(g, k)}); }
+    size = x.size(); if (!(size > 0)) throw Error("input", "it has no length"); tol = o.tol > 0 ? o.tol : 1e-6 * size; ca = wireClosed(p); cb = wireClosed(q);
     for (int k = 0; k < 2; ++k) { const auto& l = k ? b : a; auto& f = k ? fb : fa; f.assign((k ? q : p).size() + 1, l.size()); for (size_t j = l.size(); j-- > 0;) f[l[j].i] = j; for (size_t i = f.size() - 1; i-- > 0;) f[i] = std::min(f[i], f[i + 1]); }
     if (!a.empty()) grow(ta, xa, ra, 0, a.size()); if (!b.empty()) grow(tb, xb, rb, 0, b.size());
     for (int k = 0; k < 2; ++k) { const auto& r = k && !rb.empty() ? rb : ra; auto& z = k ? sb : sa; for (const auto& x : r) z.push_back(x[0]); std::sort(z.begin(), z.end()); } }
@@ -144,7 +144,7 @@ struct Finder {
 
   void put(const Bit& P, double x0, double x1, const Bit& Q, double y0, double y1, double x, double y, double d, bool same) {
     const auto& l = second(); auto U = [&](double z) { return uOf(a, A, P.arc, P.x0 + z * (P.x1 - P.x0)); }; auto V = [&](double z) { return uOf(l, B, Q.arc, Q.x0 + z * (Q.x1 - Q.x0)); }; Hit h{U(x0), U(x1), V(y0), V(y1), U(x), V(y), d, same, {}}; if (h.u1 < h.u0) { std::swap(h.u0, h.u1); std::swap(h.v0, h.v1); } hits.push_back(h);
-    if (hits.size() > 200000) throw FastError("budget", "the curves meet at too many places"); }
+    if (hits.size() > 200000) throw Error("budget", "the curves meet at too many places"); }
 
   // where a point lies on a nearly straight bit: its share by the way along the chord
   static double along1(const Bit& P, const P3& p) { const double dd = dot(P.way, P.way); if (!(dd > 0)) return 0.5; const double f = std::min(1.0, std::max(0.0, dot(p - P.p[0], P.way) / dd)); if (P.h.size() == 2 && P.h[0].w == P.h[1].w) return f; double lo = 0, hi = 1; for (int i = 0; i < 50; ++i) { const double m = 0.5 * (lo + hi); (dot(real(value(P.h, m)) - P.p[0], P.way) < f * dd ? lo : hi) = m; } return 0.5 * (lo + hi); }
@@ -162,10 +162,10 @@ struct Finder {
     double v0, v1, m; on(T, t0, t1, flat(S.c.eval(lo)), v0); on(T, t0, t1, flat(S.c.eval(hi)), v1); on(T, t0, t1, flat(S.c.eval(0.5 * (lo + hi))), m); auto U = [&](double s) { return (double)ra.i + wireShare(S, s); }; auto V = [&](double t) { return (double)rb.i + wireShare(T, t); }; Hit h{U(lo), U(hi), V(v0), V(v1), U(0.5 * (lo + hi)), V(m), dist(flat(S.c.eval(0.5 * (lo + hi))), flat(T.c.eval(m))), most <= 0.1 * tol, {}}; if (h.u1 < h.u0) { std::swap(h.u0, h.u1); std::swap(h.v0, h.v1); } hits.push_back(h); return true; }
 
   void meet(const Bit& P, const Bit& Q, int depth) {
-    if (++spent > 20000000) throw FastError("budget", "the curves run too close to one another for too long"); if (apart(P, Q)) return; const double sum = P.open + Q.open; double th = lean(P.way, Q.way); th = std::min(th, PI - th);
+    if (++spent > 20000000) throw Error("budget", "the curves run too close to one another for too long"); if (apart(P, Q)) return; const double sum = P.open + Q.open; double th = lean(P.way, Q.way); th = std::min(th, PI - th);
     if (sum < 0.6 && P.len > 0 && Q.len > 0) {
       if (th > sum + 1e-9 && std::sin(th - sum) * std::max(P.len, Q.len) > 0.01 * tol) {  // they cross at an angle, whatever part of them it is: one place at most
-        const auto& l = second(); const Arc &ra = a[(size_t)P.arc], &rb = l[(size_t)Q.arc]; const double s0 = at(ra, P.x0), s1 = at(ra, P.x1), t0 = at(rb, Q.x0), t1 = at(rb, Q.x1); double s = 0.5 * (s0 + s1), t = 0.5 * (t0 + t1); const double d = settle(A[ra.i], s, s0, s1, B[rb.i], t, t0, t1); if (d <= tol) { const double u = (double)ra.i + wireShare(A[ra.i], s), v = (double)rb.i + wireShare(B[rb.i], t); hits.push_back({u, u, v, v, u, v, d, false, {}}); if (hits.size() > 200000) throw FastError("budget", "the curves meet at too many places"); } return; }
+        const auto& l = second(); const Arc &ra = a[(size_t)P.arc], &rb = l[(size_t)Q.arc]; const double s0 = at(ra, P.x0), s1 = at(ra, P.x1), t0 = at(rb, Q.x0), t1 = at(rb, Q.x1); double s = 0.5 * (s0 + s1), t = 0.5 * (t0 + t1); const double d = settle(A[ra.i], s, s0, s1, B[rb.i], t, t0, t1); if (d <= tol) { const double u = (double)ra.i + wireShare(A[ra.i], s), v = (double)rb.i + wireShare(B[rb.i], t); hits.push_back({u, u, v, v, u, v, d, false, {}}); if (hits.size() > 200000) throw Error("budget", "the curves meet at too many places"); } return; }
       if (P.sag + Q.sag > 0.1 * tol && lies(P, Q)) return; }
     if ((P.sag + Q.sag <= 0.1 * tol && P.open < 1.5 && Q.open < 1.5) || std::max(P.box.size(), Q.box.size()) <= 0.2 * tol || depth > 90) return flatPair(P, Q);
     // the one that bends more is halved, both where they are alike
@@ -278,7 +278,7 @@ struct Near {
   // boxes over runs of arcs, halved down to one arc: a run's box holds its arcs' boxes, so it is never farther
   struct Run { Box b; size_t lo, hi, kid[2]; }; std::vector<Run> t;
   size_t run(size_t lo, size_t hi) { const size_t r = t.size(); t.push_back({Box{}, lo, hi, {0, 0}}); if (hi - lo > 1) { const size_t m = lo + (hi - lo) / 2, a = run(lo, m), b = run(m, hi); t[r].kid[0] = a; t[r].kid[1] = b; t[r].b = t[a].b; t[r].b.add(t[b].b.lo); t[r].b.add(t[b].b.hi); } else t[r].b = l[lo].b; return r; }
-  explicit Near(const Path& w) : p(w) { if (p.empty()) throw FastError("input", "no curve is given"); for (size_t i = 0; i < p.size(); ++i) { const Strand& s = p[i]; if (s.c.kind == Curve::Chain || s.c.kind == Curve::Line) continue; std::vector<Arc> a; arcsOf(s, i, {}, a); for (Arc& r : a) { Box b; for (const H& h : r.h) b.add(real(h)); l.push_back({i, std::move(r), b}); } } if (!l.empty()) run(0, l.size()); }
+  explicit Near(const Path& w) : p(w) { if (p.empty()) throw Error("input", "no curve is given"); for (size_t i = 0; i < p.size(); ++i) { const Strand& s = p[i]; if (s.c.kind == Curve::Chain || s.c.kind == Curve::Line) continue; std::vector<Arc> a; arcsOf(s, i, {}, a); for (Arc& r : a) { Box b; for (const H& h : r.h) b.add(real(h)); l.push_back({i, std::move(r), b}); } } if (!l.empty()) run(0, l.size()); }
   double at(const P3& x, double* d) const {
     double best = 1e300, at0 = 0; for (size_t i = 0; i < p.size(); ++i) { const Strand& s = p[i]; if (s.c.kind == Curve::Chain || s.c.kind == Curve::Line) { double e; const double t = closestOnCurve(s.c, s.t0, s.t1, x, &e); if (e < best) { best = e; at0 = (double)i + wireShare(s, t); } } }
     // the arcs nearest first, by (distance to the box, number), as one heap of all of them would give them: a run
@@ -347,12 +347,12 @@ inline std::vector<WireCross> crossSelf(const Path& a, const CrossOptions& o = {
 
 // ---- parts
 inline Path wirePart(const Path& p, double a, double b) {
-  if (p.empty()) throw FastError("input", "no curve is given"); const double n = (double)p.size(), e = 1e-12 * n; const bool closed = wireClosed(p); if (!closed) { a = std::min(n, std::max(0.0, a)); b = std::min(n, std::max(0.0, b)); if (!(b - a > e)) throw FastError("input", "a part of no length"); }
+  if (p.empty()) throw Error("input", "no curve is given"); const double n = (double)p.size(), e = 1e-12 * n; const bool closed = wireClosed(p); if (!closed) { a = std::min(n, std::max(0.0, a)); b = std::min(n, std::max(0.0, b)); if (!(b - a > e)) throw Error("input", "a part of no length"); }
   else { a -= n * std::floor(a / n); b -= n * std::floor(b / n); if (b <= a + e) b += n; }
   Path r; for (size_t i = (size_t)std::floor(a); (double)i < b; ++i) { const Strand& s = p[i % p.size()]; const double k0 = std::max(0.0, a - (double)i), k1 = std::min(1.0, b - (double)i); if (!(k1 - k0 > 1e-12)) continue; Strand q = s; const double x = k0 == 0 ? (s.rev ? s.t1 : s.t0) : wireLocal(s, k0), y = k1 == 1 ? (s.rev ? s.t0 : s.t1) : wireLocal(s, k1); q.t0 = std::min(x, y); q.t1 = std::max(x, y); if (!(q.t1 > q.t0)) continue;
     // round a whole circle, over its start: one arc
     if (!r.empty() && p.size() == 1 && (s.c.kind == Curve::Circle || s.c.kind == Curve::Ellipse)) { Strand& l = r.back(); if (s.rev) { l.t0 = q.t0 - TWO_PI; } else l.t1 = q.t1 + TWO_PI; continue; } r.push_back(q); }
-  if (r.empty()) throw FastError("input", "a part of no length"); return r; }
+  if (r.empty()) throw Error("input", "a part of no length"); return r; }
 
 // places in order, those that are one but for their last digits once
 inline std::vector<double> wirePlaces(const Path& p, std::vector<double> u) {
@@ -361,11 +361,11 @@ inline std::vector<double> wirePlaces(const Path& p, std::vector<double> u) {
   auto one = [&](double x, double y) { const P3 a = wireAt(p, x); for (double f : {1.0, 0.5, 0.29, 0.77}) { double z = x + (y - x) * f; if (z > n) z -= n; if (dist(a, wireAt(p, z)) > near) return false; } return true; };
   for (double x : u) { if (!closed && (one(0, x) || one(x, n))) continue; if (!r.empty() && one(r.back(), x)) continue; r.push_back(x); } if (closed && r.size() > 1 && one(r.back(), r[0] + n)) r.pop_back(); return r; }
 inline std::vector<Path> splitWire(const Path& p, const std::vector<double>& places) {
-  if (p.empty()) throw FastError("input", "no curve is given"); const std::vector<double> u = wirePlaces(p, places); const bool closed = wireClosed(p); std::vector<Path> r; if (u.empty()) return {p}; if (closed) { for (size_t i = 0; i < u.size(); ++i) r.push_back(wirePart(p, u[i], u[(i + 1) % u.size()])); return r; }
+  if (p.empty()) throw Error("input", "no curve is given"); const std::vector<double> u = wirePlaces(p, places); const bool closed = wireClosed(p); std::vector<Path> r; if (u.empty()) return {p}; if (closed) { for (size_t i = 0; i < u.size(); ++i) r.push_back(wirePart(p, u[i], u[(i + 1) % u.size()])); return r; }
   double a = 0; for (double x : u) { r.push_back(wirePart(p, a, x)); a = x; } r.push_back(wirePart(p, a, (double)p.size())); return r; }
 inline std::vector<Path> trimWire(const Path& p, const std::vector<double>& places, const std::vector<double>& away) {
-  if (p.empty()) throw FastError("input", "no curve is given"); const std::vector<double> u = wirePlaces(p, places); const bool closed = wireClosed(p); const double n = (double)p.size(); if (u.empty()) throw FastError("miss", "nothing cuts the curve"); std::vector<double> b = u; if (!closed) { b.insert(b.begin(), 0.0); b.push_back(n); } const size_t m = closed ? b.size() : b.size() - 1; std::vector<char> out(m, 0);
+  if (p.empty()) throw Error("input", "no curve is given"); const std::vector<double> u = wirePlaces(p, places); const bool closed = wireClosed(p); const double n = (double)p.size(); if (u.empty()) throw Error("miss", "nothing cuts the curve"); std::vector<double> b = u; if (!closed) { b.insert(b.begin(), 0.0); b.push_back(n); } const size_t m = closed ? b.size() : b.size() - 1; std::vector<char> out(m, 0);
   for (double x : away) { if (closed) { x -= n * std::floor(x / n); size_t k = m - 1; for (size_t i = 0; i + 1 < b.size(); ++i) if (x >= b[i] && x < b[i + 1]) k = i; out[k] = 1; } else { size_t k = 0; while (k + 1 < m && x >= b[k + 1]) ++k; out[k] = 1; } }
   std::vector<Path> r; size_t first = 0; if (closed) { while (first < m && !out[first]) ++first; if (first == m) return {p}; } for (size_t z = 0; z < m;) { const size_t i = (first + z) % m; if (out[i]) { ++z; continue; } size_t k = 0; while (z + k < m && !out[(first + z + k) % m]) ++k; r.push_back(wirePart(p, b[i], closed ? b[(i + k) % b.size()] : b[i + k])); z += k; } return r; }
 
-}  // namespace fb
+}  // namespace geonel

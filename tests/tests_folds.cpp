@@ -1,11 +1,11 @@
-// tests_fast_folds.cpp — foldsBack (fb_patches.hpp) without looking at places, where the control points prove that no normal turns over (oneWay, goesRound): the same answer as place by place.
+// tests_folds.cpp — foldsBack (patches.hpp) without looking at places, where the control points prove that no normal turns over (oneWay, goesRound): the same answer as place by place.
 // Known surfaces, ones at the limit, and random ones, folded and not, against the places themselves. FBO_N (default 1500), FBO_SEED.
-#include "fast/fb_patches.hpp"
-#include "fast/fb_place.hpp"
+#include "geonel/patches.hpp"
+#include "geonel/place.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0; static void ok(bool b, const std::string& w) { ++g_n; if (!b) { ++g_bad; std::printf("FAILED %s\n", w.c_str()); } }
 static std::mt19937 g(1); static double U(double a, double b) { return std::uniform_real_distribution<double>(a, b)(g); } static int I(int a, int b) { return std::uniform_int_distribution<int>(a, b)(g); }
 
@@ -55,4 +55,4 @@ int main() { auto env = [](const char* n, int d) { const char* e = std::getenv(n
     const Surf s = net(u, v, [&](double x, double y) { const P3 p{wide * x + shear * y + rough * U(-1, 1) * wide * 0.3, y + rough * U(-1, 1) * 0.3, bend * x * x + rough * U(-1, 1) * 0.3}; return f.at(size * p.x, size * p.y, size * p.z); });
     const bool t = oneWay(s), a = foldsBack(s), b = foldsBack(s, true); const std::string w = "surface " + std::to_string(k); ok(a == b, w + ": another answer than place by place"); told += t; folds += b; open += !t && !b; if (t) { const double o = opposite(s); least = std::min(least, o); ok(o >= -1e-9, w + ": two normals more than 90 degrees apart"); } }
   std::printf("%d surfaces: %d proven, %d fold, %d neither; of the proven ones the widest two normals make %.1f degrees\n", N, told, folds, open, std::acos(least) * 180 / PI); ok(told > N / 10 && folds > N / 10, "enough of both");
-  std::printf("tests_fast_folds: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  std::printf("tests_folds: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }

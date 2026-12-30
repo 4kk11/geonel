@@ -14,7 +14,7 @@
 #include <array>
 #include <vector>
 
-namespace ek {
+namespace geonel::exact {
 
 using H4 = std::array<Q, 4>;  // homogeneous point (w x, w y, w z, w)
 inline H4 toH(const V3& p, const Q& w) { return {p[0] * w, p[1] * w, p[2] * w, w}; }
@@ -315,4 +315,4 @@ inline NurbsSurface revolve(const NurbsCurve& c, const V3& centre, const V3& a) 
   return s;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

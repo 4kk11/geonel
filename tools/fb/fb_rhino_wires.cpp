@@ -1,12 +1,12 @@
 // fb_rhino_wires.cpp - curves of ours as JSON, to hold against those that RhinoCommon makes of the same numbers (tools/rhino/compare_wires.py): name -> 65 places
-// evenly by length, for each curve of the answer.   clang++ -std=c++17 -O2 -Iinclude/ek -o w tools/fb/fb_rhino_wires.cpp && ./w > ours.json
-#include "fast/fb_wire_blend.hpp"
-#include "fast/fb_wire_conic.hpp"
-#include "fast/fb_wire_fillet.hpp"
+// evenly by length, for each curve of the answer.   clang++ -std=c++17 -O2 -Iinclude -o w tools/fb/fb_rhino_wires.cpp && ./w > ours.json
+#include "geonel/wire_blend.hpp"
+#include "geonel/wire_conic.hpp"
+#include "geonel/wire_fillet.hpp"
 #include <cstdio>
-using namespace fb;
+using namespace geonel;
 static bool g_first = true;
-template <class F> static void put(const char* name, F f) { std::vector<Path> l; std::string no; try { l = f(); } catch (const FastError& e) { no = e.kind; } std::printf("%s\"%s\": [", g_first ? "{" : ",\n", name); g_first = false; for (size_t i = 0; i < l.size(); ++i) { const WireRuler r(l[i]); std::printf("%s[", i ? "," : ""); for (int k = 0; k <= 64; ++k) { const P3 p = wireAt(r.path(), r.place(r.length() * k / 64)); std::printf("%s[%.10g,%.10g,%.10g]", k ? "," : "", p.x, p.y, p.z); } std::printf("]"); } std::printf("]"); }
+template <class F> static void put(const char* name, F f) { std::vector<Path> l; std::string no; try { l = f(); } catch (const Error& e) { no = e.kind; } std::printf("%s\"%s\": [", g_first ? "{" : ",\n", name); g_first = false; for (size_t i = 0; i < l.size(); ++i) { const WireRuler r(l[i]); std::printf("%s[", i ? "," : ""); for (int k = 0; k <= 64; ++k) { const P3 p = wireAt(r.path(), r.place(r.length() * k / 64)); std::printf("%s[%.10g,%.10g,%.10g]", k ? "," : "", p.x, p.y, p.z); } std::printf("]"); } std::printf("]"); }
 int main() {
   const Frame F; const std::vector<P3> A{{0, 0, 0}, {4, 3, 0}, {8, -2, 1}, {13, 1, 0}, {15, 6, 2}}, B{{0, 0, 0}, {1, 4, 0}, {9, 5, 0}}; auto L = [](P3 a, P3 b) { return linePath({a, b}); }; const Path wave = interpPath({{0, 0, 0}, {4, 3, 0}, {8, -2, 0}, {13, 1, 0}}), arc = arcPath(F, 5, 0, PI / 2), line = L({0, 0, 0}, {10, 0, 0}), up = L({14, 4, 0}, {14, 12, 0}), sq = linePath({{0, 0, 0}, {10, 0, 0}, {10, 6, 0}, {4, 6, 0}, {4, 10, 0}, {0, 10, 0}}, true);
   put("interp5", [&] { return std::vector<Path>{interpPath(A)}; }); put("interp3", [&] { return std::vector<Path>{interpPath(B)}; }); put("interp2", [&] { return std::vector<Path>{interpPath({{0, 0, 0}, {3, 4, 0}})}; }); put("interp_closed", [&] { return std::vector<Path>{interpPath({{0, 0, 0}, {6, 1, 0}, {7, 6, 1}, {1, 5, 0}}, true)}; });

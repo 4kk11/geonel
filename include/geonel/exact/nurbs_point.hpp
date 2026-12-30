@@ -10,7 +10,7 @@
 #include "nurbs_cut2.hpp"
 #include <functional>
 
-namespace ek {
+namespace geonel::exact {
 
 struct PointClass {
   int where = -1;     // +1 inside, 0 on the boundary, -1 outside
@@ -210,4 +210,4 @@ inline PointClass classifyPoint(const NurbsSolid& A, const V3& p) {
   throw ncut_detail::Unsupported("classifyPoint: no line through the point crosses the boundary cleanly");
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

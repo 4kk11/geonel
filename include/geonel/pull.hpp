@@ -1,4 +1,4 @@
-// fast/fb_pull.hpp — a curve and one face (Rhino: Pull, InterpCrvOnSrf), a curve and a whole shape (Intersect, Project of points).
+// geonel/pull.hpp — a curve and one face (Rhino: Pull, InterpCrvOnSrf), a curve and a whole shape (Intersect, Project of points).
 //
 //   vector<Path>  pullWire(path, S, face, options)          every point of the curve goes to the nearest point of the surface of the face; what falls
 //                                                           beside the face is left out (on its border it ends)
@@ -11,9 +11,9 @@
 // and goes on there. The way along the curve is walked in steps no longer than the border of the face is away, so that no small hole is missed.
 // The curves: exact on a plane, a line or an arc where it is one, else one cubic B-spline with two derivatives for every piece of the path.
 #pragma once
-#include "fb_meet.hpp"
+#include "meet.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct PullOptions { double tol = 0, eps = 0; };
 struct WireMeet { std::vector<P3> p; std::vector<Path> w; };
@@ -70,7 +70,7 @@ struct Puller {
     // an end at which the nearest place changes over: so far in that the search gives the near side of it
     auto firm = [&](double x, double dir) { double w = 0; for (int i = 0; i < 30; ++i, w = i == 1 ? 1e-14 * L : 2 * w) { const double y = x + dir * w; const Foot z = foot(y, nullptr); if (z.in && dist(z.x, foot(y + dir * std::max(w, 1e-14 * L), nullptr).x) <= 1e3 * tol) return y; } return x; };
     auto put = [&](double x, double y) { if (x > t0) x = firm(x, 1); if (y < t1) y = firm(y, -1); if (!(y > x)) return; if (!all && x > t0) x = trim(x, 1, y); if (!all && y < t1) y = trim(y, -1, x); if (y - x > 1e-9 * L && dist(c.eval(x), c.eval(y)) + dist(c.eval(x), c.eval(0.5 * (x + y))) > 4 * tol) out.push_back({x, y}); };
-    for (int n = 0; t < t1; ++n) { if (n > 200000) throw FastError("budget", "a curve of too many steps");
+    for (int n = 0; t < t1; ++n) { if (n > 200000) throw Error("budget", "a curve of too many steps");
       double room = big; if (!all && !D.loops.empty() && a.good) room = std::min(big, std::max(least, 0.7 * D.clearance(D.xyOf(a.q)))); double e = std::min(t1, t + h); if (s.kind == Surf::Cone) { const double tip = dist(a.x, s.f.at(0, 0, -s.r / std::tan(s.r2))); room = std::min(room, std::max(least, 0.5 * tip)); if (tip < 0.02 * size) e = std::min(e, t + L / 4096); }  // (by the tip a stretch without a foot is short in space, not along the curve)
       Foot z = foot(e, &a.q); double w = dist(a.x, z.x); int cut = 0; while ((w > room || z.in != a.in) && e - t > 1e-7 * L && w > least && cut < 60) { e = t + 0.5 * (e - t); z = foot(e, &a.q); w = dist(a.x, z.x); ++cut; }
       const bool jump = w > 4 * big || (w > least && e - t <= 2e-7 * L && w > 1e3 * dist(c.eval(t), c.eval(e)));
@@ -89,8 +89,8 @@ struct Puller {
     if (s.kind == Surf::Plane) { const fmeet::Look L(s.f.o, s.f.z, s.f.z); Curve q; double a = t0, b = t1; if (c.kind != Curve::Chain && fmeet::seen(c, a, b, L, q, 0.01 * tol)) return strandOf(q, a, b); }
     UV hint; bool have = false; double last = t0; const CurveAt at_ = [&](double t, P3& p, P3& d) { P3 v; const P3 x = c.eval(t, &v); if (c.kind == Curve::Chain) fmeet::onChain(c, t, t0, t1, p, v); const Foot r = at(x, v, have && std::fabs(t - last) < 0.2 * (t1 - t0) ? &hint : nullptr); hint = r.q; have = true; last = t; p = r.x; d = r.d; if (!(norm(d) > 1e-9 * norm(v))) { const double h = 1e-5 * (t1 - t0), a = std::max(t0, t - h), b = std::min(t1, t + h); d = at(c.eval(b), v, nullptr).x - at(c.eval(a), v, nullptr).x; } const double l = norm(d); if (!(l > 0)) return false; d = d * (1 / l); return std::isfinite(dot(p, p)); };
     std::vector<double> b; curveBreaks(c, t0, t1, b, 0.5); if (b.size() > 400) { std::vector<double> z; for (size_t i = 0; i < b.size(); i += (b.size() + 399) / 400) z.push_back(b[i]); if (z.back() < t1) z.push_back(t1); b = z; } while (b.size() < 7) { std::vector<double> z; for (size_t i = 0; i + 1 < b.size(); ++i) { z.push_back(b[i]); z.push_back(0.5 * (b[i] + b[i + 1])); } z.push_back(b.back()); b = z; }
-    { std::vector<P3> p; const int n = 24; for (int i = 0; i <= n; ++i) { P3 x, d; if (!at_(t0 + (t1 - t0) * i / n, x, d)) break; p.push_back(x); } double len = 0; for (const P3& x : p) len = std::max(len, dist(x, p[0])); if (p.size() == 25 && len <= 4 * tol) throw FastError("miss", "the curve is pulled together to a point"); Strand g; if (p.size() == 25 && fmeet::asLineOrArc(p, closed, 0.3 * eps, g)) return g; }
-    Curve q; if (fmeet::splineThrough(at_, b, closed, eps, q)) return strandOf(q, q.k.lo(), q.k.hi()); if (fitCurve(at_, b, eps, q)) return strandOf(q, q.k.lo(), q.k.hi()); throw FastError("budget", "the pulled curve is not smooth enough to be written down"); }
+    { std::vector<P3> p; const int n = 24; for (int i = 0; i <= n; ++i) { P3 x, d; if (!at_(t0 + (t1 - t0) * i / n, x, d)) break; p.push_back(x); } double len = 0; for (const P3& x : p) len = std::max(len, dist(x, p[0])); if (p.size() == 25 && len <= 4 * tol) throw Error("miss", "the curve is pulled together to a point"); Strand g; if (p.size() == 25 && fmeet::asLineOrArc(p, closed, 0.3 * eps, g)) return g; }
+    Curve q; if (fmeet::splineThrough(at_, b, closed, eps, q)) return strandOf(q, q.k.lo(), q.k.hi()); if (fitCurve(at_, b, eps, q)) return strandOf(q, q.k.lo(), q.k.hi()); throw Error("budget", "the pulled curve is not smooth enough to be written down"); }
 };
 
 inline double sizeOf(const Solid& S) { return fmeet::boxOfAll(S).size(); }
@@ -107,14 +107,14 @@ template <class F> std::vector<Path> stretches(const Path& path, const Puller& P
 }  // namespace fpull
 
 inline std::vector<Path> pullWire(const Path& path, const Solid& S, int face, const PullOptions& opt = {}) {
-  using namespace fpull; if (path.empty()) throw FastError("input", "no curve is given"); if (face < 0 || face >= (int)S.f.size()) throw FastError("input", "no such face"); const double size = std::max(sizeOf(S), 1e-300), tol = tolOf(S, opt, size), eps = opt.eps > 0 ? opt.eps : tol; const Puller P(S, face, tol, size);
+  using namespace fpull; if (path.empty()) throw Error("input", "no curve is given"); if (face < 0 || face >= (int)S.f.size()) throw Error("input", "no such face"); const double size = std::max(sizeOf(S), 1e-300), tol = tolOf(S, opt, size), eps = opt.eps > 0 ? opt.eps : tol; const Puller P(S, face, tol, size);
   return stretches(path, P, 0, [&](const Strand& s, double a, double b, bool all) { return P.pulledAll(s.c, a, b, eps, all && wireClosed(path) && fsweep::angle(fsweep::way(s, true), fsweep::way(s, false)) < 1e-6); }); }
 
 inline Path curveOnFace(const Solid& S, int face, std::vector<P3> p, bool closed = false, const PullOptions& opt = {}) {
-  using namespace fpull; if (face < 0 || face >= (int)S.f.size()) throw FastError("input", "no such face"); const double size = std::max(sizeOf(S), 1e-300), tol = tolOf(S, opt, size), eps = opt.eps > 0 ? opt.eps : tol; const Puller P(S, face, tol, size, true);
-  for (P3& x : p) { const Foot r = P.at(x, P3(), nullptr); if (r.off > 1e-3 * size) throw FastError("input", "a point does not lie on the face"); x = r.x; } if (closed && p.size() > 1 && dist(p[0], p.back()) <= tol) p.pop_back();
+  using namespace fpull; if (face < 0 || face >= (int)S.f.size()) throw Error("input", "no such face"); const double size = std::max(sizeOf(S), 1e-300), tol = tolOf(S, opt, size), eps = opt.eps > 0 ? opt.eps : tol; const Puller P(S, face, tol, size, true);
+  for (P3& x : p) { const Foot r = P.at(x, P3(), nullptr); if (r.off > 1e-3 * size) throw Error("input", "a point does not lie on the face"); x = r.x; } if (closed && p.size() > 1 && dist(p[0], p.back()) <= tol) p.pop_back();
   // where the surface turns a good deal between two points, a point of it half way: the curve through them would cut deep into it
-  const Path w = interpPath(p, closed); if (P.s.kind == Surf::Plane) return w; const Strand& s = w[0]; const auto l = P.walk(s.c, s.t0, s.t1); if (l.size() != 1 || l[0].t0 > s.t0 || l[0].t1 < s.t1) throw FastError("far", "the points are too far apart for a curve on this surface: more of them are needed"); return P.pulledAll(s.c, s.t0, s.t1, eps, closed); }
+  const Path w = interpPath(p, closed); if (P.s.kind == Surf::Plane) return w; const Strand& s = w[0]; const auto l = P.walk(s.c, s.t0, s.t1); if (l.size() != 1 || l[0].t0 > s.t0 || l[0].t1 < s.t1) throw Error("far", "the points are too far apart for a curve on this surface: more of them are needed"); return P.pulledAll(s.c, s.t0, s.t1, eps, closed); }
 
 inline WireMeet wireMeets(const Path& path, const Solid& S, const PullOptions& opt = {}) {
   using namespace fpull; WireMeet R; if (S.f.empty() || path.empty()) return R; const double size = std::max(sizeOf(S), 1e-300), tol = tolOf(S, opt, size); std::vector<Path> on;
@@ -126,8 +126,8 @@ inline WireMeet wireMeets(const Path& path, const Solid& S, const PullOptions& o
   std::vector<P3> p; for (const P3& x : R.p) { bool dup = false; for (const P3& y : p) if (dist(x, y) <= 10 * tol) dup = true; for (const Path& w : R.w) if (!dup && fsweep::nearTo(w, x).d <= 10 * tol) dup = true; if (!dup) p.push_back(x); } R.p = p; return R; }
 
 inline std::vector<P3> projectPoint(const Solid& S, const P3& p, const P3& d) {
-  if (!(norm(d) > 0)) throw FastError("input", "a direction is needed"); if (S.f.empty()) return {}; const P3 u = unit(d); const Box b = fmeet::boxOfAll(S); const P3 c = (b.lo + b.hi) * 0.5, q = p + u * dot(c - p, u); const double r = b.size(); const WireMeet M = wireMeets(linePath({q - u * r, q + u * r}), S); std::vector<P3> l = M.p; for (const Path& w : M.w) { l.push_back(fsweep::first(w[0])); l.push_back(fsweep::last(w.back())); } return l; }
+  if (!(norm(d) > 0)) throw Error("input", "a direction is needed"); if (S.f.empty()) return {}; const P3 u = unit(d); const Box b = fmeet::boxOfAll(S); const P3 c = (b.lo + b.hi) * 0.5, q = p + u * dot(c - p, u); const double r = b.size(); const WireMeet M = wireMeets(linePath({q - u * r, q + u * r}), S); std::vector<P3> l = M.p; for (const Path& w : M.w) { l.push_back(fsweep::first(w[0])); l.push_back(fsweep::last(w.back())); } return l; }
 // false: the nearest place of the surface lies beside the face
-inline bool pullPoint(const Solid& S, int face, const P3& p, P3& out) { if (face < 0 || face >= (int)S.f.size()) throw FastError("input", "no such face"); const double size = std::max(fpull::sizeOf(S), 1e-300); const fpull::Puller P(S, face, fpull::tolOf(S, {}, size), size); const fpull::Foot r = P.at(p, P3(), nullptr); out = r.x; return r.in; }
+inline bool pullPoint(const Solid& S, int face, const P3& p, P3& out) { if (face < 0 || face >= (int)S.f.size()) throw Error("input", "no such face"); const double size = std::max(fpull::sizeOf(S), 1e-300); const fpull::Puller P(S, face, fpull::tolOf(S, {}, size), size); const fpull::Foot r = P.at(p, P3(), nullptr); out = r.x; return r.in; }
 
-}  // namespace fb
+}  // namespace geonel

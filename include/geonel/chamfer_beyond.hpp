@@ -1,19 +1,19 @@
-// fast/fb_chamfer_beyond.hpp — what a chamfer took off (or covered) that nobody asked for.
+// geonel/chamfer_beyond.hpp — what a chamfer took off (or covered) that nobody asked for.
 //
-//   chamferBeyond(A, picks, options, R, report)     A: the solid before, R: what fastChamfer made of it, with its report (`strip` is read). Fills in swallowed, cutEdges, cutFaces (of A, sorted), cutDeep and cutAt; fastChamfer does it by itself where it is given a report
+//   chamferBeyond(A, picks, options, R, report)     A: the solid before, R: what chamfer made of it, with its report (`strip` is read). Fills in swallowed, cutEdges, cutFaces (of A, sorted), cutDeep and cutAt; chamfer does it by itself where it is given a report
 //
 // A chamfer wider than the face beside its edge uses that face up and goes on through what lies behind it: the cut is as it was told, but faces are gone and edges are cut that were not asked for. As filletBeyond of a rounding.
 // Asked for are the edges that were cut, and the faces beside them with all that goes on from those smoothly. Not told, since every chamfer does it: an edge that comes to an end of the edges asked for gets shorter (one that is gone altogether is told where the chamfer is wider than the face, `beyond`); the mouth of a
 // hole or a boss that lies wholly within the width of the chamfer goes.
 #pragma once
-#include "fb_chamfer.hpp"
+#include "chamfer.hpp"
 
-namespace fb {
+namespace geonel {
 
 // swallowed: the faces of A of which nothing is left. cutDeep: how far the deepest place of those edges lies off the plane (the cone, ...) of the nearest chamfer, cutAt: that place (not of the edges that begin at one that was asked for: they are as deep as it there)
 inline void chamferBeyond(const Solid& A, const std::vector<ChamferPick>& picks, const ChamferOptions& opt, const Solid& R, ChamferReport& q) {
   q.swallowed.clear(); q.cutEdges.clear(); q.cutFaces.clear(); q.cutDeep = 0; if (q.strip.size() != R.f.size()) return; const double tol = 20 * std::max(A.tol, R.tol); ChamferReport w; const fcham::Maker M(A, opt, w); struct Side { int f0, f1; bool smooth; }; std::vector<Side> E; for (size_t e = 0; e < A.e.size(); ++e) { const int f = M.ef[e][0], g = M.ef[e][1]; bool level = false; if (f >= 0 && g >= 0) { const P3 p = ftidy::along(A.e[e], 0.5); const P3 a = M.out(f, p), b = M.out(g, p); level = f == g || (norm(cross(a, b)) < 0.02 && dot(a, b) > 0); } E.push_back({f, g, level}); }
-  std::vector<char> along(A.e.size(), 0), asked(A.f.size(), 0), end(A.v.size(), 0); Box near; for (const fcham::Chain& c : M.chains(picks)) for (const fcham::Link& l : c.l) { along[(size_t)l.e] = 1; asked[(size_t)l.L] = asked[(size_t)l.R] = 1; end[(size_t)A.e[(size_t)l.e].v0] = end[(size_t)A.e[(size_t)l.e].v1] = 1; for (double t : {0.0, 0.25, 0.5, 0.75, 1.0}) { fcham::Sect x; try { x = M.at(c, l, l.t0 + t * (l.t1 - l.t0)); } catch (const FastError&) { continue; } for (const P3& y : {x.p, x.c1, x.c2}) near.add(y); } const Box b = edgeBox(A.e[(size_t)l.e]); near.add(b.lo); near.add(b.hi); }
+  std::vector<char> along(A.e.size(), 0), asked(A.f.size(), 0), end(A.v.size(), 0); Box near; for (const fcham::Chain& c : M.chains(picks)) for (const fcham::Link& l : c.l) { along[(size_t)l.e] = 1; asked[(size_t)l.L] = asked[(size_t)l.R] = 1; end[(size_t)A.e[(size_t)l.e].v0] = end[(size_t)A.e[(size_t)l.e].v1] = 1; for (double t : {0.0, 0.25, 0.5, 0.75, 1.0}) { fcham::Sect x; try { x = M.at(c, l, l.t0 + t * (l.t1 - l.t0)); } catch (const Error&) { continue; } for (const P3& y : {x.p, x.c1, x.c2}) near.add(y); } const Box b = edgeBox(A.e[(size_t)l.e]); near.add(b.lo); near.add(b.hi); }
   for (bool more = true; more;) { more = false; for (const Side& e : E) if (e.smooth && e.f0 >= 0 && e.f1 >= 0 && asked[(size_t)e.f0] != asked[(size_t)e.f1]) { asked[(size_t)e.f0] = asked[(size_t)e.f1] = 1; more = true; } }
   std::vector<int> strips, others; std::vector<Box> rb; std::vector<std::vector<int>> of(A.f.size()); for (size_t f = 0; f < R.f.size(); ++f) { rb.push_back(faceBox(R, (int)f)); rb.back().grow(tol); if (q.strip[f]) { strips.push_back((int)f); near.add(rb[f].lo); near.add(rb[f].hi); } else others.push_back((int)f); }
   near.grow(tol); std::vector<char> by(A.f.size(), 0); for (size_t i = 0; i < A.e.size(); ++i) if (edgeBox(A.e[i]).meets(near)) for (int f : {E[i].f0, E[i].f1}) if (f >= 0) by[(size_t)f] = 1;
@@ -34,4 +34,4 @@ inline void chamferBeyond(const Solid& A, const std::vector<ChamferPick>& picks,
   std::set<int> fs; for (size_t i = 0; i < A.e.size(); ++i) { if (!cut[i] || E[i].smooth || deep[i].d <= tol || ((cut[i] == 1 || !q.beyond) && (end[(size_t)A.e[i].v0] || end[(size_t)A.e[i].v1]))) continue; q.cutEdges.push_back((int)i); for (int f : {E[i].f0, E[i].f1}) if (!asked[(size_t)f]) fs.insert(f); if (deep[i].d > q.cutDeep && !end[(size_t)A.e[i].v0] && !end[(size_t)A.e[i].v1]) { q.cutDeep = deep[i].d; q.cutAt = deep[i].at; } }
   q.cutFaces.assign(fs.begin(), fs.end()); }
 
-}  // namespace fb
+}  // namespace geonel

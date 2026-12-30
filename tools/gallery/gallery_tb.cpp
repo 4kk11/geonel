@@ -10,12 +10,12 @@
 // header gives boolean() the way through boxes (its last lines; detail::boxesFirst() of mixed.hpp): a torus less a
 // ball then has 22 faces of NURBS patches instead of the 5 of the generic engine (the same solid; docs/DECISIONS.md,
 // 2026-12-09), so the models of tools/gallery/gallery.cpp would change with these in the same file.
-#include "tb_step_out.hpp"
-#include "ops.hpp"
+#include "geonel/exact/tb_step_out.hpp"
+#include "geonel/exact/ops.hpp"
 #include <cstdio>
 #include <fstream>
 #include <functional>
-using namespace ek;
+using namespace geonel::exact;
 
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static Solid box(long long x0, long long y0, long long z0, long long x1, long long y1, long long z1) { return makeBox(q(x0), q(y0), q(z0), q(x1), q(y1), q(z1)); }
@@ -75,7 +75,7 @@ static void emitTb(const char* id, const char* title, const char* caption, const
   std::printf("%-22s faces=%zu tris=%zu closed=%d forced=%zu vol=%.6f meshVol=%.6f (as a STEP file: %zu faces, %zu edges, %zu splines off by %.1e of the size)\n", id, nF, nt, (int)chk.closed, M.forced, vol, chk.volume, R.faces, R.edges, R.curves[3], R.splineError / R.size);
 }
 // the block [-1, 1]^2 from z = 0 up to the paraboloid z = 2 - (x^2 + y^2) / 2, as a STEP file: the lid is a B-spline
-// surface, its four edges with the sides are parabolas (the solid of tests/tests_tb_any.cpp)
+// surface, its four edges with the sides are parabolas (the solid of tests/exact/tests_tb_any.cpp)
 static std::string paraboloidBlockStep() {
   std::string out = "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\nFILE_NAME('hand.step','',(''),(''),'','','');\nFILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));\nENDSEC;\nDATA;\n"; int next = 1;
   typedef std::array<double, 3> P3;

@@ -14,12 +14,12 @@
 //   tb_any_step mesh <file> <k> [n]          read it as a TbSolid and mesh it (tb_mesh.hpp), n parts per patch side:
 //                                            triangles, closed or not, the volume of the mesh against the solid's
 // reltol: the tolerance of reading as a part of the size of the solid (default 1e-5).
-#include "tb_any.hpp"
-#include "tb_mesh.hpp"
+#include "geonel/exact/tb_any.hpp"
+#include "geonel/exact/tb_mesh.hpp"
 #include <chrono>
 #include <fstream>
 #include <sstream>
-using namespace ek;
+using namespace geonel::exact;
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static std::string esc(const std::string& s) { std::string o; for (char c : s) { if (c == '"' || c == 92) o += (char)92; if ((unsigned char)c >= 32 && (unsigned char)c < 127) o += c; } return o; }
 static void volume(const char* name, const TbSolid& T) {

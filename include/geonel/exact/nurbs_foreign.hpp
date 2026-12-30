@@ -11,7 +11,7 @@
 #include "nurbs_vertex.hpp"
 #include "nurbs_point.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 struct PatchPoint { int patch = -1; AlgReal s, t; MVertex v; };
 
@@ -101,4 +101,4 @@ inline std::vector<PatchPoint> sectionAt(const NurbsSolid& A, const V3& n, const
   return pts;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

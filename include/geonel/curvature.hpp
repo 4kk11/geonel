@@ -1,4 +1,4 @@
-// fast/fb_curvature.hpp — how surfaces and curves bend (Rhino: Curvature, CurvatureAnalysis, CurvatureGraph, EdgeContinuity).
+// geonel/curvature.hpp — how surfaces and curves bend (Rhino: Curvature, CurvatureAnalysis, CurvatureGraph, EdgeContinuity).
 //
 //   FaceBend  bendAt(surface, flip, uv), faceBend(S, face, p)   the two principal curvatures and their directions; p: a point on or near the face
 //             k1 >= k2; more than 0: it bends towards its normal (a hollow, seen from outside); a ball of radius r has -1/r twice
@@ -10,9 +10,9 @@
 // Closed formulas for the plane, cylinder, cone, ball and ring; the free form by its second derivatives. Where a side of it is drawn together to a
 // point: the limit from inside. At the tip of a cone there is none (ok = false).
 #pragma once
-#include "fb_wire.hpp"
+#include "wire.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct FaceBend { P3 p, n, d1, d2; double k1 = 0, k2 = 0; bool ok = false; double gauss() const { return k1 * k2; } double mean() const { return 0.5 * (k1 + k2); } double normal(const P3& d) const { const double a = dot(d, d1), b = dot(d, d2), l = a * a + b * b; return l > 0 ? (k1 * a * a + k2 * b * b) / l : 0; } };
 struct CurveBend { P3 p, t, n; double k = 0; bool ok = false; };                             // t: the way it runs. n: towards the centre (0 where it is straight)
@@ -43,12 +43,12 @@ inline FaceBend at(const Surf& s, const UV& q) {
 
 // flip: the outer normal of the face is the other one
 inline FaceBend bendAt(const Surf& s, bool flip, const UV& q) { FaceBend b = fcurv::at(s, q); if (flip) { b.n = b.n * -1; b.k1 = -b.k1; b.k2 = -b.k2; b = fcurv::sorted(b); } return b; }
-inline FaceBend faceBend(const Solid& S, int f, const P3& p) { if (f < 0 || f >= (int)S.f.size()) throw FastError("input", "no such face"); const Face& F = S.f[(size_t)f]; return bendAt(F.s, F.flip, F.s.nearest(p)); }
+inline FaceBend faceBend(const Solid& S, int f, const P3& p) { if (f < 0 || f >= (int)S.f.size()) throw Error("input", "no such face"); const Face& F = S.f[(size_t)f]; return bendAt(F.s, F.flip, F.s.nearest(p)); }
 
 inline CurveBend curveBend(const Curve& c, double t) {
   CurveBend b; P3 d, dd; if (c.kind == Curve::Chain) { const double h = 0.05, lo = 0, hi = (double)c.pts.size() - 1, m = std::min(std::max(t, lo + h), hi - h); const P3 x = c.eval(m - h), y = c.eval(m), z = c.eval(m + h); b.p = c.eval(t); d = (z - x) * (0.5 / h); dd = (x + z - y * 2) * (1 / (h * h)); } else { const fsweep::Jet j = fsweep::jet(c, t); b.p = j.p; d = j.d; dd = j.dd; }
   const double l = norm(d); if (!(l > 0)) return b; b.t = d * (1 / l); const P3 n = dd - b.t * dot(dd, b.t); b.k = norm(n) / (l * l); b.n = b.k > 0 ? unit(n) : P3(); b.ok = std::isfinite(b.k); return b; }
-inline CurveBend wireBend(const Path& p, const P3& x) { if (p.empty()) throw FastError("input", "no curve is given"); const fsweep::Place q = fsweep::nearTo(p, x); return curveBend(p[q.i].c, q.t); }
+inline CurveBend wireBend(const Path& p, const P3& x) { if (p.empty()) throw Error("input", "no curve is given"); const fsweep::Place q = fsweep::nearTo(p, x); return curveBend(p[q.i].c, q.t); }
 
 // step: the most between two teeth, as a part of the length of all
 inline Comb curvatureComb(const Path& p, double step = 0.02) {
@@ -56,10 +56,10 @@ inline Comb curvatureComb(const Path& p, double step = 0.02) {
   return r; }
 
 inline EdgeJoin edgeJoin(const Solid& S, int e, double gapTol = 0, double angleTol = 1e-3, double jumpTol = 0.02) {  // jumpTol: of the larger curvature
-  if (e < 0 || e >= (int)S.e.size()) throw FastError("input", "no such edge"); std::vector<int> f; for (size_t i = 0; i < S.f.size(); ++i) for (const Ring& r : S.f[i].rings) for (const Half& h : r.h) if (h.e == e) f.push_back((int)i); if (f.size() != 2) throw FastError("input", "the edge has one face only");
+  if (e < 0 || e >= (int)S.e.size()) throw Error("input", "no such edge"); std::vector<int> f; for (size_t i = 0; i < S.f.size(); ++i) for (const Ring& r : S.f[i].rings) for (const Half& h : r.h) if (h.e == e) f.push_back((int)i); if (f.size() != 2) throw Error("input", "the edge has one face only");
   const Edge& E = S.e[(size_t)e]; EdgeJoin J; J.seam = f[0] == f[1]; const double size = boxOf(S).size(), tol = gapTol > 0 ? gapTol : std::max(1e-6 * size, 4 * S.tol); UV h[2]; bool have = false; double worst = 0;
   for (int i = 0; i <= 32; ++i) { const double k = i == 0 ? 0.004 : i == 32 ? 0.996 : i / 32.0; P3 t; const P3 p = E.c.eval(E.t0 + k * (E.t1 - E.t0), &t); t = unit(t); FaceBend b[2]; for (int j = 0; j < 2; ++j) { const Face& F = S.f[(size_t)f[(size_t)j]]; h[j] = F.s.nearest(p, have ? &h[j] : nullptr); if (J.seam && j && F.s.periodicU()) h[j].u += F.s.periodU(); b[j] = bendAt(F.s, F.flip, h[j]); } have = true; J.gap = std::max(J.gap, dist(b[0].p, b[1].p)); J.angle = std::max(J.angle, fsweep::angle(b[0].n, b[1].n)); if (!b[0].ok || !b[1].ok) continue;
     const double x = b[0].normal(cross(b[0].n, t)), y = b[1].normal(cross(b[1].n, t)), m = std::max(std::fabs(x), std::fabs(y)); J.jump = std::max(J.jump, std::fabs(x - y)); J.bend = std::max(J.bend, m); if (std::fabs(x - y) > 1e-6 / size) worst = std::max(worst, std::fabs(x - y) / m); }
   J.grade = J.gap > tol ? -1 : J.angle > angleTol ? 0 : worst > jumpTol ? 1 : 2; return J; }
 
-}  // namespace fb
+}  // namespace geonel

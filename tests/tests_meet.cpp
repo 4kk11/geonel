@@ -1,19 +1,19 @@
-// tests_fast_meet — where two shapes meet as curves, and curves on faces (include/ek/fast/fb_meet.hpp, fb_pull.hpp).
+// tests_meet — where two shapes meet as curves, and curves on faces (include/geonel/meet.hpp, pull.hpp).
 //   FBM_N=n   random ones of each kind (default 60)   FBM_SEED=s   FBM_ONLY="projection 7"   that one alone   FBM_SAY=1   what is refused
-// The referees know nothing of the engine: the inside of every solid is a formula (tests_fast_shapes.hpp). A section is right if the points of its
+// The referees know nothing of the engine: the inside of every solid is a formula (tests_shapes.hpp). A section is right if the points of its
 // plane that the curves enclose are just those inside the solid; a projection, if every line along the direction meets the solid where the curves are;
 // a pull, if no other point of the face (tried by the thousand) is nearer. Lengths by formula where there is one.
-#include "fast/fb_cap.hpp"
-#include "fast/fb_pull.hpp"
-#include "fast/fb_volume.hpp"
-#include "tests_fast_shapes.hpp"
+#include "geonel/cap.hpp"
+#include "geonel/pull.hpp"
+#include "geonel/volume.hpp"
+#include "tests_shapes.hpp"
 #include <cstdio>
 #include <cstdlib>
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(1.0, std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static P3 any3(double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return {x, y, z}; }
 static P3 way3() { for (;;) { const P3 p = any3(1); if (norm(p) > 0.1 && norm(p) < 1) return unit(p); } }
 static P3 on(const Strand& s, double k) { return s.c.eval(s.rev ? s.t1 - k * (s.t1 - s.t0) : s.t0 + k * (s.t1 - s.t0)); }
@@ -64,13 +64,13 @@ static void known() {
 // a solid with a formula, sometimes two of them put together
 static Shape someone(int i) {
   const double g = i % 3 == 0 ? 0.25 : 0; const Frame f = i % 4 == 0 ? at(0, 0, 0) : frameZ(any3(0.4), way3(), way3()); Shape a = any((int)(rng() % 9), f, g, rng() % 2 != 0); if (i % 5 > 1) return a; const Shape b = any((int)(rng() % 9), i % 4 == 0 ? at(0.25 * (int)(rng() % 5), 0.25 * (int)(rng() % 5), 0.25) : frameZ(any3(0.7), way3(), way3()), g, rng() % 2 != 0); const Op o = (Op)(rng() % 3);
-  try { Shape r; r.s = fastBoolean(a.s, b.s, o); if (r.s.f.empty()) return a; r.name = a.name + (o == Op::Union ? " + " : o == Op::Intersection ? " & " : " - ") + b.name; const auto p = a.f, q = b.f; r.f = [=](const P3& x) { return o == Op::Union ? std::min(p(x), q(x)) : o == Op::Intersection ? std::max(p(x), q(x)) : std::max(p(x), -q(x)); }; return r; } catch (const FastError&) { return a; } }
+  try { Shape r; r.s = boolean(a.s, b.s, o); if (r.s.f.empty()) return a; r.name = a.name + (o == Op::Union ? " + " : o == Op::Intersection ? " & " : " - ") + b.name; const auto p = a.f, q = b.f; r.f = [=](const P3& x) { return o == Op::Union ? std::min(p(x), q(x)) : o == Op::Intersection ? std::max(p(x), q(x)) : std::max(p(x), -q(x)); }; return r; } catch (const Error&) { return a; } }
 
 static unsigned g_seed = 7; static const char* g_only = std::getenv("FBM_ONLY");  // FBM_ONLY="pull 8": that one alone
 static bool turn(const char* kind, int i) { rng.seed(g_seed * 1000003u + (unsigned)i * 97u + (unsigned)kind[0]); return !g_only || g_only == std::string(kind) + " " + std::to_string(i); }
 static void tell(const char* n, const Path& p) { if (!g_only) return; std::printf("%s:", n); for (const Strand& s : p) { const P3 a = fsweep::first(s), b = fsweep::last(s); std::printf(" [%s %zu, %.9g..%.9g%s (%.7g %.7g %.7g) (%.7g %.7g %.7g)]", s.c.kind == Curve::Line ? "line" : s.c.kind == Curve::Circle ? "circle" : s.c.kind == Curve::Ellipse ? "ellipse" : "spline", s.c.cp.size(), s.t0, s.t1, s.rev ? " back" : "", a.x, a.y, a.z, b.x, b.y, b.z); } std::printf("\n"); }
 static int g_no = 0; static std::map<std::string, int> g_why;
-template <class F> static bool solved(const std::string& w, F f) { try { f(); return true; } catch (const FastError& e) { ++g_no; ++g_why[e.kind + ": " + e.what()]; if (std::getenv("FBM_SAY")) std::printf("refused %s: %s (%s)\n", w.c_str(), e.kind.c_str(), e.what()); return false; } }
+template <class F> static bool solved(const std::string& w, F f) { try { f(); return true; } catch (const Error& e) { ++g_no; ++g_why[e.kind + ": " + e.what()]; if (std::getenv("FBM_SAY")) std::printf("refused %s: %s (%s)\n", w.c_str(), e.kind.c_str(), e.what()); return false; } }
 
 // inside the curves in a plane: how often a ray crosses them
 static void enclose(const std::string& w, const Shape& S, const std::vector<OnWire>& l, const P3& o, const P3& n, double size, int tries) {
@@ -121,9 +121,9 @@ static double past(const Path& w) {
     const P3 p = a.c.eval(t, &da), r = c.c.eval(q, &dc); if ((t - a.t0) * (a.t1 - t) > 0 && (q - c.t0) * (c.t1 - q) > 0 && dist(p, r) < 1e-9) most = std::max(most, std::min(dist(p, fsweep::last(a)), dist(r, fsweep::first(c))) * norm(cross(unit(da), unit(dc)))); } return most; }
 
 static void loose() {
-  int crossed = 0; rng.seed(5); const Solid B = fastBoolean(makeBox({-10, 0, -8}, {10, 20, 8}), makeCylinder(frameZ({0, -1, 0}, {0.3, 1, 0.2}), 3, 40), Op::Difference); for (int i = 0; i < 40; ++i) { Solid S = B; for (Edge& e : S.e) { P3 by{U(-1, 1), U(-1, 1), U(-1, 1)}; by = by * 2e-4; if (e.c.kind == Curve::Line || e.c.kind == Curve::Circle || e.c.kind == Curve::Ellipse) e.c.f.o = e.c.f.o + by; else if (e.c.kind == Curve::BSpline) for (P3& p : e.c.cp) p = p + by; e.tol = std::max(e.tol, 5e-4); }
-    const P3 n = i % 4 ? unit(P3{U(-1, 1), U(-1, 1), U(-1, 1)}) : P3{0, 0, 1}, o{U(-5, 5), U(3, 17), U(-2, 2)}; const std::string w = "loose edges, section " + std::to_string(i); double a[2] = {0, 0}, len[2] = {0, 0}, deep = 0; try { for (int k = 0; k < 2; ++k) { std::vector<Path> l; for (const OnWire& x : sectionWires(k ? S : B, o, n)) { ok(x.closed, w + ": closed"); for (size_t j = 0; j < x.w.size(); ++j) ok(dist(fsweep::last(x.w[j]), fsweep::first(x.w[(j + 1) % x.w.size()])) < 1e-5, w + ": one after the other"); ok(x.a.size() == x.w.size() && x.b.size() == x.w.size(), w + ": every piece knows its faces"); l.push_back(x.w); if (k) deep = std::max(deep, past(x.w)); len[k] += wireLength(x.w); } if (k) ok(std::fabs(len[0] - len[1]) < 0.02, w + ": as long as with true edges: " + std::to_string(len[1]) + ", " + std::to_string(len[0])); for (const Solid& s : planarSheets(l)) a[k] += fastArea(s); } ok(std::fabs(a[0] - a[1]) < 0.1, w + ": the area " + std::to_string(a[1]) + ", with true edges " + std::to_string(a[0])); ok(deep <= 1e-5, w + ": a border that crosses itself by " + num(deep) + " is refused"); } catch (const FastError& e) { if (e.kind == "cross") { ++crossed; ok(deep > 1e-5, w + ": only what crosses itself is refused: by " + num(deep)); } else ok(false, w + ": refused as " + e.kind + " (" + e.what() + ")"); } } ok(crossed > 0 && crossed <= 8, "a face that crosses itself by a hair at a loose corner is refused, few do: " + std::to_string(crossed) + " of 40"); }
+  int crossed = 0; rng.seed(5); const Solid B = boolean(makeBox({-10, 0, -8}, {10, 20, 8}), makeCylinder(frameZ({0, -1, 0}, {0.3, 1, 0.2}), 3, 40), Op::Difference); for (int i = 0; i < 40; ++i) { Solid S = B; for (Edge& e : S.e) { P3 by{U(-1, 1), U(-1, 1), U(-1, 1)}; by = by * 2e-4; if (e.c.kind == Curve::Line || e.c.kind == Curve::Circle || e.c.kind == Curve::Ellipse) e.c.f.o = e.c.f.o + by; else if (e.c.kind == Curve::BSpline) for (P3& p : e.c.cp) p = p + by; e.tol = std::max(e.tol, 5e-4); }
+    const P3 n = i % 4 ? unit(P3{U(-1, 1), U(-1, 1), U(-1, 1)}) : P3{0, 0, 1}, o{U(-5, 5), U(3, 17), U(-2, 2)}; const std::string w = "loose edges, section " + std::to_string(i); double a[2] = {0, 0}, len[2] = {0, 0}, deep = 0; try { for (int k = 0; k < 2; ++k) { std::vector<Path> l; for (const OnWire& x : sectionWires(k ? S : B, o, n)) { ok(x.closed, w + ": closed"); for (size_t j = 0; j < x.w.size(); ++j) ok(dist(fsweep::last(x.w[j]), fsweep::first(x.w[(j + 1) % x.w.size()])) < 1e-5, w + ": one after the other"); ok(x.a.size() == x.w.size() && x.b.size() == x.w.size(), w + ": every piece knows its faces"); l.push_back(x.w); if (k) deep = std::max(deep, past(x.w)); len[k] += wireLength(x.w); } if (k) ok(std::fabs(len[0] - len[1]) < 0.02, w + ": as long as with true edges: " + std::to_string(len[1]) + ", " + std::to_string(len[0])); for (const Solid& s : planarSheets(l)) a[k] += area(s); } ok(std::fabs(a[0] - a[1]) < 0.1, w + ": the area " + std::to_string(a[1]) + ", with true edges " + std::to_string(a[0])); ok(deep <= 1e-5, w + ": a border that crosses itself by " + num(deep) + " is refused"); } catch (const Error& e) { if (e.kind == "cross") { ++crossed; ok(deep > 1e-5, w + ": only what crosses itself is refused: by " + num(deep)); } else ok(false, w + ": refused as " + e.kind + " (" + e.what() + ")"); } } ok(crossed > 0 && crossed <= 8, "a face that crosses itself by a hair at a loose corner is refused, few do: " + std::to_string(crossed) + " of 40"); }
 
 int main() {
   const char* s = std::getenv("FBM_SEED"); const char* n = std::getenv("FBM_N"); if (s) g_seed = (unsigned)std::atoi(s); rng.seed(g_seed); const int N = n ? std::atoi(n) : 60; if (!g_only) known(); sections(N); projections(N); pairs(N); pulls(N); scaled(N / 4); if (!g_only) loose();
-  for (const auto& w : g_why) std::printf("  refused %d x %s\n", w.second, w.first.c_str()); std::printf("tests_fast_meet: %d checks, %d failed; %d questions refused\n", g_n, g_bad, g_no); return g_bad ? 1 : 0; }
+  for (const auto& w : g_why) std::printf("  refused %d x %s\n", w.second, w.first.c_str()); std::printf("tests_meet: %d checks, %d failed; %d questions refused\n", g_n, g_bad, g_no); return g_bad ? 1 : 0; }

@@ -3,11 +3,11 @@
 // Referees: the surfaces' equations at the exact coordinates; the tangent of the section in doubles; the number of
 // points of the section on a line, which may change only where there is a turning point (and must be the number that
 // crossingsAlongLine finds by another route).
-#include "nurbs_foreign.hpp"
+#include "geonel/exact/nurbs_foreign.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

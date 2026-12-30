@@ -1,4 +1,4 @@
-// fast/fb_silhouette.hpp — lines on a body where its faces turn past a direction (Rhino: Silhouette, the draft curves of DraftAngleAnalysis).
+// geonel/silhouette.hpp — lines on a body where its faces turn past a direction (Rhino: Silhouette, the draft curves of DraftAngleAnalysis).
 //
 //   vector<Path> silhouette(S, view, options)     the outline seen from a direction (or a place): where bent faces turn away, and the edges between a
 //                                                 face that is seen and one that is not. What is hidden behind other parts is given as well
@@ -11,11 +11,11 @@
 //
 // How. On every bent face the function "normal . direction - sine of the angle" is followed over a net in (u, v): its zeros on the lines of the net are
 // joined cell by cell, a curve too small for the net is found from the least and largest values, and all are cut at the border of the face. The curves
-// are lines, arcs, or one cubic B-spline that bends on, as in fb_meet.hpp.
+// are lines, arcs, or one cubic B-spline that bends on, as in meet.hpp.
 #pragma once
-#include "fb_pull.hpp"
+#include "pull.hpp"
 
-namespace fb {
+namespace geonel {
 
 struct View { P3 d{0, 0, 1}; bool place = false; View() {} View(const P3& d_, bool place_ = false) : d(d_), place(place_) {} };  // d: from the body to the eye; place: the eye stands there
 struct SilhouetteOptions { double tol = 0, eps = 0; bool sharp = true, bent = true, rims = true, creases = false; double most = 4e7; };  // most: how much work, in evaluations, before it is given up (some seconds); sharp: edges; bent: lines within faces; creases: every edge with an angle, all of it
@@ -23,7 +23,7 @@ struct SilhouetteOptions { double tol = 0, eps = 0; bool sharp = true, bent = tr
 namespace fsil {
 
 struct Asked { const Solid& S; View v; double level = 0, tol = 0, eps = 0, size = 0; mutable double work = 0; double most = 4e7;  // work: what was spent, in evaluations of a plain surface; most: when it is given up
-  void spend(double w) const { if ((work += w) > most) throw FastError("budget", "the outline takes too long"); }
+  void spend(double w) const { if ((work += w) > most) throw Error("budget", "the outline takes too long"); }
   std::vector<char> even;  // even: faces at the level everywhere, but for what a file leaves of its directions (the walls of a part seen from above)
   P3 way(const P3& p) const { return v.place ? unit(v.d - p) : v.d; } double at(const Surf& s, bool flip, const UV& q) const { return dot(s.normal(q.u, q.v), way(s.eval(q.u, q.v))) * (flip ? -1 : 1) - level; } };
 
@@ -172,7 +172,7 @@ inline std::vector<Path> join(const std::vector<Path>& l, double tol, double eps
   MeetOptions o; o.eps = eps; std::vector<Path> r; for (OnWire& w : meetWires(M, o)) { Path& p = w.w; for (size_t i = 0; i < p.size(); ++i) { const size_t j = (i + 1) % p.size(); if (j == 0 && (!w.closed || p.size() < 2)) break; const P3 a = fsweep::last(p[i]), b = fsweep::first(p[j]); const double d = dist(a, b); if (d == 0 || d > 1.1 * most) continue; if (d > 1.1e-4 * size) { p.insert(p.begin() + (long long)i + 1, strandOf(lineCurve(a, b), 0, d)); ++i; continue; } if (!(p[j].c.kind == Curve::BSpline ? fmeet::moveEnd(p[j], false, a) || fmeet::moveEnd(p[i], true, b) : fmeet::moveEnd(p[i], true, b) || fmeet::moveEnd(p[j], false, a))) { const P3 c = fsweep::last(p[i]), e = fsweep::first(p[j]); if (dist(c, e) > 2 * tol) { p.insert(p.begin() + (long long)i + 1, strandOf(lineCurve(c, e), 0, dist(c, e))); ++i; } } } r.push_back(std::move(p)); } return r; }
 
 inline std::vector<Path> lines(const Solid& S, const View& view, double level, const SilhouetteOptions& o) {
-  if (S.f.empty()) return {}; Asked A{S, view, level, 0, 0, 0, 0, 4e7, {}}; A.most = o.most; if (!view.place) { if (!(norm(view.d) > 0)) throw FastError("input", "a direction is needed"); A.v.d = unit(view.d); } A.size = fmeet::boxOfAll(S).size(); A.tol = o.tol > 0 ? o.tol : S.tol > 0 ? S.tol : 1e-7 * A.size; A.eps = o.eps > 0 ? o.eps : A.tol; std::vector<Path> R; for (int f = 0; f < (int)S.f.size(); ++f) A.even.push_back(evenFace(A, f));
+  if (S.f.empty()) return {}; Asked A{S, view, level, 0, 0, 0, 0, 4e7, {}}; A.most = o.most; if (!view.place) { if (!(norm(view.d) > 0)) throw Error("input", "a direction is needed"); A.v.d = unit(view.d); } A.size = fmeet::boxOfAll(S).size(); A.tol = o.tol > 0 ? o.tol : S.tol > 0 ? S.tol : 1e-7 * A.size; A.eps = o.eps > 0 ? o.eps : A.tol; std::vector<Path> R; for (int f = 0; f < (int)S.f.size(); ++f) A.even.push_back(evenFace(A, f));
   std::vector<std::vector<P3>> ends(S.f.size()); std::vector<Path> skip; std::vector<Path>& in = o.bent ? R : skip; for (size_t f = 0; f < S.f.size(); ++f) { const Face& F = S.f[f]; if (F.s.kind == Surf::Plane || A.even[f]) continue; const Domain D = faceDomain(S, (int)f); Patch P; P.s = &F.s; P.box = faceBox(S, (int)f); patchRange(D, P); for (int fine = 1; fine <= 16; fine *= 4) { Tracer T(A, F, D, P); T.run(fine); std::vector<Path> r; for (const Line& l : T.out) T.cut(l, r); if (T.lost && fine < 16) continue; for (Path& p : r) in.push_back(std::move(p)); ends[f] = std::move(T.ends); break; } }
   if (o.sharp) sharp(A, o.rims, ends, R, o.creases); double loose = 0; for (const Edge& e : S.e) loose = std::max(loose, e.tol); R = join(R, 20 * A.tol, A.eps, A.size, loose > 20 * A.tol ? loose : 0);
   R.erase(std::remove_if(R.begin(), R.end(), [&](const Path& p) { return wireLength(p) <= A.tol; }), R.end()); return R; }  // (at the tip of a cone, where no way is square to it, a line of no length may begin and end)
@@ -180,7 +180,7 @@ inline std::vector<Path> lines(const Solid& S, const View& view, double level, c
 }  // namespace fsil
 
 inline std::vector<Path> silhouette(const Solid& S, const View& view, const SilhouetteOptions& opt = {}) { return fsil::lines(S, view, 0, opt); }
-inline std::vector<Path> draftLines(const Solid& S, const P3& pull, double angle, SilhouetteOptions opt = {}) { if (!(std::fabs(angle) < PI / 2)) throw FastError("input", "an angle between -90 and 90 degrees is needed"); opt.rims = false; return fsil::lines(S, View(pull), std::sin(angle), opt); }
-inline double draftAngle(const Solid& S, int f, const P3& p, const P3& pull) { if (f < 0 || f >= (int)S.f.size()) throw FastError("input", "no such face"); if (!(norm(pull) > 0)) throw FastError("input", "a direction is needed"); const Face& F = S.f[(size_t)f]; const UV q = F.s.nearest(p); return std::asin(std::min(1.0, std::max(-1.0, dot(F.s.normal(q.u, q.v), unit(pull)) * (F.flip ? -1 : 1)))); }
+inline std::vector<Path> draftLines(const Solid& S, const P3& pull, double angle, SilhouetteOptions opt = {}) { if (!(std::fabs(angle) < PI / 2)) throw Error("input", "an angle between -90 and 90 degrees is needed"); opt.rims = false; return fsil::lines(S, View(pull), std::sin(angle), opt); }
+inline double draftAngle(const Solid& S, int f, const P3& p, const P3& pull) { if (f < 0 || f >= (int)S.f.size()) throw Error("input", "no such face"); if (!(norm(pull) > 0)) throw Error("input", "a direction is needed"); const Face& F = S.f[(size_t)f]; const UV q = F.s.nearest(p); return std::asin(std::min(1.0, std::max(-1.0, dot(F.s.normal(q.u, q.v), unit(pull)) * (F.flip ? -1 : 1)))); }
 
-}  // namespace fb
+}  // namespace geonel

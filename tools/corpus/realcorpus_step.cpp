@@ -46,9 +46,9 @@
 // of SIGPROF / SIGALRM and the driver records a timeout. In `cut` and `bool` the solid is read again first; that part
 // has a limit of its own (it ended within LIMIT in `read`) and is not part of the measured time.
 // (On Windows there are no such signals: the process ends itself with exit code 155 / 142 instead, see cpuLimit below.)
-#include "step_trimmed.hpp"
-#include "generic.hpp"
-#include "tb_any.hpp"
+#include "geonel/exact/step_trimmed.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/tb_any.hpp"
 #include <array>
 #include <chrono>
 #include <csignal>
@@ -66,7 +66,7 @@
 #include <sys/time.h>
 #include <unistd.h>
 #endif
-using namespace ek;
+using namespace geonel::exact;
 
 static const int LIMIT = std::getenv("REALCORPUS_LIMIT") ? std::atoi(std::getenv("REALCORPUS_LIMIT")) : 60;  // (REALCORPUS_LIMIT: another limit, for looking into a step that does not end; the records of the corpus are made at 60)
 // The tolerance the reader so far is asked with. The default (since 2026-12-22): readTolOfBrep (tb_any.hpp) - 1e-6 of
@@ -103,7 +103,7 @@ static MixedSolid takeIn(const LooseBrep& b, std::string& way) {
   HealReport r;
   try { way = "heal"; return healBrep(b, TOL, &r); }
   catch (const BoolError& e) {
-    const bool times = std::getenv("EK_TIMES") != nullptr;  // (EK_TIMES: which of the three ways the time goes to)
+    const bool times = std::getenv("GEONEL_TIMES") != nullptr;  // (GEONEL_TIMES: which of the three ways the time goes to)
     if (times) std::fprintf(stderr, "[read] heal refused at %.2f s: %s\n", cpuSeconds(), e.what());
     NurbsSolid ns; std::string why; bool ff = false; for (const LooseSurface& S : b.surfs) if (S.nurbs) ff = true;
     if (!ff) {  // (no free-form face: a solid of revolution from its profile, where healBrep refuses - the torus of a rounded edge)
@@ -204,9 +204,9 @@ static int tbStep(const std::string& mode, const LooseBrep& b, int arg, double c
 }
 
 int main(int argc, char** argv) {
-  ek::tbProfFromEnv();
+  geonel::exact::tbProfFromEnv();
   const std::string mode = argc > 1 ? argv[1] : "";
-  if (std::getenv("EK_STEPDBG") || std::getenv("EK_TIMES")) std::setvbuf(stdout, nullptr, _IONBF, 0);  // (a step that is ended at its limit flushes nothing: what the reader printed until then must be out already)
+  if (std::getenv("GEONEL_STEPDBG") || std::getenv("GEONEL_TIMES")) std::setvbuf(stdout, nullptr, _IONBF, 0);  // (a step that is ended at its limit flushes nothing: what the reader printed until then must be out already)
   if (argc < 3 || (mode != "count" && argc < 4) || ((mode == "cut" || mode == "bool" || mode == "second" || mode == "pair" || mode == "tbcut" || mode == "tbbool") && argc < 5)) { std::fprintf(stderr, "usage: realcorpus_step count <file> | read <file> <k> | cut <file> <k> <axis> | bool <file> <k> <op>\n"); return 2; }
   std::ifstream f(argv[2], std::ios::binary); if (!f) { std::printf("{\"status\": \"refused\", \"stage\": \"file\", \"reason\": \"cannot open the file\"}\n"); return 0; }
   std::stringstream ss; ss << f.rdbuf(); const std::string text = ss.str();

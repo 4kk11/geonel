@@ -3,18 +3,18 @@
 // square, caps by their vector area) - an implementation that shares nothing with volume(MixedSolid), which follows the
 // boundary of every face in the patch's parameters. Faces cut inside a patch are checked by cutting the faces of a solid
 // in two along curves in the square: the parts must add up to the same solid.
-#include "display.hpp"
-#include "generic.hpp"
-#include "ops.hpp"
-#include "patch_solid.hpp"
-#include "patch_boolean.hpp"
-#include "nurbs_boolean.hpp"
-#include "nurbs_cut3.hpp"
-#include "nurbs_chart.hpp"
-#include "nurbs_point.hpp"
-#include "step.hpp"
-#include "step_trimmed.hpp"
-#include "nurbs_edgeon.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/patch_solid.hpp"
+#include "geonel/exact/patch_boolean.hpp"
+#include "geonel/exact/nurbs_boolean.hpp"
+#include "geonel/exact/nurbs_cut3.hpp"
+#include "geonel/exact/nurbs_chart.hpp"
+#include "geonel/exact/nurbs_point.hpp"
+#include "geonel/exact/step.hpp"
+#include "geonel/exact/step_trimmed.hpp"
+#include "geonel/exact/nurbs_edgeon.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -22,7 +22,7 @@
 #include <sstream>
 #include <functional>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
@@ -551,7 +551,7 @@ static void testBooleanPlanar() {
     for (const Ex& ex : cx) {
       const MixedSolid A = toMixed(ex.s);
       for (const Cut& c : planes) {
-        double vb, va; try { const ek::PlaneSplit ps = ek::splitByPlane(ex.s, c.n, c.d); vb = ps.volumeBelow; va = ps.volumeAbove; } catch (const std::exception&) { continue; }
+        double vb, va; try { const geonel::exact::PlaneSplit ps = geonel::exact::splitByPlane(ex.s, c.n, c.d); vb = ps.volumeBelow; va = ps.volumeAbove; } catch (const std::exception&) { continue; }
         try {
           const SolidSplit sp = splitByPlane(A, Plane{c.n, c.d});
           CHECK(analyze(sp.below).closed && analyze(sp.above).closed);
@@ -2031,7 +2031,7 @@ static void testTrimmedRoundTrip() {
       if (back.size() != 1 || !analyze(back[0]).closed) { ++wrong; continue; }
       const double d = std::fabs(volume(back[0]) - volume(R)) / std::max(1.0, volume(R)); worst = std::max(worst, d);
       if (d > 1e-6) { ++wrong; std::printf("    configuration %d: read back %.9f, written %.9f\n", it, volume(back[0]), volume(R)); } else ++solved;
-    } catch (const BoolError& e) { ++refused; if (std::getenv("EK_VERBOSE")) { const std::string w = e.what(); const size_t at = w.rfind(" | "); std::printf("    configuration %d (tool %d, %s) refused: %s\n", it, kind, op == Op::Union ? "union" : "difference", w.substr(at == std::string::npos ? 0 : at + 3).c_str()); } }
+    } catch (const BoolError& e) { ++refused; if (std::getenv("GEONEL_VERBOSE")) { const std::string w = e.what(); const size_t at = w.rfind(" | "); std::printf("    configuration %d (tool %d, %s) refused: %s\n", it, kind, op == Op::Union ? "union" : "difference", w.substr(at == std::string::npos ? 0 : at + 3).c_str()); } }
   }
   std::printf("  %d configurations: %d read back with the written volume (worst %.1e relative), %d refused, %d wrong, %d not written\n", N, solved, worst, refused, wrong, empty);
   CHECK(wrong == 0); CHECK(solved >= N / 3);
@@ -2784,7 +2784,7 @@ static void testPrismOpsRandom() {
       MixedSolid R;
       try { if (!prismBoolean(m, B, op, R)) { ++refused; std::printf("    plate %d, %s: not taken\n", it, what); return; } } catch (const BoolError& e) { ++refused; std::printf("    plate %d, %s: %s\n", it, what, e.what()); return; }
       const double v = R.faces.empty() ? 0.0 : volume(R), d = std::fabs(v - want) / V; worst = std::max(worst, d);
-      if (std::getenv("EK_VERBOSE")) std::printf("    plate %d, %s: off by %.2e\n", it, what, d);
+      if (std::getenv("GEONEL_VERBOSE")) std::printf("    plate %d, %s: off by %.2e\n", it, what, d);
       if (!(d < 1e-6)) { ++wrong; std::printf("    plate %d, %s: volume %.12g, the judge's %.12g\n", it, what, v, want); return; }
       if (!R.faces.empty() && !sound(R, analyze(R).S)) { ++unsound; std::printf("    plate %d, %s: not sound\n", it, what); return; }
       ++solved;
@@ -2990,7 +2990,7 @@ static void testPrismSecondRandom() {
       return true; };
     auto take = [&](const char* what, const MixedSolid& R, double want) {
       const double v = volOf(R), d = std::fabs(v - want) / V; worst = std::max(worst, d);
-      if (std::getenv("EK_VERBOSE")) std::printf("    plate %d, %s: off by %.2e\n", it, what, d);
+      if (std::getenv("GEONEL_VERBOSE")) std::printf("    plate %d, %s: off by %.2e\n", it, what, d);
       if (!(d < 1e-6)) { ++wrong; std::printf("    plate %d, %s: volume %.12g, the judge's %.12g\n", it, what, v, want); return; }
       if (!R.faces.empty() && !sound(R, analyze(R).S)) { ++unsound; std::printf("    plate %d, %s: not sound\n", it, what); return; }
       ++solved; };
@@ -4025,7 +4025,7 @@ static void testThinPatchWall() {
 }
 
 int main() {
-  if (std::getenv("EK_PRISMPAIR_ONLY")) { testPrismPair(); std::printf("%s: %d checks, %d failed\n", g_fail ? "FAILED" : "ok", g_checks, g_fail); return g_fail ? 1 : 0; }  // (the tests of tests_patch_prismpair.inc alone)
+  if (std::getenv("GEONEL_PRISMPAIR_ONLY")) { testPrismPair(); std::printf("%s: %d checks, %d failed\n", g_fail ? "FAILED" : "ok", g_checks, g_fail); return g_fail ? 1 : 0; }  // (the tests of tests_patch_prismpair.inc alone)
   testForeignArcs(); testKnown(); testRefusals(); testCutFaces(); testRandom(); testBooleanPlanar(); testBooleanCurved(); testBooleanNurbs(); testReadBack(); testFreeform(); testRepeatedOperands(); testPointInSolid(); testStep(); testChordRimsExact(); testRhinoMade(); testRhinoMade2(); testRhinoMade3(); testRhinoMade4(); testRhinoMade5(); testRhinoMade6(); testWholeSolidIsAll(); testPrismKnown(); testPrismRefusals(); testPrismRandom(); testPrismOpsKnown(); testPrismOpsSpecial(); testPrismOpsRandom(); testPrismSecondKnown(); testPrismSecondSpecial(); testPrismNotConvex(); testPrismSecondRandom(); testSteppedKnown(); testSteppedRefusals(); testSteppedRandom(); testSteppedOpsKnown(); testSteppedOpsSpecial(); testSteppedOpsRandom(); testPrismFarSmall(); testPrismCylinder(); testPrismSmallBall(); testRevolved(); testTurnedSeams(); testFanPoints(); testDisplaySmooth(); testEdgeOnPlane(); testEdgeInFlatFace(); testFlatByFlat(); testFlatTriple(); testTrimmedRoundTrip(); testThinPatchWall(); testPrismPair();
 
   std::printf("%s: %d checks, %d failed\n", g_fail ? "FAILED" : "ok", g_checks, g_fail);

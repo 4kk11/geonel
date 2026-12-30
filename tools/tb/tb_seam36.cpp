@@ -3,8 +3,8 @@
 // two surfaces is then a side of a patch (or a part of one), which intersectSurfaces gives as a curve of its own kind
 // and the B-rep of trimmed faces left out until that date - a whole ball or torus cut so was answered WRONGLY.
 // An experiment, not a test: for every arrangement the three Booleans (or the cut), three times -
-//   before   EK_TB_NOSEAMRUN=1: the pieces along sides of patches left out, as before 2026-12-19
-//   refuse   EK_TB_NOSEAMAWAY=1: such a piece is refused, and nothing more is tried
+//   before   GEONEL_TB_NOSEAMRUN=1: the pieces along sides of patches left out, as before 2026-12-19
+//   refuse   GEONEL_TB_NOSEAMAWAY=1: such a piece is refused, and nothing more is tried
 //   after    as the library is: refused pieces are tried again on other patches of the same surfaces (tbSeamsAway)
 // and each answer judged by a closed formula of the volume (where there is one) and by POINTS: random points asked of
 // the two operands and of the result (tbPointInSolid, which knows nothing of the Boolean) must agree with the operation.
@@ -13,18 +13,18 @@
 //   tb_seam36 [name ...]      without names: every arrangement.   TB_SEAM_POINTS=<n>: points per answer (default 150)
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_seam36.cpp -o build/tb_seam36.exe -Wl,--stack,8388608
-#include "step_tb_tangent.hpp"
-#include "tb_boolean.hpp"
-#include "tb_any.hpp"
-#include "tb_step_out.hpp"
+//   clang++ -std=c++17 -O2 -Iinclude tools/tb/tb_seam36.cpp -o build/tb_seam36.exe -Wl,--stack,8388608
+#include "geonel/exact/step_tb_tangent.hpp"
+#include "geonel/exact/tb_boolean.hpp"
+#include "geonel/exact/tb_any.hpp"
+#include "geonel/exact/tb_step_out.hpp"
 #include <fstream>
-#include "ops.hpp"
-#include "nurbs_csg.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/nurbs_csg.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstring>
-using namespace ek;
+using namespace geonel::exact;
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static V3 v3(Q x, Q y, Q z) { return V3(x, y, z); }
 static const double PI = std::acos(-1.0);
@@ -32,7 +32,7 @@ static const V3 EX = v3(q(1), q(0), q(0)), EY = v3(q(0), q(1), q(0)), EZ = v3(q(
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 typedef std::array<double, 3> P3;
 static P3 d3(const V3& v) { return {v[0].toDouble(), v[1].toDouble(), v[2].toDouble()}; }
-// (the three helpers below are those of tests/tests_tb_boolean.cpp)
+// (the three helpers below are those of tests/exact/tests_tb_boolean.cpp)
 static NurbsCurve circleAt(const V3& c, const V3& e1, const V3& e2, const Q& r) {
   const long long X[9] = {1, 1, 0, -1, -1, -1, 0, 1, 1}, Y[9] = {0, 1, 1, 1, 0, -1, -1, -1, 0}, W[9] = {1, 1, 2, 2, 4, 4, 8, 8, 16};
   std::vector<V3> p; std::vector<Q> w; for (int i = 0; i < 9; ++i) { p.push_back(c + e1 * (r * q(X[i])) + e2 * (r * q(Y[i]))); w.push_back(q(W[i])); }
@@ -101,7 +101,7 @@ static TbSolid wholeOf(const NurbsCurve& profile) {  // the solid of revolution 
 static TbSolid tbBarrel() {
   return wholeOf(NurbsCurve::make(2, {q(0), q(0), q(0), q(1), q(2), q(2), q(2)}, {v3(q(0), q(0), q(-1)), v3(q(1), q(0), q(-1)), v3(q(1), q(0), q(1)), v3(q(0), q(0), q(1))}));
 }
-static TbSolid tbFrustum(const V3& c, int ax, const Q& m, const Q& t0, const Q& t1, int salt = 0) {  // (tests/tests_tb_boolean.cpp)
+static TbSolid tbFrustum(const V3& c, int ax, const Q& m, const Q& t0, const Q& t1, int salt = 0) {  // (tests/exact/tests_tb_boolean.cpp)
   const V3 E[3] = {EX, EY, EZ}; const V3 a = E[ax], e1 = E[(ax + 1) % 3], e2 = E[(ax + 2) % 3]; TbSpec sp; const Q T = t1 * q(10, 7); const double rd = (m * t1).toDouble() + t1.toDouble();
   sp.surfaces.push_back(revolve(NurbsCurve::make(1, {q(0), q(0), q(1), q(1)}, {c, c + a * T + e1 * (m * T)}, {q(1), q(1)}), c, a).patches());
   const int sg = signFrom(sp.surfaces[0], d3(c + a * ((t0 + t1) * q(1, 2)))); sp.faces.push_back({0, sg}); sp.tol = 1e-7 * rd;
@@ -132,7 +132,7 @@ static Judged byPoints(const TbSolid& A, const TbSolid& B, const TbSolid& R, Op 
 static bool want(int argc, char** argv, const char* name) { int names = 0; for (int i = 1; i < argc; ++i) if (argv[i][0] != '-') { ++names; if (!std::strcmp(argv[i], name)) return true; } return names == 0; }
 static std::string shortWhy(const std::string& w0) { std::string w = w0; const size_t c = w.rfind("trimmed B-rep: "); if (c != std::string::npos) w = w.substr(c + 15); return w.substr(0, 90); }
 static const char* const MODES[3] = {"before", "refuse", "after "};
-static void setMode(int m) { envSet("EK_TB_NOSEAMRUN", m == 0 ? "1" : nullptr); envSet("EK_TB_NOSEAMAWAY", m == 1 ? "1" : nullptr); }
+static void setMode(int m) { envSet("GEONEL_TB_NOSEAMRUN", m == 0 ? "1" : nullptr); envSet("GEONEL_TB_NOSEAMAWAY", m == 1 ? "1" : nullptr); }
 static int g_wrong[3] = {0, 0, 0}, g_right[3] = {0, 0, 0}, g_refused[3] = {0, 0, 0};
 // the three Booleans of A and B in the three modes; `should`: the volumes by a formula (< 0: none)
 static void three(const char* name, const char* what, const TbSolid& A, const TbSolid& B, const double should[3]) {
@@ -169,7 +169,7 @@ static void cutOf(const char* name, const char* what, const TbSolid& T, const V3
   setMode(2);
 }
 int main(int argc, char** argv) {
-  ek::tbProfFromEnv(); if (const char* e = std::getenv("TB_SEAM_POINTS")) g_points = std::atoi(e);
+  geonel::exact::tbProfFromEnv(); if (const char* e = std::getenv("TB_SEAM_POINTS")) g_points = std::atoi(e);
   const Q h = q(1, 2); const double vb = 4 * PI / 3 / 8, vr = 2 * PI * PI * 0.0625, disc = PI / 4; const V3 O0 = v3(q(0), q(0), q(0));
   const double none[3] = {-1, -1, -1};
   try {

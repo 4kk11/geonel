@@ -14,8 +14,8 @@ final class Window: NSWindow { override var isKeyWindow: Bool { true }; override
 
 // WebKit asks the system which buttons of the mouse are down (pointer events: e.buttons), not the event: here the answer is that of the events given
 var pressed = 0
-extension NSEvent { @objc class func ek_pressed() -> Int { pressed } }
-method_exchangeImplementations(class_getClassMethod(NSEvent.self, #selector(getter: NSEvent.pressedMouseButtons))!, class_getClassMethod(NSEvent.self, #selector(NSEvent.ek_pressed))!)
+extension NSEvent { @objc class func geonel_pressed() -> Int { pressed } }
+method_exchangeImplementations(class_getClassMethod(NSEvent.self, #selector(getter: NSEvent.pressedMouseButtons))!, class_getClassMethod(NSEvent.self, #selector(NSEvent.geonel_pressed))!)
 
 final class Host: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKDownloadDelegate, WKScriptMessageHandler {
   var window: Window!, web: WKWebView!, going: Any?, held = Set<Int>(), names: [ObjectIdentifier: URL] = [:]

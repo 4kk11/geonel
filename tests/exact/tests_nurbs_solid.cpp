@@ -1,10 +1,10 @@
 // tests_nurbs_solid.cpp — solids bounded by whole rational Bezier patches and planar caps (nurbs_solid.hpp):
 // closedness and orientation (exact), topology, volume (doubles, against closed formulas and independent integrals).
-#include "nurbs_solid.hpp"
+#include "geonel/exact/nurbs_solid.hpp"
 #include <cstdio>
 #include <functional>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

@@ -1,4 +1,4 @@
-// fast/fb_box.hpp — how far a shape goes in a direction, and the box round it, true to rounding (Rhino: BoundingBox; the sizes the app shows).
+// geonel/box.hpp — how far a shape goes in a direction, and the box round it, true to rounding (Rhino: BoundingBox; the sizes the app shows).
 //
 //   Extent   farthest(S | path | curve, t0, t1, d)   the greatest height along d (of length 1), and a place that has it
 //   Box      exactBox(S | path)                      the box square to the axes;  exactBox(S | path, frame): square to the axes of the frame, told in it
@@ -7,12 +7,12 @@
 // formulas. B-splines: Bezier pieces, halved, the highest hull first. A piece is done with when its hull is no higher than what was found, when the
 // height goes one way only all over it, or when it lies beside the face. So `off`, how much higher it may be than told, is known: 1e-10 of the size,
 // and more only where a piece of the surface all but lies in a plane square to d and is not flat.
-// Refused (FastError): input: nothing there.
+// Refused (Error): input: nothing there.
 #pragma once
-#include "fb_iso.hpp"
+#include "iso.hpp"
 #include <queue>
 
-namespace fb {
+namespace geonel {
 
 struct Extent { double h = -1e300, off = 0; P3 p; void take(double x, const P3& q) { if (x > h) { h = x; p = q; } } void take(const Extent& o) { off = std::max(off, o.off); take(o.h, o.p); } };
 
@@ -54,7 +54,7 @@ struct Ready { const Solid& S; std::vector<std::unique_ptr<fiso::Ready>> f; std:
   const std::vector<Path>& creases(size_t i) { if (!done[i]) { done[i] = 1; const Surf& s = S.f[i].s; for (int dir = 0; dir < 2; ++dir) { const Knots& k = dir ? s.ku : s.kv; const std::vector<double> m = marks(k); for (size_t j = 1; j + 1 < m.size(); ++j) if (std::count(k.t.begin(), k.t.end(), m[j]) >= k.deg) for (Path& w : fiso::rangeOf(face(i), 1 - dir).lo <= m[j] ? isoLines(S, (int)i, dir, m[j]) : std::vector<Path>()) crease[i].push_back(std::move(w)); } } return crease[i]; }
 
   Extent top(const P3& d) {
-    Extent best; if (S.f.empty()) throw FastError("input", "nothing is there"); std::vector<char> used(S.e.size(), 0); for (const Face& g : S.f) for (const Ring& r : g.rings) for (const Half& h : r.h) used[(size_t)h.e] = 1; std::vector<size_t> later; for (size_t e = 0; e < S.e.size(); ++e) if (used[e]) { const Edge& E = S.e[e]; for (double t : {E.t0, E.t1}) { const P3 p = E.c.eval(t); best.take(dot(p, d), p); } later.push_back(e); } for (size_t e : later) farthest(S.e[e].c, S.e[e].t0, S.e[e].t1, d, best);
+    Extent best; if (S.f.empty()) throw Error("input", "nothing is there"); std::vector<char> used(S.e.size(), 0); for (const Face& g : S.f) for (const Ring& r : g.rings) for (const Half& h : r.h) used[(size_t)h.e] = 1; std::vector<size_t> later; for (size_t e = 0; e < S.e.size(); ++e) if (used[e]) { const Edge& E = S.e[e]; for (double t : {E.t0, E.t1}) { const P3 p = E.c.eval(t); best.take(dot(p, d), p); } later.push_back(e); } for (size_t e : later) farthest(S.e[e].c, S.e[e].t0, S.e[e].t1, d, best);
     for (size_t i = 0; i < S.f.size(); ++i) { const Surf& s = S.f[i].s; if (s.kind == Surf::Plane || s.kind == Surf::Cylinder) continue; auto offer = [&](const P3& p) { if (dot(p, d) > best.h && (face(i).D.loops.empty() || face(i).D.where(p, 0) > 0)) best.take(dot(p, d), p); };
       if (s.kind == Surf::Sphere) { offer(s.f.o + d * s.r); continue; } if (s.kind == Surf::Torus) { P3 e = d - s.f.z * dot(d, s.f.z); e = norm(e) > 1e-12 ? unit(e) : s.f.x; offer(s.f.o + e * s.r + d * s.r2); offer(s.f.o + e * s.r - d * s.r2); continue; }
       if (s.kind == Surf::Cone) { const double v = -s.r / std::tan(s.r2); const P3 p = s.f.at(0, 0, v); if (dot(p, d) > best.h) { const Patch& P = face(i).P; if (P.wrapU && std::min(std::fabs(P.lo.v - v), std::fabs(P.hi.v - v)) <= 1e-9 * (P.hi.v - P.lo.v)) best.take(dot(p, d), p); } continue; }
@@ -76,10 +76,10 @@ template <class Top> Box boxBy(const Frame* f, Top top) { const P3 a[3] = {f ? f
 }  // namespace fbox
 
 inline Extent farthest(const Solid& S, const P3& d) { fbox::Ready R(S); return R.top(unit(d)); }
-inline Extent farthest(const Path& w, const P3& d) { if (w.empty()) throw FastError("input", "nothing is there"); Extent e; for (const Strand& s : w) farthest(s.c, s.t0, s.t1, unit(d), e); return e; }
+inline Extent farthest(const Path& w, const P3& d) { if (w.empty()) throw Error("input", "nothing is there"); Extent e; for (const Strand& s : w) farthest(s.c, s.t0, s.t1, unit(d), e); return e; }
 inline Box exactBox(const Solid& S) { fbox::Ready R(S); return fbox::boxBy(nullptr, [&](const P3& d) { return R.top(d).h; }); }
 inline Box exactBox(const Solid& S, const Frame& f) { fbox::Ready R(S); return fbox::boxBy(&f, [&](const P3& d) { return R.top(d).h; }); }
 inline Box exactBox(const Path& w) { return fbox::boxBy(nullptr, [&](const P3& d) { return farthest(w, d).h; }); }
 inline Box exactBox(const Path& w, const Frame& f) { return fbox::boxBy(&f, [&](const P3& d) { return farthest(w, d).h; }); }
 
-}  // namespace fb
+}  // namespace geonel

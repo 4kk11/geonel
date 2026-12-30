@@ -1,7 +1,7 @@
 #! python3
 # geonel_rhino_test.py — tools/rhino/geonel_rhino.py の中身の関数を、対話なしで確かめる。Rhino 8 の中で走る:
 #   RhinoCode.exe -r rhinocode_remotepipe_<PID> script <このファイルの絶対パス>
-# 結果は <リポジトリ>/build/ek_rhino_test.json（1 件ごとに書き足す。最後に "done": true）。
+# 結果は <リポジトリ>/build/geonel_rhino_test.json（1 件ごとに書き足す。最後に "done": true）。
 # 開いている文書には触らない（形は RhinoCommon で作り、レイヤの確かめは見えない文書でする）。
 #
 # 確かめること:
@@ -23,7 +23,7 @@ import System
 G = Rhino.Geometry
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-OUT = os.path.join(REPO, "build", "ek_rhino_test.json")
+OUT = os.path.join(REPO, "build", "geonel_rhino_test.json")
 CORPUS = os.path.abspath(os.path.join(REPO, "..", "corpus-data", "abc", "files"))
 
 spec = importlib.util.spec_from_file_location("geonel_rhino", os.path.join(HERE, "geonel_rhino.py"))
@@ -68,7 +68,7 @@ def run_case(group, name, a, b, unit, tol, ops=ek.OPS, timeout=120.0):
         try:
             fa, fb = a.Faces.Count, b.Faces.Count
             va, vb = ek.volume_of([a]), ek.volume_of([b])
-            r = ek.ek_boolean(a, b, op, unit, tol, timeout=timeout)
+            r = ek.geonel_boolean(a, b, op, unit, tol, timeout=timeout)
             rh = r.get("rhino") or {}
             c.update({"status": r["status"], "kind": r["kind"], "sub": r["sub"], "why": r["why"][:300], "message": r["message"], "compare": ek.compare_line(r),
                       "kernel_volume": r["kernel_volume"], "imported_volume": r["imported_volume"], "import_ok": r["import_ok"], "import_unit": r.get("import_unit"), "import_scale": r.get("import_scale"),
@@ -78,7 +78,7 @@ def run_case(group, name, a, b, unit, tol, ops=ek.OPS, timeout=120.0):
             # 入力の Brep は変わっていない
             c["inputs_unchanged"] = bool(a.Faces.Count == fa and b.Faces.Count == fb and abs(ek.volume_of([a]) - va) <= 1e-12 * abs(va) and abs(ek.volume_of([b]) - vb) <= 1e-12 * abs(vb))
             if group != "parts" and r["status"] in ("unreadable", "error"):  # 作った形で読めないのは想定外: ファイルを残して見る
-                r2 = ek.ek_boolean(a, b, op, unit, tol, timeout=timeout, keep=True, with_rhino=False)
+                r2 = ek.geonel_boolean(a, b, op, unit, tol, timeout=timeout, keep=True, with_rhino=False)
                 c["again_status"] = r2["status"]
                 if r2.get("tempdir"):
                     dst = os.path.join(REPO, "build", "dbg", "case_%d" % len(out["cases"])); os.makedirs(dst, exist_ok=True)
@@ -127,7 +127,7 @@ try:
     mb = vol("units", "box, ball through a face", U.Meters, "difference"); wantb = 1000 - (4.0 / 3 * math.pi * 27 - math.pi * 4 * 7 / 3)
     check("m: box - ball, kernel volume = formula * 1e-9 (the ball is read with its own radius)", mb[0] is not None and abs(mb[0] - wantb * 1e-9) < 1e-7 * wantb * 1e-9, str(mb))
     check("inch: imported volume = formula / 25.4^3", inch[2] is not None and abs(inch[2] - want / 25.4 ** 3) < 1e-5 * want / 25.4 ** 3, str(inch))
-    # ---- いくつもの立体、面での切断（ek_many）: mm と m のモデルで、Rhino 自身の答えとも比べる
+    # ---- いくつもの立体、面での切断（geonel_many）: mm と m のモデルで、Rhino 自身の答えとも比べる
     for unit, k, tol in ((U.Millimeters, 1.0, 1e-3), (U.Meters, 1e-3, 1e-6)):
         B0 = box(0, 0, 0, 10 * k, 10 * k, 10 * k); T = [cyl_z(x * k, y * k, 1 * k, -1 * k, 11 * k) for x, y in ((2.5, 2.5), (7.5, 2.5), (5.5, 7.5))]
         row = [box(4 * i * k, 0, 0, (4 * i + 5) * k, 3 * k, 2 * k) for i in range(4)]; far = box(40 * k, 0, 0, 41 * k, 1 * k, 1 * k)
@@ -141,24 +141,24 @@ try:
                  ("front of an open plane", [B0], [sheet(4)], "front", 1, 600), ("back of an open plane", [B0], [sheet(4)], "back", 1, 400), ("split of 3 holes' block by a plane", None, [sheet(4)], "split", 2, hole)]
         for name, a_, b_, op, n, want in cases:
             if a_ is None: a_ = holed
-            r = ek.ek_many(a_, b_, op, unit, tol); rh = r.get("rhino") or {}
+            r = ek.geonel_many(a_, b_, op, unit, tol); rh = r.get("rhino") or {}
             if name.startswith("difference"): holed = r["breps"]
             out["cases"].append({"group": "many", "name": name, "op": op, "unit": str(unit), "status": r["status"], "message": r["message"], "why": r["why"], "parts": r["parts"], "rhino_parts": rh.get("parts"), "rhino_returned": rh.get("returned"), "agree": r["agree"], "rel": r["rel"], "import_ok": r["import_ok"], "line": ek.compare_line(r), "seconds": r["seconds"]})
             check("%s, %s" % (name, unit), r["status"] == "solved" and r["import_ok"] is True and (n is None or len(r["parts"]) == n) and abs(r["kernel_volume"] - want * k3) < 1e-6 * want * k3 and abs(r["imported_volume"] - want * k3) < 1e-5 * want * k3 and (r["agree"] is not False or r["within_tolerance"] is True), "%s | %s | %s" % (r["message"], ek.compare_line(r), r["parts"]))
-        r = ek.ek_many([B0], [sheet(4, 2)], "split", unit, tol); check("a surface that ends inside the solid is refused, %s" % unit, r["status"] == "refused" and r["sub"] == "open" and not r["breps"], r["message"])
-        r = ek.ek_many([B0], [sheet(4)], "difference", unit, tol); check("an open surface only cuts, %s" % unit, r["status"] == "error" and not r["breps"], r["message"])
+        r = ek.geonel_many([B0], [sheet(4, 2)], "split", unit, tol); check("a surface that ends inside the solid is refused, %s" % unit, r["status"] == "refused" and r["sub"] == "open" and not r["breps"], r["message"])
+        r = ek.geonel_many([B0], [sheet(4)], "difference", unit, tol); check("an open surface only cuts, %s" % unit, r["status"] == "error" and not r["breps"], r["message"])
     # ---- 使い方の誤り: 閉じていない Brep、演算の名前、geonel が無い
     openb = G.PlaneSurface(G.Plane.WorldXY, G.Interval(0, 1), G.Interval(0, 1)).ToBrep()
-    r = ek.ek_boolean(openb, A, "union", U.Millimeters, 0.001); check("an open Brep is not taken", r["status"] == "error" and not r["breps"], r["message"])
-    r = ek.ek_boolean(A, A.DuplicateBrep(), "minus", U.Millimeters, 0.001); check("an unknown operation is not taken", r["status"] == "error", r["message"])
-    r = ek.ek_boolean(A, A.DuplicateBrep(), "union", U.Millimeters, 0.001, exe=os.path.join(HERE, "no_such.exe")); check("no geonel.exe: said", r["status"] == "error" and "geonel.exe" in r["message"], r["message"])
-    r = ek.ek_boolean(A, A.DuplicateBrep(), "union", ek.NO_UNIT[0], 0.001); check("a model without a unit is not taken", r["status"] == "error", r["message"])
+    r = ek.geonel_boolean(openb, A, "union", U.Millimeters, 0.001); check("an open Brep is not taken", r["status"] == "error" and not r["breps"], r["message"])
+    r = ek.geonel_boolean(A, A.DuplicateBrep(), "minus", U.Millimeters, 0.001); check("an unknown operation is not taken", r["status"] == "error", r["message"])
+    r = ek.geonel_boolean(A, A.DuplicateBrep(), "union", U.Millimeters, 0.001, exe=os.path.join(HERE, "no_such.exe")); check("no geonel.exe: said", r["status"] == "error" and "geonel.exe" in r["message"], r["message"])
+    r = ek.geonel_boolean(A, A.DuplicateBrep(), "union", ek.NO_UNIT[0], 0.001); check("a model without a unit is not taken", r["status"] == "error", r["message"])
     # ---- 時間の上限（0.001 秒）: 時間切れと言い、何も返さない
-    r = ek.ek_boolean(A, ball(9, 4.5, 5.5, 3), "difference", U.Millimeters, 0.001, timeout=0.001, with_rhino=False)
+    r = ek.geonel_boolean(A, ball(9, 4.5, 5.5, 3), "difference", U.Millimeters, 0.001, timeout=0.001, with_rhino=False)
     check("timeout: said, nothing returned", r["status"] == "timeout" and not r["breps"] and r.get("exit") == 3, "%s exit %s" % (r["message"], r.get("exit")))
     # ---- 一時フォルダ: 残さない。keep=True なら残し、場所を返す（確かめたあと、そのフォルダだけ消す）
     check("no temporary folder is left", temp_dirs() == before, "%s -> %s" % (before, temp_dirs()))
-    r = ek.ek_boolean(A, cyl_z(4.5, 5.5, 2, -1, 11), "difference", U.Millimeters, 0.001, keep=True, with_rhino=False)
+    r = ek.geonel_boolean(A, cyl_z(4.5, 5.5, 2, -1, 11), "difference", U.Millimeters, 0.001, keep=True, with_rhino=False)
     kept = r.get("tempdir") or ""
     check("keep: the folder is there, with a.step, b.step and result.step", bool(kept) and all(os.path.isfile(os.path.join(kept, n)) for n in ("a.step", "b.step", "result.step")), kept)
     if kept:
@@ -171,7 +171,7 @@ try:
     # ---- レイヤに置く（見えない文書で）
     doc = Rhino.RhinoDoc.CreateHeadless(None)
     try:
-        r = ek.ek_boolean(A, cyl_z(4.5, 5.5, 2, -1, 11), "difference", U.Millimeters, 0.001)
+        r = ek.geonel_boolean(A, cyl_z(4.5, 5.5, 2, -1, 11), "difference", U.Millimeters, 0.001)
         n0 = doc.Objects.Count
         ids = ek.add_breps(doc, r["breps"], ek.LAYER_RESULT, System.Drawing.Color.Blue, "geonel difference")
         ids2 = ek.add_breps(doc, r["rhino"]["breps"], ek.LAYER_RHINO, System.Drawing.Color.Orange, "rhino difference")

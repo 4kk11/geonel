@@ -3,7 +3,7 @@
 
   fb_real_ops.py run <folder or file>... [--out build/real_ops.jsonl] [--jobs 2] [--limit 10] [--seed 1] [--times 1] [--only op] [--every n]
         goes on where the file of answers ends (a part that is in it already is left out); one process a file. Build first:
-        c++ -std=c++17 -O2 -Iinclude/ek tools/fb/fb_real_ops.cpp -o build/fb_real_ops
+        c++ -std=c++17 -O2 -Iinclude tools/fb/fb_real_ops.cpp -o build/fb_real_ops
   fb_real_ops.py table [--out ...]                the counts for every operation, the reasons of what was refused
   fb_real_ops.py list <status> [--out ...] [--op name]    every line of one status, whole, with the command that does it again
 """

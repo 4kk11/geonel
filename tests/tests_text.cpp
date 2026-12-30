@@ -1,20 +1,20 @@
-// tests_fast_text — letters of a font file as curves, faces and solids (include/ek/fast/fb_text.hpp, fb_text_font.hpp).
+// tests_text — letters of a font file as curves, faces and solids (include/geonel/text.hpp, text_font.hpp).
 //   FBT_N=n   random letters (default 300) and four times as many spoilt files   FBT_SEED=s   FBT_WRITE=file   writes the font of tests/data/letters.ttf anew
 // The fonts are made here, byte by byte (TrueType, CFF, collections), so the test needs no font of anybody else. The referees: areas by formula; for random letters a count of what lies inside along
 // many level lines, from the points that went into the font and not from what came out of the kernel; every solid is checked. A spoilt file has to be refused or read, never more.
-#include "fast/fb_step_in.hpp"
-#include "fast/fb_step_out.hpp"
-#include "fast/fb_text.hpp"
+#include "geonel/step_in.hpp"
+#include "geonel/step_out.hpp"
+#include "geonel/text.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.12g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(1e-9, std::max(std::fabs(a), std::fabs(b))), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static int N(int a, int b) { return a + (int)(g() % (unsigned)(b - a + 1)); }
@@ -82,9 +82,9 @@ static double inside(const std::vector<Ring0>& l, bool cubic) {
 // one letter as curves, faces and solids: they agree with one another, the solids are sound, and the area is what it is said to be
 static bool same(const std::string& w, const FontFile& F, uint32_t c, double area, int islands, double e, bool may = false) {
   try { TextOptions o; o.height = F.cap; o.at = frameZ({3, -2, 5}, {1, 2, 2}, {1, 0, 1}); TextReport R, Q; const auto S = textSolids(F, {c}, 50, o, &R); const auto T = textSheets(F, {c}, o, &Q); const auto L = textCurves(F, {c}, o); double v = 0, a = 0, l = 0; std::string why;
-    for (const Solid& s : S) { v += fastVolume(s); ok(fastCheck(s, &why), w + ": sound: " + why); } for (const Solid& s : T) a += fastArea(s); for (const Path& p : L) l += fwx::areaOf(p, o.at); near(w + ": volume", v, 50 * area, e); near(w + ": area", a, area, e); near(w + ": round the curves", l, area, e);
+    for (const Solid& s : S) { v += volume(s); ok(check(s, &why), w + ": sound: " + why); } for (const Solid& s : T) a += area(s); for (const Path& p : L) l += fwx::areaOf(p, o.at); near(w + ": volume", v, 50 * area, e); near(w + ": area", a, area, e); near(w + ": round the curves", l, area, e);
     if (islands >= 0) ok((int)S.size() == islands && R.islands == islands && Q.islands == islands, w + ": " + std::to_string(S.size()) + " solids, expected " + std::to_string(islands)); ok(S.size() == T.size(), w + ": as many faces as solids"); return true; }
-  catch (const FastError& x) { if (!may) ok(false, w + ": " + x.kind + ": " + x.what()); return false; } }
+  catch (const Error& x) { if (!may) ok(false, w + ": " + x.kind + ": " + x.what()); return false; } }
 
 static Font0 letters() {  // tests/data/letters.ttf: drawn for this test, nobody else's
   Font0 f; auto put = [&](uint32_t c, int wide, std::vector<Ring0> r, std::vector<Part> of = {}) { f.l.push_back({c, wide, std::move(r), std::move(of)}); };
@@ -104,7 +104,7 @@ static void known() {
     o.gap = 0.5; o.pitch = 1.5; S = textSolids(F, {'I', 'I', '\n', 'I'}, -2, o, &R); near("farther apart", at(1).lo.x, 4.5, 1e-9); near("lines farther apart", at(2).lo.y, -15, 1e-9); near("downwards", at(0).lo.z, -2, 1e-9); near("no gap at the end", R.width, 6.5, 1e-12);
     o.gap = 0; o.align = 1; S = textSolids(F, {'I', 'I', '\n', 'I'}, 2, o); near("in the middle", at(0).lo.x + at(1).hi.x, 0, 1e-9); near("and the second line", at(2).lo.x + at(2).hi.x, 0, 1e-9); o.align = 2; S = textSolids(F, {'I', 'I', '\n', 'I'}, 2, o); near("on the right", at(1).hi.x, -1, 1e-9); near("and the second", at(2).hi.x, -1, 1e-9); }
   // through a file
-  for (const Solid& q : textSolids(F, {0x56DE, 'O', 0x4E2D}, 3)) { const auto B = readStepFast(writeStepFast(q)); ok(B.size() == 1 && B[0].ok && std::fabs(B[0].volume - fastVolume(q)) <= 1e-9 * fastVolume(q), "a letter through a STEP file"); }
+  for (const Solid& q : textSolids(F, {0x56DE, 'O', 0x4E2D}, 3)) { const auto B = readStep(writeStep(q)); ok(B.size() == 1 && B[0].ok && std::fabs(B[0].volume - volume(q)) <= 1e-9 * volume(q), "a letter through a STEP file"); }
   // CFF, alone and in parts; a collection
   for (const bool cid : {false, true}) { Font0 c; c.cff = true; c.cid = cid; const double k = 0.5522847498; auto rd = [&](int x, int y, int r) { const int h = (int)std::lround(k * r); return Ring0{{x + r, y, 1}, {x + r, y + h, 0}, {x + h, y + r, 0}, {x, y + r, 1}, {x - h, y + r, 0}, {x - r, y + h, 0}, {x - r, y, 1}, {x - r, y - h, 0}, {x - h, y - r, 0}, {x, y - r, 1}, {x + h, y - r, 0}, {x + r, y - h, 0}}; };
     for (int i = 0; i < 2; ++i) { c.l.push_back({(uint32_t)('A' + 2 * i), 700, {box(100, 0, 600, 700), box(200, 100, 500, 600, true)}, {}}); c.l.push_back({(uint32_t)('B' + 2 * i), 900, {rd(400, 400, 400), back(rd(400, 400, 200))}, {}}); } const Text t = fontOf(c); const FontFile C = open(t); for (int i = 0; i < 2; ++i) { same("CFF, straight", C, 'A' + 2 * i, 200000, 1, 1e-9); same("CFF, round", C, 'B' + 2 * i, PI * 120000, 1, 1e-3); } ok(C.advance(C.glyph('B')) == 900, "CFF: how wide"); ok(textSolids(C, {'B'}, 5)[0].f.size() == 4, "CFF: a round is one wall");
@@ -139,13 +139,13 @@ static void any(int n) {
         if (f.cff) { Ring0 y; for (int k = 0; k < m; ++k) { y.push_back(z[(size_t)k]); if (N(0, 1)) { const Dot &a = z[(size_t)k], &b = z[(size_t)((k + 1) % m)]; for (int e : {1, 2}) y.push_back({(a.x * (3 - e) + b.x * e) / 3 + N(-90, 90), (a.y * (3 - e) + b.y * e) / 3 + N(-90, 90), 0}); } } z = y; } else for (int k = 1; k < m; ++k) z[(size_t)k].on = N(0, 2) > 0;
         if (N(0, 1)) std::reverse(z.begin(), z.end()); if (f.cff) { while (!z[0].on) std::rotate(z.begin(), z.begin() + 1, z.end()); } q.r.push_back(z); }
       f.l.push_back(q); }
-    const Text s = fontOf(f); const FontFile F = open(s); for (const Letter0& q : f.l) { const double a = inside(q.r, f.cff); if (a < 100) continue; TextReport R; const std::string w = "random " + std::to_string(at) + "/" + num(q.code - 0x3042); if (!same(w, F, q.code, a, -1, 3e-3 * std::max(1.0, 100000 / a), true)) { ++left; try { textSolids(F, {q.code}, 1); } catch (const FastError& e) { std::printf("  %s left out: %s: %s\n", w.c_str(), e.kind.c_str(), e.what()); } } else { textSheets(F, {q.code}, {}, &R); met += R.mended; } } }
+    const Text s = fontOf(f); const FontFile F = open(s); for (const Letter0& q : f.l) { const double a = inside(q.r, f.cff); if (a < 100) continue; TextReport R; const std::string w = "random " + std::to_string(at) + "/" + num(q.code - 0x3042); if (!same(w, F, q.code, a, -1, 3e-3 * std::max(1.0, 100000 / a), true)) { ++left; try { textSolids(F, {q.code}, 1); } catch (const Error& e) { std::printf("  %s left out: %s: %s\n", w.c_str(), e.kind.c_str(), e.what()); } } else { textSheets(F, {q.code}, {}, &R); met += R.mended; } } }
   std::printf("  random letters: %d, borders that met in %d, refused %d\n", n, met, left); ok(left * 100 <= n, "hardly any random letter is refused: " + std::to_string(left)); ok(met * 2 > n, "most of them have borders that meet"); }
 
 static void spoilt(int n) {
   Font0 a = letters(), b; b.cff = true; b.cid = true; b.l.push_back({'I', 500, {box(0, 0, 300, 600), {{400, 0, 1}, {500, 0, 0}, {600, 100, 0}, {600, 300, 1}}}, {}}); const std::vector<Text> l{fontOf(a), fontOf(b), collection({a, b})}; int read = 0, no = 0;
   for (int i = 0; i < n; ++i) { Text s = l[(size_t)i % l.size()]; const int k = N(1, 6); for (int j = 0; j < k; ++j) { const size_t at = g() % s.size(); if (const int how = N(0, 3)) s[at] = (char)(how == 1 ? N(0, 255) : how == 2 ? 255 : s[at] ^ (1 << N(0, 7))); else if (N(0, 3) == 0) s.resize(std::max<size_t>(at, 1)); }
-    std::vector<unsigned char> heap(s.begin(), s.end()); /* (of its very size: a sanitizer sees a step too far) */ try { const FontFile F(heap.data(), heap.size(), i % 3 == 2 ? N(0, 1) : 0); for (const uint32_t c : std::vector<uint32_t>{'I', 'O', 0x56DE, 0x5415}) { const int q = F.glyph(c); F.advance(q); for (const FontContour& z : F.outline(q)) for (const FontPiece& p : z) if (!std::isfinite(p.p[0][0])) ok(false, "a point that is no number"); } ++read; if (i % 10 == 0) textCurves(F, {'I'}); } catch (const FastError&) { ++no; } catch (const std::exception& e) { ok(false, std::string("a spoilt file: ") + e.what()); } ++g_n; }
+    std::vector<unsigned char> heap(s.begin(), s.end()); /* (of its very size: a sanitizer sees a step too far) */ try { const FontFile F(heap.data(), heap.size(), i % 3 == 2 ? N(0, 1) : 0); for (const uint32_t c : std::vector<uint32_t>{'I', 'O', 0x56DE, 0x5415}) { const int q = F.glyph(c); F.advance(q); for (const FontContour& z : F.outline(q)) for (const FontPiece& p : z) if (!std::isfinite(p.p[0][0])) ok(false, "a point that is no number"); } ++read; if (i % 10 == 0) textCurves(F, {'I'}); } catch (const Error&) { ++no; } catch (const std::exception& e) { ok(false, std::string("a spoilt file: ") + e.what()); } ++g_n; }
   std::printf("  spoilt files: %d read, %d refused\n", read, no); ok(read > n / 20 && no > n / 20, "both happen"); }
 
 int main() {

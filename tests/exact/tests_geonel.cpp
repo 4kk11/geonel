@@ -1,6 +1,6 @@
-// tests_geonel.cpp — the entrance for a user: cli/geonel.cpp (geonel) and include/ek/ek_entry.hpp.
+// tests_geonel.cpp — the entrance for a user: cli/geonel.cpp (geonel) and include/geonel/exact/entry.hpp.
 //
-// The tool's text is taken in whole (its main() left out): ekbool::run is the whole of a call but the process. What
+// The tool's text is taken in whole (its main() left out): geonelbool::run is the whole of a call but the process. What
 // only a process shows - the exit code as the system sees it, the limit of time, arguments with other letters than
 // ASCII - is asked of the built program beside this suite (build/geonel[.exe]; `make test-geonel` builds both).
 //
@@ -13,15 +13,15 @@
 //     refuse (exit 2), arguments (exit 4), an output that is there already (exit 4; --force), nothing left behind;
 //   - an independent referee on random pairs: boxes with rational corners, the volumes of the three results against
 //     the volumes by formula (the common box of two boxes), and holes by cylinders against pi r^2 h;
-//   - the table of kinds (ekClassify) on fixed texts.
-#include "tb_step_out.hpp"
-#include "step_tb_tangent.hpp"
-#include "tb_boolean.hpp"
-#include "tb_any.hpp"
-#include "ops.hpp"
-#include "nurbs_csg.hpp"
-#include "tb_mesh.hpp"
-#include "ek_entry.hpp"
+//   - the table of kinds (classify) on fixed texts.
+#include "geonel/exact/tb_step_out.hpp"
+#include "geonel/exact/step_tb_tangent.hpp"
+#include "geonel/exact/tb_boolean.hpp"
+#include "geonel/exact/tb_any.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/nurbs_csg.hpp"
+#include "geonel/exact/tb_mesh.hpp"
+#include "geonel/exact/entry.hpp"
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -44,14 +44,14 @@
 #pragma GCC diagnostic ignored "-Wunused-function"
 namespace tooltext {
 #define main tb_tool_step_main
-#include "../tools/tb/tb_tool_step.cpp"
+#include "../../tools/tb/tb_tool_step.cpp"
 #undef main
 }
 #define GEONEL_NO_MAIN
-#include "../cli/geonel.cpp"
+#include "../../cli/geonel.cpp"
 #pragma GCC diagnostic pop
 
-using namespace ek;
+using namespace geonel::exact;
 namespace fs = std::filesystem;
 #ifndef RANDOM_N
 #define RANDOM_N 12
@@ -94,8 +94,8 @@ struct Json {
   std::string get(const std::string& k) const { auto it = top.find(k); return it == top.end() ? "" : it->second; }
   double num(const std::string& k) const { return std::atof(get(k).c_str()); }
 };
-struct Call { int code; Json j; std::string json, human; Call(const ekbool::Result& r) : code(r.code), j(r.json), json(r.json), human(r.human) {} };
-static Call call(std::vector<std::string> a) { a.push_back("--json"); const ekbool::Result r = ekbool::run(a); Call c(r); CHECK(c.j.ok); CHECK(c.j.num("exit") == c.code); if (!c.j.ok) std::printf("  not JSON: %s\n", r.json.c_str()); return c; }
+struct Call { int code; Json j; std::string json, human; Call(const geonelbool::Result& r) : code(r.code), j(r.json), json(r.json), human(r.human) {} };
+static Call call(std::vector<std::string> a) { a.push_back("--json"); const geonelbool::Result r = geonelbool::run(a); Call c(r); CHECK(c.j.ok); CHECK(c.j.num("exit") == c.code); if (!c.j.ok) std::printf("  not JSON: %s\n", r.json.c_str()); return c; }
 
 // the volume of every solid of a file the tool wrote, read back as trimmed faces (-1: a solid of it is not read)
 static double volumeOfFile(const std::string& name, size_t* solids = nullptr, double* metres = nullptr) {
@@ -215,7 +215,7 @@ static void testChamfer() {
   no("nothing is left", {"chamfer", out, B, "--distance", "25", "--near", "10,10,5"}, 1); no("which edges", {"chamfer", out, B, "--distance", "1"}, 4); no("no distance", {"chamfer", out, B, "--all"}, 4); no("distance 0", {"chamfer", out, B, "--all", "--distance", "0"}, 4); no("a radius", {"chamfer", out, B, "--all", "--distance", "1", "--radius", "1"}, 4); no("--distance elsewhere", {"fillet", out, B, "--all", "--radius", "1", "--distance", "1"}, 4); no("no such edge", {"chamfer", out, B, "--distance", "1", "--edge", "12"}, 4); no("two distances", {"chamfer", out, B, "--edge", "1:1,1:2"}, 4); no("not solved exactly", {"chamfer", out, B, "--distance", "1", "--all", "--engine", "exact"}, 4);
   gone(out);
 }
-// ---- edges rounded (fast/fb_fillet.hpp by `geonel fillet`) and their numbers (`geonel edges`), on files of Rhino 8
+// ---- edges rounded (geonel/fillet.hpp by `geonel fillet`) and their numbers (`geonel edges`), on files of Rhino 8
 static void testFillet() {
   const fs::path dir = g_dir.parent_path().parent_path() / "samples" / "geonel"; if (!fs::exists(dir / "rhino8_box_mm.step")) { CHECK(false); std::printf("  no samples/geonel beside build/\n"); return; }
   auto P = [&](const std::string& n) { return u8(dir / ("rhino8_" + n + ".step")); }; const std::string out = file("fillet.step"), B = P("box_mm"); auto rem = [](double r) { return (1 - PI / 4) * r * r; };
@@ -293,7 +293,7 @@ static void testRefused() {
   writeText(E1, stepOf(box(q(1), 0, 0, 0, 1, 1, 1), MM)); writeText(E2, stepOf(box(q(1), 1, 1, 0, 2, 2, 1), MM));
   { const Call c = call({E1, E2, "union", out, "--engine", "exact"}); CHECK(c.code == 1); CHECK(c.j.get("status") == "refused"); CHECK(c.j.get("kind") == "not_a_solid"); CHECK(c.j.get("written") == "false"); CHECK(!c.j.get("why").empty()); CHECK(!there(out));
     if (c.code != 1) std::printf("  boxes along an edge: exit %d %s\n", c.code, c.json.c_str());
-    const ekbool::Result h = ekbool::run({E1, E2, "union", out, "--engine", "exact"}); CHECK(h.code == 1); CHECK(h.human.find("REFUSED [not_a_solid]") != std::string::npos); CHECK(h.human.find("Nothing was written") != std::string::npos); }
+    const geonelbool::Result h = geonelbool::run({E1, E2, "union", out, "--engine", "exact"}); CHECK(h.code == 1); CHECK(h.human.find("REFUSED [not_a_solid]") != std::string::npos); CHECK(h.human.find("Nothing was written") != std::string::npos); }
   { const Call c = call({E1, E2, "intersection", out}); CHECK(c.code == 0); CHECK(c.j.get("status") == "empty"); CHECK(!there(out)); }
   // a refusal leaves an output that was there as it was (also with --force)
   { writeText(out, "kept"); const Call c = call({E1, E2, "union", out, "--force", "--engine", "exact"}); CHECK(c.code == 1); CHECK(readText(out) == "kept");
@@ -303,15 +303,15 @@ static void testRefused() {
 }
 // ---- --contacts: a result that touches itself, only where it is asked for, with the places
 static void testContacts() {
-  const std::string out = file("out.step"), A = file("ct_box.step"), H = file("ct_hole.step"), S = file("ct_ball.step"), E = file("ct_edge.step"), F = file("ct_bent.step"); gone(out); const auto at = [](double x, double y, double z) { fb::Frame f; f.o = {x, y, z}; return f; };
-  const auto put = [](const std::string& f, fb::Solid s) { s.unit = "millimetre"; s.unitInMetres = 1e-3; writeText(f, fb::writeStepFast(s)); }; put(A, fb::makeBox({0, 0, 0}, {20, 20, 20})); put(H, fb::makeCylinder(at(5, 10, -5), 5, 30)); put(S, fb::makeSphere(at(10, 10, 26), 6)); put(E, fb::makeBox({20, 20, 0}, {25, 25, 20}));
+  const std::string out = file("out.step"), A = file("ct_box.step"), H = file("ct_hole.step"), S = file("ct_ball.step"), E = file("ct_edge.step"), F = file("ct_bent.step"); gone(out); const auto at = [](double x, double y, double z) { geonel::Frame f; f.o = {x, y, z}; return f; };
+  const auto put = [](const std::string& f, geonel::Solid s) { s.unit = "millimetre"; s.unitInMetres = 1e-3; writeText(f, geonel::writeStep(s)); }; put(A, geonel::makeBox({0, 0, 0}, {20, 20, 20})); put(H, geonel::makeCylinder(at(5, 10, -5), 5, 30)); put(S, geonel::makeSphere(at(10, 10, 26), 6)); put(E, geonel::makeBox({20, 20, 0}, {25, 25, 20}));
   const double pi = std::acos(-1.0); const auto times = [](const std::string& s, const std::string& w) { int n = 0; for (size_t i = 0; (i = s.find(w, i)) != std::string::npos; ++i) ++n; return n; };
   { const Call c = call({A, H, "difference", out, "--engine", "fast"}); CHECK(c.code == 1); CHECK(!there(out)); CHECK(c.json.find("contacts") == std::string::npos); }
-  { const Call c = call({A, H, "difference", out, "--contacts"}); CHECK(c.code == 0); CHECK(close(c.j.num("result.volume"), 8000 - 500 * pi)); CHECK(times(c.json, "\"type\": \"line\"") == 1); CHECK(times(c.json, "{\"solid\"") == 2); CHECK(there(out)); const auto back = fb::readStepFast(readText(out)); CHECK(back.size() == 1 && back[0].ok && close(back[0].volume, 8000 - 500 * pi, 1e-9)); if (c.code) std::printf("  %s\n", c.json.c_str()); gone(out); }
+  { const Call c = call({A, H, "difference", out, "--contacts"}); CHECK(c.code == 0); CHECK(close(c.j.num("result.volume"), 8000 - 500 * pi)); CHECK(times(c.json, "\"type\": \"line\"") == 1); CHECK(times(c.json, "{\"solid\"") == 2); CHECK(there(out)); const auto back = geonel::readStep(readText(out)); CHECK(back.size() == 1 && back[0].ok && close(back[0].volume, 8000 - 500 * pi, 1e-9)); if (c.code) std::printf("  %s\n", c.json.c_str()); gone(out); }
   { const Call c = call({A, S, "union", out, "--contacts"}); CHECK(c.code == 0); CHECK(close(c.j.num("result.volume"), 8000 + 288 * pi)); CHECK(times(c.json, "\"type\": \"point\"") == 1); size_t n = 0; CHECK(there(out)); volumeOfFile(out, &n); CHECK(n == 2); gone(out); }
   { const Call c = call({A, H, "intersection", out, "--contacts"}); CHECK(c.code == 0); CHECK(c.json.find("\"contacts\": []") != std::string::npos); gone(out); }  // nothing touches: said as an empty list
   { const Call c = call({A, E, "union", out, "--contacts"}); CHECK(c.code == 0); CHECK(close(c.j.num("result.volume"), 8500)); CHECK(times(c.json, "\"type\": \"line\"") == 1); CHECK(times(c.json, "\"contacts_complete\": true") == 1); CHECK(c.json.find("only touch along an edge or in a point") != std::string::npos); if (c.code) std::printf("  %s\n", c.json.c_str()); gone(out); }  // two boxes along an edge: two solids, and the edge
-  { fb::Frame z; put(F, fb::makePrism(z, {{0, 0}, {10, 0}, {10, 15}, {20, 15}, {20, 10}, {30, 10}, {30, 20}, {0, 20}}, {}, 0, 5)); put(E, fb::makeBox({10, 0, 0}, {20, 10, 5})); const Call c = call({F, E, "union", out, "--contacts"}); CHECK(c.code == 0); CHECK(times(c.json, "\"contacts_complete\": false") == 1); gone(out); }  // not every place told: given all the same, and said
+  { geonel::Frame z; put(F, geonel::makePrism(z, {{0, 0}, {10, 0}, {10, 15}, {20, 15}, {20, 10}, {30, 10}, {30, 20}, {0, 20}}, {}, 0, 5)); put(E, geonel::makeBox({10, 0, 0}, {20, 10, 5})); const Call c = call({F, E, "union", out, "--contacts"}); CHECK(c.code == 0); CHECK(times(c.json, "\"contacts_complete\": false") == 1); gone(out); }  // not every place told: given all the same, and said
   for (const std::vector<std::string>& a : std::vector<std::vector<std::string>>{{A, H, "difference", out, "--contacts", "--engine", "exact"}, {"info", A, "--contacts"}, {"many", "union", out, A, H, "--contacts"}, {"fillet", out, A, "--radius", "1", "--all", "--contacts"}}) { const Call c = call(a); CHECK(c.code == 4); CHECK(!there(out)); }
   CHECK(leftBehind() == 0);
 }
@@ -358,7 +358,7 @@ static void testInputs() {
   expect("output folder not there", {A, C, "union", file("no_such_folder/out.step")}, 4, "usage");
   expect("info: no file", {"info"}, 4, "usage"); expect("info: no such file", {"info", file("not_there.step")}, 4, "usage");
   { const Call c = call({"info", G}); CHECK(c.code == 2); }
-  { const ekbool::Result r = ekbool::run({"--help"}); CHECK(r.code == 0); CHECK(r.human.find("usage:") != std::string::npos); }
+  { const geonelbool::Result r = geonelbool::run({"--help"}); CHECK(r.code == 0); CHECK(r.human.find("usage:") != std::string::npos); }
   // -- the output is there already
   { writeText(out, "old"); const Call c = call({A, C, "difference", out}); CHECK(c.code == 4); CHECK(c.j.get("status") == "usage"); CHECK(readText(out) == "old");
     const Call d = call({A, C, "difference", out, "--force"}); CHECK(d.code == 0); CHECK(d.j.get("written") == "true"); CHECK(close(volumeOfFile(out), 1000 - PI * 40, 1e-6));
@@ -368,7 +368,7 @@ static void testInputs() {
   // -- a file of two solids, and the choice of one; a name with other letters than ASCII and a blank
   { const std::string two = file("two.step"), FAR_ = file("far_mm.step"); gone(two); const Call c = call({A, FAR_, "union", two}); CHECK(c.code == 0);
     const Call i = call({"info", two}); CHECK(i.code == 0); CHECK(i.j.get("solids") == "2"); CHECK(i.j.get("read") == "2");
-    const ekbool::Result ih = ekbool::run({"info", two}); CHECK(ih.human.find("2 solid(s)") != std::string::npos); CHECK(ih.human.find("[1]") != std::string::npos);
+    const geonelbool::Result ih = geonelbool::run({"info", two}); CHECK(ih.human.find("2 solid(s)") != std::string::npos); CHECK(ih.human.find("[1]") != std::string::npos);
     const Call n = call({"info", two, "--no-read"}); CHECK(n.code == 0); CHECK(n.json.find("\"volume\"") == std::string::npos);
     // (which of the two is the small box is not promised: the two differences together tell)
     double v[2] = {0, 0}; for (int k = 0; k < 2; ++k) { gone(out); const Call d = call({two, C, "difference", out, "--solid-a", std::to_string(k)}); CHECK(d.code == 0); v[k] = d.j.num("result.volume"); }
@@ -381,27 +381,27 @@ static void testInputs() {
 
 // ---- the table of kinds
 static void testClassify() {
-  auto is = [](EkPhase ph, const char* stage, const char* why, const char* cat, const char* sub) { const EkClass c = ekClassify(ph, stage, why); const bool ok = std::string(c.cat) == cat && std::string(c.sub) == sub; CHECK(ok); if (!ok) std::printf("  '%s' -> %s/%s (want %s/%s)\n", why, c.cat, c.sub, cat, sub); };
-  is(EkPhase::Boolean, "unsupported", "unsupported: trimmed B-rep: two parts of the result touch along an edge (the result is not a solid there)", "not_a_solid", "");
-  is(EkPhase::Boolean, "unsupported", "unsupported: trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: the search ran out of its budget", "budget", "");
-  is(EkPhase::Boolean, "unsupported", "unsupported: trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: two of the three curves touch (no proof at the smallest box)", "near_contact", "");
-  is(EkPhase::Boolean, "unsupported", "unsupported: trimmed B-rep: two vertices on one edge cannot be told apart (four surfaces through one point: a plane through a vertex)", "near_contact", "");
-  is(EkPhase::Boolean, "unsupported", "unsupported: trimmed B-rep: flush faces: a tangent edge along a face or an edge of the other solid (not yet)", "unsupported_config", "flush");
-  is(EkPhase::Boolean, "unsupported", "unsupported: trimmed B-rep: the end of a tangent edge at a point of four or more planes (not yet)", "unsupported_config", "tangent");
-  is(EkPhase::Boolean, "unsupported", "unsupported: trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: one lies on an edge of a patch", "unsupported_config", "patch_border");
-  is(EkPhase::Boolean, "unsupported", "unsupported: trimmed B-rep: the edges of a face do not close up at a vertex (2 leave it, 1 arrive)", "internal", "check");
-  is(EkPhase::Boolean, "internal", "internal: anything at all (not yet)", "internal", "");
-  is(EkPhase::Boolean, "unsupported", "a text that no rule knows", "other", "");
-  is(EkPhase::Boolean, "unsupported", "unsupported: one entrance: the first solid is of the engine so far, the second a B-rep of trimmed faces, and the first cannot be made one: as a B-rep of trimmed faces: a tangent edge (not yet)", "input_unreadable", "mixed");
-  is(EkPhase::Read, "", "an edge where its two faces touch (a tangent edge) | with tangent edges: a tangent edge between two free-form surfaces (not yet)", "input_unreadable", "tangent_freeform");
-  is(EkPhase::Read, "", "an edge where its two faces touch (a tangent edge) | with tangent edges: the surfaces along the tangent edges would have to move by 0.1 to touch exactly (the tolerance is 0.01)", "input_unreadable", "tangent");
-  is(EkPhase::Read, "", "a point of an edge is not on the surfaces of its two faces (within the tolerance) (distances 1 and 2, tolerance 3; B_SPLINE_SURFACE and PLANE) | with tangent edges: a vertex where 4 surfaces meet: the surfaces do not pass through one point", "input_unreadable", "accuracy");
-  is(EkPhase::Read, "", "a surface of the file's own kind OFFSET_SURFACE (not yet)", "input_unreadable", "freeform");
-  is(EkPhase::Read, "", "a torus that reaches its axis (not yet)", "input_unreadable", "unsupported");
-  is(EkPhase::Read, "", "a text that no rule knows", "input_unreadable", "other");
-  is(EkPhase::Read, "internal", "whatever", "internal", "");
-  is(EkPhase::Write, "unsupported", "unsupported: trimmed B-rep, STEP out: a face with a part that no ring bounds", "output_refused", "");
-  for (const char* c : {"input_unreadable", "near_contact", "unsupported_config", "not_a_solid", "budget", "timeout", "output_refused", "internal", "other"}) CHECK(std::string(ekLabel(c)) != "refused");
+  auto is = [](Phase ph, const char* stage, const char* why, const char* cat, const char* sub) { const RefusalKind c = classify(ph, stage, why); const bool ok = std::string(c.cat) == cat && std::string(c.sub) == sub; CHECK(ok); if (!ok) std::printf("  '%s' -> %s/%s (want %s/%s)\n", why, c.cat, c.sub, cat, sub); };
+  is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: two parts of the result touch along an edge (the result is not a solid there)", "not_a_solid", "");
+  is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: the search ran out of its budget", "budget", "");
+  is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: two of the three curves touch (no proof at the smallest box)", "near_contact", "");
+  is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: two vertices on one edge cannot be told apart (four surfaces through one point: a plane through a vertex)", "near_contact", "");
+  is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: flush faces: a tangent edge along a face or an edge of the other solid (not yet)", "unsupported_config", "flush");
+  is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: the end of a tangent edge at a point of four or more planes (not yet)", "unsupported_config", "tangent");
+  is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: one lies on an edge of a patch", "unsupported_config", "patch_border");
+  is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: the edges of a face do not close up at a vertex (2 leave it, 1 arrive)", "internal", "check");
+  is(Phase::Boolean, "internal", "internal: anything at all (not yet)", "internal", "");
+  is(Phase::Boolean, "unsupported", "a text that no rule knows", "other", "");
+  is(Phase::Boolean, "unsupported", "unsupported: one entrance: the first solid is of the engine so far, the second a B-rep of trimmed faces, and the first cannot be made one: as a B-rep of trimmed faces: a tangent edge (not yet)", "input_unreadable", "mixed");
+  is(Phase::Read, "", "an edge where its two faces touch (a tangent edge) | with tangent edges: a tangent edge between two free-form surfaces (not yet)", "input_unreadable", "tangent_freeform");
+  is(Phase::Read, "", "an edge where its two faces touch (a tangent edge) | with tangent edges: the surfaces along the tangent edges would have to move by 0.1 to touch exactly (the tolerance is 0.01)", "input_unreadable", "tangent");
+  is(Phase::Read, "", "a point of an edge is not on the surfaces of its two faces (within the tolerance) (distances 1 and 2, tolerance 3; B_SPLINE_SURFACE and PLANE) | with tangent edges: a vertex where 4 surfaces meet: the surfaces do not pass through one point", "input_unreadable", "accuracy");
+  is(Phase::Read, "", "a surface of the file's own kind OFFSET_SURFACE (not yet)", "input_unreadable", "freeform");
+  is(Phase::Read, "", "a torus that reaches its axis (not yet)", "input_unreadable", "unsupported");
+  is(Phase::Read, "", "a text that no rule knows", "input_unreadable", "other");
+  is(Phase::Read, "internal", "whatever", "internal", "");
+  is(Phase::Write, "unsupported", "unsupported: trimmed B-rep, STEP out: a face with a part that no ring bounds", "output_refused", "");
+  for (const char* c : {"input_unreadable", "near_contact", "unsupported_config", "not_a_solid", "budget", "timeout", "output_refused", "internal", "other"}) CHECK(std::string(label(c)) != "refused");
 }
 
 // ---- random pairs against the volumes by formula

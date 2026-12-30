@@ -2,14 +2,14 @@
 // (nurbs_ssi.hpp), judged by the kernel's exact arrangements (cad.hpp through nurbs_chart.hpp), which share nothing
 // with it: where one of the two patches has a closed form (a plane, a cylinder, or both are graphs z = f(x, y)), the
 // curve is an algebraic curve in a square and its components, closed curves and points on the sides are known exactly.
-#include "nurbs_ssi.hpp"
-#include "nurbs_chart.hpp"
-#include "nurbs_section.hpp"
+#include "geonel/exact/nurbs_ssi.hpp"
+#include "geonel/exact/nurbs_chart.hpp"
+#include "geonel/exact/nurbs_section.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)
@@ -200,7 +200,7 @@ static void testBlocks() {
     // in (0, sqrt(3)/4, 1/4), at parameters that are no rational numbers. Asked again and again - as the question of a
     // point asks it of a lens of the two balls - the answer is the same answer: until this date every call halved the
     // kept interval of the root 200 times more, was slower than the last (0.015 s the first, 1.8 s the 120th) and gave
-    // other enclosures. EK_SSI_OLDREFINE=1: the `same` below fails.
+    // other enclosures. GEONEL_SSI_OLDREFINE=1: the `same` below fails.
     { const std::vector<H4> m1{toH(v3(q(0), q(0), q(1, 2)), q(8)), toH(v3(q(0), q(1, 2), q(1, 2)), q(4)), toH(v3(q(0), q(1, 2), q(0)), q(4))};
       const std::vector<H4> m2{toH(v3(q(0), q(0), q(0)), q(16)), toH(v3(q(0), q(1, 2), q(0)), q(16)), toH(v3(q(0), q(1, 2), q(1, 2)), q(32))};
       std::vector<EdgeCross> first, third; bool one = true, overlap = true, same = true;
@@ -576,7 +576,7 @@ static void testSeams() {
     // that is a side of the tube's patch; the equator lies on the tube, which touches the ball along it. No run is
     // proved for any of them (false, or refused) - and the question comes back: until this date the proof tried up to
     // 2^20 exact points of the side, each a miss that decided nothing, where the box round the arc reached beyond the
-    // other patch's square (181,315 exact tests and 70 s for one call, measured; EK_SSI_OLDSEAMMISS=1 gives that again).
+    // other patch's square (181,315 exact tests and 70 s for one call, measured; GEONEL_SSI_OLDSEAMMISS=1 gives that again).
     { const std::vector<BezierPatch> tube = revolve(polyline({v3(q(1, 2), q(0), q(-1)), v3(q(1, 2), q(0), q(1))}), v3(q(0), q(0), q(0)), v3(q(0), q(0), q(1))).patches();
       const std::vector<BezierPatch> cap = revolve(NurbsCurve::make(2, {q(0), q(0), q(0), q(1), q(1), q(1)}, {v3(q(1, 2), q(0), q(0)), v3(q(1, 2), q(0), q(1, 2)), v3(q(0), q(0), q(1, 2))}, {q(1), q(1), q(2)}), v3(q(0), q(0), q(0)), v3(q(0), q(0), q(1))).patches();
       int asked = 0, runs = 0, no = 0, refusedN = 0; const auto t0 = std::chrono::steady_clock::now();
@@ -714,7 +714,7 @@ static void testPlaced() {
 // The sign of a polynomial at a point with algebraic coordinates, as pointOnPatchExact and edgeCrossings ask it: the
 // same as signAt (bipoly.hpp) and as the exact value, where the value is zero (known), where it is +-2^-200 (known: no
 // double interval tells) and at random polynomials; and asked again and again, the isolating interval of the root -
-// shared, kept with the polynomial - stays as it is (with EK_SSI_OLDSIGN in the environment it narrows at every call:
+// shared, kept with the polynomial - stays as it is (with GEONEL_SSI_OLDSIGN in the environment it narrows at every call:
 // the check `still` fails).
 static void testSignAtPoint() {
   std::printf("[signAtPoint: the sign at a point with algebraic coordinates, against signAt and the exact value; the root is not narrowed call after call]%c", 10);

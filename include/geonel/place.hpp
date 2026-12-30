@@ -1,6 +1,6 @@
-// fast/fb_place.hpp — frames to put things at: along a curve, on a face (Rhino: OrientOnCrv, OrientOnSrf, ArrayCrv, ArraySrf, ArrayCrvOnSrf; the holes of fb_hole.hpp).
+// geonel/place.hpp — frames to put things at: along a curve, on a face (Rhino: OrientOnCrv, OrientOnSrf, ArrayCrv, ArraySrf, ArrayCrvOnSrf; the holes of hole.hpp).
 //
-//   carried(from, to, k)                      the rigid move (moved() of fb_make.hpp takes it), k times as large, that takes what stands at the one frame to the other
+//   carried(from, to, k)                      the rigid move (moved() of make.hpp takes it), k times as large, that takes what stands at the one frame to the other
 //   frameAlong(path, s, up, way)              at the length s of the path; nearLength(path, p): the length at which it passes nearest to p
 //   framesAlong(path, places, up, way)        all of them together: Ride::Free needs the way between them
 //       Ride::Road   x ahead, z as near to `up` as that allows (it climbs, and does not roll)      Ride::Stair  x ahead but level, z = up (it only turns)
@@ -10,12 +10,12 @@
 //   onFace(S, face, p)                        is that point on the face itself, or beside it, or in a hole
 //   gridOn(S, face, nu, nv, byLength, on)     nu x nv frames over the part of the surface that the face takes; round a closed one evenly, without the first twice. byLength: even along
 //                                             its lines rather than in its parameters. on: is the place on the face (not in a hole, not beside it)
-// Refused (FastError): input; "place": nothing tells which way is ahead there (the curve runs along `up`, a pole).
+// Refused (Error): input; "place": nothing tells which way is ahead there (the curve runs along `up`, a pole).
 #pragma once
-#include "fb_affine.hpp"
-#include "fb_sweep.hpp"
+#include "affine.hpp"
+#include "sweep.hpp"
 
-namespace fb {
+namespace geonel {
 
 inline Frame carried(const Frame& a, const Frame& b, double k = 1) {  // x -> b.o + k R (x - a.o), R: the axes of a to those of b
   Frame m; auto R = [&](const P3& p) { return b.x * dot(p, a.x) + b.y * dot(p, a.y) + b.z * dot(p, a.z); }; m.x = R({1, 0, 0}); m.y = R({0, 1, 0}); m.z = R({0, 0, 1}); m.o = b.o - R(a.o) * k; return m; }
@@ -34,7 +34,7 @@ struct Way { struct At { P3 p, T; }; fsweep::Clean c; std::vector<double> l; dou
 inline Frame framed(const P3& o, const P3& x, const P3& z) { Frame f; f.o = o; f.x = unit(x); f.z = unit(z - f.x * dot(z, f.x)); f.y = cross(f.z, f.x); return f; }
 // the outer normal of a face; at a point where its sides come together (the tip of a cone, a pole) that of a place a little way in
 inline P3 outward(const Face& F, UV q, double v0, double v1) { const Surf& s = F.s; P3 d[5]; s.eval(q.u, q.v, d); if (norm(d[0]) <= 1e-9 * (norm(d[1]) + 1e-300) * std::max(1.0, std::fabs(v1 - v0))) q.v += 1e-6 * (0.5 * (v0 + v1) - q.v); return s.normal(q.u, q.v) * (F.flip ? -1 : 1); }
-inline P3 upward(const P3& up) { if (!(norm(up) > 0) || !std::isfinite(norm(up))) throw FastError("input", "a direction is missing"); return unit(up); }
+inline P3 upward(const P3& up) { if (!(norm(up) > 0) || !std::isfinite(norm(up))) throw Error("input", "a direction is missing"); return unit(up); }
 }  // namespace fplace
 
 inline double nearLength(const Path& path, const P3& p) {
@@ -43,12 +43,12 @@ inline double nearLength(const Path& path, const P3& p) {
       for (double x : {q.t0, q.t1, 0.5 * (a + b)}) if (D(x) < best * (1 - 1e-12)) { best = D(x); Strand z = q; if (q.rev) z.t0 = x; else z.t1 = x; s = w.l[j] + (z.t1 > z.t0 ? wireLength({z}) : 0); } } } return s; }
 
 inline std::vector<double> evenPlaces(const Path& path, int n) {
-  if (n < 1 || n > 100000) throw FastError("input", "a number of places from 1 to 100000"); const fplace::Way w(path); std::vector<double> s; for (int i = 0; i < n; ++i) s.push_back(n == 1 ? 0 : w.c.closed ? w.len * i / n : w.len * i / (n - 1)); return s; }
+  if (n < 1 || n > 100000) throw Error("input", "a number of places from 1 to 100000"); const fplace::Way w(path); std::vector<double> s; for (int i = 0; i < n; ++i) s.push_back(n == 1 ? 0 : w.c.closed ? w.len * i / n : w.len * i / (n - 1)); return s; }
 inline std::vector<double> stepPlaces(const Path& path, double d) {
-  const fplace::Way w(path); if (!(d > 0) || !(w.len / d < 100000)) throw FastError("input", "a distance between the places"); std::vector<double> s; const int n = (int)std::floor(w.len / d * (1 + 1e-12)); for (int i = 0; i <= n; ++i) if (!(w.c.closed && i * d > w.len * (1 - 1e-9))) s.push_back(std::min(w.len, i * d)); return s; }
+  const fplace::Way w(path); if (!(d > 0) || !(w.len / d < 100000)) throw Error("input", "a distance between the places"); std::vector<double> s; const int n = (int)std::floor(w.len / d * (1 + 1e-12)); for (int i = 0; i <= n; ++i) if (!(w.c.closed && i * d > w.len * (1 - 1e-9))) s.push_back(std::min(w.len, i * d)); return s; }
 
 inline std::vector<Frame> framesAlong(const Path& path, const std::vector<double>& places, const P3& up, Ride way = Ride::Road) {
-  const P3 z = fplace::upward(up); const fplace::Way w(path); std::vector<Frame> r; auto need = [](bool ok) { if (!ok) throw FastError("place", "the curve runs along the upward direction: nothing tells which way is ahead"); };
+  const P3 z = fplace::upward(up); const fplace::Way w(path); std::vector<Frame> r; auto need = [](bool ok) { if (!ok) throw Error("place", "the curve runs along the upward direction: nothing tells which way is ahead"); };
   if (way == Ride::Still) { const Frame f = frameZ({}, z); for (double s : places) { Frame g = f; g.o = w.at(s).p; r.push_back(g); } return r; }
   if (way == Ride::Free) {  // from the lowest place on by short steps, each by two reflections (Wang, Juettler, Zheng, Liu 2008); then all turned so that the first one stands as on a road
     if (places.empty()) return r; std::vector<size_t> o; for (size_t i = 0; i < places.size(); ++i) o.push_back(i); auto low = [&](size_t i) { double x = places[i]; if (w.c.closed && (x < 0 || x > w.len)) x -= w.len * std::floor(x / w.len); return x; }; std::sort(o.begin(), o.end(), [&](size_t a, size_t b) { return low(a) < low(b); }); r.resize(places.size()); double t = 0; size_t j = w.where(low(o[0]), t); fplace::Way::At a = w.of(w.c.p[j], t); P3 U = fin::anyPerp(a.T);
@@ -60,14 +60,14 @@ inline std::vector<Frame> framesAlong(const Path& path, const std::vector<double
 inline Frame frameAlong(const Path& path, double s, const P3& up, Ride way = Ride::Road) { return framesAlong(path, {s}, up, way)[0]; }
 
 inline Frame frameOn(const Solid& S, int face, const P3& p, const P3& ahead = {}, P3* at = nullptr) {
-  if (face < 0 || face >= (int)S.f.size()) throw FastError("input", "no such face"); const Face& F = S.f[(size_t)face]; const UV q = F.s.nearest(p); P3 d[5]; UV mid = q; { double w = 0; for (const Ring& g : F.rings) for (const Half& h : g.h) { const Edge& e = S.e[(size_t)h.e]; const UV m = F.s.nearest(e.c.eval(0.5 * (e.t0 + e.t1))); if (std::fabs(m.v - q.v) > w) { w = std::fabs(m.v - q.v); mid = m; } } } const P3 x = F.s.eval(q.u, q.v, d), n = fplace::outward(F, q, mid.v, mid.v); if (at) *at = x; P3 h = ahead - n * dot(ahead, n); if (!(norm(h) > 1e-6 * norm(ahead))) h = d[0] - n * dot(d[0], n); if (!(norm(h) > 1e-9 * (norm(d[1]) + 1e-300)) || !(norm(h) > 0)) h = d[1] - n * dot(d[1], n); if (!(norm(h) > 0)) throw FastError("place", "nothing tells which way is ahead at this point of the face"); return fplace::framed(x, h, n); }
+  if (face < 0 || face >= (int)S.f.size()) throw Error("input", "no such face"); const Face& F = S.f[(size_t)face]; const UV q = F.s.nearest(p); P3 d[5]; UV mid = q; { double w = 0; for (const Ring& g : F.rings) for (const Half& h : g.h) { const Edge& e = S.e[(size_t)h.e]; const UV m = F.s.nearest(e.c.eval(0.5 * (e.t0 + e.t1))); if (std::fabs(m.v - q.v) > w) { w = std::fabs(m.v - q.v); mid = m; } } } const P3 x = F.s.eval(q.u, q.v, d), n = fplace::outward(F, q, mid.v, mid.v); if (at) *at = x; P3 h = ahead - n * dot(ahead, n); if (!(norm(h) > 1e-6 * norm(ahead))) h = d[0] - n * dot(d[0], n); if (!(norm(h) > 1e-9 * (norm(d[1]) + 1e-300)) || !(norm(h) > 0)) h = d[1] - n * dot(d[1], n); if (!(norm(h) > 0)) throw Error("place", "nothing tells which way is ahead at this point of the face"); return fplace::framed(x, h, n); }
 
 // is the point of the surface nearest to p on the face itself, not in a hole of it and not beside it
 inline bool onFace(const Solid& S, int face, const P3& p) { const Face& F = S.f[(size_t)face]; if (F.rings.empty()) return true; const Domain D = faceDomain(S, face); const UV q = F.s.nearest(p); return D.whereUV(q, F.s.eval(q.u, q.v), 10 * S.tol) >= 0; }
 
 struct Spot { Frame f; UV q; bool on = true; };
 inline std::vector<Spot> gridOn(const Solid& S, int face, int nu, int nv, bool byLength = false, double size = 0) {  // size: that of S, where it is known already
-  if (face < 0 || face >= (int)S.f.size()) throw FastError("input", "no such face"); if (nu < 1 || nv < 1 || (long long)nu * nv > 1000000) throw FastError("input", "a number of places both ways"); const Face& F = S.f[(size_t)face]; Surf s = F.s; 
+  if (face < 0 || face >= (int)S.f.size()) throw Error("input", "no such face"); if (nu < 1 || nv < 1 || (long long)nu * nv > 1000000) throw Error("input", "a number of places both ways"); const Face& F = S.f[(size_t)face]; Surf s = F.s; 
   if (s.kind == Surf::Plane) {  // the way its longest straight edge runs: a plane has none of its own
     double l = 0; P3 x = s.f.x; for (const Ring& r : F.rings) for (const Half& h : r.h) { const Edge& e = S.e[(size_t)h.e]; if (e.c.kind == Curve::Line && e.t1 - e.t0 > l * (1 + 1e-9)) { l = e.t1 - e.t0; x = e.c.f.x; } } const Frame g = fplace::framed(s.f.o, x, s.f.z); s.f = g; }
   faff::Range r; if (s.kind == Surf::BSpline) r = {s.ku.lo(), s.ku.hi(), s.kv.lo(), s.kv.hi()}; else r = faff::rangeOf(S, F, s, 0, size); const bool cu = s.periodicU() && r.u1 - r.u0 > s.periodU() * (1 - 1e-9), cv = s.periodicV() && r.v1 - r.v0 > s.periodV() * (1 - 1e-9); auto share = [](int i, int n, bool closed) { return n == 1 ? (closed ? 0.0 : 0.5) : closed ? (double)i / n : (double)i / (n - 1); };
@@ -78,4 +78,4 @@ inline std::vector<Spot> gridOn(const Solid& S, int face, int nu, int nv, bool b
   Solid T = S; T.f[(size_t)face].s = s; const Domain D = faceDomain(T, face); std::vector<Spot> out; for (int j = 0; j < nv; ++j) { std::vector<double> U; if (byLength) U = even(true, V[(size_t)j], fu); else for (double x : fu) U.push_back(r.u0 + x * (r.u1 - r.u0));
     for (int i = 0; i < nu; ++i) { Spot q; q.q = {U[(size_t)i], V[(size_t)j]}; P3 d[5]; const P3 p = s.eval(q.q.u, q.q.v, d), n = fplace::outward(T.f[(size_t)face], q.q, r.v0, r.v1); P3 h = d[0] - n * dot(d[0], n); const double big = norm(d[1]) * (r.v1 - r.v0) + norm(d[0]) * (r.u1 - r.u0); if (!(norm(h) * (r.u1 - r.u0) > 1e-9 * big)) h = cross(d[1], n); if (!(norm(h) > 0)) h = fin::anyPerp(n); q.f = fplace::framed(p, h, n); q.on = F.rings.empty() || D.whereUV(q.q, p, 10 * S.tol) >= 0; out.push_back(q); } } return out; }
 
-}  // namespace fb
+}  // namespace geonel

@@ -1,5 +1,5 @@
 CXX ?= g++
-CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -Iinclude/ek
+CXXFLAGS ?= -std=c++17 -O2 -Wall -Wextra -Iinclude
 PYTHON ?= python3
 # Windows (llvm-mingw's clang++; there is no g++): the tools of `parity` and `realcorpus` are linked statically, so that
 # they start without the compiler's DLLs (libc++, libunwind) on the PATH of whoever runs them
@@ -20,14 +20,14 @@ BIN := build
 all: $(SUITES:%=$(BIN)/%)
 
 # (tests_patch.cpp includes its part on solids of revolution)
-$(BIN)/tests_patch: tests/tests_patch_revolved.inc tests/tests_patch_prismpair.inc
-$(BIN)/tests_nurbs_ssi: tests/tests_nurbs_ssi_same.inc tests/tests_nurbs_ssi_turn.inc
-$(BIN)/tests_tb_tangent: tests/tests_tb_tangent_corner.inc tests/tests_tb_tangent_mitre.inc tests/tests_tb_tangent_skew.inc tests/tests_tb_tangent_hint.inc tests/tests_tb_tangent_ring.inc tests/tests_tb_tangent_join.inc tests/tests_tb_tangent_rail.inc tests/tests_tb_tangent_touchcorner.inc tests/tests_tb_tangent_turn.inc tests/tests_tb_tangent_cusp.inc tests/tests_tb_tangent_dimple.inc tests/tests_tb_dimple.inc tests/tests_tb_flip.inc tests/tests_tb_tangent_sink.inc tests/tests_tb_sink.inc
-$(BIN)/tests_tb_step: tests/tests_tb_dimple.inc tests/tests_tb_flip.inc tests/tests_tb_sink.inc
+$(BIN)/tests_patch: tests/exact/tests_patch_revolved.inc tests/exact/tests_patch_prismpair.inc
+$(BIN)/tests_nurbs_ssi: tests/exact/tests_nurbs_ssi_same.inc tests/exact/tests_nurbs_ssi_turn.inc
+$(BIN)/tests_tb_tangent: tests/exact/tests_tb_tangent_corner.inc tests/exact/tests_tb_tangent_mitre.inc tests/exact/tests_tb_tangent_skew.inc tests/exact/tests_tb_tangent_hint.inc tests/exact/tests_tb_tangent_ring.inc tests/exact/tests_tb_tangent_join.inc tests/exact/tests_tb_tangent_rail.inc tests/exact/tests_tb_tangent_touchcorner.inc tests/exact/tests_tb_tangent_turn.inc tests/exact/tests_tb_tangent_cusp.inc tests/exact/tests_tb_tangent_dimple.inc tests/exact/tests_tb_dimple.inc tests/exact/tests_tb_flip.inc tests/exact/tests_tb_tangent_sink.inc tests/exact/tests_tb_sink.inc
+$(BIN)/tests_tb_step: tests/exact/tests_tb_dimple.inc tests/exact/tests_tb_flip.inc tests/exact/tests_tb_sink.inc
 # (tests_tb_out.cpp takes the referee in whole: the text of the tool)
 $(BIN)/tests_tb_out: tools/tb/tb_tangent_step.cpp
 
-$(BIN)/%: tests/%.cpp include/ek/*.hpp
+$(BIN)/%: tests/%.cpp include/geonel/exact/*.hpp
 	@mkdir -p $(BIN)
 	$(CXX) $(CXXFLAGS) $(EXTRA) $(STACK_LDFLAGS) -o $@ $<
 
@@ -36,17 +36,17 @@ $(BIN)/%: tests/%.cpp include/ek/*.hpp
 # it, and the 40 suites of SUITES are what tools/verify.py counts and has recorded times for. Run it with
 # `make test-geonel` (39 s on 2026-12-22, Windows).
 geonel: $(BIN)/geonel
-$(BIN)/geonel: cli/geonel.cpp include/ek/*.hpp include/ek/fast/*.hpp
+$(BIN)/geonel: cli/geonel.cpp include/geonel/exact/*.hpp include/geonel/*.hpp
 	@mkdir -p $(BIN)
 	$(CXX) $(CXXFLAGS) $(THREADS) $(TOOL_LDFLAGS) -o $@ $<
-$(BIN)/tests_geonel: include/ek/fast/*.hpp cli/geonel.cpp tools/tb/tb_tool_step.cpp tools/tb/tb_pair_out.cpp tools/tb/tb_bool_step.cpp
+$(BIN)/tests_geonel: include/geonel/*.hpp cli/geonel.cpp tools/tb/tb_tool_step.cpp tools/tb/tb_pair_out.cpp tools/tb/tb_bool_step.cpp
 test-geonel: $(BIN)/geonel $(BIN)/tests_geonel
 	cd $(BIN) && ./tests_geonel
 
-# the fast engine (include/ek/fast: doubles with a tolerance). `make -j5 test-fb` runs eleven of its suites side by side; all of them: cmake --workflow --preset linux
-FB := tests_fast_step tests_fast_boolean tests_fast_split tests_fast_exact tests_fast_many tests_fast_fillet tests_fast_vary tests_fast_par tests_fast_contacts tests_fast_twins tests_fast_flux
+# the fast engine (include/geonel: doubles with a tolerance). `make -j5 test-fb` runs eleven of its suites side by side; all of them: cmake --workflow --preset linux
+FB := tests_step tests_boolean tests_split tests_exact tests_many tests_fillet tests_vary tests_par tests_contacts tests_twins tests_flux
 .PHONY: test-fb $(FB:%=run-%)
-$(FB:%=$(BIN)/%): $(BIN)/%: tests/%.cpp tests/tests_fast_shapes.hpp tests/fillet_judge.hpp tests/vary_judge.hpp include/ek/*.hpp include/ek/fast/*.hpp
+$(FB:%=$(BIN)/%): $(BIN)/%: tests/%.cpp tests/tests_shapes.hpp tests/fillet_judge.hpp tests/vary_judge.hpp include/geonel/exact/*.hpp include/geonel/*.hpp
 	@mkdir -p $(BIN)
 	$(CXX) $(CXXFLAGS) $(THREADS) $(STACK_LDFLAGS) -o $@ $<
 $(FB:%=run-%): run-%: $(BIN)/%
@@ -71,7 +71,7 @@ test-fast:
 
 # AddressSanitizer + UBSan on the reduced run (slow: several minutes)
 sanitize:
-	@$(MAKE) --no-print-directory BIN=build/san CXXFLAGS="-std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude/ek" EXTRA="-DFLUSH_N=3 -DRANDOM_N=2 -DCHAIN_N=1 -DMULTI_N=2 -DSPHERE_N=2 -DAXES_N=2 -DCROSS_N=2 -DEQUAL_N=2 -DSPHCYL_N=2 -DTRIPLE_N=1 -DCONE_N=2 -DCONEPAIR_N=1 -DGENERIC_FAST" test
+	@$(MAKE) --no-print-directory BIN=build/san CXXFLAGS="-std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude" EXTRA="-DFLUSH_N=3 -DRANDOM_N=2 -DCHAIN_N=1 -DMULTI_N=2 -DSPHERE_N=2 -DAXES_N=2 -DCROSS_N=2 -DEQUAL_N=2 -DSPHCYL_N=2 -DTRIPLE_N=1 -DCONE_N=2 -DCONEPAIR_N=1 -DGENERIC_FAST" test
 
 # the progress pages of dashboard/tree/ from tree.json (dashboard/README.md)
 tree:
@@ -217,11 +217,11 @@ verify-table:
 #   make npm-publish           (builds, tests, publishes; asks for the one-time password, so run it in a terminal)
 npm-pack:
 	cmake --preset wasm
-	cmake --build --preset wasm --target ek_fast_module ek_fast_module_mt
+	cmake --build --preset wasm --target geonel_module geonel_module_mt
 	node bindings/js/build.mjs
 	cd $(BIN)/npm && npm pack
 npm-test: npm-pack
-	cmake --build --preset wasm --target ek_wasm_stops
+	cmake --build --preset wasm --target geonel_wasm_stops
 	cd $(BIN)/wasm && ctest -R 'wasm_module|wasm_threads' --output-on-failure
 	rm -rf $(BIN)/npm-try && mkdir -p $(BIN)/npm-try && cp bindings/js/smoke.mjs $(BIN)/npm-try/ && echo '{"private":true}' > $(BIN)/npm-try/package.json
 	cd $(BIN)/npm-try && npm install --offline --no-audit --no-fund ../npm/geonel-*.tgz && node smoke.mjs

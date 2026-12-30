@@ -1,14 +1,14 @@
 // gallery_rhino.cpp - solids read from STEP files that Rhino 8 wrote (samples/rhino_made*), some with a further
 // Boolean of the kernel on them, written to gallery/rhino/models.json for the browser viewer (gallery/rhino/index.html).
-#include "display.hpp"
-#include "generic.hpp"
-#include "ops.hpp"
-#include "step_trimmed.hpp"
+#include "geonel/exact/display.hpp"
+#include "geonel/exact/generic.hpp"
+#include "geonel/exact/ops.hpp"
+#include "geonel/exact/step_trimmed.hpp"
 #include <cstdio>
 #include <map>
 #include <fstream>
 #include <sstream>
-using namespace ek;
+using namespace geonel::exact;
 
 static Q q(long long a, long long b = 1) { return Q(BigInt(a), BigInt(b)); }
 static std::ofstream g_out; static bool g_first = true;

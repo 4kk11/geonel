@@ -1,9 +1,9 @@
-// fast/fb_make.hpp — simple solids of the fast B-rep (tests, tools): box, cylinder, cone, ball, ring, prism over an outline
+// geonel/make.hpp — simple solids of the fast B-rep (tests, tools): box, cylinder, cone, ball, ring, prism over an outline
 // of lines and arcs, prism over a free-form outline; moving a solid. `seam`: with the seam edges a STEP file would have.
 #pragma once
-#include "fb.hpp"
+#include "core.hpp"
 
-namespace fb {
+namespace geonel {
 
 inline Frame frameZ(const P3& o, const P3& z, const P3& xh = {1, 0, 0}) { Frame f; f.o = o; f.z = unit(z); P3 x = xh - f.z * dot(xh, f.z); if (norm(x) < 1e-6) { x = P3{0, 1, 0} - f.z * f.z.y; } f.x = unit(x); f.y = cross(f.z, f.x); return f; }
 inline Curve lineCurve(const P3& a, const P3& b) { Curve c; c.kind = Curve::Line; c.f.o = a; c.f.x = unit(b - a); return c; }
@@ -71,4 +71,4 @@ inline Solid moved(const Solid& S, const Frame& m, double k = 1) {
   for (Face& f : R.f) U(f.s);
   for (Contact& c : R.contacts) { c.p = P(c.p); c.tol *= k; F(c.c.f); c.c.r *= k; c.c.r2 *= k; if (c.c.kind == Curve::Line) { c.t0 *= k; c.t1 *= k; } for (P3& p : c.c.cp) p = P(p); } return R; }
 
-}  // namespace fb
+}  // namespace geonel

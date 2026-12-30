@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-namespace ek {
+namespace geonel::exact {
 
 // ---------------------------------------------------------------- BigInt
 // How much the big integers have multiplied and divided so far (limbs times limbs): a measure of work that does not
@@ -437,4 +437,4 @@ inline bool pickBetween(double x, double y, Q& out) {
   return false;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

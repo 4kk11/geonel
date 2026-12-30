@@ -44,11 +44,11 @@ python3 .claude/skills/grow-tree/scripts/next.py wcross Trim    # 部品・コ�
 先に `grow-kernel` の「新しい機能を足す」を読む。
 
 - 使える部品を先に探す。場所は `tree.json` の `note` に書いてある。「流用できる」は、別の機能の内部にあるものを外から呼べる形にする仕事。
-- 速いエンジン（`include/ek/fast/`）に、できるだけ新しいヘッダ `fb_<名前>.hpp` として足す。前からある答えが動かず、確かめる範囲が小さく済む。
+- 速いエンジン（`include/geonel/`）に、できるだけ新しいヘッダ `fb_<名前>.hpp` として足す。前からある答えが動かず、確かめる範囲が小さく済む。
 - 型を増やす前に、今ある型で足りないかを見る。線はスイープの `Path` をそのまま使ったので、スイープにも切断にも変換なしで渡せた。
-- 解けないものは `FastError`（種類と理由）で断る。
+- 解けないものは `Error`（種類と理由）で断る。
 - 作る曲線は、できるだけ C2 の 1 本にする。つなぎ目で曲率が飛ぶと、滑らかに見えてもスイープが面を細切れにする。
-- **既にある速いエンジンのヘッダを変えたら、`tools/verify.py` だけでは足りない。** これは厳密なエンジンの検証で、`include/ek/fast/` の変更では走るスイートが 0 本になる。速いエンジンの全試験と、実部品での前の版との比べ（[references/commands.md](references/commands.md) の「前からあるヘッダを変えたとき」）を行う。`include/ek/*.hpp` を変えたときは `docs/WORKFLOW.md` の「検証の 2 段」に従う。
+- **既にある速いエンジンのヘッダを変えたら、`tools/verify.py` だけでは足りない。** これは厳密なエンジンの検証で、`include/geonel/` の変更では走るスイートが 0 本になる。速いエンジンの全試験と、実部品での前の版との比べ（[references/commands.md](references/commands.md) の「前からあるヘッダを変えたとき」）を行う。`include/geonel/exact/*.hpp` を変えたときは `docs/WORKFLOW.md` の「検証の 2 段」に従う。
 
 ## 4. カーネルの試験
 
@@ -66,7 +66,7 @@ python3 .claude/skills/grow-tree/scripts/next.py wcross Trim    # 部品・コ�
 
 | ファイル | すること |
 |---|---|
-| `app/ek_app.cpp` | `run()` に窓口の番号を足す。引数は `In` で読む（範囲の検査が付く） |
+| `app/geonel_app.cpp` | `run()` に窓口の番号を足す。引数は `In` で読む（範囲の検査が付く） |
 | `app/commands.js` | 1 件足す: `label`・`flow`（聞く順番）・`vals`・`calls`。書き方は先頭のコメント |
 | `app/main.js` | 今ある `flow` の種類で足りないときだけ |
 | `app/icons.js` | ツリーに新しい**ツール**を足したときだけ（絵が無いと `build.mjs` が止まる） |

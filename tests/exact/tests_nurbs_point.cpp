@@ -1,11 +1,11 @@
 // tests_nurbs_point.cpp — is a rational point inside a NURBS solid? (nurbs_point.hpp). Referees: the exact implicit
 // inequalities of the sphere, the torus, the cylinder and prisms (rationals), and ray casting through the display mesh.
-#include "nurbs_point.hpp"
-#include "nurbs_mesh.hpp"
+#include "geonel/exact/nurbs_point.hpp"
+#include "geonel/exact/nurbs_mesh.hpp"
 #include <cstdio>
 #include <functional>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

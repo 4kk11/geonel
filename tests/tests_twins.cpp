@@ -1,18 +1,18 @@
-// tests_fast_twins — what the entrance does not measure twice (fvol::Twins, fentry::volumeIn, Memo::fine in fb_volume.hpp and fb_entry.hpp),
+// tests_twins — what the entrance does not measure twice (fvol::Twins, fentry::volumeIn, Memo::fine in volume.hpp and entry.hpp),
 // and the ways of counting that were made shorter without changing a digit (Knots::basisTo, Surf::evalB1, fin::decimal).
 //   twins: a solid written and read back is the same in every face, and its volume is that of measuring it anew; the same with one thing changed
 //          by little (a surface, an edge, its ends, a border, a side) must be measured anew wherever that changes the face
 //   shorter: the ways of drawing an edge and of turning a matrix that leave out what changes nothing say what the long ways say, to the last bit
 //   onto:  a point is put back on two surfaces without angles (Surf::footPlain): as near to both as with them, and the same point; where they touch, on an axis, by the tip of a cone
 //   text:  a file of the result with one number changed is told to be another solid with twins just as without them
-#include "fast/fb_entry.hpp"
-#include "fast/fb_make.hpp"
-#include "fast/fb_prim.hpp"
-#include "fast/fb_reface.hpp"
+#include "geonel/entry.hpp"
+#include "geonel/make.hpp"
+#include "geonel/prim.hpp"
+#include "geonel/reface.hpp"
 #include <cstdio>
 #include <functional>
 #include <random>
-using namespace fb;
+using namespace geonel;
 
 static long long g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& what) { ++g_n; if (!c) { ++g_bad; if (g_bad < 100) std::printf("FAILED %s\n", what.c_str()); } }
@@ -26,7 +26,7 @@ static Frame tilted(double x, double y, double z) { Frame f; f.o = {x, y, z}; f.
 struct Case { std::string name; Solid s; };
 static std::vector<Case> cases() {
   std::vector<Case> L; auto add = [&](const char* n, const Solid& s) { L.push_back({n, s}); };
-  auto cut = [&](const char* n, const Solid& a, const Solid& b, Op op) { try { add(n, fastBoolean(a, b, op)); } catch (const FastError& e) { ok(false, std::string(n) + ": " + e.what()); } };
+  auto cut = [&](const char* n, const Solid& a, const Solid& b, Op op) { try { add(n, boolean(a, b, op)); } catch (const Error& e) { ok(false, std::string(n) + ": " + e.what()); } };
   const Solid box = makeBox({0, 0, 0}, {3, 2, 1}); std::array<double, 16> h{}; for (size_t i = 0; i < 16; ++i) h[i] = 1 + 0.2 * std::sin(1.7 * (double)i); const Solid bumpy = makeBumpy(at(0, 0, 0), 3, 3, h);
   add("box", box); add("cylinder", makeCylinder(tilted(1, 2, 3), 0.7, 2)); add("cone", makeCone(tilted(0, 0, 0), 1, 0.4, 2)); add("sphere", makeSphere(tilted(4, 1, 0), 1.3)); add("torus", makeTorus(tilted(0, 1, 0), 2, 0.5)); add("bumpy", bumpy); add("ellipsoid", makeEllipsoid(at(0, 0, 0), 1, 2, 1.5));
   cut("box - cylinder", box, makeCylinder(at(1, 1, -1), 0.4, 3), Op::Difference); cut("box - sphere", box, makeSphere(at(3, 2, 1), 0.6), Op::Difference); cut("box + cone", box, makeCone(tilted(1.5, 1, 0.5), 0.5, 0.2, 2), Op::Union);
@@ -40,7 +40,7 @@ static Middle whole(const Solid& S) { return middle({&S}); }
 static void twins() {
   size_t faces = 0, met = 0, changed = 0, told = 0; std::map<std::string, std::array<int, 2>> by;
   for (const Case& C : cases()) { const Solid& S = C.s;
-    for (double metres : {0.001, 0.0254}) { Solid Q = S; Q.unitInMetres = metres; Q.unit = metres == 0.001 ? "millimetre" : "inch"; const Middle M = whole(Q); const std::string t = writeStepFast(Q, {}); const std::vector<StepSolid> v = readStepFast(t); ok(v.size() == 1 && v[0].ok, C.name + ": read back"); if (v.size() != 1 || !v[0].ok) continue; const Solid& R = v[0].s;
+    for (double metres : {0.001, 0.0254}) { Solid Q = S; Q.unitInMetres = metres; Q.unit = metres == 0.001 ? "millimetre" : "inch"; const Middle M = whole(Q); const std::string t = writeStep(Q, {}); const std::vector<StepSolid> v = readStep(t); ok(v.size() == 1 && v[0].ok, C.name + ": read back"); if (v.size() != 1 || !v[0].ok) continue; const Solid& R = v[0].s;
       const double k = fentry::inMillimetres(metres); const fvol::Twins T({&Q}, k, M.size);
       size_t plain = 0; for (const Face& f : Q.f) plain += !chained(Q, f); for (const Face& f : R.f) { ++faces; met += T.of(R, f).second != nullptr; }
       if (plain == Q.f.size() && Q.f.size() < 30) for (const Face& f : R.f) { bool edge = false; for (const Ring& r : f.rings) edge = edge || !r.h.empty(); if (edge) ok(T.of(R, f).second != nullptr, C.name + ": a face written and read back is not known again"); }
@@ -62,10 +62,10 @@ static void twins() {
 // what the entrance says of a text: read, one solid, the volume that was wanted
 static std::string said(const std::string& t, const Solid& Q, const Middle& M, double want, size_t nf, bool like) {
   const fvol::Memo own(true); const fvol::Twins T({&Q}, 1, M.size); std::unique_ptr<fentry::Like> l; if (like) { volumeFrom(Q, M.c, M.size); l.reset(new fentry::Like(T)); } size_t n = 0; double v = 0;
-  try { for (StepSolid& s : readStepFast(t)) { if (!s.ok) return "read: " + s.why; const std::string x = fcheck::oneSolidFault(s.s); if (!x.empty()) return "one solid: " + x; n += s.s.f.size(); v += fentry::volumeIn(s.s, 0.001, M.c, M.size); } } catch (const FastError& e) { return std::string("read: ") + e.what(); }
+  try { for (StepSolid& s : readStep(t)) { if (!s.ok) return "read: " + s.why; const std::string x = fcheck::oneSolidFault(s.s); if (!x.empty()) return "one solid: " + x; n += s.s.f.size(); v += fentry::volumeIn(s.s, 0.001, M.c, M.size); } } catch (const Error& e) { return std::string("read: ") + e.what(); }
   return n != nf ? "faces" : std::fabs(v - want) <= 1e-7 * want ? "" : "volume"; }
 static void text() {
-  size_t tried = 0, seen = 0, seenAnew = 0; for (const Case& C : cases()) { Solid Q = C.s; Q.unitInMetres = 0.001; Q.unit = "millimetre"; const Middle M = whole(Q); WriteReport rep; const std::string t = writeStepFast(Q, {}, &rep); const double want = volumeFrom(Q, M.c, M.size);
+  size_t tried = 0, seen = 0, seenAnew = 0; for (const Case& C : cases()) { Solid Q = C.s; Q.unitInMetres = 0.001; Q.unit = "millimetre"; const Middle M = whole(Q); WriteReport rep; const std::string t = writeStep(Q, {}, &rep); const double want = volumeFrom(Q, M.c, M.size);
     ok(said(t, Q, M, want, rep.faces, true).empty(), C.name + ": the good text is refused");
     std::vector<size_t> at; const size_t data = t.find("DATA;"); for (const char* w : {"CARTESIAN_POINT(", "DIRECTION(", "CYLINDRICAL_SURFACE(", "CIRCLE(", "SPHERICAL_SURFACE(", "TOROIDAL_SURFACE(", "CONICAL_SURFACE("}) for (size_t i = t.find(w, data); i != std::string::npos; i = t.find(w, i + 1)) at.push_back(i); if (at.empty()) continue;
     for (int turn = 0; turn < 24; ++turn) { const size_t i = at[pick(at.size())], e = t.find(';', i); std::vector<size_t> num; for (size_t j = i; j < e; ++j) if (t[j] == '.' ) num.push_back(j); if (num.empty()) continue; size_t a = num[pick(num.size())], b = a; while (a > i && (std::isdigit((unsigned char)t[a - 1]) || t[a - 1] == '-')) --a; while (b < e && t[b] != ',' && t[b] != ')') ++b;
@@ -103,7 +103,7 @@ static void shorter() {
   bad = 0; long long asked[2] = {0, 0}; for (int turn = 0; turn < 200; ++turn) { const double p = rnd(0.5, 3), q = rnd(0.5, 3), r = rnd(0, 2), z = rnd(-1, 1); Curve c[2]; double off[2]; bool good[2]; for (int k = 0; k < 2; ++k) { CurveAt f = [&](double t, P3& x, P3& d) { ++asked[k]; x = {p * std::cos(t), q * std::sin(t), z * t + r * std::sin(3 * t) * 0.1}; d = unit(P3{-p * std::sin(t), q * std::cos(t), z + 0.3 * r * std::cos(3 * t)}); return true; }; good[k] = fitCurve(f, {0, 0.7, 1.9, 3}, 1e-8, c[k], &off[k], 3000, k == 1); } if (good[0] != good[1] || (good[0] && (!bits(c[0], c[1]) || !bits(off[0], off[1])))) ++bad; }
   ok(bad == 0 && asked[1] < asked[0], "a curve fitted: " + std::to_string(bad) + " another"); std::printf("shorter: %d lines of two planes, %d left to the guide; a fit asks for %lld points instead of %lld\n", told, left, asked[1], asked[0]);
   // the edges of a solid as the writer draws them: the way along the chain by its chord or by the places beside it
-  int chains = 0; for (int turn = 0; turn < 60; ++turn) { Solid R; Frame f = tilted(0.3, 0.2, 0.1); f.o = f.o - f.z * 3; try { R = fastBoolean(turn % 2 ? makeTorus(tilted(0, 0, 0), 1, 0.6) : makeSphere(tilted(0.1, 0, 0), 1.4), turn % 4 < 2 ? makeCylinder(f, 0.3, 6) : makeCone(f, 0.2, 0.5, 6), Op::Difference); } catch (const FastError&) { continue; }
+  int chains = 0; for (int turn = 0; turn < 60; ++turn) { Solid R; Frame f = tilted(0.3, 0.2, 0.1); f.o = f.o - f.z * 3; try { R = boolean(turn % 2 ? makeTorus(tilted(0, 0, 0), 1, 0.6) : makeSphere(tilted(0.1, 0, 0), 1.4), turn % 4 < 2 ? makeCylinder(f, 0.3, 6) : makeCone(f, 0.2, 0.5, 6), Op::Difference); } catch (const Error&) { continue; }
     for (const Edge& e : R.e) if (e.c.kind == Curve::Chain) { ++chains; for (int k = 0; k < 20; ++k) { const double t = rnd(e.t0, e.t1); P3 ch; const P3 p = e.c.eval(t, &ch); const UV a = e.c.sa.nearest(p), b = e.c.sb.nearest(p); const P3 n = cross(e.c.sa.normal(a.u, a.v), e.c.sb.normal(b.u, b.v)), far = e.c.eval(std::min(e.t1, t + 0.05)) - e.c.eval(std::max(e.t0, t - 0.05)); if (norm(n) > 1e-3 && std::fabs(dot(unit(n), ch)) > 0.98 * norm(ch)) ok((dot(n, ch) < 0) == (dot(n, far) < 0), "the way along a chain"); } } }
   ok(chains > 40, "too few chains: " + std::to_string(chains)); }
 

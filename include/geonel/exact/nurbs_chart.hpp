@@ -11,7 +11,7 @@
 #include "generic.hpp"
 #include "nurbs.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 // the chart of a patch: x = s, y = t
 struct PatchChart { BiPoly N[3], D; };
@@ -105,4 +105,4 @@ inline Cad arrangeOnPatch(const std::vector<PatchCut>& cuts) {
   return cad;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

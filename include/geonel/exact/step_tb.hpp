@@ -25,7 +25,7 @@
 #include "step_trimmed.hpp"
 #include "tb.hpp"
 
-namespace ek {
+namespace geonel::exact {
 namespace steptb_detail {
 using steptrim_detail::D3;
 using tb_detail::PatchD;
@@ -150,7 +150,7 @@ inline bool sphereCornersInPlane(const V3& c, Q& r, const V3& n, const Q& d, con
 // Nothing of this is trusted: tbBuild proves that the cone passes through the point of the planes.
 // A solid is read with this only where it is refused without it (tbSolidOfBrep, ttSolidOfBrep: coneCornerPass) - a
 // solid read until 2026-12-16 is read as it was, by the same steps.
-inline bool& tbNoConeCorners() { static bool off = std::getenv("EK_TB_NOCONECORNER") != nullptr; return off; }  // (true: vertices of a cone and planes are left as the file has them - refused, as until 2026-12-16)
+inline bool& tbNoConeCorners() { static bool off = std::getenv("GEONEL_TB_NOCONECORNER") != nullptr; return off; }  // (true: vertices of a cone and planes are left as the file has them - refused, as until 2026-12-16)
 inline bool& coneCornerPass() { static bool on = false; return on; }  // (set by tbSolidOfBrep / ttSolidOfBrep for their second reading)
 inline bool& coneCornerSeen() { static bool seen = false; return seen; }  // (set by tbSpecOfBrep / ttSpecOfBrep: the solid has a vertex of one cone and three or more planes)
 struct ConeHeight { int axis; double t; Q q; };
@@ -271,7 +271,7 @@ inline int putPlanesThroughCorners(const PlanePut& P, const D3& lo, const D3& hi
     std::vector<V3> Nn; std::vector<Q> Dd; if (way == 0) solveD(Nn, Dd); else if (way < 4) oneByOne(4 - way, Nn, Dd); else oneByOne(0, Nn, Dd, true);
     bool moved = false; for (size_t k = 0; k < nP; ++k) if (P.fixed[k] && !(Nn[k][0] == N0[k][0] && Nn[k][1] == N0[k][1] && Nn[k][2] == N0[k][2] && Dd[k] == D0[k])) moved = true;
     std::vector<V3> pts; const bool ok = !moved && meets(Nn, Dd, &pts); const double mv = movedBy(Nn, Dd);
-    if (std::getenv("EK_TBDBG")) { size_t digits = 0; for (size_t k = 0; k < nP; ++k) digits = std::max(digits, Nn[k][0].str().size() + Nn[k][1].str().size() + Nn[k][2].str().size() + Dd[k].str().size()); std::printf("dbg: (tangent edges) planes through the vertices of four or more: way %d: %s, moved by %.3g at most (bound %.3g), %zu digits at most\n", way, ok ? "one point everywhere" : "not one point", mv, bound, digits); }
+    if (std::getenv("GEONEL_TBDBG")) { size_t digits = 0; for (size_t k = 0; k < nP; ++k) digits = std::max(digits, Nn[k][0].str().size() + Nn[k][1].str().size() + Nn[k][2].str().size() + Dd[k].str().size()); std::printf("dbg: (tangent edges) planes through the vertices of four or more: way %d: %s, moved by %.3g at most (bound %.3g), %zu digits at most\n", way, ok ? "one point everywhere" : "not one point", mv, bound, digits); }
     if (!ok || !(mv <= bound)) continue;
     N = Nn; D = Dd; X = pts; if (movedOut) *movedOut = mv; return way;
   }
@@ -536,7 +536,7 @@ inline bool tbSpecOfBrep(const LooseBrep& in0, double tol, TbSpec& spec, std::st
           want.push_back(p); }
         std::vector<V3> X; if (!near || !sphereCornersInPlane(c, r, n, d, want, X) || std::fabs(r.toDouble() - rD) > 1e-9 * diag) continue;
         for (int v : kv.second) if (tbFileSieves() && sphereFaceOverEdge(in, pts, keep, si, v)) { why = "a vertex of a sphere and planes: a face of the sphere opens over another edge of the sphere there (the face looks the wrong way, or its bounds run the wrong way round)"; return false; }
-        if (std::getenv("EK_TBDBG")) std::printf("dbg: file surface %d (a sphere) through %zu vertices of planes, in the plane of file surface %d: its radius %.17g -> %.17g%c", si, X.size(), *base.begin(), rD, r.toDouble(), 10);
+        if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: file surface %d (a sphere) through %zu vertices of planes, in the plane of file surface %d: its radius %.17g -> %.17g%c", si, X.size(), *base.begin(), rD, r.toDouble(), 10);
         sphereRad[si] = r;
         for (size_t i = 0; i < kv.second.size(); ++i) { RV rv; rv.given = rv.put = true; rv.X = X[i]; for (int sj : at[(size_t)kv.second[i]]) if (sj != si) { const int cl = colOf(sj); rv.planes.push_back(cl); vertsOf[(size_t)cl].push_back((int)rv0.size()); } rv0.push_back(rv); } } }
     bool anyGiven = false; for (const RV& r : rv0) if (r.given) anyGiven = true;
@@ -619,7 +619,7 @@ inline bool tbSpecOfBrep(const LooseBrep& in0, double tol, TbSpec& spec, std::st
       for (int way = anyGiven ? 1 : 0; way < 4; ++way) {  // (way 0 solves for the positions of planes through no given point)
         std::vector<V3> N; std::vector<Q> D; if (way == 0) solveD(N, D); else oneByOne(4 - way, N, D);
         const bool ok = meets(N, D); const double moved = movedBy(N, D);
-        if (std::getenv("EK_TBDBG")) { size_t digits = 0; for (size_t k = 0; k < planes.size(); ++k) digits = std::max(digits, N[k][0].str().size() + N[k][1].str().size() + N[k][2].str().size() + D[k].str().size()); std::printf("dbg: planes through the vertices of four or more: way %d: %s, moved by %.3g of the size at most, %zu digits at most\n", way, ok ? "one point everywhere" : "not one point", moved / diag, digits); }
+        if (std::getenv("GEONEL_TBDBG")) { size_t digits = 0; for (size_t k = 0; k < planes.size(); ++k) digits = std::max(digits, N[k][0].str().size() + N[k][1].str().size() + N[k][2].str().size() + D[k].str().size()); std::printf("dbg: planes through the vertices of four or more: way %d: %s, moved by %.3g of the size at most, %zu digits at most\n", way, ok ? "one point everywhere" : "not one point", moved / diag, digits); }
         if (!ok || !(moved <= bound)) continue;
         for (size_t k = 0; k < planes.size(); ++k) if (!(N[k][0] == N0[k][0] && N[k][1] == N0[k][1] && N[k][2] == N0[k][2] && D[k] == D0[k])) planeAt[planes[k]] = {N[k], D[k]};
         done = true; break;
@@ -658,11 +658,11 @@ inline bool tbSpecOfBrep(const LooseBrep& in0, double tol, TbSpec& spec, std::st
          cn.X = g.o + a * tau + u * rho;
          { const V3 d = cn.X - cm.o; const Q h = dot(d, cm.e3); const V3 f = d - cm.e3 * h; const Q rh = cm.r + cm.k * h; if (dot(f, f) != rh * rh) throw BoolError("internal", "trimmed B-rep from STEP: the point of a cone"); }
          const double off = lenD(D3{{cn.X[0].toDouble(), cn.X[1].toDouble(), cn.X[2].toDouble()}} - p);
-         if (std::getenv("EK_TBDBG")) std::printf("dbg: file vertex %d: a point of the cone (file surface %d) given, %.3g of the size from the point of the planes%c", v, si, off / diag, 10);
+         if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: file vertex %d: a point of the cone (file surface %d) given, %.3g of the size from the point of the planes%c", v, si, off / diag, 10);
          if (off > bound) { char buf[240]; std::snprintf(buf, sizeof buf, "a vertex of a cone and planes: the point of the cone is %.3g of the size of the solid from the point of the planes (only a rounding - 1e-9 - is put right)", off / diag); why = buf; return false; }
          pp.corners.push_back(cn); } }
      std::vector<V3> Np, Xp; std::vector<Q> Dp; double moved = 0; const int way = putPlanesThroughCorners(pp, lo, hi, bound, Np, Dp, Xp, &moved);
-     if (std::getenv("EK_TBDBG")) std::printf("dbg: the planes through the points of the cones: way %d, moved by %.3g of the size at most%c", way, moved / diag, 10);
+     if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: the planes through the points of the cones: way %d, moved by %.3g of the size at most%c", way, moved / diag, 10);
      if (way == -2) { why = "a vertex of a cone and planes: the planes cannot be put through the points of the cone without moving a plane by more than 1e-9 of the size of the solid"; return false; }
      planeAt.clear(); for (size_t k = 0; k < planeOfCol.size(); ++k) if (!(Np[k][0] == pp.N0[k][0] && Np[k][1] == pp.N0[k][1] && Np[k][2] == pp.N0[k][2] && Dp[k] == pp.D0[k])) planeAt[planeOfCol[k]] = {Np[k], Dp[k]};
    }
@@ -744,7 +744,7 @@ inline bool tbSpecOfBrep(const LooseBrep& in0, double tol, TbSpec& spec, std::st
             for (const H4& c : longer.back().h) if (c[3].sign() <= 0) good = false;
           }
           if (good) P = std::move(longer);
-          if (std::getenv("EK_TBDBG")) std::printf("dbg: file surface %d (B-spline): an edge along its end%s%s%s%s: the surface goes on beyond it%s\n", si, ext[0] ? " u min" : "", ext[1] ? " u max" : "", ext[2] ? " v min" : "", ext[3] ? " v max" : "", good ? "" : " - NOT (a weight would not stay positive)");
+          if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: file surface %d (B-spline): an edge along its end%s%s%s%s: the surface goes on beyond it%s\n", si, ext[0] ? " u min" : "", ext[1] ? " u max" : "", ext[2] ? " v min" : "", ext[3] ? " v max" : "", good ? "" : " - NOT (a weight would not stay positive)");
         }
       }
     } else if (ls.kind >= 1 && ls.kind <= 4) {
@@ -888,7 +888,7 @@ inline bool tbSpecOfBrep(const LooseBrep& in0, double tol, TbSpec& spec, std::st
       const SFoot a = footOn(SD[(size_t)sA], probe[k]), b = footOn(SD[(size_t)sB], probe[k]);
       if (a.dist > tol || b.dist > tol) {
         char buf[200]; std::snprintf(buf, sizeof buf, " (distances %.2e and %.2e, tolerance %.2e; %s and %s)", a.dist, b.dist, tol, sType[(size_t)sA].c_str(), sType[(size_t)sB].c_str());
-        if (std::getenv("EK_TBDBG")) { const LooseEdge& le = in.edges[e0]; const LooseCurve* c = le.curve >= 0 ? &in.curves[(size_t)le.curve] : nullptr; const D3 A = in.verts[(size_t)le.v0], B = in.verts[(size_t)le.v1];
+        if (std::getenv("GEONEL_TBDBG")) { const LooseEdge& le = in.edges[e0]; const LooseCurve* c = le.curve >= 0 ? &in.curves[(size_t)le.curve] : nullptr; const D3 A = in.verts[(size_t)le.v0], B = in.verts[(size_t)le.v1];
           std::printf("dbg: edge %zu probe %d: curve kind %d deg %d, |A-o| %.9g |B-o| %.9g, A to surfaces %.3g %.3g, B %.3g %.3g, closed %d\n", e0, k, c ? c->kind : -9, c ? c->deg : 0, c ? lenD(A - arr(c->o)) : 0, c ? lenD(B - arr(c->o)) : 0, footOn(SD[(size_t)sA], A).dist, footOn(SD[(size_t)sB], A).dist, footOn(SD[(size_t)sA], B).dist, footOn(SD[(size_t)sB], B).dist, (int)closed); }
         why = std::string("a point of an edge is not on the surfaces of its two faces (within the tolerance)") + buf; return false; }
       const D3 nA = unitD(a.N), nB = unitD(b.N);
@@ -923,7 +923,7 @@ inline bool tbSolidOfBrep(const LooseBrep& in, double tol, TbSolid& out, std::st
   if (!steptb_detail::coneCornerSeen() || steptb_detail::tbNoConeCorners() || steptb_detail::coneCornerPass()) return false;
   struct Pass { Pass() { steptb_detail::coneCornerPass() = true; } ~Pass() { steptb_detail::coneCornerPass() = false; } } pass;
   std::string why2; TbSolid second; if (steptb_detail::solidOfBrepOnce(in, tol, second, why2, opt)) { out = std::move(second); why.clear(); return true; }
-  if (std::getenv("EK_TBDBG")) std::printf("dbg: with points of the cones given to the vertices of a cone and planes: %s%c", why2.c_str(), 10);
+  if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: with points of the cones given to the vertices of a cone and planes: %s%c", why2.c_str(), 10);
   return false;
 }
 inline bool steptb_detail::solidOfBrepOnce(const LooseBrep& in, double tol, TbSolid& out, std::string& why, const SsiOptions& opt) {
@@ -980,4 +980,4 @@ inline bool tbBoxOfBrep(const LooseBrep& b, double lo[3], double hi[3]) {
   return lo[0] <= hi[0];
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

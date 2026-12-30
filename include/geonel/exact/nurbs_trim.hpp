@@ -35,7 +35,7 @@
 #include <set>
 #include <vector>
 
-namespace ek {
+namespace geonel::exact {
 
 // The name of a cell of a carrier's boundary: inside which other carriers it lies (bit m: inside carrier solids[m]; its
 // own bit 0), and - a cell on a FLAT patch - the plane it lies in: (n, d) of n . x = d, scaled so that the first
@@ -175,4 +175,4 @@ inline std::vector<int> pickWithGroups(const NurbsCsg& C, int nS, const std::fun
   return out;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

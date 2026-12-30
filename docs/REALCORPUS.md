@@ -88,7 +88,7 @@ make realcorpus         # ダウンロード → 選ぶ → カーネル側 → 
 ## 食い込む演算の物差し（2026-12-21、Windows。38 回目の公開版 caf2b0e のライブラリのまま、道具と記録だけ）
 
 `docs/DECISIONS.md` の「2026-12-21 現在地の点検と、今後の開発の方針」の A。2 立体の物差し（`tb_pairs.jsonl`）は離れているか接しているだけの組が大半だったので、
-**実部品の立体 1 つに、道具が必ず食い込む演算**を作って測った。ライブラリ（`include/ek/`）は変えていない。数字は全部この測定の実測。
+**実部品の立体 1 つに、道具が必ず食い込む演算**を作って測った。ライブラリ（`include/geonel/`）は変えていない。数字は全部この測定の実測。
 
 **定義と作り方**（結果を見る前に決めた。途中で変えた所は下の「変えた所」に書いた）:
 
@@ -215,8 +215,8 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
 ## 39 回目の測定（2026-12-21、Windows。離れた 2 立体の証明、続けて演算すると遅くなる原因の直し）
 
 入れたもの:
-- `tb.hpp` / `tb_boolean.hpp`: `tbBoolean` が断った後でだけ「2 立体は共通点を持たない」を証明し（`tbSolidsApart`。外向きに丸めた箱の重なりと有理点の内外だけ。数の上限 `TbApartBudget` が切れたら「証明できない」で元の断り）、証明できたら和 = 両方を並べたもの・共通 = 空・差 = A を返す。`EK_TB_NOSOLIDSAPART` で切れる。
-- `nurbs_ssi.hpp`: `signAtPoint`（値がちょうど 0 の検査のたびに、共有される根の区間を狭め続けていたのをやめる。返す符号は同じ。`EK_SSI_OLDSIGN=1` で前の動き）。
+- `tb.hpp` / `tb_boolean.hpp`: `tbBoolean` が断った後でだけ「2 立体は共通点を持たない」を証明し（`tbSolidsApart`。外向きに丸めた箱の重なりと有理点の内外だけ。数の上限 `TbApartBudget` が切れたら「証明できない」で元の断り）、証明できたら和 = 両方を並べたもの・共通 = 空・差 = A を返す。`GEONEL_TB_NOSOLIDSAPART` で切れる。
+- `nurbs_ssi.hpp`: `signAtPoint`（値がちょうど 0 の検査のたびに、共有される根の区間を狭め続けていたのをやめる。返す符号は同じ。`GEONEL_SSI_OLDSIGN=1` で前の動き）。
 
 実測（`../gk-r39/build/r39.sh`。1 度目は全スイートの段が走らず（`runall.sh` のコピー漏れ）、時間の後退も見つかったので、直しを入れて最初からやり直した。下はやり直しの数字）:
 
@@ -232,9 +232,9 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
 ## 38 回目の測定（2026-12-21、Windows。曲面を含む角（C3）、終わらない探索 2 か所、点の内外の審判）
 
 入れたもの:
-- `tb_flush.hpp`: 面一の経路の作り直しで、円錐か球 + 平面 3 枚以上の角の頂点を、読み手が証明した有理点（`TbCorner::X`）と同じ点だと有理数で証明して 1 つにする（`tbFlushCurvedCorners()`、`EK_TB_NOCURVEDCORNER=1` で切れる）。
-- `nurbs_ssi.hpp`: `seamRun` の段 2 を、管の箱が正方形から出ている幅だけ広げた正方形で厳密に検査する（前は分母 2^20 まで候補を試し続けた）。代数的数の区間を、相対幅 2^-260 より狭くは狭めない（前は呼ぶたびに 200 回ずつ狭め、キャッシュで共有されて呼ぶたびに遅くなった）。`EK_SSI_OLDSEAMMISS=1` / `EK_SSI_OLDREFINE=1` で前の動き。
-- テストと道具: 点の内外の審判 `tests/tb_judge.hpp`（6 スイートの弱い節に）、攻める道具 `tools/tb/tb_attack37.cpp`（478 配置）、`tools/tb/tb_c3_repro.cpp`。
+- `tb_flush.hpp`: 面一の経路の作り直しで、円錐か球 + 平面 3 枚以上の角の頂点を、読み手が証明した有理点（`TbCorner::X`）と同じ点だと有理数で証明して 1 つにする（`tbFlushCurvedCorners()`、`GEONEL_TB_NOCURVEDCORNER=1` で切れる）。
+- `nurbs_ssi.hpp`: `seamRun` の段 2 を、管の箱が正方形から出ている幅だけ広げた正方形で厳密に検査する（前は分母 2^20 まで候補を試し続けた）。代数的数の区間を、相対幅 2^-260 より狭くは狭めない（前は呼ぶたびに 200 回ずつ狭め、キャッシュで共有されて呼ぶたびに遅くなった）。`GEONEL_SSI_OLDSEAMMISS=1` / `GEONEL_SSI_OLDREFINE=1` で前の動き。
+- テストと道具: 点の内外の審判 `tests/exact/tb_judge.hpp`（6 スイートの弱い節に）、攻める道具 `tools/tb/tb_attack37.cpp`（478 配置）、`tools/tb/tb_c3_repro.cpp`。
 
 実測（`../gk-r38/build/r38.sh` 1 本）:
 
@@ -249,7 +249,7 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
 
 ## 37 回目の測定（2026-12-20、Windows。切断と演算の結果が「1 枚の面 = つながった 1 つの領域」になる）
 
-入れたもの: 結果を返す直前の 1 段 `tbFinish`（`tbSplitRegions` → `tbCheck`）。分けた面は出どころ（`TbFace::whole` / `place`）を持ち、`tbBoolean`・`tbCut` の入口で元の 1 枚に戻す（`tbJoinRegions`）ので、内部は 36 回目と同じ面を見る。`tbCheck` の「外側の輪はちょうど 1 つ」（`tbRingOne()`）を既定にした（`EK_TB_RINGONE=0` で切れる）。分けたことで落ちる問い（元は 1 枚だった面の辺どうしの交わり）は `tbPartsTogether()` で聞く。読み手と STEP の書き手は変えていない。
+入れたもの: 結果を返す直前の 1 段 `tbFinish`（`tbSplitRegions` → `tbCheck`）。分けた面は出どころ（`TbFace::whole` / `place`）を持ち、`tbBoolean`・`tbCut` の入口で元の 1 枚に戻す（`tbJoinRegions`）ので、内部は 36 回目と同じ面を見る。`tbCheck` の「外側の輪はちょうど 1 つ」（`tbRingOne()`）を既定にした（`GEONEL_TB_RINGONE=0` で切れる）。分けたことで落ちる問い（元は 1 枚だった面の辺どうしの交わり）は `tbPartsTogether()` で聞く。読み手と STEP の書き手は変えていない。
 
 実測（`../gk-r37/build/r37.sh` 1 本。36 回目の直しと合流した版）:
 
@@ -265,7 +265,7 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
 
 35 回目までの版は、作った配置で**誤った立体を返していた**（12-08 に `tbBoolean` の最初の版を入れたときから）: 丸ごとの球・トーラス（辺の無い面）を、箱の平面が「パッチが接し合う円」の平面でちょうど切る配置。例: 箱 z ≤ 0 と半径 1/2 の球の共通部分が 0.5236（球まるごと。式は 0.2618）。原因は `tb.hpp` の `arcsOf` がパッチの辺に沿う交線（`SsiCurve::seam >= 0`）を捨てていたこと。体積の恒等式（和＋共通＝2 立体の和）はこの誤りを見ない。Rhino 8 自身の演算は式どおり（0.2618）で、核の誤りを独立に確かめた。
 
-入れたもの: `Mix::seamRuns`（パッチの辺に沿う部分が、どちらかの曲面の全部の面の外と証明できなければ断る）と `tbSeamsAway`（パッチの境を動かした同じ立体を作って解き直す。同じ点集合であることを有理数で証明）。スイッチ `EK_TB_NOSEAMRUN=1`（直す前）、`EK_TB_NOSEAMAWAY=1`（断るだけ）。道具 `tools/tb/tb_seam36.cpp`、`tools/tb/tb_bool_step.cpp` の `TB_POINTS=n`（点の内外の審判）。あわせて 35 回目の断り 147・時間切れ 23 の分類の道具（`tools/tb/tb_pair_survey.py`・`tb_refused_rhino.py`・`tb_ref36_repro.cpp`）。
+入れたもの: `Mix::seamRuns`（パッチの辺に沿う部分が、どちらかの曲面の全部の面の外と証明できなければ断る）と `tbSeamsAway`（パッチの境を動かした同じ立体を作って解き直す。同じ点集合であることを有理数で証明）。スイッチ `GEONEL_TB_NOSEAMRUN=1`（直す前）、`GEONEL_TB_NOSEAMAWAY=1`（断るだけ）。道具 `tools/tb/tb_seam36.cpp`、`tools/tb/tb_bool_step.cpp` の `TB_POINTS=n`（点の内外の審判）。あわせて 35 回目の断り 147・時間切れ 23 の分類の道具（`tools/tb/tb_pair_survey.py`・`tb_refused_rhino.py`・`tb_ref36_repro.cpp`）。
 
 実測（`../gk-r36/build/r36.sh` 1 本）:
 
@@ -583,7 +583,7 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
 
 ## 24 回目の測定（2026-12-11、Windows。2 立体の演算の時間、縁の列を共有する 2 枚の B スプライン曲面を 1 枚にする）
 
-23 回目の版に `work-tbtime1`（`tb_boolean.hpp` の `pointAlong`・`Mix::cutBy` の `cropFirst`、`tb.hpp` の `twoPlanesMissPatchZ`・`triplePointsIn`、時間の内訳 `EK_TBPROF`）と `work-tbread9`（`step_tb_tangent_join.hpp` の `ttJoinFree`）を合流して測った。
+23 回目の版に `work-tbtime1`（`tb_boolean.hpp` の `pointAlong`・`Mix::cutBy` の `cropFirst`、`tb.hpp` の `twoPlanesMissPatchZ`・`triplePointsIn`、時間の内訳 `GEONEL_TBPROF`）と `work-tbread9`（`step_tb_tangent_join.hpp` の `ttJoinFree`）を合流して測った。
 **この測定は、ほかの重い作業を止めて 1 本だけで回した**（23 回目の教訓）。
 
 **同じファイルの 2 立体の演算**（753 演算、1 演算 90 秒、4 並列）:
@@ -1263,7 +1263,7 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
      ブロックは立体の 1e10 倍ほどの大きさです（`reachOf` が届く範囲に 1 を足す。ファイルはメートルで、立体は数 mm）。
    - 1 件（`00000510_…_step_002` 立体 0、z）: メッシュの体積もおかしい（2.44e-6 の立体の積が 3.34e-6、差が −3.32e-6）。**結果そのものが誤っているように見えます。**
    - 平面を箱の 1/10000 だけずらすと、どれも恒等式が 1e-12 で合います。特別な位置（円柱の軸を通る、など）だけで起きます。
-   - 再現: `build/realcorpus_splitcheck <ファイル> <立体> <軸>`（作り方: `g++ -std=c++17 -O2 -Iinclude/ek -o build/realcorpus_splitcheck tools/corpus/realcorpus_splitcheck.cpp`）。出力は `kernel_findings_looked_at_by_hand` に要約、対象は
+   - 再現: `build/realcorpus_splitcheck <ファイル> <立体> <軸>`（作り方: `g++ -std=c++17 -O2 -Iinclude -o build/realcorpus_splitcheck tools/corpus/realcorpus_splitcheck.cpp`）。出力は `kernel_findings_looked_at_by_hand` に要約、対象は
      `00000110…step_002` 3 0、`00000333…step_000` 0 0、`00000510…step_002` 0 2、`00000554…step_005` 0 1、`00000573…step_002` 3 0、`00000596…step_002` 3 0。
      （`00000333…step_000` 立体 1 の x は本番では `verify` で断りましたが、この道具では平面がちょうど x = 0 になって解けます。）
 2. **既定の許容誤差（1e-5）は、メートルのファイルでは 0.01 mm で、読んだ立体の体積が Rhino と最大 2.4% 違います**（幅の中なので「合う」と数えている）。

@@ -1,11 +1,11 @@
 // tests_nurbs_chart.cpp — rational Bezier patches as charts of the generic engine (nurbs_chart.hpp): the curves that
 // planes, quadrics and tori cut on a patch, and their exact arrangement in the parameter square.
-#include "nurbs_chart.hpp"
+#include "geonel/exact/nurbs_chart.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace ek;
+using namespace geonel::exact;
 
 static int g_fail = 0, g_checks = 0;
 #define CHECK(cond) do { ++g_checks; if (!(cond)) { ++g_fail; std::printf("  FAIL %s:%d  %s\n", __FILE__, __LINE__, #cond); } } while (0)

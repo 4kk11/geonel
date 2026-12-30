@@ -27,14 +27,14 @@
 // A part has 50 to 300 faces mostly (15 to 70 steps tried); one takes about a second.
 // The random numbers are its own (splitmix64): the same seed gives the same part with any compiler or standard library.
 #pragma once
-#include "fast/fb_boolean.hpp"
-#include "fast/fb_chamfer.hpp"
-#include "fast/fb_check.hpp"
-#include "fast/fb_fillet.hpp"
-#include "fast/fb_hole.hpp"
-#include "fast/fb_make.hpp"
-#include "fast/fb_tidy.hpp"
-#include "fast/fb_volume.hpp"
+#include "geonel/boolean.hpp"
+#include "geonel/chamfer.hpp"
+#include "geonel/check.hpp"
+#include "geonel/fillet.hpp"
+#include "geonel/hole.hpp"
+#include "geonel/make.hpp"
+#include "geonel/tidy.hpp"
+#include "geonel/volume.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -43,7 +43,7 @@
 #include <vector>
 
 namespace fparts {
-using namespace fb;
+using namespace geonel;
 
 // its own random numbers: the same everywhere
 struct Rand {
@@ -91,18 +91,18 @@ inline bool apply(Solid& S, Step& st, const Part& P) {
     const std::string& k = st.kind;
     if (k == "hole" || k == "blind" || k == "sink" || k == "split") {
       const int top = detail::topFace(S, P.deck); if (top < 0) return false; HoleWant w; if (k == "blind") w.depth = st.h;
-      if (k == "split") { Frame f; f.o = st.at + P3{0, 0, 1}; const double r = st.r; Solid t = makePrism(f, {{r, 0}, {-r, 0}}, {1, 1}, -(P.deck - P.lo.z) - 2, 0); R = fastBoolean(S, t, Op::Difference); }
+      if (k == "split") { Frame f; f.o = st.at + P3{0, 0, 1}; const double r = st.r; Solid t = makePrism(f, {{r, 0}, {-r, 0}}, {1, 1}, -(P.deck - P.lo.z) - 2, 0); R = boolean(S, t, Op::Difference); }
       else { std::vector<Solid> tools{roundTool(S, top, st.at, st.r, w)};
         if (k == "sink") { Frame m; m.o = st.at + P3{0, 0, 1}; m.x = {1, 0, 0}; m.y = {0, -1, 0}; m.z = {0, 0, -1}; tools.push_back(makeCone(m, st.r2 + 1, 0, st.r2 + 1)); }  // (a quarter turn wide, the mouth r2)
         const std::vector<Solid> l = cutHoles(S, tools); if (l.size() != 1) return false; R = l[0]; } }
-    else if (k == "boss") { const double d = std::min(0.5 * st.h, 0.5 * (P.deck - P.lo.z)); Frame f; f.o = st.at - P3{0, 0, d}; R = fastBoolean(S, makeCylinder(f, st.r, st.h + d), Op::Union); }
-    else if (k == "rib") { const double d = std::min(0.5 * st.h, 0.5 * (P.deck - P.lo.z)); Frame f; f.o = st.at - P3{0, 0, d}; f.x = unit(st.dir); f.y = cross(f.z, f.x); f.o = f.o - f.y * (0.5 * st.w); R = fastBoolean(S, makeBox(f, st.len, st.w, st.h + d), Op::Union); }
-    else if (k == "slot") { Frame f; f.o = st.at; f.x = unit(st.dir); f.y = cross(f.z, f.x); const double r = 0.5 * st.w, L = st.len; Solid t = makePrism(f, {{0, -r}, {L, -r}, {L, r}, {0, r}}, {0, 1, 0, 1}, -st.h, 1); R = fastBoolean(S, t, Op::Difference); }
-    else if (k == "chamfer") { std::vector<ChamferPick> c; for (size_t i = 0; i < st.picks.size(); ++i) { const int ed = detail::edgeAt(S, st.picks[i], e); if (ed < 0) return false; ChamferPick q; q.edge = ed; q.a = st.radii[i]; c.push_back(q); } R = fastChamfer(S, c); }
-    else { std::vector<FilletPick> c; for (size_t i = 0; i < st.picks.size(); ++i) { const int ed = detail::edgeAt(S, st.picks[i], e); if (ed < 0) return false; c.push_back({ed, st.radii[i]}); } if (c.empty()) return false; R = fastFillet(S, c); }
-  } catch (const FastError& x) { if (std::getenv("FBP_WHY")) std::fprintf(stderr, "step %s refused: %s %s\n", st.kind.c_str(), x.kind.c_str(), x.what()); return false; }
-  std::string why; if (!fastCheck(R, &why)) return false; if (asSolids(R).size() != 1) return false;
-  const double v0 = fastVolume(S), v1 = fastVolume(R); if (!(std::fabs(v1 - v0) > 1e-9 * std::fabs(v0))) return false;
+    else if (k == "boss") { const double d = std::min(0.5 * st.h, 0.5 * (P.deck - P.lo.z)); Frame f; f.o = st.at - P3{0, 0, d}; R = boolean(S, makeCylinder(f, st.r, st.h + d), Op::Union); }
+    else if (k == "rib") { const double d = std::min(0.5 * st.h, 0.5 * (P.deck - P.lo.z)); Frame f; f.o = st.at - P3{0, 0, d}; f.x = unit(st.dir); f.y = cross(f.z, f.x); f.o = f.o - f.y * (0.5 * st.w); R = boolean(S, makeBox(f, st.len, st.w, st.h + d), Op::Union); }
+    else if (k == "slot") { Frame f; f.o = st.at; f.x = unit(st.dir); f.y = cross(f.z, f.x); const double r = 0.5 * st.w, L = st.len; Solid t = makePrism(f, {{0, -r}, {L, -r}, {L, r}, {0, r}}, {0, 1, 0, 1}, -st.h, 1); R = boolean(S, t, Op::Difference); }
+    else if (k == "chamfer") { std::vector<ChamferPick> c; for (size_t i = 0; i < st.picks.size(); ++i) { const int ed = detail::edgeAt(S, st.picks[i], e); if (ed < 0) return false; ChamferPick q; q.edge = ed; q.a = st.radii[i]; c.push_back(q); } R = chamfer(S, c); }
+    else { std::vector<FilletPick> c; for (size_t i = 0; i < st.picks.size(); ++i) { const int ed = detail::edgeAt(S, st.picks[i], e); if (ed < 0) return false; c.push_back({ed, st.radii[i]}); } if (c.empty()) return false; R = fillet(S, c); }
+  } catch (const Error& x) { if (std::getenv("FBP_WHY")) std::fprintf(stderr, "step %s refused: %s %s\n", st.kind.c_str(), x.kind.c_str(), x.what()); return false; }
+  std::string why; if (!check(R, &why)) return false; if (asSolids(R).size() != 1) return false;
+  const double v0 = volume(S), v1 = volume(R); if (!(std::fabs(v1 - v0) > 1e-9 * std::fabs(v0))) return false;
   st.before = v0; st.after = v1; S = std::move(R); return true; }
 
 namespace detail {
@@ -119,7 +119,7 @@ namespace detail {
 inline Solid base(Rand& g, Part& P) {
   const int type = g.i(0, 2); const double L = g.u(60, 160), W = g.u(40, 110), T = type == 0 ? g.u(8, 20) : g.u(20, 45); Solid S;
   if (type == 0) { P.base = "plate"; S = makeBox(P3{0, 0, 0}, P3{L, W, T}); P.deck = T; P.dlo = {0, 0, T}; P.dhi = {L, W, T}; }
-  else if (type == 1) { P.base = "box"; const double wall = g.u(4, 8), floor = g.u(4, 0.5 * T); S = fastBoolean(makeBox(P3{0, 0, 0}, P3{L, W, T}), makeBox(P3{wall, wall, floor}, P3{L - wall, W - wall, T + 1}), Op::Difference); P.deck = floor; P.dlo = {wall, wall, floor}; P.dhi = {L - wall, W - wall, floor}; }
+  else if (type == 1) { P.base = "box"; const double wall = g.u(4, 8), floor = g.u(4, 0.5 * T); S = boolean(makeBox(P3{0, 0, 0}, P3{L, W, T}), makeBox(P3{wall, wall, floor}, P3{L - wall, W - wall, T + 1}), Op::Difference); P.deck = floor; P.dlo = {wall, wall, floor}; P.dhi = {L - wall, W - wall, floor}; }
   else { P.base = "bracket"; const double t = g.u(6, 14); Frame f; f.x = {1, 0, 0}; f.y = {0, 0, 1}; f.z = {0, -1, 0}; f.o = {0, W, 0}; S = makePrism(f, {{0, 0}, {L, 0}, {L, t}, {t, t}, {t, T}, {0, T}}, {}, 0, W); P.deck = t; P.dlo = {t, 0, t}; P.dhi = {L, W, t}; }
   P.lo = boxOf(S).lo; P.hi = boxOf(S).hi; return S; }
 }  // namespace detail

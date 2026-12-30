@@ -15,7 +15,7 @@
 #include "nurbs_csg.hpp"
 #include "prism_boolean.hpp"
 
-namespace ek {
+namespace geonel::exact {
 
 inline bool asNurbsSolid(const MixedSolid& m, NurbsSolid& out) {
   using namespace nsolid_detail;
@@ -514,4 +514,4 @@ inline void tagFreeform(const MixedSolid& A, const MixedSolid& B, Op op, MixedSo
 inline const bool g_freeformBooleanSet = (freeformBoolean() = &booleanFreeform, freeformTag() = &tagFreeform, true);
 inline const bool g_prismBooleanSet = (prismBooleanWay() = &prismBoolean, true);
 
-}  // namespace ek
+}  // namespace geonel::exact

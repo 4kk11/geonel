@@ -37,15 +37,15 @@
 #pragma once
 #include "tb_boolean.hpp"
 
-namespace ek {
+namespace geonel::exact {
 inline int& tbFlushContact();
 // Where the pieces of the result are put together into edges, the ends are counted by point: the vertices of a solid
 // with tangent edges that are one point (TbSolid::same) count as one (2026-12-17; before, by the entry of the table:
-// an edge could pass through the point in which two edges of a face touch). EK_TB_FLUSH_JOIN=0 or false: as before.
+// an edge could pass through the point in which two edges of a face touch). GEONEL_TB_FLUSH_JOIN=0 or false: as before.
 // the vertices of four or more surfaces of which one is curved, taken as the exact points the solids hold (2026-12-20);
-// off (EK_TB_NOCURVEDCORNER, or the tests): as before - such an operation is refused
-inline bool& tbFlushCurvedCorners() { static bool on = !std::getenv("EK_TB_NOCURVEDCORNER"); return on; }
-inline bool& tbFlushJoinBySame() { static bool on = [] { const char* e = std::getenv("EK_TB_FLUSH_JOIN"); return !(e && *e == '0'); }(); return on; }
+// off (GEONEL_TB_NOCURVEDCORNER, or the tests): as before - such an operation is refused
+inline bool& tbFlushCurvedCorners() { static bool on = !std::getenv("GEONEL_TB_NOCURVEDCORNER"); return on; }
+inline bool& tbFlushJoinBySame() { static bool on = [] { const char* e = std::getenv("GEONEL_TB_FLUSH_JOIN"); return !(e && *e == '0'); }(); return on; }
 namespace tbf_detail {
 using namespace tbb_detail;
 
@@ -245,8 +245,8 @@ inline Common commonSurfaces(const TbSolid& A, const TbSolid& B, int prefer0 = 0
   //  the same plane: as the auxiliary plane of a tangent edge of its own along the same curve, or with a face on it (a
   //  part that ends where the rounding begins). They are one surface then - with every face of either solid in that
   //  plane -, so that the two tangent edges, or the tangent edge and the other solid's edge, are edges of the same two
-  //  surfaces. An auxiliary plane that only its own solid has surfaces in stays apart. EK_TB_NOAUX: all stay apart, as before.)
-  const bool auxOn = !std::getenv("EK_TB_NOAUX"); std::vector<char> aux((size_t)n, 0);
+  //  surfaces. An auxiliary plane that only its own solid has surfaces in stays apart. GEONEL_TB_NOAUX: all stay apart, as before.)
+  const bool auxOn = !std::getenv("GEONEL_TB_NOAUX"); std::vector<char> aux((size_t)n, 0);
   if (auxOn) { for (const auto& kv : A.touch) if (kv.second.aux >= 0 && kv.second.aux < nA && !face[(size_t)kv.second.aux]) aux[(size_t)kv.second.aux] = 1; for (const auto& kv : B.touch) if (kv.second.aux >= 0 && kv.second.aux < nB && !face[(size_t)(nA + kv.second.aux)]) aux[(size_t)(nA + kv.second.aux)] = 1; }
   for (int s = 0; s < n; ++s) if ((face[(size_t)s] || aux[(size_t)s]) && patches(s).size() == 1) { fl[(size_t)s] = flatPatch(patches(s)[0]); if (fl[(size_t)s].orient == 0) fl[(size_t)s].flat = false; }
   std::vector<int> lead((size_t)n), turn((size_t)n, 1), members((size_t)n, 1); std::vector<char> withAux((size_t)n, 0);
@@ -267,7 +267,7 @@ inline Common commonSurfaces(const TbSolid& A, const TbSolid& B, int prefer0 = 0
       withAux[(size_t)lx] = 1; } }
   // ---- the curved surfaces: the same quadric, with a face of each solid
   std::vector<TbQuadric> qd((size_t)n); std::map<int, int> baseOf;  // (lead -> the member whose patches are taken)
-  if (!std::getenv("EK_TB_NOCURVED")) {
+  if (!std::getenv("GEONEL_TB_NOCURVED")) {
     for (int s = 0; s < n; ++s) if (face[(size_t)s] && !patches(s).empty() && !flatPatch(patches(s)[0]).flat) qd[(size_t)s] = quadricOf(patches(s));
     std::vector<char> done((size_t)n, 0);
     for (int s = 0; s < n; ++s) { if (!qd[(size_t)s].ok || done[(size_t)s]) continue;
@@ -382,7 +382,7 @@ struct Flush : Mix {
   std::vector<V3> cornerX; std::map<int, std::set<int>> pinnedAt; double extent = 0; std::vector<std::array<double, 3>> oldAt;  // pinnedAt: per point, the surfaces whose normal there is checked against a vertex
   void noteCorner(const V3& X, const std::vector<int>& near) {
     if (!cornersOn || !curvedOn) return;
-    const bool dbg = std::getenv("EK_TBDBG") != nullptr; auto no = [&](const char* why) { if (dbg) std::printf("dbg: flush: the corner at (%.12g %.12g %.12g), %zu vertices near it, is not taken as one point: %s%c", X[0].toDouble(), X[1].toDouble(), X[2].toDouble(), near.size(), why, 10); };
+    const bool dbg = std::getenv("GEONEL_TBDBG") != nullptr; auto no = [&](const char* why) { if (dbg) std::printf("dbg: flush: the corner at (%.12g %.12g %.12g), %zu vertices near it, is not taken as one point: %s%c", X[0].toDouble(), X[1].toDouble(), X[2].toDouble(), near.size(), why, 10); };
     std::set<int> known, all, classes; std::vector<int> open; bool curved = false;
     try {
       for (int v : near) { const TbVertex& V = W.vertices[(size_t)v]; bool in = true;
@@ -404,7 +404,7 @@ struct Flush : Mix {
       if (p >= 0) { if (p != id) throw BoolError("internal", "trimmed B-rep: a vertex of three planes at a corner is another point than the corner's"); continue; }
       if (cornerPt.emplace(v, id).second) ptV[(size_t)id].push_back(v); }
     curvedPt.insert(id); pinnedAt[id].insert(all.begin(), all.end());
-    if (std::getenv("EK_TBDBG")) std::printf("dbg: flush: a corner with a curved surface at (%.12g %.12g %.12g): %zu vertices, %zu surfaces - one point%c", X[0].toDouble(), X[1].toDouble(), X[2].toDouble(), open.size(), all.size(), 10);
+    if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: flush: a corner with a curved surface at (%.12g %.12g %.12g): %zu vertices, %zu surfaces - one point%c", X[0].toDouble(), X[1].toDouble(), X[2].toDouble(), open.size(), all.size(), 10);
   }
   void noteCorners() {
     if (!cornersOn || !curvedOn) return;
@@ -440,7 +440,7 @@ struct Flush : Mix {
         const std::vector<int> a(at.begin(), at.end());
         for (size_t i = 0; i < a.size(); ++i) for (size_t j = i + 1; j < a.size(); ++j) for (size_t k = j + 1; k < a.size(); ++k) { if (plane(a[i]) && plane(a[j]) && plane(a[k])) continue; const int t[3] = {a[i], a[j], a[k]}; if (detAtX(X, t) == 0) return; } }
       cornerPt[v] = p; ptV[(size_t)p].push_back(v); curvedPt.insert(p); for (int k = 0; k < 3; ++k) pin.insert(V.s[k]);
-      if (std::getenv("EK_TBDBG")) std::printf("dbg: flush: the new point %d of surfaces %d %d %d is the known point (%.12g %.12g %.12g)%c", v, V.s[0], V.s[1], V.s[2], x[0], x[1], x[2], 10);
+      if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: flush: the new point %d of surfaces %d %d %d is the known point (%.12g %.12g %.12g)%c", v, V.s[0], V.s[1], V.s[2], x[0], x[1], x[2], 10);
       return; }
   }
   // the sign of det(N_a, N_b, N_c) of three planes (their patches' own normals), exact; s rising
@@ -789,7 +789,7 @@ struct Flush : Mix {
   std::map<std::pair<int, int>, TanGeo> tanGeo;
   const TanGeo& geoOf(const std::pair<int, int>& key) {
     const auto it = tanGeo.find(key); if (it != tanGeo.end()) return it->second;
-    TanGeo& G = tanGeo[key]; const auto tc = W.touch.find(key); if (tc == W.touch.end() || tc->second.cross || std::getenv("EK_TB_NOAUX")) return G;
+    TanGeo& G = tanGeo[key]; const auto tc = W.touch.find(key); if (tc == W.touch.end() || tc->second.cross || std::getenv("GEONEL_TB_NOAUX")) return G;
     const int a = key.first, b = key.second; const FlatPatch *fa = plane(a), *fb = plane(b); if ((fa != nullptr) == (fb != nullptr)) return G;
     G.P = fa ? a : b; G.C = fa ? b : a; G.Mx = tc->second.aux; const FlatPatch* fp = fa ? fa : fb; const FlatPatch* fm = G.Mx >= 0 ? plane(G.Mx) : nullptr; if (!fm) return G;
     const TbQuadric qd = quadricOf(W.surfaces[(size_t)G.C]); TbAxis cy; if (!qd.ok || !cylinderOf(qd, cy)) return G;
@@ -847,7 +847,7 @@ struct Flush : Mix {
         bool there = false;
         for (size_t w = 0; w < W.vertices.size() && !there; ++w) { const TbVertex& O = W.vertices[w]; if (O.s[0] != want[0] || O.s[1] != want[1] || O.s[2] != want[2]) continue;
           Z B[3]; if (!spaceBox((int)w, B)) { there = true; break; } bool meet = true; for (int c = 0; c < 3; ++c) if (A[c].hi < B[c].lo || B[c].hi < A[c].lo) meet = false; if (meet && stop((int)w)) there = true; }
-        if (there && std::getenv("EK_TBDBG")) { std::fprintf(stderr, "dbg: linkDups: vertex %d [%d %d %d] at %.9g %.9g %.9g (cylinder %d, plane %d) is not on the curve of %d %d by a vertex of %d %d %d%c", v, V.s[0], V.s[1], V.s[2], A[0].lo, A[1].lo, A[2].lo, Cc, P, d[1], d[2], want[0], want[1], want[2], 10);
+        if (there && std::getenv("GEONEL_TBDBG")) { std::fprintf(stderr, "dbg: linkDups: vertex %d [%d %d %d] at %.9g %.9g %.9g (cylinder %d, plane %d) is not on the curve of %d %d by a vertex of %d %d %d%c", v, V.s[0], V.s[1], V.s[2], A[0].lo, A[1].lo, A[2].lo, Cc, P, d[1], d[2], want[0], want[1], want[2], 10);
           for (size_t w = 0; w < W.vertices.size(); ++w) { const TbVertex& O = W.vertices[w]; Z B[3]; if (!spaceBox((int)w, B)) continue; bool meet = true; for (int c = 0; c < 3; ++c) if (A[c].hi < B[c].lo || B[c].hi < A[c].lo) meet = false; if (meet) std::fprintf(stderr, "dbg:   vertex %d [%d %d %d] is there (class %d, stop %d)%c", (int)w, O.s[0], O.s[1], O.s[2], W.same[w], stop((int)w) ? 1 : 0, 10); } }
         if (there) throw refuse("a curve through a tangent edge of the other solid: the point where it passes the line of contact was not found on it (four surfaces through one point)");
         dupFree.insert(d); freed.push_back(v); continue; }
@@ -921,7 +921,7 @@ struct Flush : Mix {
         if (!have && n.coord >= 0) { const int pn = ptOf(n.coord); if (pn >= 0) for (const SsiNode& o : ex) if (o.coord >= 0 && ptOf(o.coord) == pn) have = true; }
         if (!have) ex.push_back(n); }
       PatchIntersection now;
-      try { now = retrace(W, kv.first.first, kv.first.second, base, 0, 0, ex, opt); } catch (const BoolError&) { if (std::getenv("EK_TBDBG")) { C.reset(new Ctx(W)); for (const SsiNode& x : ex) for (const SsiNode& o : base.I.pairs[0][0].nodes) if (o.kind == 2 && o.coord != x.coord && nodesMeet(x, o)) dbgVertices(kv.first.first, kv.first.second, x.coord, o.coord); } throw; } catch (const std::runtime_error& er) { throw wrapErr(er, "flush faces: the line of two planes through the vertices of both solids on it"); }
+      try { now = retrace(W, kv.first.first, kv.first.second, base, 0, 0, ex, opt); } catch (const BoolError&) { if (std::getenv("GEONEL_TBDBG")) { C.reset(new Ctx(W)); for (const SsiNode& x : ex) for (const SsiNode& o : base.I.pairs[0][0].nodes) if (o.kind == 2 && o.coord != x.coord && nodesMeet(x, o)) dbgVertices(kv.first.first, kv.first.second, x.coord, o.coord); } throw; } catch (const std::runtime_error& er) { throw wrapErr(er, "flush faces: the line of two planes through the vertices of both solids on it"); }
       base.extras[{0, 0}] = ex; base.I.pairs[0][0] = std::move(now); both.insert(kv.first);
     }
     for (int k = 0; k < (int)T.edges.size(); ++k) { const int t = tbTwin(T, k); W.twin.push_back(t < 0 ? -1 : t + P.e0); }
@@ -1043,11 +1043,11 @@ struct Flush : Mix {
     // (three planes whose normals are dependent - exact - have a line in common, or nothing: no point of the three. The line is taken as a whole: findLines)
     if (linesOn && plane(s[0]) && plane(s[1]) && plane(s[2]) && planeDet(s) == 0) return;
     try { tp = tbTriples(tangent, W.surfaces[(size_t)s[0]][(size_t)p[0]], W.surfaces[(size_t)s[1]][(size_t)p[1]], W.surfaces[(size_t)s[2]][(size_t)p[2]], opt); }
-    catch (const BoolError&) { throw; } catch (const std::runtime_error& er) { if (std::getenv("EK_TBDBG")) std::printf("dbg: flush: triple of surfaces %d %d %d, patches %d %d %d: %s%c", s[0], s[1], s[2], p[0], p[1], p[2], er.what(), 10); dbgTriple(s, p);
+    catch (const BoolError&) { throw; } catch (const std::runtime_error& er) { if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: flush: triple of surfaces %d %d %d, patches %d %d %d: %s%c", s[0], s[1], s[2], p[0], p[1], p[2], er.what(), 10); dbgTriple(s, p);
       if (x >= 0 && touchTriple(s, p, x)) { touchKeys.insert(key); return; }  // (a plane and a cylinder that touch along a line: the edge on the one touches the other where it meets it - no cut; tb_boolean.hpp)
       // (docs/DECISIONS.md, 2026-12-13: the three have no common point at all - exact -, or two of them are planes whose
       // line meets the third only outside the boxes of the patches and of the edge's solid: no point of this solid)
-      if (nearOk && tbShapesApartMore(shapeOf(s[0], p[0]), shapeOf(s[1], p[1]), shapeOf(s[2], p[2]))) { ++tbNearStats().apart; if (std::getenv("EK_TBDBG")) std::printf("dbg:   the three surfaces have no common point (exact)%c", 10); return; }
+      if (nearOk && tbShapesApartMore(shapeOf(s[0], p[0]), shapeOf(s[1], p[1]), shapeOf(s[2], p[2]))) { ++tbNearStats().apart; if (std::getenv("GEONEL_TBDBG")) std::printf("dbg:   the three surfaces have no common point (exact)%c", 10); return; }
       if (x >= 0 && lineTriple(s, p, ei, false)) return;
       searched.erase(key); throw tripleErr(W.surfaces, s, er, p); }
     const bool planes = flatS(s[0]) && flatS(s[1]) && flatS(s[2]); const std::vector<int> olds = byKey.count(key) ? byKey[key] : std::vector<int>();
@@ -1078,7 +1078,7 @@ struct Flush : Mix {
       for (int v : kv.second) ex.push_back(vertexNode(W.vertices[(size_t)v], v, i, j));
       for (size_t x = had; x < ex.size(); ++x) for (size_t y = x + 1; y < ex.size(); ++y) if (nodesMeet(ex[x], ex[y])) { dbgVertices(i, j, ex[x].coord, ex[y].coord); throw refuse("two points on one curve cannot be told apart (four surfaces through one point that are not planes of both solids: an edge of one solid through an edge or a vertex of the other)"); }
       PatchIntersection now;
-      try { now = retrace(W, i, j, pr, a, b, ex, opt); } catch (const BoolError&) { if (std::getenv("EK_TBDBG")) for (const SsiNode& x : ex) for (const SsiNode& o : pr.I.pairs[(size_t)a][(size_t)b].nodes) if (o.kind == 2 && o.coord != x.coord && nodesMeet(x, o)) dbgVertices(i, j, x.coord, o.coord); throw; } catch (const std::runtime_error& er) { throw wrapErr(er, "an edge through the points of the other solid's surfaces on it"); }
+      try { now = retrace(W, i, j, pr, a, b, ex, opt); } catch (const BoolError&) { if (std::getenv("GEONEL_TBDBG")) for (const SsiNode& x : ex) for (const SsiNode& o : pr.I.pairs[(size_t)a][(size_t)b].nodes) if (o.kind == 2 && o.coord != x.coord && nodesMeet(x, o)) dbgVertices(i, j, x.coord, o.coord); throw; } catch (const std::runtime_error& er) { throw wrapErr(er, "an edge through the points of the other solid's surfaces on it"); }
       const Arcs A = arcsOf(now);
       for (int ei : edgesOfPair[{i, j}]) { TbEdge& e = W.edges[(size_t)ei]; std::vector<TbStep> steps;
         for (const TbStep& st : e.steps) { if (st.a != a || st.b != b) { steps.push_back(st); continue; } const std::vector<TbStep> r = remap(A, now, st); steps.insert(steps.end(), r.begin(), r.end()); }
@@ -1158,7 +1158,7 @@ struct Flush : Mix {
     return false; }
   void say2(FaceStatus& S, int c, int x, std::vector<int>& queue) const {
     if (S.st[(size_t)c] < 0) { S.st[(size_t)c] = x; queue.push_back(c); }
-    else if (S.st[(size_t)c] != x) { if (std::getenv("EK_TBDBG")) std::printf("dbg: say2: face %d on surface %d (sign %d), piece %d: was %d, now %d%c", S.f, W.faces[(size_t)S.f].surf, W.faces[(size_t)S.f].sign, c, S.st[(size_t)c], x, 10); throw refuse("a piece of a curve is inside a face at one end and outside at the other, or along its edge (the curve touches an edge of the face, or passes through a vertex of it between two of its edges)"); }
+    else if (S.st[(size_t)c] != x) { if (std::getenv("GEONEL_TBDBG")) std::printf("dbg: say2: face %d on surface %d (sign %d), piece %d: was %d, now %d%c", S.f, W.faces[(size_t)S.f].surf, W.faces[(size_t)S.f].sign, c, S.st[(size_t)c], x, 10); throw refuse("a piece of a curve is inside a face at one end and outside at the other, or along its edge (the curve touches an edge of the face, or passes through a vertex of it between two of its edges)"); }
   }
   // (2026-12-18) A piece of the curve of the face's surface S and a surface k that starts in a point X in which two
   // edges of the face f TOUCH: an edge of f on a plane P and one on a cylinder C that touches P (geoOf: exact) both
@@ -1415,7 +1415,7 @@ struct Flush : Mix {
     if (e >= 0) { K.e = e; if (twinOf(e) >= 0) { K.k = 4; return K; } K.k = 1; K.q = quadOfEdge(e); return K; }
     for (int r = 0; r < 2; ++r) { const int s = r ? j : i; if (!hasF[part][(size_t)s]) continue;
       for (int f : facesOn[s]) { if (partOfFace(f) != part || st(x, f, c) != 1) continue;
-        if (K.k != 0 && std::getenv("EK_TBDBG")) std::fprintf(stderr, "dbg: kindOf: the piece %d of the curve of %d %d is inside two faces of the solid %d: the second is the face %d on the surface %d (the first: kind %d)%c", c, i, j, part, f, s, K.k, 10);
+        if (K.k != 0 && std::getenv("GEONEL_TBDBG")) std::fprintf(stderr, "dbg: kindOf: the piece %d of the curve of %d %d is inside two faces of the solid %d: the second is the face %d on the surface %d (the first: kind %d)%c", c, i, j, part, f, s, K.k, 10);
         if (K.k != 0) throw refuse("a piece of a curve in two faces of one solid (its faces overlap, or pass through one another)");
         K.k = 2 + r; const int in = ix(-W.faces[(size_t)f].sign); for (int a = 0; a < 2; ++a) for (int b = 0; b < 2; ++b) K.q.q[a][b] = ((r ? b : a) == in) ? 1 : 0; } }
     return K;
@@ -1441,15 +1441,15 @@ inline TbSolid tbBooleanFlushTry(const TbSolid& A0, const TbSolid& B0, Op op, co
     // (Two solids read with tangent edges have their planes on patches of one size: the line of a plane of the one and
     //  a plane of the other then ends in sides of both patches at once, and is refused for that alone. Once more with
     //  the planes of the second on patches of another size - the same planes: nothing is decided by the size of a patch.)
-    if (std::string(e.what()).find("the curve of a surface of one solid and a surface of the other") != std::string::npos && std::string(e.what()).find("closer than can be told apart") != std::string::npos && !std::getenv("EK_TB_NOAUX")) {
+    if (std::string(e.what()).find("the curve of a surface of one solid and a surface of the other") != std::string::npos && std::string(e.what()).find("closer than can be told apart") != std::string::npos && !std::getenv("GEONEL_TB_NOAUX")) {
       try { return tbBooleanFlushOn(A0, B0, op, opt, 2, &curved, lines); } catch (const BoolError& e2) { if (e2.stage == "internal") throw; } }
     throw;
   }
 }
 // Three or more planes through one line (an edge of one solid in the plane of a face of the other, edges of both on
 // one line): what was done before is done first, as it was, and only where that is refused by that name the lines are
-// taken as wholes (Flush::findLines) - so nothing that was solved before goes another way. EK_TB_NOLINES: as before.
-inline bool tbLinesRefusal(const BoolError& e) { return e.stage != "internal" && !std::getenv("EK_TB_NOLINES") && std::string(e.what()).find("three planes through one line") != std::string::npos; }
+// taken as wholes (Flush::findLines) - so nothing that was solved before goes another way. GEONEL_TB_NOLINES: as before.
+inline bool tbLinesRefusal(const BoolError& e) { return e.stage != "internal" && !std::getenv("GEONEL_TB_NOLINES") && std::string(e.what()).find("three planes through one line") != std::string::npos; }
 inline TbSolid tbBooleanLines(const TbSolid& A0, const TbSolid& B0, Op op, const SsiOptions& opt, const BoolError& first) {
   try { return tbBooleanFlushTry(A0, B0, op, opt, true); }
   catch (const BoolError& e2) { if (e2.stage == "internal") throw; throw BoolError(first.stage, std::string(first.what()).substr(first.stage.size() + 2) + " / as lines of three or more planes: " + e2.what()); }
@@ -1458,7 +1458,7 @@ inline TbSolid tbBooleanLines(const TbSolid& A0, const TbSolid& B0, Op op, const
 // (Exact. tb_boolean.hpp asks where its own way has refused: the way of this file then takes the plane as one.)
 inline bool tbAuxShared(const TbSolid& A, const TbSolid& B) {
   if (A.touch.empty() && B.touch.empty()) return false;
-  if (std::getenv("EK_TB_NOAUX")) return false;
+  if (std::getenv("GEONEL_TB_NOAUX")) return false;
   try { return tbf_detail::commonSurfaces(A, B).aux > 0; } catch (const BoolError& e) { if (e.stage == "internal") throw; return false; } catch (const std::runtime_error&) { return false; }
 }
 inline TbSolid tbBooleanFlush(const TbSolid& A0, const TbSolid& B0, Op op, const SsiOptions& opt) {
@@ -1669,7 +1669,7 @@ inline TbSolid tbBooleanFlushOn(const TbSolid& A0, const TbSolid& B0, Op op, con
   catch (const BoolError& e) { if (e.stage == "internal") throw; throw BoolError(e.stage, std::string(e.what()) + " (flush faces: a solid built again on the planes of both)"); }
   catch (const std::runtime_error& e) { throw wrapErr(e, "flush faces: a solid built again on the planes of both"); }
   stage("flush: start");
-  Flush M; M.opt = opt; M.touchOk = !std::getenv("EK_TB_NOTOUCH"); M.touchApartOn = !std::getenv("EK_TB_NOTOUCHAPART"); M.cornersOn = !std::getenv("EK_TB_NOCORNER"); M.curvedOn = tbFlushCurvedCorners(); M.linesOn = lines && M.cornersOn;
+  Flush M; M.opt = opt; M.touchOk = !std::getenv("GEONEL_TB_NOTOUCH"); M.touchApartOn = !std::getenv("GEONEL_TB_NOTOUCHAPART"); M.cornersOn = !std::getenv("GEONEL_TB_NOCORNER"); M.curvedOn = tbFlushCurvedCorners(); M.linesOn = lines && M.cornersOn;
   for (const TbSolid* T : {&A0, &B0, (const TbSolid*)&A, (const TbSolid*)&B}) for (const TbCorner& K : T->corners) M.cornerX.push_back(K.X);  // (the exact points of the corners, as the solids hold them: Flush::noteCorners)
   M.add(A); M.addSecond(B); M.start();
   TbSolid& W = M.W; const int nS = (int)W.surfaces.size();
@@ -1690,7 +1690,7 @@ inline TbSolid tbBooleanFlushOn(const TbSolid& A0, const TbSolid& B0, Op op, con
   // (Two cylinders that touch one plane P along one line - one auxiliary plane M for both - touch each other along
   //  it and meet nowhere else: the same for an edge on the one cut by the other.)
   std::map<std::pair<int, int>, std::set<int>> onLine;  // (the plane P and the auxiliary plane M of a line of contact: the surfaces that touch along it)
-  if (!std::getenv("EK_TB_NOAUX")) for (const auto& kv : W.touch) { const Flush::TanGeo& G = M.geoOf(kv.first); if (!G.ok) continue; onLine[{G.P, G.Mx}].insert(G.P); onLine[{G.P, G.Mx}].insert(G.C); }
+  if (!std::getenv("GEONEL_TB_NOAUX")) for (const auto& kv : W.touch) { const Flush::TanGeo& G = M.geoOf(kv.first); if (!G.ok) continue; onLine[{G.P, G.Mx}].insert(G.P); onLine[{G.P, G.Mx}].insert(G.C); }
   std::set<std::pair<int, int>> cutDone; auto cutOnce = [&](int e, int x) { if (cutDone.insert({e, x}).second) M.cut(e, x); };
   for (int e = 0; e < (int)W.edges.size(); ++e) { const int other = 1 - M.partOfEdge(e);
     for (int x = 0; x < nS; ++x) { if (!M.hasF[other][(size_t)x]) continue; int via = x; bool none = false;
@@ -1842,7 +1842,7 @@ inline TbSolid tbBooleanFlushOn(const TbSolid& A0, const TbSolid& B0, Op op, con
           if (on == 0) (nd.kind == 2 ? second : first).push_back(cd);
           else if (on == 1 && (plane == cv.i || plane == cv.j)) { planar.push_back({cd, plane}); onSurf.push_back(plane == cv.i ? cd : Cand{cv.j, pr.pb[(size_t)s.b], zOf(nd.x[2]), zOf(nd.x[3])}); } } }
       first.insert(first.end(), second.begin(), second.end());
-      if (std::getenv("EK_TBDBG")) { std::printf("dbg: lot (part %d): %zu pieces, first %zu planar %zu:", part, lot.second.size(), first.size(), planar.size()); for (int q : lot.second) { const Piece& p = pieces[(size_t)q]; const Chain& ch = p.x->cv.ch[(size_t)p.c]; std::printf(" [surfaces %d %d (hasF %d %d) chain %d closed %d v %d %d rim %d %d steps %zu]", p.x->cv.i, p.x->cv.j, (int)M.hasF[part][(size_t)p.x->cv.i], (int)M.hasF[part][(size_t)p.x->cv.j], p.c, (int)ch.closed, ch.v0, ch.v1, ch.v0 < 0 ? -1 : (int)rim[(size_t)rep(ch.v0)], ch.v1 < 0 ? -1 : (int)rim[(size_t)rep(ch.v1)], ch.steps.size()); } std::printf("%c", 10); }
+      if (std::getenv("GEONEL_TBDBG")) { std::printf("dbg: lot (part %d): %zu pieces, first %zu planar %zu:", part, lot.second.size(), first.size(), planar.size()); for (int q : lot.second) { const Piece& p = pieces[(size_t)q]; const Chain& ch = p.x->cv.ch[(size_t)p.c]; std::printf(" [surfaces %d %d (hasF %d %d) chain %d closed %d v %d %d rim %d %d steps %zu]", p.x->cv.i, p.x->cv.j, (int)M.hasF[part][(size_t)p.x->cv.i], (int)M.hasF[part][(size_t)p.x->cv.j], p.c, (int)ch.closed, ch.v0, ch.v1, ch.v0 < 0 ? -1 : (int)rim[(size_t)rep(ch.v0)], ch.v1 < 0 ? -1 : (int)rim[(size_t)rep(ch.v1)], ch.steps.size()); } std::printf("%c", 10); }
       int w = -1;
       try {
         if (!first.empty()) { try { w = M.whereIs(part, first); } catch (const BoolError& er) { if (er.stage == "internal" || planar.empty()) throw; } }
@@ -1861,7 +1861,7 @@ inline TbSolid tbBooleanFlushOn(const TbSolid& A0, const TbSolid& B0, Op op, con
         //  by exact rational arithmetic on the corners of the box. Where the two ranges are apart, the point of the line
         //  at a rational value between them is a point of the piece itself - the piece is the part of the line between
         //  its two ends -, known exactly, and it is asked as above. Where they are not apart, nothing is asked.)
-        if (!std::getenv("EK_TB_NOLINEPT")) for (int q : lot.second) { if (w >= 0) break; const Piece& p = pieces[(size_t)q]; const XCurve& cv = p.x->cv; const Chain& ch = cv.ch[(size_t)p.c];
+        if (!std::getenv("GEONEL_TB_NOLINEPT")) for (int q : lot.second) { if (w >= 0) break; const Piece& p = pieces[(size_t)q]; const XCurve& cv = p.x->cv; const Chain& ch = cv.ch[(size_t)p.c];
           if (ch.closed || ch.dead || ch.v0 < 0 || ch.v1 < 0) continue; const FlatPatch *fi = M.plane(cv.i), *fj = M.plane(cv.j); if (!fi || !fj) continue;
           const V3 d = cross(fi->n, fj->n); const Q dd = dot(d, d); if (dd.sign() == 0) continue;
           const V3 o = (cross(fj->n, d) * fi->d + cross(d, fi->n) * fj->d) * (Q(1) / dd);
@@ -1941,7 +1941,7 @@ inline TbSolid tbBooleanFlushOn(const TbSolid& A0, const TbSolid& B0, Op op, con
     if (n == 0 || (n == 2 && ((cut[0] && cut[4]) || (cut[1] && cut[3]) || (cut[2] && cut[5])))) continue;  // (nothing there, or within one face)
     if (n != 2) throw refuse("two parts of the result touch along an edge (the result is not a solid there)");
     const bool cusp = (cut[0] && cut[1]) || (cut[3] && cut[4]);
-    if (cusp && (!tbCuspAllowed() || std::getenv("EK_TB_NOCUSP"))) throw refuse("the result has two faces that touch along an edge on one side of it (a cusp: not a solid with a smooth or a sharp edge there)");
+    if (cusp && (!tbCuspAllowed() || std::getenv("GEONEL_TB_NOCUSP"))) throw refuse("the result has two faces that touch along an edge on one side of it (a cusp: not a solid with a smooth or a sharp edge there)");
     if (p0.x->cv.ch[(size_t)p0.c].dead || p1.x->cv.ch[(size_t)p1.c].dead) throw refuse("the curve of two faces, inside both, runs out of the surface of one of them");
     // (the sign of a face: the solid is on the side -sign of its normal)
     auto useP = [&](int t) { return std::array<int, 3>{{G.P, r[t > 0 ? 0 : 5] ? G.cP : -G.cP, t}}; };
@@ -1950,7 +1950,7 @@ inline TbSolid tbBooleanFlushOn(const TbSolid& A0, const TbSolid& B0, Op op, con
     const int tP = cut[0] ? 1 : cut[4] ? -1 : 0, tC = cut[1] ? 1 : cut[3] ? -1 : 0;
     if (tP && tC) {  // (the tangent edge: the two halves of the solid that has it)
       int from = -1; for (int part = 0; part < 2; ++part) if (S.mode[part] == 4 && tSide[part] == tP && tSideC[part] == tC && from < 0) from = part;
-      if (from < 0 && (!tbCuspAllowed() || std::getenv("EK_TB_NOCUSP"))) throw refuse("flush faces: a tangent edge of the result that is not one of either solid");
+      if (from < 0 && (!tbCuspAllowed() || std::getenv("GEONEL_TB_NOCUSP"))) throw refuse("flush faces: a tangent edge of the result that is not one of either solid");
       // (A tangent edge that neither solid has as it is - a cusp whose half on P is of the one solid and whose half on
       //  C is of the other; or, where a solid has a cusp edge here, the smooth edge of its two other halves (a box
       //  without the blade a fillet left: the fillet again): the two pieces are twins by a number of their own, one for
@@ -2054,7 +2054,7 @@ inline TbSolid tbBooleanFlushOn(const TbSolid& A0, const TbSolid& B0, Op op, con
   stage("flush: a face that narrows to a point one face for");
   // ---- a face that narrows to a point: one face for each of its parts (Flush::splitFace)
   std::string narrowWhy;
-  if (!std::getenv("EK_TB_NOSPLIT")) { const size_t nF0 = R.faces.size();
+  if (!std::getenv("GEONEL_TB_NOSPLIT")) { const size_t nF0 = R.faces.size();
     for (size_t fi = 0; fi < nF0; ++fi) { std::vector<std::vector<TbUse>> part; std::string why; const TbFace F0 = R.faces[fi];
       if (!M.splitFace(R, F0, part, why)) { if (!why.empty() && narrowWhy.empty()) narrowWhy = why; continue; }
       R.faces[fi].uses = part[0];
@@ -2077,7 +2077,7 @@ inline TbSolid tbBooleanFlushOn(const TbSolid& A0, const TbSolid& B0, Op op, con
   //  point by the books of W; R has those books for this step only, where it has no tangent edges.)
   const bool cornerSame = !M.tangent && !M.curvedPt.empty() && R.same.empty();
   if (cornerSame) { R.same = W.same; R.same.resize(R.vertices.size()); for (size_t v = W.same.size(); v < R.same.size(); ++v) R.same[v] = (int)v; }
-  if ((M.tangent || cornerSame) && tbFlushJoinBySame()) { const size_t nF1 = R.faces.size(); const bool dbg = std::getenv("EK_TBDBG") != nullptr;
+  if ((M.tangent || cornerSame) && tbFlushJoinBySame()) { const size_t nF1 = R.faces.size(); const bool dbg = std::getenv("GEONEL_TBDBG") != nullptr;
     std::map<std::pair<int, int>, std::pair<int, int>> wasOn;  // (edge of W, surface) -> (its face there, the side); face -2: two faces
     for (int f = 0; f < (int)W.faces.size(); ++f) for (const TbUse& u : W.faces[(size_t)f].uses) { const std::pair<int, int> key{u.edge, W.faces[(size_t)f].surf}; const auto it = wasOn.find(key); if (it == wasOn.end()) wasOn[key] = {f, u.side}; else it->second.first = -2; }
     // The faces of the two solids on the surface s that hold a piece of a curve of s next to it, on the side `side`
@@ -2323,4 +2323,4 @@ inline TbSolid tbBooleanFlushOn(const TbSolid& A0, const TbSolid& B0, Op op, con
   return R;
 }
 
-}  // namespace ek
+}  // namespace geonel::exact

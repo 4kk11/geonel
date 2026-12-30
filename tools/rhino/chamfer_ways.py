@@ -1,5 +1,5 @@
 # How the command Chamfer of Rhino 8 decides where a curve is cut, in placements where that is not plain: the distance met more than once, never, on the part that is made longer, none asked for.
-# How to run: python3 tools/rhino/mac_rhino.py run tools/rhino/chamfer_ways.py build/chamfer      (any folder). fb_wire_fillet.hpp (chamferWires) goes the same way; tests_fast_wire_fillet has the numbers.
+# How to run: python3 tools/rhino/mac_rhino.py run tools/rhino/chamfer_ways.py build/chamfer      (any folder). wire_fillet.hpp (chamferWires) goes the same way; tests_wire_fillet has the numbers.
 import os, math
 exec(open(os.path.join(os.path.dirname(os.path.abspath(HERE)),'commands.py')).read())
 def line(*p): return G.LineCurve(P(*p[0],0),P(*p[1],0)) if len(p)==2 else G.PolylineCurve([P(*q,0) for q in p])

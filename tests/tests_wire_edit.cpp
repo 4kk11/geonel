@@ -1,17 +1,17 @@
-// tests_fast_wire_edit — a curve taken by its points (include/ek/fast/fb_wire_edit.hpp).
+// tests_wire_edit — a curve taken by its points (include/geonel/wire_edit.hpp).
 //   FBW_N=n   random ones (default 200)   FBW_SEED=s
 // The referees: numbers of Rhino 8 (GrevillePoints, SetGrevillePoints, CreateSoftEditCurve; 2026-12-25); what has to stay stays: the shape, the other points, the length, the ends.
-#include "fast/fb_wire_edit.hpp"
+#include "geonel/wire_edit.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.12g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(std::fabs(a), std::fabs(b)), w + ": " + num(a) + ", expected " + num(b)); }
 static void at(const std::string& w, const P3& a, const P3& b, double e) { ok(dist(a, b) <= e, w + ": off by " + num(dist(a, b)) + " of " + num(e)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 template <class F> static void run(const std::string& w, F f) { try { f(w); } catch (const std::exception& x) { ok(false, w + ": " + x.what()); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
@@ -44,8 +44,8 @@ static void random(int N, unsigned seed) {
   int kept = 0, no = 0; for (int i = 0; i < N; ++i) { g.seed(seed * 77773u + (unsigned)i); const double k = std::pow(10, U(-3, 4)); const Frame f = frameZ(any(20 * k), any(1) + P3{0, 0, 2}, any(1) + P3{3, 0, 0}); const std::string z = "random " + std::to_string(i) + ": "; const bool shut = g() % 3 == 0; const int n = 5 + (int)(g() % 8), deg = 2 + (int)(g() % 4); std::vector<P3> p; for (int j = 0; j < n; ++j) { const double a = TWO_PI * j / n, r = k * U(2, 4); p.push_back(shut ? f.at(r * std::cos(a), r * std::sin(a), k * U(-1, 1)) : f.at(k * j, k * U(-1, 1), k * U(-1, 1))); } const Path w = g() % 2 ? interpPath(p, shut) : splinePath(p, std::min(deg, n - 1), shut); const auto l = editPoints(w);
     run(z + "one point goes, the others stay", [&](const std::string& s) { const size_t at0 = g() % l.size(); const P3 to = l[at0].p + (any(1) + f.z * .1) * k; const Path q = editPointMoved(w, at0, to); const auto m = editPoints(q); ok(m.size() == l.size() && wireClosed(q) == shut, s + ": as many"); double d = 0; for (size_t j = 0; j < l.size() && j < m.size(); ++j) d = std::max(d, dist(m[j].p, j == at0 ? to : l[j].p)); ok(d < 1e-9 * k * 30, s + ": " + num(d / k)); ok(fedit::endless(w[0]) == fedit::endless(q[0]), s + ": what goes round smoothly still does"); at(s + ": and back", {apart(editPointMoved(q, at0, l[at0].p), w), 0, 0}, {}, 1e-8 * k); });
     run(z + "several at once", [&](const std::string& s) { std::vector<std::pair<size_t, P3>> m; std::vector<P3> want; for (const auto& e : l) want.push_back(e.p); for (size_t j = 0; j < l.size(); ++j) if (g() % 3 == 0) { want[j] = l[j].p + (any(1) + f.z * .1) * k; m.push_back({j, want[j]}); } if (m.empty()) return; const Path q = editPointsMoved(w, m); const auto r = editPoints(q); double d = r.size() == l.size() ? 0 : 1e300; for (size_t j = 0; j < l.size() && j < r.size(); ++j) d = std::max(d, dist(r[j].p, want[j])); ok(d < 1e-9 * k * 30, s + ": " + num(d / k)); });
-    run(z + "one more", [&](const std::string& s) { const double u = U(.02, .98); try { const Path q = editPointAdded(w, u); ok(editPoints(q).size() == l.size() + 1 && apart(q, w) < 1e-8 * k, s + ": the shape stays"); double d = 1e300; for (const auto& m : editPoints(q)) d = std::min(d, dist(m.p, wireAt(w, u))); ok(d < 1e-6 * k, s + ": there: " + num(d / k)); } catch (const FastError& e) { ok(e.kind == "miss", s + ": " + e.what()); } });
-    run(z + "the length kept", [&](const std::string& s) { const double u = U(.2, .8), L = wireLength(w); const P3 x = wireAt(w, u), to = x + any(.12) * L * (shut ? .5 : 1); try { const Path q = lengthKept(w, u, to); ++kept; near(s, wireLength(q), L, 1e-9); at(s + ": it goes there", {fsweep::nearTo(q, to).d, 0, 0}, {}, 1e-8 * k); if (!shut) { at(s + ": the start", fsweep::first(q[0]), fsweep::first(w[0]), 1e-10 * k * 30); at(s + ": the end", fsweep::last(q.back()), fsweep::last(w.back()), 1e-10 * k * 30); } else ok(wireClosed(q), s + ": closed"); } catch (const FastError& e) { ++no; ok(e.kind == "far", s + ": " + e.kind + ": " + e.what()); } }); }
+    run(z + "one more", [&](const std::string& s) { const double u = U(.02, .98); try { const Path q = editPointAdded(w, u); ok(editPoints(q).size() == l.size() + 1 && apart(q, w) < 1e-8 * k, s + ": the shape stays"); double d = 1e300; for (const auto& m : editPoints(q)) d = std::min(d, dist(m.p, wireAt(w, u))); ok(d < 1e-6 * k, s + ": there: " + num(d / k)); } catch (const Error& e) { ok(e.kind == "miss", s + ": " + e.what()); } });
+    run(z + "the length kept", [&](const std::string& s) { const double u = U(.2, .8), L = wireLength(w); const P3 x = wireAt(w, u), to = x + any(.12) * L * (shut ? .5 : 1); try { const Path q = lengthKept(w, u, to); ++kept; near(s, wireLength(q), L, 1e-9); at(s + ": it goes there", {fsweep::nearTo(q, to).d, 0, 0}, {}, 1e-8 * k); if (!shut) { at(s + ": the start", fsweep::first(q[0]), fsweep::first(w[0]), 1e-10 * k * 30); at(s + ": the end", fsweep::last(q.back()), fsweep::last(w.back()), 1e-10 * k * 30); } else ok(wireClosed(q), s + ": closed"); } catch (const Error& e) { ++no; ok(e.kind == "far", s + ": " + e.kind + ": " + e.what()); } }); }
   std::printf("  the length kept: %d, refused %d\n", kept, no); ok(kept > (int)(.9 * N), "most lengths could be kept: " + std::to_string(kept) + " of " + std::to_string(N)); }
 
 // a big bend: half a circle of 5 points, its middle pulled in toward the center; the old steps swung to and fro there and
@@ -53,4 +53,4 @@ static void random(int N, unsigned seed) {
 static void swings() {
   for (int deg : {3, 4}) for (double h : {0.9, 1.2, 1.5}) { const std::string z = "pulled in, degree " + std::to_string(deg) + " by " + num(h); std::vector<P3> p; for (int j = 0; j < 5; ++j) { const double a = 3.14159 * j / 4; p.push_back({3 * std::cos(a), 3 * std::sin(a), 0.4 * std::sin(3 * a)}); } const Path w = splinePath(p, deg); const double L = wireLength(w); const P3 to = wireAt(w, .5) + P3{0, -h, 0};
     run(z, [&](const std::string& s) { const Path q = lengthKept(w, .5, to); near(s + ": the length", wireLength(q), L, 1e-9); at(s + ": it goes there", {fsweep::nearTo(q, to).d, 0, 0}, {}, 1e-8); at(s + ": the start", fsweep::first(q[0]), p[0], 1e-9); at(s + ": the end", fsweep::last(q.back()), p[4], 1e-9); }); } }
-int main() { const char *n = std::getenv("FBW_N"), *s = std::getenv("FBW_SEED"); rhino(); known(); random(n ? std::atoi(n) : 200, s ? (unsigned)std::atoi(s) : 1); swings(); std::printf("tests_fast_wire_edit: %d checks, %d failed\n", g_n, g_bad); return g_bad != 0; }
+int main() { const char *n = std::getenv("FBW_N"), *s = std::getenv("FBW_SEED"); rhino(); known(); random(n ? std::atoi(n) : 200, s ? (unsigned)std::atoi(s) : 1); swings(); std::printf("tests_wire_edit: %d checks, %d failed\n", g_n, g_bad); return g_bad != 0; }

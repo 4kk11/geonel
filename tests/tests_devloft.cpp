@@ -1,22 +1,22 @@
-// tests_fast_devloft — sheets between two curves that lie flat without stretching (include/ek/fast/fb_devloft.hpp).
+// tests_devloft — sheets between two curves that lie flat without stretching (include/geonel/devloft.hpp).
 //   FBD_N=n   random pairs (default 60)   FBD_SEED=s
 // crossing(): what runs through itself is refused, what does not is given back (its own referee: the triangles of a fine mesh).
 // The referees: cylinders, cones, a square to a circle, squares turned against one another by their formulas; and for every sheet: its free edges are the two curves and what joins
-// their ends, both curves lie in it, laid flat (fb_unroll.hpp) no length changes, over every edge inside it the faces go on smoothly but for the creases it tells of.
-#include "fast/fb_devloft.hpp"
-#include "fast/fb_silhouette.hpp"
-#include "fast/fb_trim.hpp"
-#include "fast/fb_unroll.hpp"
-#include "fast/fb_wire_fillet.hpp"
+// their ends, both curves lie in it, laid flat (unroll.hpp) no length changes, over every edge inside it the faces go on smoothly but for the creases it tells of.
+#include "geonel/devloft.hpp"
+#include "geonel/silhouette.hpp"
+#include "geonel/trim.hpp"
+#include "geonel/unroll.hpp"
+#include "geonel/wire_fillet.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <random>
-using namespace fb;
+using namespace geonel;
 static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static void near(const std::string& w, double a, double b, double e) { ok(std::fabs(a - b) <= e * std::max(std::fabs(b), 1e-300), w + ": " + num(a) + ", expected " + num(b)); }
-template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const FastError& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
+template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + ")"); } }
 static std::mt19937 g;
 static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
 static Frame up(const P3& o) { Frame f; f.o = o; return f; }
@@ -24,10 +24,10 @@ static Path square(double a, double z) { return linePath({{-a, -a, z}, {a, -a, z
 static bool angular(const Path& p) { for (size_t i = 0; i < p.size(); ++i) if ((i + 1 < p.size() || wireClosed(p)) && fsweep::angle(fsweep::way(p[i], true), fsweep::way(p[(i + 1) % p.size()], false)) > 1e-6) return true; return false; }
 
 static double look(const std::string& w, const Path& a, const Path& b, DevLoftReport* rep = nullptr, DevLoftOptions o = {}) {
-  DevLoftReport r; const Solid S = developLoft(a, b, o, &r); if (rep) *rep = r; const double size = boxOf(S).size(); std::string why; CheckOptions c; c.sheet = true; ok(fastCheck(S, &why, c), w + ": sound: " + why); std::vector<Path> l; double free = 0; std::vector<std::vector<int>> of(S.e.size()); for (size_t f = 0; f < S.f.size(); ++f) for (const Ring& q : S.f[f].rings) for (const Half& h : q.h) of[(size_t)h.e].push_back((int)f);
+  DevLoftReport r; const Solid S = developLoft(a, b, o, &r); if (rep) *rep = r; const double size = boxOf(S).size(); std::string why; CheckOptions c; c.sheet = true; ok(check(S, &why, c), w + ": sound: " + why); std::vector<Path> l; double free = 0; std::vector<std::vector<int>> of(S.e.size()); for (size_t f = 0; f < S.f.size(); ++f) for (const Ring& q : S.f[f].rings) for (const Half& h : q.h) of[(size_t)h.e].push_back((int)f);
   int bent = 0; for (size_t e = 0; e < S.e.size(); ++e) { const Edge& E = S.e[e]; if (of[e].size() == 1) { free += wireLength({strandOf(E)}); continue; } if (of[e].size() != 2) continue; double t = 0; for (double k : {0.2, 0.5, 0.8}) { const P3 p = E.c.eval(E.t0 + k * (E.t1 - E.t0)); P3 n[2]; for (int i = 0; i < 2; ++i) { const Face& F = S.f[(size_t)of[e][(size_t)i]]; const UV q = F.s.nearest(p); n[i] = F.s.normal(q.u, q.v) * (F.flip ? -1 : 1); } t = std::max(t, std::atan2(norm(cross(n[0], n[1])), dot(n[0], n[1]))); } if (t > 1e-3) ++bent; }
   const bool shut = wireClosed(a); double ends = 0; if (!shut) { Path q = b; const P3 p0 = fsweep::first(a[0]), p1 = fsweep::last(a.back()); const double straight = dist(p0, fsweep::first(b[0])) + dist(p1, fsweep::last(b.back())), other = dist(p0, fsweep::last(b.back())) + dist(p1, fsweep::first(b[0])); ends = o.flip ? std::max(straight, other) : std::min(straight, other); } near(w + ": its free edges", free, wireLength(a) + wireLength(b) + ends, 1e-6); if (!angular(a) && !angular(b)) ok(bent == r.creases, w + ": creases: " + std::to_string(bent) + ", told " + std::to_string(r.creases));
-  double off = 0; for (const Path* p : {&a, &b}) for (size_t i = 0; i < p->size(); ++i) for (int k = 0; k <= 10; ++k) off = std::max(off, farFrom(S, wireAt(*p, (double)i + k / 10.0 * (1 - 1e-12)))); ok(off < 2e-6 * size, w + ": both curves lie in it: " + num(off / size)); UnrollOptions u; u.stretch = 1e-5; const Unrolled R = unrollSheet(S, u); near(w + ": laid flat, its area", R.flatArea, R.area, 1e-5); double in = 0, out = 0; for (const Face& f : S.f) for (const Ring& q : f.rings) for (const Half& h : q.h) in += wireLength({strandOf(S.e[(size_t)h.e])}); UnrollOptions v = u; v.apart = true; const Unrolled A = unrollSheet(S, v); for (const Solid& s : A.sheets) for (const Edge& e : s.e) out += wireLength({strandOf(e)}); int round = 0; for (const Face& f : S.f) round += f.s.kind != Surf::Plane && A.sheets.size() == 1 && shut; if (!round) near(w + ": and all its edges", out, in, 1e-6); return fastArea(S); }
+  double off = 0; for (const Path* p : {&a, &b}) for (size_t i = 0; i < p->size(); ++i) for (int k = 0; k <= 10; ++k) off = std::max(off, farFrom(S, wireAt(*p, (double)i + k / 10.0 * (1 - 1e-12)))); ok(off < 2e-6 * size, w + ": both curves lie in it: " + num(off / size)); UnrollOptions u; u.stretch = 1e-5; const Unrolled R = unrollSheet(S, u); near(w + ": laid flat, its area", R.flatArea, R.area, 1e-5); double in = 0, out = 0; for (const Face& f : S.f) for (const Ring& q : f.rings) for (const Half& h : q.h) in += wireLength({strandOf(S.e[(size_t)h.e])}); UnrollOptions v = u; v.apart = true; const Unrolled A = unrollSheet(S, v); for (const Solid& s : A.sheets) for (const Edge& e : s.e) out += wireLength({strandOf(e)}); int round = 0; for (const Face& f : S.f) round += f.s.kind != Surf::Plane && A.sheets.size() == 1 && shut; if (!round) near(w + ": and all its edges", out, in, 1e-6); return area(S); }
 
 static void known() {
   for (double k : {1e-3, 1.0, 1e3}) { const Frame m = frameZ({30 * k, 10 * k, -20 * k}, {1, -2, 1.7}); auto M = [&](const Path& p) { return movedWire(p, m, k); }; const std::string v = ", " + num(k); const double kk = k * k; DevLoftReport r;
@@ -52,7 +52,7 @@ static void ruled() {
 static void chance(int N) {
   int done = 0, smooth = 0; for (int i = 0; i < N; ++i) { const double k = i % 4 == 0 ? 1e-2 : i % 4 == 1 ? 1e2 : 1; const Frame m = frameZ({U(-50, 50) * k, U(-50, 50) * k, U(-50, 50) * k}, unit({U(-1, 1), U(-1, 1), U(-1, 1)})); const int kind = i % 6; Path a, b; auto ring = [&](double z, double lean) { std::vector<P3> v; const int n = 5 + (int)(g() % 3); for (int j = 0; j < n; ++j) { const double t = TWO_PI * (j + U(0, 0.25)) / n, r = U(5, 7); v.push_back({r * std::cos(t), r * std::sin(t), z + lean * std::cos(t)}); } return v; }; auto open = [&](double z) { std::vector<P3> v; for (int j = 0; j < 4; ++j) v.push_back({5.0 * j + U(-1, 1), U(-2, 2), z + U(-1, 1)}); return v; };
     if (kind == 0) { a = interpPath(open(0)); b = interpPath(open(U(6, 10))); } else if (kind == 1) { a = linePath(open(0)); b = linePath(open(U(6, 10))); } else if (kind == 2) { a = ellipsePath(up({0, 0, 0}), U(4, 7), U(3, 6)); b = ellipsePath(frameZ({U(-1, 1), U(-1, 1), U(6, 10)}, {U(-0.3, 0.3), U(-0.3, 0.3), 1}), U(3, 6), U(2, 5)); } else if (kind == 3) { a = linePath(ring(0, 0), true); b = circlePath(up({U(-1, 1), U(-1, 1), U(6, 10)}), U(2, 5)); } else if (kind == 4) { a = linePath(ring(0, 0), true); b = linePath(ring(U(6, 10), U(-1, 1)), true); } else { a = interpPath(open(0)); b = linePath(open(U(6, 10))); }
-    a = movedWire(a, m, k); b = movedWire(b, m, k); if (g() % 2) b = fsweep::backwards(b); const std::string w = "chance " + std::to_string(i) + ", kind " + std::to_string(kind); try { DevLoftReport r; look(w, a, b, &r); ++done; smooth += r.creases == 0; } catch (const FastError& e) { ok(false, w + ": " + e.kind + " " + e.what()); } } ok(done > N * 0.95, "enough of them: " + std::to_string(done) + " of " + std::to_string(N)); std::printf("  %d of %d without a crease of their own\n", smooth, done); }
+    a = movedWire(a, m, k); b = movedWire(b, m, k); if (g() % 2) b = fsweep::backwards(b); const std::string w = "chance " + std::to_string(i) + ", kind " + std::to_string(kind); try { DevLoftReport r; look(w, a, b, &r); ++done; smooth += r.creases == 0; } catch (const Error& e) { ok(false, w + ": " + e.kind + " " + e.what()); } } ok(done > N * 0.95, "enough of them: " + std::to_string(done) + " of " + std::to_string(N)); std::printf("  %d of %d without a crease of their own\n", smooth, done); }
 
 // Two random open curves, the second turned and moved up a little: where the sheet between them runs through itself it is refused, and what is given back does not.
 // The referee is written here: the triangles of a fine mesh, any two with no corner in common, one's side through the other's inside with its two ends on either side by more than 1e-9 of the size.
@@ -67,19 +67,19 @@ static void crossing() {
   for (int i = 0; i <= 21; ++i) { const int m = 3 + (int)(R01() * 6); std::vector<P3> a, b; const double h = std::pow(10.0, RU(-3, 2)), turn = RU(-0.6, 0.6), sc = RU(0.3, 2); for (int k = 0; k < m; ++k) { const double x = k + RU(-0.3, 0.3), y = RU(-1, 1); a.push_back({x, y, RU(-0.2, 0.2)}); b.push_back({sc * (x * std::cos(turn) - y * std::sin(turn)) + RU(-0.2, 0.2), sc * (x * std::sin(turn) + y * std::cos(turn)) + RU(-0.2, 0.2), h + RU(-0.2, 0.2) * h}); }
     const bool runs = i == 0 || i == 21, sound = i == 6 || i == 20; if (!runs && !sound) continue; const std::string w = "crossing " + std::to_string(i);
     try { const Solid S = developLoft(interpPath(a), interpPath(b)); const int n = pierces(S); ok(n == 0, w + ": given back, and runs through itself at " + std::to_string(n) + " pairs of triangles"); ok(!runs, w + ": given back"); }
-    catch (const FastError& e) { ok(runs && e.kind == "cross", w + ": refused: " + e.kind + " " + e.what()); } } }
+    catch (const Error& e) { ok(runs && e.kind == "cross", w + ": refused: " + e.kind + " " + e.what()); } } }
 
 // two curves of one plane, or of nearly one: what lies between them is the ring between, or nothing that does not go there and back again. Where they touch, one inside the other, it is the ring or it is refused
 static void inPlane(int N) {
-  auto any = [](double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return P3{x, y, z}; }; auto folded = [](const std::string& w, const Path& a, const Path& b) { try { const Solid S = developLoft(a, b); ok(false, w + ": given, area " + num(fastArea(S))); } catch (const FastError& e) { ok(e.kind == "fold" || e.kind == "cross" || e.kind == "check" || e.kind == "config" || e.kind == "budget", w + ": refused as " + e.kind + " " + e.what()); } };
+  auto any = [](double r) { const double x = U(-r, r), y = U(-r, r), z = U(-r, r); return P3{x, y, z}; }; auto folded = [](const std::string& w, const Path& a, const Path& b) { try { const Solid S = developLoft(a, b); ok(false, w + ": given, area " + num(area(S))); } catch (const Error& e) { ok(e.kind == "fold" || e.kind == "cross" || e.kind == "check" || e.kind == "config" || e.kind == "budget", w + ": refused as " + e.kind + " " + e.what()); } };
   refused("two circles that cross", "fold", [] { developLoft(circlePath(up({0, 0, 0}), 5), circlePath(up({4, 0, 0}), 5)); }); refused("two circles beside one another", "fold", [] { developLoft(circlePath(up({0, 0, 0}), 7), circlePath(up({14, 0, 0}), 2)); }); refused("two open curves that cross", "fold", [] { developLoft(interpPath({{0, 0, 0}, {5, 3, 0}, {10, 0, 0}}), interpPath({{0, 2, 0}, {5, 0, 0}, {10, 2, 0}})); });
-  near("a flat strip", fastArea(developLoft(linePath({{0, 0, 0}, {10, 0, 0}}), linePath({{1, 4, 0}, {7, 4, 0}}))), 32, 1e-9); near("two lines from one point", fastArea(developLoft(linePath({{0, 0, 0}, {10, 0, 0}}), linePath({{0, 0, 0}, {6, 5, 0}}))), 25, 1e-9);
+  near("a flat strip", area(developLoft(linePath({{0, 0, 0}, {10, 0, 0}}), linePath({{1, 4, 0}, {7, 4, 0}}))), 32, 1e-9); near("two lines from one point", area(developLoft(linePath({{0, 0, 0}, {10, 0, 0}}), linePath({{0, 0, 0}, {6, 5, 0}}))), 25, 1e-9);
   for (int i = 0; i < N; ++i) { const double k = std::pow(10.0, U(-3, 4)); const Frame F = frameZ(any(i % 3 ? 5 * k : 1e3 * k), unit(any(1) + P3{0, 0, 0.1})); const double r = U(1, 4) * k, s = U(5, 9) * k, lean = i % 2 ? std::pow(10.0, U(-7, -4)) : 0; auto C = [&](double x, double q, double t) { return circlePath(frameZ(F.at(x, 0, 0), F.z * std::cos(t) + F.x * std::sin(t)), q); }; const std::string n = "circles of one plane " + std::to_string(i) + ", size " + num(k) + ", leaning " + num(lean);
     folded(n + ", crossing", C(0, s, 0), C(U(s - 0.9 * r, s + 0.9 * r), r, lean)); folded(n + ", side by side", C(0, s, 0), C((s + r) * U(1.02, 2), r, lean));
-    const double at = i % 4 == 0 ? 0 : U(0, 0.95) * (s - r), all = PI * (s * s - r * r); try { near(n + ", one inside the other", fastArea(developLoft(C(0, s, 0), C(at, r, 0))), all, 2e-6); } catch (const FastError& e) { ok(false, n + ", one inside the other at " + num(at / (s - r)) + ": refused as " + e.kind + " " + e.what()); }
-    try { near(n + ", touching", fastArea(developLoft(C(0, s, 0), C(s - r, r, 0))), all, 2e-5); } catch (const FastError& e) { ok(e.kind == "check" || e.kind == "fold" || e.kind == "cross", n + ", touching: refused as " + e.kind + " " + e.what()); } } }
+    const double at = i % 4 == 0 ? 0 : U(0, 0.95) * (s - r), all = PI * (s * s - r * r); try { near(n + ", one inside the other", area(developLoft(C(0, s, 0), C(at, r, 0))), all, 2e-6); } catch (const Error& e) { ok(false, n + ", one inside the other at " + num(at / (s - r)) + ": refused as " + e.kind + " " + e.what()); }
+    try { near(n + ", touching", area(developLoft(C(0, s, 0), C(s - r, r, 0))), all, 2e-5); } catch (const Error& e) { ok(e.kind == "check" || e.kind == "fold" || e.kind == "cross", n + ", touching: refused as " + e.kind + " " + e.what()); } } }
 
 int main() {
   const int N = std::getenv("FBD_N") ? std::atoi(std::getenv("FBD_N")) : 60; g.seed(std::getenv("FBD_SEED") ? (unsigned)std::atoi(std::getenv("FBD_SEED")) : 1u);
-  const std::pair<const char*, std::function<void()>> all[] = {{"known", known}, {"ruled", ruled}, {"chance", [&] { chance(N); }}, {"crossing", crossing}, {"in one plane", [&] { inPlane(N / 3); }}}; for (const auto& t : all) try { t.second(); } catch (const FastError& e) { ok(false, std::string(t.first) + " stopped: " + e.kind + " " + e.what()); }
-  std::printf("tests_fast_devloft: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
+  const std::pair<const char*, std::function<void()>> all[] = {{"known", known}, {"ruled", ruled}, {"chance", [&] { chance(N); }}, {"crossing", crossing}, {"in one plane", [&] { inPlane(N / 3); }}}; for (const auto& t : all) try { t.second(); } catch (const Error& e) { ok(false, std::string(t.first) + " stopped: " + e.kind + " " + e.what()); }
+  std::printf("tests_devloft: %d checks, %d failed\n", g_n, g_bad); return g_bad ? 1 : 0; }
