@@ -28,7 +28,7 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 
 ## 古い場所と名前 → 新しい場所と名前（2026-12-30）
 
-過去の記録（DECISIONS、STATUS の履歴、HANDOFF、`docs/hardening/` などの経過の文書、`samples/`）には、古い場所がそのまま残っている。
+過去の記録（DECISIONS、STATUS の履歴、HANDOFF、`docs/hardening/` などの経過の文書、`samples/`）には、古い場所と名前がそのまま残っている。
 
 | 古い場所 | 新しい場所 |
 |---|---|
@@ -46,6 +46,7 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | `include/ek/X.hpp`（`ek_entry.hpp`） | `include/geonel/exact/X.hpp`（`exact/entry.hpp`） |
 | `include/ek/ek_label.hpp` | `include/geonel/label.hpp` |
 | `tests/tests_fast_X.cpp`、厳密の `tests/tests_X.cpp` | `tests/tests_X.cpp`、`tests/exact/tests_X.cpp` |
+| 名前空間 `fb` ／ `ek` | `geonel` ／ `geonel::exact` |
 | `fastBoolean` `FastError` `readStepFast` などの `fast` | 取った名前（`boolean` `Error` `readStep`）。`FastPart` だけは `PartInfo` |
 | `ek_*`、マクロ `EK_*` | `geonel_*`、`GEONEL_*`（環境変数 `EK_FB_THREADS` は今も読む） |
 
