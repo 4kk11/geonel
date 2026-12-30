@@ -15,8 +15,16 @@ THREADS ?= -pthread
 endif
 SUITES := tests tests_curved tests_mixed tests_cone tests_generic tests_ops tests_boxes tests_heal tests_step tests_nurbs tests_nurbs_chart tests_nurbs_solid tests_nurbs_cut tests_nurbs_cut2 tests_nurbs_cut3 tests_nurbs_mesh tests_nurbs_point tests_nurbs_sphere tests_nurbs_cylinder tests_nurbs_vertex tests_nurbs_foreign tests_nurbs_section tests_nurbs_brep tests_nurbs_ops tests_nurbs_bool tests_nurbs_ssi tests_nurbs_boolean tests_nurbs_csg tests_patch tests_trimmed tests_cells tests_welded tests_tb tests_tb_boolean tests_tb_step tests_tb_tangent tests_tb_any tests_tb_out tests_scale tests_selfx
 BIN := build
+# `make test`: the whole run of the fast engine (CMakePresets.json)
+ifeq ($(OS),Windows_NT)
+PRESET := win
+else ifeq ($(shell uname -s),Darwin)
+PRESET := mac
+else
+PRESET := linux
+endif
 
-.PHONY: cli-pack cli-test cli-publish cli-version npm-pack npm-test npm-publish npm-version tree geonel test-geonel verify-quick verify-full verify-check verify-table realcorpus realcorpus-clean parity parity-clean stepcheck all test test-par test-fast sanitize status scale gallery gallery-tb gallery-nurbs gallery-freeform gallery-patch fuzz-nurbs fuzz bench clean
+.PHONY: cli-pack cli-test cli-publish cli-version npm-pack npm-test npm-publish npm-version tree geonel test-geonel verify-quick verify-full verify-check verify-table realcorpus realcorpus-clean parity parity-clean stepcheck all test test-exact test-exact-par test-exact-fast sanitize-exact status scale gallery gallery-tb gallery-nurbs gallery-freeform gallery-patch fuzz-nurbs fuzz bench clean
 all: $(SUITES:%=$(BIN)/%)
 
 # (tests_patch.cpp includes its part on solids of revolution)
@@ -27,7 +35,7 @@ $(BIN)/tests_tb_step: tests/exact/tests_tb_dimple.inc tests/exact/tests_tb_flip.
 # (tests_tb_out.cpp takes the referee in whole: the text of the tool)
 $(BIN)/tests_tb_out: tools/tb/tb_tangent_step.cpp
 
-$(BIN)/%: tests/%.cpp include/geonel/exact/*.hpp
+$(BIN)/%: tests/exact/%.cpp include/geonel/label.hpp include/geonel/exact/*.hpp
 	@mkdir -p $(BIN)
 	$(CXX) $(CXXFLAGS) $(EXTRA) $(STACK_LDFLAGS) -o $@ $<
 
@@ -43,35 +51,39 @@ $(BIN)/tests_geonel: include/geonel/*.hpp cli/geonel.cpp tools/tb/tb_tool_step.c
 test-geonel: $(BIN)/geonel $(BIN)/tests_geonel
 	cd $(BIN) && ./tests_geonel
 
-# the fast engine (include/geonel: doubles with a tolerance). `make -j5 test-fb` runs eleven of its suites side by side; all of them: cmake --workflow --preset linux
+# the fast engine (include/geonel: doubles with a tolerance), all of its suites: CMake
+test:
+	cmake --workflow --preset $(PRESET)
+
+# `make -j5 test-fb` runs eleven of them side by side. (Built into $(BIN)/fb: the exact suites have some of the same names)
 FB := tests_step tests_boolean tests_split tests_exact tests_many tests_fillet tests_vary tests_par tests_contacts tests_twins tests_flux
 .PHONY: test-fb $(FB:%=run-%)
-$(FB:%=$(BIN)/%): $(BIN)/%: tests/%.cpp tests/tests_shapes.hpp tests/fillet_judge.hpp tests/vary_judge.hpp include/geonel/exact/*.hpp include/geonel/*.hpp
-	@mkdir -p $(BIN)
+$(FB:%=$(BIN)/fb/%): $(BIN)/fb/%: tests/%.cpp tests/tests_shapes.hpp tests/fillet_judge.hpp tests/vary_judge.hpp include/geonel/exact/*.hpp include/geonel/*.hpp
+	@mkdir -p $(BIN)/fb
 	$(CXX) $(CXXFLAGS) $(THREADS) $(STACK_LDFLAGS) -o $@ $<
-$(FB:%=run-%): run-%: $(BIN)/%
-	cd $(BIN) && ./$*
+$(FB:%=run-%): run-%: $(BIN)/fb/%
+	cd $(BIN) && ./fb/$*
 test-fb: $(FB:%=run-%)
 
-# full run (tests_mixed dominates). Runs every suite, then fails if any suite failed (a suite's exit status, not its last line)
-test: all
+# the exact engine (include/geonel/exact, tests/exact): full run (tests_mixed dominates). Runs every suite, then fails if any suite failed (a suite's exit status, not its last line)
+test-exact: all
 	@cd $(BIN) && fail=0; for s in $(SUITES); do echo "== $$s"; ./$$s > $$s.log 2>&1; r=$$?; tail -1 $$s.log; \
 	  if [ $$r -ne 0 ]; then fail=1; grep -n "FAIL\|EXCEPTION\|ERROR" $$s.log | head -20; fi; done; \
 	  if [ $$fail -ne 0 ]; then echo "FAILED: at least one suite failed (logs in $(BIN)/<suite>.log)"; exit 1; fi
 
-# the full run with the suites side by side (tests_cone alone takes several GB): make -j8 all && make test-par P=6
-test-par: all
+# the full run with the suites side by side (tests_cone alone takes several GB): make -j8 all && make test-exact-par P=6
+test-exact-par: all
 	@cd $(BIN) && for s in $(SUITES); do echo $$s; done | xargs -P $(or $(P),4) -I{} sh -c './{} > {}.log 2>&1; echo "exit={} $$?" >> {}.log'; \
 	  fail=0; for s in $(SUITES); do echo "== $$s"; tail -2 $$s.log; grep -q "exit=$$s 0" $$s.log || { fail=1; grep -n "FAIL\|EXCEPTION\|ERROR" $$s.log | head -20; }; done; \
 	  if [ $$fail -ne 0 ]; then echo "FAILED: at least one suite failed (logs in $(BIN)/<suite>.log)"; exit 1; fi
 
 # quick run for iteration (about 1.5 minutes)
-test-fast:
-	@$(MAKE) --no-print-directory BIN=build/fast EXTRA="-DFLUSH_N=6 -DRANDOM_N=4 -DCHAIN_N=2 -DMULTI_N=4 -DSPHERE_N=4 -DAXES_N=3 -DCROSS_N=4 -DEQUAL_N=4 -DSPHCYL_N=3 -DTRIPLE_N=2 -DCONE_N=4 -DCONEPAIR_N=2 -DGENERIC_FAST" test
+test-exact-fast:
+	@$(MAKE) --no-print-directory BIN=build/exact-fast EXTRA="-DFLUSH_N=6 -DRANDOM_N=4 -DCHAIN_N=2 -DMULTI_N=4 -DSPHERE_N=4 -DAXES_N=3 -DCROSS_N=4 -DEQUAL_N=4 -DSPHCYL_N=3 -DTRIPLE_N=2 -DCONE_N=4 -DCONEPAIR_N=2 -DGENERIC_FAST" test-exact
 
 # AddressSanitizer + UBSan on the reduced run (slow: several minutes)
-sanitize:
-	@$(MAKE) --no-print-directory BIN=build/san CXXFLAGS="-std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude" EXTRA="-DFLUSH_N=3 -DRANDOM_N=2 -DCHAIN_N=1 -DMULTI_N=2 -DSPHERE_N=2 -DAXES_N=2 -DCROSS_N=2 -DEQUAL_N=2 -DSPHCYL_N=2 -DTRIPLE_N=1 -DCONE_N=2 -DCONEPAIR_N=1 -DGENERIC_FAST" test
+sanitize-exact:
+	@$(MAKE) --no-print-directory BIN=build/san CXXFLAGS="-std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Iinclude" EXTRA="-DFLUSH_N=3 -DRANDOM_N=2 -DCHAIN_N=1 -DMULTI_N=2 -DSPHERE_N=2 -DAXES_N=2 -DCROSS_N=2 -DEQUAL_N=2 -DSPHCYL_N=2 -DTRIPLE_N=1 -DCONE_N=2 -DCONEPAIR_N=1 -DGENERIC_FAST" test-exact
 
 # the progress pages of dashboard/tree/ from tree.json (dashboard/README.md)
 tree:

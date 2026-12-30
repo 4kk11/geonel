@@ -4,7 +4,7 @@
 //   par::Task t(f)     f() beside what the caller does next; t.wait() (or the end of t): until it is done
 //   par::Once o; o(f)  f() by the first that comes, the others wait for it: a thing made when it is first asked for
 //   par::threads()     how many threads at most (this one counted). par::most(n) sets it, GEONEL_THREADS=n in the environment
-//                      too; else the cores there are, not more than 8. 1: everything on the caller's thread, in order
+//                      too (EK_FB_THREADS=n, the name until 2026-12-30, is still read); else the cores there are, not more than 8. 1: everything on the caller's thread, in order
 //
 // The answers do not depend on the number of threads: what runs here are parts that do not know of each other, and whoever
 // adds them up does it in the old order (fvol::Ahead). What f throws comes out of each() / wait(): of several the one of the
@@ -57,7 +57,7 @@ struct Job { std::function<void(size_t)> f; size_t n = 0; std::atomic<size_t> ne
   void finish() { while (one()) {} std::exception_ptr x; { std::unique_lock<std::mutex> l(mu); cv.wait(l, [&] { return done.load() == n; }); x = std::move(e); e = nullptr; f = nullptr; } if (x) std::rethrow_exception(x); } };
 
 struct Pool { std::mutex mu; std::condition_variable cv; std::deque<std::shared_ptr<Job>> q; int have = 0, limit = 1;
-  Pool() { const char* s = std::getenv("GEONEL_THREADS"); const int k = s ? std::atoi(s) : 0, c = (int)std::thread::hardware_concurrency(); limit = k > 0 ? std::min(k, 64) : std::max(1, std::min(8, c)); }
+  Pool() { const char* s = std::getenv("GEONEL_THREADS"); if (!s) s = std::getenv("EK_FB_THREADS");  /* (the name until 2026-12-30) */ const int k = s ? std::atoi(s) : 0, c = (int)std::thread::hardware_concurrency(); limit = k > 0 ? std::min(k, 64) : std::max(1, std::min(8, c)); }
   // (never destroyed: its threads may still wait on it while the process ends)
   static Pool& it() { static Pool* p = new Pool; return *p; }
   void work() { for (;;) { std::shared_ptr<Job> j; { std::unique_lock<std::mutex> l(mu); for (;;) { while (!q.empty() && !q.front()->open()) q.pop_front(); if (!q.empty()) break; cv.wait(l); } j = q.front(); } std::fesetenv(&j->env); while (j->one()) {} } }

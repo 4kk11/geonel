@@ -90,14 +90,14 @@ def closure(src):
         seen.add(p)
         text = open(os.path.join(ROOT, p), encoding="utf-8", errors="replace").read()
         for inc in INCLUDE.findall(text):
-            for base in (os.path.dirname(p), "include/geonel", "tests", "tools", "."):
+            for base in (os.path.dirname(p), "include", "tests", "tools", "."):
                 q = os.path.normpath(os.path.join(base, inc)).replace("\\", "/")
                 if os.path.isfile(os.path.join(ROOT, q)): todo.append(q); break
     return seen
 
 
 def suite_table():
-    return {s: closure("tests/%s.cpp" % s) for s in makefile_suites()}
+    return {s: closure("tests/exact/%s.cpp" % s) for s in makefile_suites()}
 
 
 def suites_for(changed, table):
@@ -385,7 +385,7 @@ def make_plan(a, write=True):
         changed = [c.strip() for c in a.changed.split(",") if c.strip()] if a.changed else (changed_since(a.since) if a.since else None)
         if changed is None: sys.exit("quick: give --since <git ref of the base version> or --changed <file,file>")
         plan["suites"], plan["changed"] = suites_for(changed, table); plan["stages"] = list(QUICK)
-        if any(re.search(r"step|heal", os.path.basename(c)) for c in plan["changed"] if c.startswith("include/geonel/")): plan["stages"] = ["build", "suites", "tb", "cmp"] + QUICK[2:]
+        if any(re.search(r"step|heal", os.path.basename(c)) for c in plan["changed"] if c.startswith("include/geonel/exact/")): plan["stages"] = ["build", "suites", "tb", "cmp"] + QUICK[2:]
     if a.suites:
         want = a.suites.split(",")
         for s in want:

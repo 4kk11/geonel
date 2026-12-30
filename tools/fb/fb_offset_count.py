@@ -25,13 +25,13 @@ def once(s, a, b):
     if s.count(a) != 1: sys.exit("the header is not as this expects it (rearranged was changed): " + a)
     return s.replace(a, b)
 def build(a):
-    d = os.path.join(a.out, "marked_include"); shutil.rmtree(d, ignore_errors=True); shutil.copytree(os.path.join(ROOT, "include", "ek"), d); p = os.path.join(d, "fast", "offset.hpp"); s = open(p, encoding="utf-8").read()
+    d = os.path.join(a.out, "marked_include"); shutil.rmtree(d, ignore_errors=True); shutil.copytree(os.path.join(ROOT, "include"), d); p = os.path.join(d, "geonel", "offset.hpp"); s = open(p, encoding="utf-8").read()
     s = once(s, "inline bool rearranged(", MARK + "inline bool rearranged("); s = once(s, "try { R = arranged(*Z, 0, true); return true; }", 'try { sayWay("beside", [&] { R = arranged(*Z, 0, true); }); return true; }')
     s = once(s, "try { R = arranged(*Z, wide); return true; }", 'try { sayWay(wide == 0 ? "0" : wide < 0.7 ? "0.6" : "0.9", [&] { R = arranged(*Z, wide); }); return true; }')
     for x, name in PARTS: s = once(s, x, ' std::printf("  at %s cpu %%.3f\\n", foffcount::cpu());' % name + x)
     s = once(s, "#pragma once", '#pragma once\n#include <cstdio>\n#include <exception>\n#include <functional>\n#include "fb_offset_count_cpu.hpp"'); open(p, "w", encoding="utf-8", newline="").write(s)
     job = []
-    for name, inc in (("marked", d), ("plain", os.path.join(ROOT, "include", "ek"))):
+    for name, inc in (("marked", d), ("plain", os.path.join(ROOT, "include"))):
         c = [a.cxx, "-std=c++17", "-O2", "-ffp-contract=off", "-pthread", "-I" + inc, "-I" + os.path.join(ROOT, "tools", "fb"), os.path.join(ROOT, "tools", "fb", "fb_offset_count.cpp"), "-o", program(a, name)]
         if os.name == "nt": c[4:5] = ["-static", "-Wl,--stack,8388608"]
         print(" ".join(c), flush=True); job.append(subprocess.Popen(c))

@@ -3,7 +3,7 @@
 A MEASUREMENT. Nothing here is a reading: the library is not changed, and what the patched copy "reads" is not proved.
 
   tb_assume_census.py build [--out build/assume]
-        copies include/geonel to <out>/ek, puts the assumptions into the COPY (exact replacements of text: when a header
+        copies include/ to <out>/include, puts the assumptions into the COPY (exact replacements of text: when a header
         has changed there, this stops and says where), and builds tools/corpus/realcorpus_step.cpp against the copy.
   tb_assume_census.py run <kernel.jsonl> <rhino.jsonl> <result.jsonl> [--assume 1234F] [--match <regex>] [--only <regex>]
                           [--out build/assume] [--data ../corpus-data] [--jobs 3]
@@ -99,12 +99,12 @@ def patch(d):
 
 
 def build(a):
-    ek = os.path.join(a.out, 'ek')
+    ek = os.path.join(a.out, 'include')
     if os.path.isdir(ek):
         shutil.rmtree(ek)
     os.makedirs(a.out, exist_ok=True)
-    shutil.copytree(os.path.join(HERE, '..', '..', 'include', 'ek'), ek)
-    patch(ek)
+    shutil.copytree(os.path.join(HERE, '..', '..', 'include'), ek)
+    patch(os.path.join(ek, 'geonel', 'exact'))
     cmd = ['clang++', '-std=c++17', '-O2', '-I' + ek, '-Wl,--stack,8388608', '-o', os.path.join(a.out, 'step.exe'), os.path.join(HERE, '..', 'corpus', 'realcorpus_step.cpp')]
     if os.name != 'nt':
         cmd = [c for c in cmd if not c.startswith('-Wl,--stack')]

@@ -1,9 +1,9 @@
-# The FAST engine only (include/geonel, namespace fb) on Windows, macOS, Linux and WebAssembly. How to: docs/USAGE.md,
+# The FAST engine only (include/geonel, namespace geonel) on Windows, macOS, Linux and WebAssembly. How to: docs/USAGE.md,
 # section 1; the presets: CMakePresets.json. One command configures, builds and tests:
 #
 #   cmake --workflow --preset win | mac | linux | wasm
 #
-# The exact engine, its 40 suites and everything else stay with the Makefile. Headers
+# The exact engine (include/geonel/exact), its 40 suites (tests/exact) and everything else stay with the Makefile. Headers
 # only, C++17, nothing to download but the compiler.
 cmake_minimum_required(VERSION 3.25)
 project(geonel LANGUAGES CXX)

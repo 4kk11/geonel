@@ -26,7 +26,7 @@ def exe(name): return os.path.join(WORK, "bin", name + (".exe" if os.name == "nt
 
 def compile(src, out, inc=None):
     """when it is older than its source or than a header"""
-    inc = inc or os.path.join(ROOT, "include", "ek"); new = max([os.path.getmtime(src)] + [os.path.getmtime(os.path.join(d, f)) for d, _, l in os.walk(os.path.join(inc, "fast")) for f in l])
+    inc = inc or os.path.join(ROOT, "include"); new = max([os.path.getmtime(src)] + [os.path.getmtime(os.path.join(d, f)) for d, _, l in os.walk(inc) for f in l])
     if os.path.exists(out) and os.path.getmtime(out) >= new: return
     os.makedirs(os.path.dirname(out), exist_ok=True); part = "%s.%d.part" % (out, os.getpid()) + (".exe" if os.name == "nt" else "")
     flags = ["-static", "-Wl,--stack,8388608"] if os.name == "nt" else ["-pthread"]

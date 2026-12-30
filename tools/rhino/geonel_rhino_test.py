@@ -9,7 +9,7 @@
 #     × 和・積・差。核の結果、Rhino 自身の結果、体積の一致。
 #   - 単位: 同じ形を mm・m・cm・inch のモデルとして。結果の体積がモデルの単位で合うこと（mm と m の取り違えは 1e9 倍の差になる）。
 #   - 実部品: ../corpus-data の STEP を Rhino で読み、箱が重なる 2 立体を選んで（Rhino が書き直した STEP を核が読む）。
-#   - レイヤに置く関数（ek::result / ek::rhino）と、一時フォルダが残らないこと、元の Brep が変わらないこと。
+#   - レイヤに置く関数（geonel::result / geonel::rhino）と、一時フォルダが残らないこと、元の Brep が変わらないこと。
 import importlib.util
 import json
 import os
@@ -175,12 +175,12 @@ try:
         n0 = doc.Objects.Count
         ids = ek.add_breps(doc, r["breps"], ek.LAYER_RESULT, System.Drawing.Color.Blue, "geonel difference")
         ids2 = ek.add_breps(doc, r["rhino"]["breps"], ek.LAYER_RHINO, System.Drawing.Color.Orange, "rhino difference")
-        i1 = doc.Layers.FindByFullPath("ek::result", -1); i2 = doc.Layers.FindByFullPath("ek::rhino", -1); ip = doc.Layers.FindByFullPath("ek", -1)
-        check("layers ek, ek::result, ek::rhino are made", i1 >= 0 and i2 >= 0 and ip >= 0 and i1 != i2, "%d %d %d" % (ip, i1, i2))
+        i1 = doc.Layers.FindByFullPath("geonel::result", -1); i2 = doc.Layers.FindByFullPath("geonel::rhino", -1); ip = doc.Layers.FindByFullPath("geonel", -1)
+        check("layers geonel, geonel::result, geonel::rhino are made", i1 >= 0 and i2 >= 0 and ip >= 0 and i1 != i2, "%d %d %d" % (ip, i1, i2))
         o = doc.Objects.FindId(ids[0]) if ids else None
-        check("the result is a new object on ek::result", o is not None and o.Attributes.LayerIndex == i1 and doc.Objects.Count == n0 + len(ids) + len(ids2), "")
+        check("the result is a new object on geonel::result", o is not None and o.Attributes.LayerIndex == i1 and doc.Objects.Count == n0 + len(ids) + len(ids2), "")
         ek.add_breps(doc, r["breps"], ek.LAYER_RESULT, System.Drawing.Color.Blue, "again")
-        check("the layers are not made twice", doc.Layers.FindByFullPath("ek::result", -1) == i1 and sum(1 for l in doc.Layers if not l.IsDeleted and l.FullPath == "ek::result") == 1, "")
+        check("the layers are not made twice", doc.Layers.FindByFullPath("geonel::result", -1) == i1 and sum(1 for l in doc.Layers if not l.IsDeleted and l.FullPath == "geonel::result") == 1, "")
     finally:
         doc.Dispose()
     save()

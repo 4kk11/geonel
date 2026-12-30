@@ -7,8 +7,8 @@
 #   3. 演算を選ぶ（Union = 和、Intersection = 積、Difference = 差 A − B、Split = B で切り分ける）。
 #      B に閉じていない面があるときは切断だけ: Split = 全部の部分、Front = 面の法線の側だけ、Back = 反対側だけ。
 #   4. スクリプトが A と B を一時フォルダに STEP で書き出し、geonel.exe を呼ぶ。
-#      - 解けたら、結果をレイヤ「ek::result」に置き、同じ演算を Rhino 自身でも行って体積を比べ、一致・食い違いを表示する。
-#      - 断ったら、理由の分類を表示し、Rhino 自身の結果をレイヤ「ek::rhino」に置くかを聞く。
+#      - 解けたら、結果をレイヤ「geonel::result」に置き、同じ演算を Rhino 自身でも行って体積を比べ、一致・食い違いを表示する。
+#      - 断ったら、理由の分類を表示し、Rhino 自身の結果をレイヤ「geonel::rhino」に置くかを聞く。
 #   元のオブジェクトは変えない・消さない。モデルの単位と許容差は読むだけで、変えない。
 #
 # geonel.exe の場所: 環境変数 GEONEL_EXE、無ければこのスクリプトの隣、無ければ <リポジトリ>/build/geonel.exe。
@@ -35,8 +35,8 @@ G = Rhino.Geometry
 
 OPS = ("union", "intersection", "difference")
 OPS_JA = {"union": "和", "intersection": "積", "difference": "差 (A − B)", "split": "切断（全部の部分）", "front": "切断（法線の側だけ）", "back": "切断（法線の反対側だけ）"}
-LAYER_RESULT = "ek::result"
-LAYER_RHINO = "ek::rhino"
+LAYER_RESULT = "geonel::result"
+LAYER_RHINO = "geonel::rhino"
 # 単位の無いモデル（Python から見た名前は版で違う: None_ / None）
 NO_UNIT = [getattr(Rhino.UnitSystem, n) for n in ("None_", "None", "CustomUnits", "Unset") if hasattr(Rhino.UnitSystem, n)]
 AGREE_REL = 1e-5  # 体積の相対差がこれ以下なら「一致」と表示する（Rhino の演算は許容差つきなので 0 にはならない）
@@ -549,6 +549,11 @@ def _pick(prompt, solids_only, none_ok, taken=()):
         if pairs or none_ok:
             return [b for b, _ in pairs], [i for _, i in pairs]
         print("使えるオブジェクトがありません（A と同じものは B に選べません）。")
+
+
+# the names until 2026-12-30, for scripts written against them
+ek_boolean = geonel_boolean
+ek_many = geonel_many
 
 
 def main():

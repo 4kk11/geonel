@@ -61,7 +61,7 @@ for name, target in SUITES:
         seconds = float(e.group(2))
     else:
         exe = build / name
-        subprocess.run([CXX, "-std=c++17", "-O2", f"-I{ROOT / 'include' / 'ek'}", *STACK, "-o", str(exe), str(ROOT / "tests" / f"{name}.cpp")], check=True)
+        subprocess.run([CXX, "-std=c++17", "-O2", f"-I{ROOT / 'include'}", *STACK, "-o", str(exe), str(ROOT / "tests" / "exact" / f"{name}.cpp")], check=True)
         t0 = time.time()
         out = subprocess.run([str(exe)], capture_output=True, text=True, cwd=build).stdout
         seconds = round(time.time() - t0, 1)
