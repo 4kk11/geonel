@@ -1,5 +1,5 @@
 // ek_fast_wasm.cpp - the fast engine behind a few C functions, for WebAssembly: texts of STEP files in, the text of the
-// result out (fast/fb_entry.hpp does the work and the checks). A program imports tools/wasm/ek_fast_api.mjs, not this.
+// result out (fast/fb_entry.hpp does the work and the checks). A program imports bindings/js/ek_fast_api.mjs, not this.
 //
 //   ek_begin()                forgets the texts and the answer of the call before
 //   ek_text(side, p, n)       one more text for a (side 0) or b (side 1), n bytes at p; copied

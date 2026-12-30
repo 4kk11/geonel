@@ -28,10 +28,10 @@
 - 厳密なエンジンとの突き合わせ（`tests_fast_exact`）は既定では外してある。足すには `cmake --preset <環境> -DEK_EXACT_TEST=ON` を先に打つ。
 - 実部品で 2 つの環境の答えを比べるには、両方で `cmake --build --preset <環境> --target corpus` のあと `python tools/fb_port_compare.py both build/win build/wasm`。別の機械どうしなら `run` で記録を作り、`diff` で比べる。
 
-**JavaScript から使う**: `tools/wasm/ek_fast_api.mjs`。STEP の文字列を渡すと、STEP の文字列が返る。
+**JavaScript から使う**: `bindings/js/ek_fast_api.mjs`。STEP の文字列を渡すと、STEP の文字列が返る。
 
 ```js
-import { loadEkFast } from "./tools/wasm/ek_fast_api.mjs";
+import { loadEkFast } from "./bindings/js/ek_fast_api.mjs";
 const ek = await loadEkFast(new URL("./build/wasm/ek_fast.mjs", import.meta.url));
 const r = await ek.boolean(textA, textB, "difference");        // "union" / "intersection" も
 const m = await ek.many("union", [textA, textB, textC]);       // まとめて
@@ -41,16 +41,16 @@ const f = await ek.fillet(textA, { radius: 1, all: true });    // 辺の丸め�
 const e = await ek.edges(textA);                               // 辺の一覧と番号
 ```
 
-**npm のパッケージ `geonel`**（`npm install geonel`。npmjs.com に公開済み）: 上の窓口に型定義を付けたもの。`npm/` が中身で、次で `build/npm` にできる。使い方は `npm/README.md`。
+**npm のパッケージ `geonel`**（`npm install geonel`。npmjs.com に公開済み）: 上の窓口に型定義を付けたもの。`bindings/js/` が中身で、次で `build/npm` にできる。使い方は `bindings/js/README.md`。
 
 ```sh
 make npm-pack               # build/npm/geonel-<版>.tgz
 make npm-test               # 上に加えて、WASM の試験と、入れて動くかの確かめ
-make npm-version V=0.1.1    # 版の番号を変える（npm/package.json。コミットする）
+make npm-version V=0.1.1    # 版の番号を変える（bindings/js/package.json。コミットする）
 make npm-publish            # ビルド・試験・公開。ワンタイムコードを聞かれるので、ターミナルで実行する
 ```
 
-ファイルを渡す例は `node tools/wasm/example.mjs a.step b.step difference out.step`。時間の上限は無いので、要るなら worker で動かして止める。
+ファイルを渡す例は `node bindings/js/example.mjs a.step b.step difference out.step`。時間の上限は無いので、要るなら worker で動かして止める。
 
 **複数のスレッドで動かす（wasm）**: 呼び方は同じ。使える環境では並列版を自動で選び、使えなければ 1 スレッド版で動く。答えはどちらも同じ（STEP の文字まで）。
 
@@ -67,7 +67,7 @@ make npm-publish            # ビルド・試験・公開。ワンタイムコ�
 - 選ぶ: `loadEkFast(url, { threads: 1 })` で 1 スレッド版、`{ threads: 4 }` で 4 本（64 まで）。書かなければコアの数で、8 まで。
 - 確かめる: `ek.threads` が本数、`ek.why` が 1 本になった理由、`ek.memory` が使っているメモリ（バイト）。並列版が始まらないとき（ファイルが無い、worker を作れない、`loadSeconds`（既定 30 秒）を過ぎた）は、1 スレッド版に替わる。
 - 使い終わったら `ek.close()`。スレッドを終わらせ、メモリを放す。ブラウザでは、呼ばないと worker がページを閉じるまで残る。閉じたあとに呼ぶと、新しく始まる。
-- ブラウザで確かめる: `node tools/wasm/browser/serve.mjs build/wasm` のあと `http://localhost:8781`（ヘッダーあり）・`8782`（なし）・`8783`（`ek_fast_mt.mjs` にだけ無い）を開く。「threads: 8」「threads: 1」「threads: 1」と出る。
+- ブラウザで確かめる: `node bindings/js/browser/serve.mjs build/wasm` のあと `http://localhost:8781`（ヘッダーあり）・`8782`（なし）・`8783`（`ek_fast_mt.mjs` にだけ無い）を開く。「threads: 8」「threads: 1」「threads: 1」と出る。
 
 **ブラウザの小さな CAD**: `cmake --preset wasm` のあと `cmake --build --preset wasm --target app` で `build/wasm/geonel-app.html` ができる。ダブルクリックで開く。できること・操作・制約は `app/README.md`。
 

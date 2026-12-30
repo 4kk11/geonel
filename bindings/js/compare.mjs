@@ -1,4 +1,4 @@
-// node tools/wasm/compare.mjs <geonel of this machine> <build/wasm/ek_fast.mjs> <folder of operands> [threads, default auto]
+// node bindings/js/compare.mjs <geonel of this machine> <build/wasm/ek_fast.mjs> <folder of operands> [threads, default auto]
 // The module by its entrance against geonel, on real parts: three Booleans with each of four tools, the three tools together taken
 // off (many), the cut by one of them (split). The operands: `fb_all_step <file of the corpus> 0 <folder> all`, for each file.
 // Status and faces have to be the same, the volumes within 1e-6; one further apart than 1e-9 is printed ("apart"): the last digits of

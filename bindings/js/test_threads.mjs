@@ -1,6 +1,6 @@
-// node tools/wasm/test_threads.mjs <ek_fast.mjs> <ek_fast_mt.mjs> <ek_wasm_stops.mjs> (ctest: wasm_threads)
+// node bindings/js/test_threads.mjs <ek_fast.mjs> <ek_fast_mt.mjs> <ek_wasm_stops.mjs> (ctest: wasm_threads)
 // The choice between the module with threads and the one without, the way back, the same answers from both, and what the entrance
-// says when a thread stops. A browser is tried by hand: tools/wasm/browser/serve.mjs.
+// says when a thread stops. A browser is tried by hand: bindings/js/browser/serve.mjs.
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";

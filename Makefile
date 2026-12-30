@@ -212,18 +212,18 @@ verify-check:
 verify-table:
 	$(PYTHON) tools/verify.py table
 
-# the npm package `geonel` (npm/; needs Emscripten: python3 tools/setup_emsdk.py, once). To release:
-#   make npm-version V=0.1.1   (the number in npm/package.json; commit it)
+# the npm package `geonel` (bindings/js/; needs Emscripten: python3 tools/setup_emsdk.py, once). To release:
+#   make npm-version V=0.1.1   (the number in bindings/js/package.json; commit it)
 #   make npm-publish           (builds, tests, publishes; asks for the one-time password, so run it in a terminal)
 npm-pack:
 	cmake --preset wasm
 	cmake --build --preset wasm --target ek_fast_module ek_fast_module_mt
-	node npm/build.mjs
+	node bindings/js/build.mjs
 	cd $(BIN)/npm && npm pack
 npm-test: npm-pack
 	cmake --build --preset wasm --target ek_wasm_stops
 	cd $(BIN)/wasm && ctest -R 'wasm_module|wasm_threads' --output-on-failure
-	rm -rf $(BIN)/npm-try && mkdir -p $(BIN)/npm-try && cp npm/smoke.mjs $(BIN)/npm-try/ && echo '{"private":true}' > $(BIN)/npm-try/package.json
+	rm -rf $(BIN)/npm-try && mkdir -p $(BIN)/npm-try && cp bindings/js/smoke.mjs $(BIN)/npm-try/ && echo '{"private":true}' > $(BIN)/npm-try/package.json
 	cd $(BIN)/npm-try && npm install --offline --no-audit --no-fund ../npm/geonel-*.tgz && node smoke.mjs
 npm-publish: npm-test
 	cd $(BIN)/npm && npm publish ./geonel-*.tgz --access public

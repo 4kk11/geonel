@@ -50,7 +50,7 @@ if(EMSCRIPTEN)
   # WebAssembly with threads (docs/USAGE.md, 1.1): what is built with it needs SharedArrayBuffer. The workers are made before the
   # first call, since one that is made during a call starts only after it; the engine never waits for a thread that has not begun.
   function(ek_threads name pool)  # pool: how many workers, an expression of JavaScript
-    target_sources(${name} PRIVATE tools/wasm/mimalloc_new.cpp)
+    target_sources(${name} PRIVATE bindings/js/mimalloc_new.cpp)
     target_compile_options(${name} PRIVATE -pthread)
     target_link_options(${name} PRIVATE -pthread -sMALLOC=mimalloc -sPTHREAD_POOL_SIZE=${pool} -sPTHREAD_POOL_SIZE_STRICT=2
       -sDEFAULT_PTHREAD_STACK_SIZE=${EK_STACK} -sINITIAL_MEMORY=${EK_THREADS_MEMORY} -Wno-pthreads-mem-growth)
@@ -103,14 +103,14 @@ target_compile_definitions(tests_fast_vary PRIVATE FEW=60)
 
 set(S ${CMAKE_CURRENT_SOURCE_DIR}/samples/geonel)
 if(EMSCRIPTEN)
-  # the engine as a module: build/wasm/ek_fast.mjs + ek_fast.wasm; tools/wasm/ek_fast_api.mjs is what a program imports
-  add_executable(ek_fast_module tools/wasm/ek_fast_wasm.cpp)
+  # the engine as a module: build/wasm/ek_fast.mjs + ek_fast.wasm; bindings/js/ek_fast_api.mjs is what a program imports
+  add_executable(ek_fast_module bindings/js/ek_fast_wasm.cpp)
   target_link_libraries(ek_fast_module PRIVATE ek_program)
   set_target_properties(ek_fast_module PROPERTIES OUTPUT_NAME ek_fast SUFFIX .mjs)
   target_link_options(ek_fast_module PRIVATE --no-entry -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web,worker,node -sFILESYSTEM=0
     -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8)
   # the same with threads: ek_fast_mt.mjs + ek_fast_mt.wasm, beside the other; the entrance takes it where it can run (ekThreads: how many)
-  add_executable(ek_fast_module_mt tools/wasm/ek_fast_wasm.cpp)
+  add_executable(ek_fast_module_mt bindings/js/ek_fast_wasm.cpp)
   target_link_libraries(ek_fast_module_mt PRIVATE ek_program)
   ek_threads(ek_fast_module_mt "Module['ekThreads']-1")
   set_target_properties(ek_fast_module_mt PROPERTIES OUTPUT_NAME ek_fast_mt SUFFIX .mjs)
@@ -147,7 +147,7 @@ if(EMSCRIPTEN)
   ek_threads(tests_fast_par_mt 7)
   add_test(NAME tests_fast_par_mt COMMAND tests_fast_par_mt)
   set_tests_properties(tests_fast_par_mt PROPERTIES TIMEOUT 1800)
-  set(W ${CMAKE_CURRENT_SOURCE_DIR}/tools/wasm)
+  set(W ${CMAKE_CURRENT_SOURCE_DIR}/bindings/js)
   add_test(NAME wasm_module COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${W}/test.mjs $<TARGET_FILE:ek_fast_module> 1)
   add_test(NAME wasm_module_mt COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${W}/test.mjs $<TARGET_FILE:ek_fast_module> 8)
   add_test(NAME wasm_threads COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${W}/test_threads.mjs $<TARGET_FILE:ek_fast_module> $<TARGET_FILE:ek_fast_module_mt> $<TARGET_FILE:ek_wasm_stops>)

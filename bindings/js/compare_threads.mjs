@@ -1,4 +1,4 @@
-// node tools/wasm/compare_threads.mjs <build/wasm/ek_fast.mjs> <folder of operands> [every 1] [shard 0/1] [threads 8] [rounds 1] [only: text in the name]
+// node bindings/js/compare_threads.mjs <build/wasm/ek_fast.mjs> <folder of operands> [every 1] [shard 0/1] [threads 8] [rounds 1] [only: text in the name]
 // The module without threads against the one with, on real parts (the folder: as for compare.mjs): the whole answer, the text of the
 // STEP file too, has to be the same to the last letter. Time: both one after the other for each call, which is first alternates; with
 // rounds > 1 the median of each. Several shards beside each other are for the answers, not for the times. Exit code 1 where one differs.

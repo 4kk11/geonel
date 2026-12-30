@@ -1,5 +1,5 @@
-// wasm_stops.cpp - a stand-in for tools/wasm/ek_fast_wasm.cpp, with the same C functions and the threads of fast/fb_par.hpp, but
-// what it does is what goes wrong: tools/wasm/test_threads.mjs holds the JavaScript entrance against it. ek_boolean's solidA says what:
+// wasm_stops.cpp - a stand-in for bindings/js/ek_fast_wasm.cpp, with the same C functions and the threads of fast/fb_par.hpp, but
+// what it does is what goes wrong: bindings/js/test_threads.mjs holds the JavaScript entrance against it. ek_boolean's solidA says what:
 //   0 a good answer   1 a worker traps   2 a worker throws   3 a worker calls itself without end   4 a worker traps, the caller catches all
 //   5 a worker makes the memory grow and writes the answer there   6 the workers ask for memory until there is none
 //   7 an answer that a worker writes beyond 2 GB (its address is a negative number for JavaScript)

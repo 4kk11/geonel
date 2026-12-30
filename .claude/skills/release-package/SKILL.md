@@ -1,6 +1,6 @@
 ---
 name: release-package
-description: geonel のパッケージ（npm の `geonel`、今後の PyPI・NuGet など）を作る・版を上げる・公開する・公開後に確かめる、新しい配り先を足すときの手順とつまずき。「npm の新しい版を出して」「パッケージをリリースして」「geonel を publish して」「版を上げて」「公開できたか確かめて」「npm に 0.0.0-stage しか出ない」「Python のパッケージも出したい」「pip で入れられるようにして」「NuGet に対応して」「.NET から呼べるようにして配りたい」と言われたとき、または npm/ のファイルや Makefile の npm-* を直す前に使う。カーネルそのものの直し・速くする・比べるは grow-kernel、部品やコマンドを増やすのは grow-tree、ブラウザの CAD アプリの公開ページの更新には使わない。
+description: geonel のパッケージ（npm の `geonel`、今後の PyPI・NuGet など）を作る・版を上げる・公開する・公開後に確かめる、新しい配り先を足すときの手順とつまずき。「npm の新しい版を出して」「パッケージをリリースして」「geonel を publish して」「版を上げて」「公開できたか確かめて」「npm に 0.0.0-stage しか出ない」「Python のパッケージも出したい」「pip で入れられるようにして」「NuGet に対応して」「.NET から呼べるようにして配りたい」と言われたとき、または bindings/js/ のファイルや Makefile の npm-* を直す前に使う。カーネルそのものの直し・速くする・比べるは grow-kernel、部品やコマンドを増やすのは grow-tree、ブラウザの CAD アプリの公開ページの更新には使わない。
 ---
 
 # パッケージを出す

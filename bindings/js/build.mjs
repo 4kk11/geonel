@@ -1,13 +1,13 @@
-// node npm/build.mjs - the npm package, in build/npm, from a built build/wasm (cmake --preset wasm && cmake --build --preset wasm)
+// node bindings/js/build.mjs - the npm package, in build/npm, from a built build/wasm (cmake --preset wasm && cmake --build --preset wasm)
 import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
-const root = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url)), out = root("build/npm");
+const root = (p) => fileURLToPath(new URL(`../../${p}`, import.meta.url)), out = root("build/npm");
 await rm(out, { recursive: true, force: true });
 await mkdir(`${out}/dist`, { recursive: true });
-for (const [from, to] of [["npm/package.json", "package.json"], ["npm/README.md", "README.md"], ["LICENSE", "LICENSE"],
-  ["npm/index.mjs", "dist/index.mjs"], ["npm/index.d.ts", "dist/index.d.ts"], ["tools/wasm/ek_fast_api.mjs", "dist/ek_fast_api.mjs"],
+for (const [from, to] of [["bindings/js/package.json", "package.json"], ["bindings/js/README.md", "README.md"], ["LICENSE", "LICENSE"],
+  ["bindings/js/index.mjs", "dist/index.mjs"], ["bindings/js/index.d.ts", "dist/index.d.ts"], ["bindings/js/ek_fast_api.mjs", "dist/ek_fast_api.mjs"],
   ...["ek_fast.mjs", "ek_fast.wasm", "ek_fast_mt.mjs", "ek_fast_mt.wasm"].map((f) => [`build/wasm/${f}`, `dist/${f}`])])
   await copyFile(root(from), `${out}/${to}`);
 

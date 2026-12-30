@@ -35,7 +35,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/4kk11/geonel.git",
-    "directory": "npm"
+    "directory": "bindings/js"
   },
   "publishConfig": {
     "access": "public"

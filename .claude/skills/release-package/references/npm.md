@@ -4,11 +4,11 @@
 
 | 場所 | 中身 |
 |---|---|
-| `npm/package.json` | 版の番号はここだけ |
-| `npm/index.mjs`・`index.d.ts`・`README.md` | パッケージの入口・型・説明（README は npmjs.com に出る） |
-| `npm/build.mjs` | `build/wasm` と `npm/` から `build/npm` を組み、`THIRD_PARTY_NOTICES` を emsdk のフォルダから集める（並列版に mimalloc が入るので、その表示も） |
-| `npm/smoke.mjs` | 入れた状態で差・丸め・面取りを 1 スレッドと並列で動かす |
-| `tools/wasm/ek_fast_api.mjs`・`ek_fast_wasm.cpp`・`test.mjs` | JavaScript の窓口と C++ 側、その試験。機能を足すのはここ。`index.d.ts` と `npm/README.md` も合わせる |
+| `bindings/js/package.json` | 版の番号はここだけ |
+| `bindings/js/index.mjs`・`index.d.ts`・`README.md` | パッケージの入口・型・説明（README は npmjs.com に出る） |
+| `bindings/js/build.mjs` | `build/wasm` と `bindings/js/` から `build/npm` を組み、`THIRD_PARTY_NOTICES` を emsdk のフォルダから集める（並列版に mimalloc が入るので、その表示も） |
+| `bindings/js/smoke.mjs` | 入れた状態で差・丸め・面取りを 1 スレッドと並列で動かす |
+| `bindings/js/ek_fast_api.mjs`・`ek_fast_wasm.cpp`・`test.mjs` | JavaScript の窓口と C++ 側、その試験。機能を足すのはここ。`index.d.ts` と `bindings/js/README.md` も合わせる |
 
 ## 準備
 
@@ -19,13 +19,13 @@
 ```sh
 make npm-pack               # build/npm/geonel-<版>.tgz
 make npm-test               # 上に加えて、WASM の試験（ctest -R 'wasm_module|wasm_threads'）と、入れて動くかの確かめ
-make npm-version V=x.y.z    # npm/package.json の番号を変える。コミットは別
+make npm-version V=x.y.z    # bindings/js/package.json の番号を変える。コミットは別
 make npm-publish            # npm-test のあと npm publish。実公開。下の注意を読む
 ```
 
 `make` の目標が確かめてあるのは macOS だけ（`rm -rf`・`cp` などを使う）。`npm version` は `package.json` の 1 行書きの配列などを複数行に整え直すので、番号以外の差分が出ても驚かない。
 
-`npm/package.json` の番号は、まだ出していない版に先に上がっていることがある。上げる前にレジストリの版と比べる。
+`bindings/js/package.json` の番号は、まだ出していない版に先に上がっていることがある。上げる前にレジストリの版と比べる。
 
 ## 公開の前の点検
 
@@ -98,7 +98,7 @@ node $repo/.claude/skills/release-package/scripts/npm_compare.mjs node_modules/g
 npm view geonel@x.y.z dist.shasum; shasum $repo/build/npm/geonel-x.y.z.tgz   # 同じ物が出ていること（公開後に作り直していなければ一致する）
 ```
 
-`geonel` コマンドを作っていなければ、`npm/smoke.mjs` の `samples` のパスを絶対パスに直して `$try` に置いて回す。
+`geonel` コマンドを作っていなければ、`bindings/js/smoke.mjs` の `samples` のパスを絶対パスに直して `$try` に置いて回す。
 
 ## コードでつまずいた点
 

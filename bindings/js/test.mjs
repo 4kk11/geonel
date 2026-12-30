@@ -1,4 +1,4 @@
-// node tools/wasm/test.mjs <build/wasm/ek_fast.mjs> [threads, default 1] - the module by its JavaScript entrance: the operations against known volumes, the refusals, and that a call after a refusal is answered. (ctest runs it: wasm_module, wasm_module_mt)
+// node bindings/js/test.mjs <build/wasm/ek_fast.mjs> [threads, default 1] - the module by its JavaScript entrance: the operations against known volumes, the refusals, and that a call after a refusal is answered. (ctest runs it: wasm_module, wasm_module_mt)
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
