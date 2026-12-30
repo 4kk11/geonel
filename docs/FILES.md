@@ -2,6 +2,47 @@
 
 README から移した一覧（2026-12-27）。ファイルを足す・消す・役目を変えるときは、ここを直す。
 
+## フォルダ
+
+| 場所 | 中身 |
+|---|---|
+| `include/ek/` | ヘッダ。速いエンジンは `fast/`（下の 2 つの表） |
+| `bindings/js/` | JavaScript の窓口（`ek_fast_wasm.cpp`・`ek_fast_api.mjs`）、npm のパッケージ `geonel`、その試験。`browser/` はブラウザで確かめるページ |
+| `cli/` | コマンド `geonel`（`geonel.cpp`）と、配る物を固める `release.py` |
+| `app/` | ブラウザの CAD |
+| `tests/` | 試験 |
+| `tools/` | 道具。ファイル名の頭で分ける（下の表） |
+| `docs/` `dashboard/` `gallery/` `samples/` | 文書、進み具合のページ、3D の表示、入力と記録 |
+
+| `tools/` の下 | 入るもの |
+|---|---|
+| `fb/` | 速いエンジンの測定と比べ（`fb_*`）、審判（`fillet_*` `flux_*`） |
+| `tb/` | 厳密なエンジンの TB の道具（`tb_*`） |
+| `rhino/` | Rhino の中で動かす台本と、Rhino との比べ（`rhino_*` ほか） |
+| `corpus/` | 実部品と Rhino 比較のコーパス（`realcorpus_*` `parity_*` `read_tol_*` `selfx_*`）、`stepcheck.cpp`、`ek_refusal_census.py` |
+| `gallery/` | 3D の表示の例（`gallery*`）、README の図・写真・アニメーション（`readme_*`） |
+| `app/` | ブラウザの CAD の試験と不具合の記録（`app_*` `report*` `safari/`） |
+| `fuzz/` | 失敗探索（`fuzz_*`） |
+| `compare/` | ほかのカーネルとの比べ（[COMPARE](COMPARE.md)） |
+| 直下 | よく打つもの: `verify.py` `cad.mjs` `setup_emsdk.py` `tree.py` `score.py` `landing.py` `slot.py` `headers.py` `make_status.py` `dashboard_rows.py` `bench.cpp` `scale.cpp` `m5_degrees.py` |
+
+## 古い場所 → 新しい場所（2026-12-30）
+
+過去の記録（DECISIONS、STATUS の履歴、HANDOFF、`docs/hardening/` などの経過の文書、`samples/`）には、古い場所がそのまま残っている。
+
+| 古い場所 | 新しい場所 |
+|---|---|
+| `npm/` `tools/wasm/` | `bindings/js/` |
+| `tools/geonel.cpp` `tools/cli/` | `cli/` |
+| `demo/` | 消した（ブラウザの CAD は `app/`） |
+| `tools/fb_*` `tools/fillet_*` `tools/flux_*` | `tools/fb/` |
+| `tools/tb_*` | `tools/tb/` |
+| `tools/fuzz_*` | `tools/fuzz/` |
+| `tools/rhino_*` | `tools/rhino/` |
+| `tools/realcorpus_*` `tools/parity_*` `tools/read_tol_*` `tools/selfx_*` `tools/stepcheck.cpp` `tools/ek_refusal_census.py` | `tools/corpus/` |
+| `tools/gallery*` `tools/readme_*` | `tools/gallery/` |
+| `tools/app_*` `tools/report*` `tools/safari/` | `tools/app/` |
+
 ## 速いエンジン（`include/ek/fast/`、119 個）
 
 名前の頭の `fb_` は省いた（`boolean` は `fb_boolean.hpp`）。それぞれの先頭に、何をするかと、対応する Rhino のコマンドが書いてある。
@@ -40,6 +81,6 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 - 設計は [DESIGN](DESIGN.md)、判断の記録は [DECISIONS](DECISIONS.md)、道のりは [ROADMAP](ROADMAP.md)（初期の計画。いまの順番は STATUS）、進め方は [WORKFLOW](WORKFLOW.md)
 - Rhino の線・サーフェス・ソリッドの操作にどこまで届いたかと、次に作れる部品: `dashboard/tree/graph.html`（部品の依存グラフ）と `dashboard/tree/commands.html`（コマンドの一覧）。ブラウザで開く
 - ブラウザの CAD: [app/](../app/README.md)
-- 立体の体積の審判（カーネルのヘッダを使わない）: `tools/flux_judge.hpp` `flux_judge.cpp`（面ごとの積分）、`flux_dump.hpp`（立体を審判に渡す字にする）、`fb_volume_ref.cpp`（2 次元の積分との突き合わせ）。使い方と結果は [hardening/flux](hardening/flux.md)
-- 肉抜き・面の移動・オフセットを、面ごとの深さの式と点で比べる広い探索: `tools/fb_shell_wide.cpp`（使い方は先頭、結果は `docs/hardening/shell3.md`）
-- README の絵: 図は `tools/readme_figs.py`、CAD で作った形の写真は `tools/readme_gallery.mjs`、アニメーションは [tools/readme_film/](../tools/readme_film/README.md)
+- 立体の体積の審判（カーネルのヘッダを使わない）: `tools/fb/flux_judge.hpp` `flux_judge.cpp`（面ごとの積分）、`flux_dump.hpp`（立体を審判に渡す字にする）、`fb_volume_ref.cpp`（2 次元の積分との突き合わせ）。使い方と結果は [hardening/flux](hardening/flux.md)
+- 肉抜き・面の移動・オフセットを、面ごとの深さの式と点で比べる広い探索: `tools/fb/fb_shell_wide.cpp`（使い方は先頭、結果は `docs/hardening/shell3.md`）
+- README の絵: 図は `tools/gallery/readme_figs.py`、CAD で作った形の写真は `tools/gallery/readme_gallery.mjs`、アニメーションは [tools/gallery/readme_film/](../tools/gallery/readme_film/README.md)
