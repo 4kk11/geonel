@@ -6,7 +6,7 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 
 | 場所 | 中身 |
 |---|---|
-| `include/geonel/` | ヘッダ。速いエンジンは `fast/`（下の 2 つの表） |
+| `include/geonel/` | ヘッダ。直下が速いエンジン、`exact/` が厳密なエンジン（下の 2 つの表） |
 | `bindings/js/` | JavaScript の窓口（`geonel_wasm.cpp`・`geonel_api.mjs`）、npm のパッケージ `geonel`、その試験。`browser/` はブラウザで確かめるページ |
 | `cli/` | コマンド `geonel`（`geonel.cpp`）と、配る物を固める `release.py` |
 | `app/` | ブラウザの CAD |
@@ -26,7 +26,7 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | `compare/` | ほかのカーネルとの比べ（[COMPARE](COMPARE.md)） |
 | 直下 | よく打つもの: `verify.py` `cad.mjs` `setup_emsdk.py` `tree.py` `score.py` `landing.py` `slot.py` `headers.py` `make_status.py` `dashboard_rows.py` `bench.cpp` `scale.cpp` `m5_degrees.py` |
 
-## 古い場所 → 新しい場所（2026-12-30）
+## 古い場所と名前 → 新しい場所と名前（2026-12-30）
 
 過去の記録（DECISIONS、STATUS の履歴、HANDOFF、`docs/hardening/` などの経過の文書、`samples/`）には、古い場所がそのまま残っている。
 
@@ -39,13 +39,19 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | `tools/tb_*` | `tools/tb/` |
 | `tools/fuzz_*` | `tools/fuzz/` |
 | `tools/rhino_*` | `tools/rhino/` |
-| `tools/realcorpus_*` `tools/parity_*` `tools/read_tol_*` `tools/selfx_*` `tools/stepcheck.cpp` `tools/geonel_refusal_census.py` | `tools/corpus/` |
+| `tools/realcorpus_*` `tools/parity_*` `tools/read_tol_*` `tools/selfx_*` `tools/stepcheck.cpp` `tools/ek_refusal_census.py` | `tools/corpus/` |
 | `tools/gallery*` `tools/readme_*` | `tools/gallery/` |
 | `tools/app_*` `tools/report*` `tools/safari/` | `tools/app/` |
+| `include/ek/fast/fb_X.hpp`（`fb.hpp`） | `include/geonel/X.hpp`（`core.hpp`） |
+| `include/ek/X.hpp`（`ek_entry.hpp`） | `include/geonel/exact/X.hpp`（`exact/entry.hpp`） |
+| `include/ek/ek_label.hpp` | `include/geonel/label.hpp` |
+| `tests/tests_fast_X.cpp`、厳密の `tests/tests_X.cpp` | `tests/tests_X.cpp`、`tests/exact/tests_X.cpp` |
+| `fastBoolean` `FastError` `readStepFast` などの `fast` | 取った名前（`boolean` `Error` `readStep`）。`FastPart` だけは `PartInfo` |
+| `ek_*`、マクロ `EK_*` | `geonel_*`、`GEONEL_*`（環境変数 `EK_FB_THREADS` は今も読む） |
 
 ## 速いエンジン（`include/geonel/`、119 個）
 
-名前の頭の `fb_` は省いた（`boolean` は `boolean.hpp`）。それぞれの先頭に、何をするかと、対応する Rhino のコマンドが書いてある。
+名前空間は `geonel`。表の名前は拡張子を省いた（`boolean` は `boolean.hpp`）。試験は `tests/tests_*.cpp`、取り込みは `#include "geonel/boolean.hpp"`、コンパイラには `-Iinclude`。それぞれの先頭に、何をするかと、対応する Rhino のコマンドが書いてある。
 
 | 種類 | ファイル | 内容 |
 |---|---|---|
@@ -59,11 +65,11 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | 線 | `wire` `wire_cross` `wire_cells` `wire_measure` `wire_extend` `wire_offset` `wire_fillet` `wire_blend` `wire_conic` `wire_laid` `wire_draw` `wire_edit` `refit` | 線を作る・つなぐ、交わりと切り分け、囲まれた領域、測る、延ばす、ずらす、丸め、なめらかなつなぎ、式で決まる線、点で編集する、少ない点に作り直す |
 | 面の上の線・調べる | `meet` `pull` `onface` `iso` `geodesic` `polygon` `silhouette` `hidden` `curvature` `gap` `moments` | 断面と交わる線、面に落とす・引き寄せる、u・v の線、最短の道、輪郭線、見える線と隠れた線に分けた平らな図（Make2D）、曲がり方、物どうしの近さ、重心と慣性モーメント |
 
-## 厳密なエンジンと共通の入口（`include/geonel/`、51 個。どのスイートがどれを取り込むかは `python tools/verify.py table`）
+## 厳密なエンジンと共通の入口（`include/geonel/exact/` と `include/geonel/label.hpp`、51 個。名前空間は `geonel::exact`、試験は `tests/exact/`。どのスイートがどれを取り込むかは `python tools/verify.py table`）
 
 | ファイル | 内容 |
 |---|---|
-| `entry.hpp` `label.hpp` | `geonel` の入口のうち、厳密なエンジンの側。断りの種類と、それぞれの短い説明（速いエンジンだけの `geonel` も使う） |
+| `exact/entry.hpp` `label.hpp` | `geonel` の入口のうち、厳密なエンジンの側。断りの種類と、それぞれの短い説明（速いエンジンだけの `geonel` も使う） |
 | `num.hpp` | 多倍長整数、有理数、区間演算、フィルタ付き述語 |
 | `brep.hpp` | 平面フェイスの B-rep と厳密ブーリアン |
 | `curved.hpp` `mixed.hpp` | 実代数的数。平面・円柱・球・円錐の立体と、場合分けで書いた専用の経路のブーリアン |

@@ -52,7 +52,7 @@ python3 .claude/skills/grow-tree/scripts/next.py wcross Trim    # 部品・コ�
 
 ## 4. カーネルの試験
 
-`tests/tests_fast_<名前>.cpp` を作り、`CMakeLists.txt` の `suites` に足す（足さないと ctest で走らない）。次の 3 点をそろえる。
+`tests/tests_<名前>.cpp` を作り、`CMakeLists.txt` の `suites` に足す（足さないと ctest で走らない）。次の 3 点をそろえる。
 
 1. 答えの分かる形（式で出る長さ・体積・点の位置）
 2. 退化した形と、断り（種類まで確かめる）

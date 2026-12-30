@@ -37,8 +37,8 @@ cmake --workflow --preset mac        # win・linux・wasm も。wasm はアプ�
 make geonel                          # build/geonel.exe
 make test-geonel                     # geonel の試験
 make -j3 test-fb                     # 速いエンジンの代表の 11 本だけ（全部ではない）
-cmake --workflow --preset linux      # 速いエンジンの全試験（ctest、104 本）。取り込みの前はこちら
-make test-par P=6                    # 全 40 スイートを 6 本並べて（39 回目の実測で 64 分）
+make test                            # 速いエンジンの全試験（cmake --workflow --preset linux など。ctest、104 本）。取り込みの前はこちら
+make test-exact-par P=6              # 厳密なエンジンの全 40 スイートを 6 本並べて（39 回目の実測で 64 分）
 make verify-quick ID=<版> SINCE=<ref>  # 毎回の検証: 触ったヘッダのスイート + 実部品の抜き取り（見込み 1〜2 時間）
 make verify-full ID=<版> BASE_FILES=…  # 厳密なエンジンの公開の前の検証（39 回目の実測で 7 時間 21 分 + 食い込む演算の全件）
 ```
@@ -100,7 +100,7 @@ python tools/verify.py run --id 40 --mode full --stages sanitize,stepout …   #
   新しい面の種類や述語を入れたら、コミットの前に必ず回す（球の最初の版は、テストが全部通ったあとでファザーが10件の失敗を見つけた）。
 - **結果の形（頂点・辺・弧の表）や、どの演算の出口・入口にも効く変更は、push の前に既存のファザーを全部回す**（`make fuzz`: 平行な円柱・球・交わる曲面・円錐・トーラス・パッチ）。
   スイートが全部通っても足りない: 2026-12-01、くびれた頂点を分ける変更は 27 スイートを通ったあと、トーラスのファザーが「結果をもう一度オペランドにすると断る」回帰を見つけた（push のあとだった）。
-- 見つけた失敗は、最小の再現例に縮めて、その機能のスイート（`tests/tests_*.cpp`・`.inc`）に項目として足す。
+- 見つけた失敗は、最小の再現例に縮めて、その機能のスイート（`tests/tests_*.cpp`（厳密なエンジンは `tests/exact/`、`.inc` も））に項目として足す。
   （`tests/regressions/` というフォルダに貯める案だったが、作っていない。自動で縮める仕組みも無い。）
 - 未解決の失敗数は隠さずダッシュボードに出す。
 

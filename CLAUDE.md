@@ -11,7 +11,7 @@
 2. 手元で動くことを確かめる: 触るヘッダを取り込むスイートだけ作って回す（どれかは `python tools/verify.py table`。
    例: `python tools/verify.py plan --id 試し --mode quick --changed include/geonel/exact/tb_boolean.hpp` が本数と記録の秒を出す）。
    全 40 スイートは秒の合計で 20,284 秒（39 回目の実測、Windows。6 並列で 64 分）なので、最初の確認には回さない。
-   `make test-fast`（回数を減らした全スイート）の今の時間は未測定（2026-11-29 に 28 スイートで約 15 分だった）。
+   `make test-exact-fast`（回数を減らした厳密の全スイート）の今の時間は未測定（2026-11-29 に 28 スイートで約 15 分だった）。
 3. 触るモジュールの節だけ `docs/DESIGN.md` を読む。
 4. 作業方針と完了条件、検証の 2 段（毎回・公開の前）は `docs/WORKFLOW.md`。
 5. カーネルを直す・速くする・比べる・機能を足すときは、先にスキル `grow-kernel`（`.claude/skills/grow-kernel/`）を読む。
@@ -50,9 +50,9 @@
 
 ## 速いエンジンと厳密なエンジン
 
-- **速いエンジン**（`include/geonel/`、名前空間 `fb`。2026-12-23 から入口が先に使う）: 倍精度 + 許容差。`core.hpp`（型）→ `fb_step_in` / `fb_boolean` / `fb_check` / `fb_step_out` → `entry.hpp`（入口）。厳密側のヘッダは取り込まない。
-  試験は、書きながら確かめるなら `make -j3 test-fb`（**代表の 11 本だけ**）、全部なら `cmake --workflow --preset linux`（win・mac も同じ。104 本。4 コアで作るのに約 20 分、走るのに 13 分）。「全試験が通った」と書いてよいのは後の方だけ。物差しは `tools/fb/fb_tool_corpus.py`・`fb_pair_corpus.py`・`fb_all_corpus.py`（各 1〜3 分）→ `tools/fb/fb_summary.py` → `tools/score.py`。
-- **厳密なエンジン**（`include/geonel/exact/*.hpp`）: 控えと照合用。下の 2 つはその中の話。
+- **速いエンジン**（`include/geonel/`、名前空間 `geonel`。2026-12-23 から入口が先に使う）: 倍精度 + 許容差。`core.hpp`（型）→ `step_in` / `boolean` / `check` / `step_out` → `entry.hpp`（入口）。厳密側のヘッダは取り込まない。
+  試験は、書きながら確かめるなら `make -j3 test-fb`（**代表の 11 本だけ**）、全部なら `make test`（= `cmake --workflow --preset mac|linux|win`。104 本。4 コアで作るのに約 20 分、走るのに 13 分）。「全試験が通った」と書いてよいのは後の方だけ。物差しは `tools/fb/fb_tool_corpus.py`・`fb_pair_corpus.py`・`fb_all_corpus.py`（各 1〜3 分）→ `tools/fb/fb_summary.py` → `tools/score.py`。
+- **厳密なエンジン**（`include/geonel/exact/*.hpp`、名前空間 `geonel::exact`、試験は `tests/exact/`）: 控えと照合用。下の 2 つはその中の話。
 
 ## 2つのエンジン（厳密なエンジンの中）
 
@@ -73,10 +73,11 @@
 make verify-quick ID=40 SINCE=<ref>   # 毎回の検証（tools/verify.py。触ったヘッダのスイート + 抜き取りの再生。見込み 1〜2 時間）
 make verify-full ID=40 BASE_FILES=…   # 公開の前の検証（全件。39 回目の実測で 7 時間 21 分 + 食い込む演算の全件）
 make verify-check ID=40               # 最後の確かめだけ（各段が走って結果の行があるか）
-make test-fast   # 回数を減らした全スイート（今の時間は未測定。2026-11-29 に 28 スイートで約 15 分）
-make test        # 全 40 スイートを 1 本ずつ（秒の合計 20,284 秒 = 5 時間 38 分。39 回目の実測。長いのは tests_boxes 3,276・tests_tb_boolean 2,927・tests_tb_step 2,760・tests_patch 2,714 秒）
-make test-par P=6  # 同じものを 6 本並べて（39 回目の実測で 64 分）
-make sanitize    # ASan + UBSan で全スイート（今の時間は未測定。検証で回すのは TB の 7 スイートだけで、39 回目の実測は 6 並列で 4 時間 5 分。tests_tb_step 1 本が 3 時間 58 分。裏で走らせること）
+make test        # 速いエンジンの全試験（cmake --workflow --preset mac|linux|win）
+make test-exact-fast   # 厳密: 回数を減らした全スイート（今の時間は未測定。2026-11-29 に 28 スイートで約 15 分）
+make test-exact        # 厳密: 全 40 スイートを 1 本ずつ（秒の合計 20,284 秒 = 5 時間 38 分。39 回目の実測。長いのは tests_boxes 3,276・tests_tb_boolean 2,927・tests_tb_step 2,760・tests_patch 2,714 秒）
+make test-exact-par P=6  # 同じものを 6 本並べて（39 回目の実測で 64 分）
+make sanitize-exact    # 厳密: ASan + UBSan で全スイート（今の時間は未測定。検証で回すのは TB の 7 スイートだけで、39 回目の実測は 6 並列で 4 時間 5 分。tests_tb_step 1 本が 3 時間 58 分。裏で走らせること）
 make status      # ダッシュボード用の tests.json を実測から生成
 make bench       # 代表的な演算の時間を測って dashboard/bench.json に書く（約1分）
 make gallery     # 3D ギャラリー用の models.json を再計算
