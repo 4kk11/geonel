@@ -2,7 +2,7 @@
 """What the tolerance of reading does to the solids of the corpus of real parts, for the reader so far (healBrep and
 the ways after it). docs/DECISIONS.md 2026-12-22 "読み込みの許容差".
 
-  python tools/read_tol_corpus.py run <spec> [--jobs 2] [--only read|all]
+  python tools/corpus/read_tol_corpus.py run <spec> [--jobs 2] [--only read|all]
         every solid of the corpus that samples/realcorpus_v1_records/kernel.jsonl has a `read` step for (1576; with
         --only read, the 1193 that were read there), through build/read_tol_probe (READ_TOL_PROBE in the
         environment: another probe): spec = abs:1e-5 (the default until 2026-12-22), rel:1e-6 (the default since),
@@ -13,7 +13,7 @@ the ways after it). docs/DECISIONS.md 2026-12-22 "読み込みの許容差".
         samples/read_tol_v1_records (abs_1e-5: until then; rel_1e-5_tolerance_alone: 1e-5 of the size, the
         rounding as it was; rel_1e-6: since; tb; report_final.json: `report --old abs:1e-5 --new rel:1e-6_v3`,
         the name the last of them had in build/read_tol).
-  python tools/read_tol_corpus.py report [--old abs:1e-5] [--new rel:1e-5] [--out file.json]
+  python tools/corpus/read_tol_corpus.py report [--old abs:1e-5] [--new rel:1e-5] [--out file.json]
         the two readings against each other, against Rhino 8's volumes (samples/realcorpus_v1_records/rhino.jsonl:
         the closed valid solid of the same file nearest in volume) and against the reading as trimmed faces.
 
@@ -21,8 +21,8 @@ The files are untrusted data: they are only given to the probe, which reads them
 """
 import argparse, concurrent.futures, json, os, subprocess, sys, time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "corpus"))
 import realcorpus_run as rc  # noqa: E402  (manifest, local_path, units_of_step, rhino_closed)
 
 OUT = os.path.join(ROOT, "build", "read_tol")

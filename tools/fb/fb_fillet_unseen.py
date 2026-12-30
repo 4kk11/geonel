@@ -11,7 +11,7 @@
 Then REALCORPUS_DATA=<folder> REALCORPUS_MANIFEST=<folder>/manifest.json before the tools of tools/fb/fb_fillet_bench.py.
 """
 import hashlib, json, os, re, shutil, subprocess, sys
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", "corpus", ".")]
 import realcorpus_run as rc  # noqa: E402
 from compare import blind  # noqa: E402
 

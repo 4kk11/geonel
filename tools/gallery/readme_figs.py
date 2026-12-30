@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """readme_figs.py - the two figures of README.md and README.ja.md (measured numbers, how it works), light and dark, English and Japanese -> docs/media/. The numbers stand here: change them together with both files."""
 import os, re
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs", "media")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "docs", "media")
 F='font-family="-apple-system,BlinkMacSystemFont,Hiragino Sans,Noto Sans JP,sans-serif"'
 T={'light':dict(k='#2a2b30',s='#6b6d76',l='#d9dade',t='#ececef',o='#f26a1b',p='#ffffff'),'dark':dict(k='#f1f1ee',s='#9a9ca6',l='#3b3d45',t='#2b2d34',o='#f26a1b',p='#15161a')}
 def tx(x,y,s,c,z=13,w=400,a='start'): return f'<text x="{x}" y="{y}" fill="{c}" font-size="{z}" font-weight="{w}" text-anchor="{a}">{s}</text>'

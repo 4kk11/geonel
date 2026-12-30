@@ -7,7 +7,7 @@ is the engine's own check and the identities of the volumes.
 """
 import argparse, collections, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", "corpus")]
 import realcorpus_run as rc  # noqa: E402
 ap = argparse.ArgumentParser(); ap.add_argument("--out", default=os.path.join(rc.ROOT, "samples", "fast_v1_records", "all.jsonl")); ap.add_argument("--exe", default="build/fb_all_step.exe"); ap.add_argument("--jobs", type=int, default=3); ap.add_argument("--table", action="store_true"); a = ap.parse_args()
 OPS = ("union", "intersection", "difference")

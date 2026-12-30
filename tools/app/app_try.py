@@ -1,4 +1,4 @@
-# app/try.mjs (every command of the app in a real Chrome) in parts at the same time: python3 tools/app_try.py [parts, 3]. About a third of the time; the answer is that of all parts
+# app/try.mjs (every command of the app in a real Chrome) in parts at the same time: python3 tools/app/app_try.py [parts, 3]. About a third of the time; the answer is that of all parts
 import subprocess,sys,os,re,glob,json
 n=int(sys.argv[1]) if len(sys.argv) > 1 else 3; os.makedirs("build/shots", exist_ok=True); L=open('app/try.mjs').read().split('\n')
 i0=next(i for i,l in enumerate(L) if l.startswith('// ---- made by pointing alone')); iz=next(i for i,l in enumerate(L) if l.startswith('const names = await page.evaluate'))

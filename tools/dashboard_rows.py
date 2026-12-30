@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """dashboard_rows.py - the rows of dashboard/realmodels_summary.json that the page shows, brought up to date.
 
-Run it after `python tools/realcorpus_run.py merge` (which writes the file anew) and after
+Run it after `python tools/corpus/realcorpus_run.py merge` (which writes the file anew) and after
 `python tools/tb/tb_tool_corpus.py summary <records> --json samples/realcorpus_v1_records/tb_tools_summary.json`:
 
   python tools/dashboard_rows.py            rewrites dashboard/realmodels_summary.json in place

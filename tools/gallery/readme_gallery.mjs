@@ -1,7 +1,7 @@
-// node tools/readme_gallery.mjs <geonel-app.html> - the six pictures of "What it does" in README.md: the scene the app begins with and its samples, in a real Chrome without a window -> docs/media/made-*.png
+// node tools/gallery/readme_gallery.mjs <geonel-app.html> - the six pictures of "What it does" in README.md: the scene the app begins with and its samples, in a real Chrome without a window -> docs/media/made-*.png
 // Needs Chrome and playwright-core, as app/try.mjs does (PLAYWRIGHT=<folder of playwright-core>).
 import { createRequire } from "node:module"; import { pathToFileURL, fileURLToPath } from "node:url"; import { resolve } from "node:path";
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright-core"), out = fileURLToPath(new URL("../docs/media/", import.meta.url)), b = await chromium.launch({ channel: "chrome", headless: true });
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright-core"), out = fileURLToPath(new URL("../../docs/media/", import.meta.url)), b = await chromium.launch({ channel: "chrome", headless: true });
 try {
   const p = await b.newPage({ viewport: { width: 960, height: 640 }, deviceScaleFactor: 0.75 }); await p.addInitScript(() => localStorage.setItem("geonel.look", JSON.stringify({ ink: "#2a2b30", accent: "#f26a1b", dims: "off", grips: "off" }))); await p.goto(pathToFileURL(resolve(process.argv[2])).href); await p.waitForSelector("body[data-ready]"); await p.addStyleTag({ content: ".card,#dots,#hints,#grips,#dims,#note{visibility:hidden!important}" });
   // near: how close, against the view that shows all

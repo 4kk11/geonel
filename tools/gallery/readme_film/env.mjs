@@ -1,4 +1,4 @@
-// adds to films.json what the films were recorded with: node tools/readme_film/env.mjs <films.json> (PLAYWRIGHT and CXX as record.sh sets them)
+// adds to films.json what the films were recorded with: node tools/gallery/readme_film/env.mjs <films.json> (PLAYWRIGHT and CXX as record.sh sets them)
 import fs from "fs"; import os from "os"; import { execFileSync } from "child_process"; import { createRequire } from "module";
 const need = createRequire(import.meta.url), { chromium } = need(process.env.PLAYWRIGHT), first = (c, a) => execFileSync(c, a, { encoding: "utf8" }).split("\n")[0].trim();
 const b = await chromium.launch({ channel: "chrome", headless: true }), chrome = b.version(); await b.close();

@@ -81,7 +81,7 @@ node tools/cad.mjs
 - できたのに形がおかしいときは、左の「おかしい」を押す。直前の操作か、履歴の段を選び、ひと言を書ける（書かなくてもよい）。いまの画面も一緒に残る。
 - 記録は、この PC の中だけに置く。場所は起動したときに出る（Windows は `%LOCALAPPDATA%\geonel\reports`、macOS は `~/Library/Application Support/geonel/reports`）。作った形・画面の画像・ひと言が入るので、社外の人に渡すときは中を確かめる。要らなくなったら、ファイルを消してよい。
 - 置き場か、その上のどこかのフォルダに `.git` があると（例: ホームに `~/.git` がある PC）、起動せずに止まる。`--to <git の外のフォルダ>` か、環境変数 `GEONEL_REPORTS` で別の場所を指す。
-- ダブルクリックで開いたときは、記録はページの中にあり、閉じると消える。「おかしい」の欄の「ファイルに保存」で残し、`node tools/reports.mjs add <ファイル>` で上の場所に入れる。
+- ダブルクリックで開いたときは、記録はページの中にあり、閉じると消える。「おかしい」の欄の「ファイルに保存」で残し、`node tools/app/reports.mjs add <ファイル>` で上の場所に入れる。
 - 記録をもう一度試す・試験にする方法は `tests/reports/README.md`。
 
 **スイープ（C++ から）**: `include/ek/fast/fb_sweep.hpp`。断面をレール 1 本、または 2 本に沿って動かす。閉じた断面は立体、開いた断面は面（`fastSplit` にそのまま渡せる）になる。
@@ -244,7 +244,7 @@ geonel: REFUSED [unsupported_config] two faces of the result touch without cross
 | `internal` | 核の内部の検査が通らない（結果は出さない） | 報告してください |
 | `other` | 表に無い理由（隠さずに数える） | 報告してください |
 
-記録（`samples/realcorpus_v1_records/` の `tb_pairs.jsonl`・`tb_tools.jsonl`・`kernel.jsonl`）の解けなかった 2,124 件を全部この表に通した件数は、`python tools/ek_refusal_census.py`（`docs/DECISIONS.md` の 2026-12-22 に表）。
+記録（`samples/realcorpus_v1_records/` の `tb_pairs.jsonl`・`tb_tools.jsonl`・`kernel.jsonl`）の解けなかった 2,124 件を全部この表に通した件数は、`python tools/corpus/ek_refusal_census.py`（`docs/DECISIONS.md` の 2026-12-22 に表）。
 
 ## 4. Rhino 8 から使う
 

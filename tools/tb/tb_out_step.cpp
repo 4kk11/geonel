@@ -5,8 +5,8 @@
 //   tb_out_step trip <file> <k> <what> [prefix]
 //       what: solid        the solid as it is read
 //             cut0|1|2     its two parts on either side of the plane through the middle of its box, across x, y or z
-//                          (the plane of tools/realcorpus_step.cpp `tbcut`)
-//             bool0|1|2    the solid u, n, - the box of tools/realcorpus_step.cpp `tbbool`
+//                          (the plane of tools/corpus/realcorpus_step.cpp `tbcut`)
+//             bool0|1|2    the solid u, n, - the box of tools/corpus/realcorpus_step.cpp `tbbool`
 //       prefix: when given, every file written is kept as <prefix>_<name>.step
 //
 // For every solid written: what tbWriteStep reports (the kinds of surfaces and curves, the measured distances); the

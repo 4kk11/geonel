@@ -9,7 +9,7 @@ it. Rhino fails, or returns something that is not a closed manifold: the refusal
         (the process is stopped as soon as the two are written; the Boolean is not waited for), one line per pair in
         <dir>/written.jsonl with the recorded status and reason of each operation. A pair there already is not run again.
   python tools/tb/tb_refused_rhino.py job <name> [--only ...] [--slice 0:25]
-        <dir>/job_<name>.json and <dir>/run_<name>.py (tools/rhino_pairbool.py with the path filled in); prints the
+        <dir>/job_<name>.json and <dir>/run_<name>.py (tools/rhino/rhino_pairbool.py with the path filled in); prints the
         path. Then, with Rhino 8 running and its script server started:  RhinoCode.exe script <absolute path of run_<name>.py>
         Rhino writes <dir>/rhino_<name>.json pair by pair and sets "done": true at the end.
   python tools/tb/tb_refused_rhino.py compare <name> [more names]
@@ -96,7 +96,7 @@ def job(a):
     if a.slice: i, j = a.slice.split(":"); ps = ps[int(i or 0):int(j) if j else None]
     jp = os.path.abspath(os.path.join(a.dir, "job_%s.json" % name)); run = os.path.abspath(os.path.join(a.dir, "run_%s.py" % name))
     json.dump({"pairs": ps, "out": os.path.abspath(os.path.join(a.dir, "rhino_%s.json" % name)), "resume": bool(a.resume), "no_points": True}, open(jp, "w", encoding="utf-8"), indent=1)
-    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(HERE, "..", "rhino_pairbool.py"), encoding="utf-8").read().replace("@JOB@", jp))
+    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(HERE, "..", "rhino", "rhino_pairbool.py"), encoding="utf-8").read().replace("@JOB@", jp))
     print("%d pairs -> %s" % (len(ps), jp)); print(run)
 
 

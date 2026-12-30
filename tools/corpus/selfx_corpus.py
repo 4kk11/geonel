@@ -5,13 +5,13 @@ For every solid that a run of `realcorpus_run.py kernel` recorded as read, one p
 `build/realcorpus_step selfx <file> <k>`: the solid is read again (the same way, the same tolerance) and goes through
 selfIntersection (generic.hpp). One line of JSON per solid into the output file; a summary at the end.
 
-  python tools/selfx_corpus.py <records of the read stage (.jsonl)> <output .jsonl> [--jobs 4] [--tol 1e-5] [--limit 60]
+  python tools/corpus/selfx_corpus.py <records of the read stage (.jsonl)> <output .jsonl> [--jobs 4] [--tol 1e-5] [--limit 60]
 
 The data folder is the one of realcorpus_run.py (REALCORPUS_DATA, or ../corpus-data). Nothing in the files is run.
 """
 import argparse, collections, concurrent.futures, json, os, subprocess, sys, threading, time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.environ.get("REALCORPUS_DATA", os.path.join(os.path.dirname(ROOT), "corpus-data"))
 STEP = os.path.join(ROOT, "build", "realcorpus_step" + (".exe" if os.name == "nt" else ""))
 MANIFEST = os.path.join(ROOT, "samples", "realcorpus_v1_manifest.json")

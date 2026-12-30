@@ -3,10 +3,10 @@
 `docs/media/` の GIF を、カーネルで実際に解いて撮り直す道具です。形もカッターも `shapes.js` で数字から作ります。Mac で確かめました（Chrome・playwright-core・ffmpeg が要ります）。
 
 ```
-./tools/readme_film/record.sh    # カーネルを作り、2 本とも撮って docs/media/ に書く
+./tools/gallery/readme_film/record.sh    # カーネルを作り、2 本とも撮って docs/media/ に書く
 ```
 
-測った時間は `docs/media/films.json` に残る。最後に「NOTE」と出たら、ほかの仕事を止めてもう一度。1 本だけなら、作ったカーネルで `PLAYWRIGHT=<playwright-core のフォルダ> node tools/readme_film/one_part.mjs`（または `many_parts.mjs`）。
+測った時間は `docs/media/films.json` に残る。最後に「NOTE」と出たら、ほかの仕事を止めてもう一度。1 本だけなら、作ったカーネルで `PLAYWRIGHT=<playwright-core のフォルダ> node tools/gallery/readme_film/one_part.mjs`（または `many_parts.mjs`）。
 
 ## 1 本目（`one_part`、2026-12-30 に作り直した）
 
@@ -30,4 +30,4 @@
 
 ## 撮影で見つけた断り
 
-`node tools/readme_film/refusals.mjs` で、もう一度聞ける（`near`・`cut`・`many` のどれかだけも選べる）。記録は `docs/mac-notes.md` の「丸めが断る形」。
+`node tools/gallery/readme_film/refusals.mjs` で、もう一度聞ける（`near`・`cut`・`many` のどれかだけも選べる）。記録は `docs/mac-notes.md` の「丸めが断る形」。

@@ -15,7 +15,7 @@
 //
 // op: 0 solid u box, 1 solid n box, 2 solid - box. The box: the six numbers, or - when they are left out (or the first
 // is "-") - the lower-x half of the box of the solid's edge points, moved by 0.0371, 0.0613 and 0.0457 of its size in
-// x, y and z (the box of tools/realcorpus_step.cpp `bool`, there taken from the box of a display mesh).
+// x, y and z (the box of tools/corpus/realcorpus_step.cpp `bool`, there taken from the box of a display mesh).
 // reltol: the tolerance of reading as a part of the size of the solid (default 1e-5).
 // A solid is read by tbSolidOfBrep, and where that stops at a tangent edge (or the solid has a vertex in which three
 // curves touch: ttKissInBrep, as tbSolidOfBrepAny chooses) by ttSolidOfBrep ("via").

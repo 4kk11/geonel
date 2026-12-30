@@ -1,7 +1,7 @@
 // tb_pair_out — two solids of ONE STEP file, read as the measurement of pairs reads them (tools/tb/tb_bool_step.cpp
 // `pair`: one unit of length for both, the second with the list of the surfaces of the first), one Boolean of the two
 // (tb_boolean.hpp), and the two solids and the result WRITTEN as STEP files (tb_step_out.hpp) in the unit of length of
-// the file they came from - for another system to judge (Rhino: tools/tb/tb_pair_rhino.py, tools/rhino_pairbool.py).
+// the file they came from - for another system to judge (Rhino: tools/tb/tb_pair_rhino.py, tools/rhino/rhino_pairbool.py).
 // Prints one line of JSON. The file is only read as text.
 //
 //   tb_pair_out <file> <k1> <k2> <op> <prefix>        op: 0 union, 1 intersection, 2 difference (k1 - k2)

@@ -4,10 +4,10 @@ A MEASUREMENT. Nothing here is a reading: the library is not changed, and what t
 
   tb_assume_census.py build [--out build/assume]
         copies include/ek to <out>/ek, puts the assumptions into the COPY (exact replacements of text: when a header
-        has changed there, this stops and says where), and builds tools/realcorpus_step.cpp against the copy.
+        has changed there, this stops and says where), and builds tools/corpus/realcorpus_step.cpp against the copy.
   tb_assume_census.py run <kernel.jsonl> <rhino.jsonl> <result.jsonl> [--assume 1234F] [--match <regex>] [--only <regex>]
                           [--out build/assume] [--data ../corpus-data] [--jobs 3]
-        every solid of <kernel.jsonl> (the records of tools/realcorpus_run.py) whose `tbread` step was refused with a
+        every solid of <kernel.jsonl> (the records of tools/corpus/realcorpus_run.py) whose `tbread` step was refused with a
         reason that matches --match (default: the tangent edges on free-form surfaces) is read again by the patched
         tool (`tbread`, its own limit of 60 s) with the assumptions of --assume, and the last reason is recorded.
   tb_assume_census.py table <result.jsonl>
@@ -105,7 +105,7 @@ def build(a):
     os.makedirs(a.out, exist_ok=True)
     shutil.copytree(os.path.join(HERE, '..', '..', 'include', 'ek'), ek)
     patch(ek)
-    cmd = ['clang++', '-std=c++17', '-O2', '-I' + ek, '-Wl,--stack,8388608', '-o', os.path.join(a.out, 'step.exe'), os.path.join(HERE, '..', 'realcorpus_step.cpp')]
+    cmd = ['clang++', '-std=c++17', '-O2', '-I' + ek, '-Wl,--stack,8388608', '-o', os.path.join(a.out, 'step.exe'), os.path.join(HERE, '..', 'corpus', 'realcorpus_step.cpp')]
     if os.name != 'nt':
         cmd = [c for c in cmd if not c.startswith('-Wl,--stack')]
     print(' '.join(cmd), flush=True)

@@ -1,5 +1,5 @@
-// webkit_host.swift - one page in the WebKit of this Mac (WKWebView, the engine that Safari uses), driven by lines of JSON. It is no Safari: tools/safari/page.mjs says which of the two was used.
-//   swiftc -O tools/safari/webkit_host.swift -o build/webkit_host      then one question a line on stdin, one answer a line on stdout: {"id": n, "ok": ..., "value" | "why": ...}
+// webkit_host.swift - one page in the WebKit of this Mac (WKWebView, the engine that Safari uses), driven by lines of JSON. It is no Safari: tools/app/safari/page.mjs says which of the two was used.
+//   swiftc -O tools/app/safari/webkit_host.swift -o build/webkit_host      then one question a line on stdin, one answer a line on stdout: {"id": n, "ok": ..., "value" | "why": ...}
 //   {do: "goto", url} {do: "eval", body, arg} {do: "mouse", kind, x, y, button, mods, clicks} {do: "wheel", x, y, dx, dy} {do: "key", kind, chars, plain, code, mods} {do: "text", text} {do: "shot", path, x, y, width, height} {do: "about"}
 // Between them, by itself: {"event": "error" | "console" | "download" | "gone", ...}. The mouse and the keys are real NSEvents, given to the view of this program alone: nothing is sent to other programs, no permission is asked for.
 import AppKit

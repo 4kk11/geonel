@@ -6,7 +6,7 @@ cmp_records.py), which were outside git:
 
   build     make the suites (all of them, or those chosen from the changed files)
   suites    run them, P at a time; <suite>.log ends with "exit=<suite> <code> <seconds>"
-  tb        the real-part corpus, the steps on B-reps of trimmed faces (tools/realcorpus_run.py kernel --stages tb)
+  tb        the real-part corpus, the steps on B-reps of trimmed faces (tools/corpus/realcorpus_run.py kernel --stages tb)
   cmp       the records of `tb` against the base: keys, states, volumes and numbers of faces
   pairs     the Booleans of two solids of one file again (tools/tb/tb_bool_corpus.py replay): all, or a fixed sample
   tools     the Booleans of a part and a tool that bites into it again (tools/tb/tb_tool_corpus.py run): all, or a sample
@@ -190,7 +190,7 @@ def numbers(r):
 
 
 def cmp_kernel(base_rows, new_rows, only_tb=True):
-    """the records of the corpus (tools/realcorpus_run.py), as cmp_records.py of the versions up to 39 compared them"""
+    """the records of the corpus (tools/corpus/realcorpus_run.py), as cmp_records.py of the versions up to 39 compared them"""
     pick = (lambda r: r.get("step", "").startswith("tb")) if only_tb else (lambda r: True)
     a = {kernel_key(r): r for r in base_rows if pick(r)}; b = {kernel_key(r): r for r in new_rows if pick(r)}
     changed, bad = [], []
@@ -296,7 +296,7 @@ class Run:
         if rc == 0:
             os.makedirs(self.rc, exist_ok=True); k = os.path.join(self.rc, "kernel.jsonl"); aside(k)
             dump(k, [r for r in load(self.plan["base_kernel"]) if not r.get("step", "").startswith("tb")])  # (the steps of the older path are carried over, as in the versions up to 39)
-            rc = self.call([sys.executable, "tools/realcorpus_run.py", "kernel", "--jobs", str(self.a.jobs), "--stages", "tb"], self.p("tb.log"))
+            rc = self.call([sys.executable, "tools/corpus/realcorpus_run.py", "kernel", "--jobs", str(self.a.jobs), "--stages", "tb"], self.p("tb.log"))
             if rc == 0: shutil.copyfile(k, self.p("kernel.jsonl"))
         self.record("tb", t0, rc)
 

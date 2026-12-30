@@ -2320,8 +2320,8 @@ B スプラインで書いた円柱はふだん円柱として読まれるので
 (2) **読み直し**: 1 つの入口 `anySolidsOfStep` と TB の読み手 `tbSolidsOfStepAny` で読み、体積・面の数・切断 3 つを元の立体と比べる。
 (3) 今までの読み手 `solidsOfStep` が読める立体は、それでも。
 実部品の往復は `tools/tb/tb_out_step.cpp`（1 立体 1 プロセス）と `tools/tb/tb_out_corpus.py`（`run` / `summary`）。
-見本は `tools/gallery_tb.cpp`（`make gallery-tb`）: TB の立体 5 つを `gallery/tb/models.json`（`gallery/models.json` と同じ形式。ビューアは `gallery/tb/index.html`）と `samples/tb_out/<id>.step` に書く。
-`tools/gallery.cpp` に足さなかった理由（公開先の大きさの上限、同じ翻訳単位に `step_tb_tangent.hpp` が入るとトーラスの演算の面の数が変わること）は `docs/DECISIONS.md` の同じ項。
+見本は `tools/gallery/gallery_tb.cpp`（`make gallery-tb`）: TB の立体 5 つを `gallery/tb/models.json`（`gallery/models.json` と同じ形式。ビューアは `gallery/tb/index.html`）と `samples/tb_out/<id>.step` に書く。
+`tools/gallery/gallery.cpp` に足さなかった理由（公開先の大きさの上限、同じ翻訳単位に `step_tb_tangent.hpp` が入るとトーラスの演算の面の数が変わること）は `docs/DECISIONS.md` の同じ項。
 
 ### 限界（実測は `docs/DECISIONS.md` の同じ日の項）
 
@@ -2360,13 +2360,13 @@ B スプラインで書いた円柱はふだん円柱として読まれるので
 - **ファイルが名乗る精度**（`UNCERTAINTY_MEASURE_WITH_UNIT`）は「測った距離の最大の 2 倍（点で測っただけで、上から押さえてはいないので 2 倍）、下限は大きさの 1e-9、1 桁に切り上げ」。`TbStepReport::uncertainty` に返す。
   読む側はこの値を作業の許容差に使うことがあるので、大きく書くのも害がある: Rhino 8 は 0.08 m の部品で、2e-10 m と 1e-6 m では同じ Brep、1e-3 m ではゆるい Brep（辺が 0.05 mm ずれ、体積が 5e-5 ずれる）、1e-2 m では開いたシェルを作った。
 
-**Rhino に読ませる道具**: `tools/tb/tb_out_rhino.py`（`write` / `job` / `compare` / `naked` / `edges`）と、Rhino の中で動く `tools/rhino_tbout*.py`（ヘッドレスの文書に読み込んで調べるだけ。設定を変えず、保存しない）。
+**Rhino に読ませる道具**: `tools/tb/tb_out_rhino.py`（`write` / `job` / `compare` / `naked` / `edges`）と、Rhino の中で動く `tools/rhino/rhino_tbout*.py`（ヘッドレスの文書に読み込んで調べるだけ。設定を変えず、保存しない）。
 `compare` は 3 つに分ける: 同じ（体積の差が 1e-6 + Rhino 自身の誤差の見積もり + カーネルの体積の 3 方向のばらつきの 2 倍 以内）、**Rhino の読み方で説明できる幅の中**、幅の外。
 幅 = Rhino がその立体に記録している辺の許容差（`BrepEdge.Tolerance`）の最大 × Rhino の表面積 + Rhino の誤差の見積もり + 体積の 1e-9。
 Rhino は面を「曲面のパラメータ平面の上の自前の曲線」で切り直し、体積はその面から出す。球や円柱の面では、その自前の曲線がファイルの辺から 2.5e-4〜4.6e-4 mm 離れていた（ファイルの辺は両方の曲面から 3e-13 mm 以内）。
 文書の許容差を 1e-6 mm にして読ませても体積は 1 桁も変わらないので、文書の許容差は幅に入れていない。
 
-**同じファイルの 2 立体の演算を Rhino で確かめる道具**: `tools/tb/tb_pair_out.cpp`（測定と同じ読み方で 2 立体を読み、2 立体と演算の結果を STEP に書く）、`tools/tb/tb_pair_rhino.py`（`select` / `controls` / `write` / `job` / `compare`）、Rhino の中で動く `tools/rhino_pairbool.py`。
+**同じファイルの 2 立体の演算を Rhino で確かめる道具**: `tools/tb/tb_pair_out.cpp`（測定と同じ読み方で 2 立体を読み、2 立体と演算の結果を STEP に書く）、`tools/tb/tb_pair_rhino.py`（`select` / `controls` / `write` / `job` / `compare`）、Rhino の中で動く `tools/rhino/rhino_pairbool.py`。
 見るのは 3 つ: (a) カーネルの結果のファイルが書いた数だけの有効な閉じた立体で体積が合うか、(b) Rhino 自身のブーリアン（文書の許容差）の立体の数と体積、(c) 点（箱の中の乱数の点と、2 立体・結果のすべての面から両側に少し離した点）が「2 立体から決まる内外」と「結果の内外」で一致するか（Rhino の `IsPointInside` だけ。Rhino のブーリアンを使わない）。
 Rhino のブーリアンの返し方: 共通部分が無い 2 立体の共通部分は、離れていれば空の配列、接していれば `None`。交わりが見つからない差は空の配列（a の写しではない）。a が b に含まれる差は `None`。`None` は失敗と区別できないので、(c) と「Rhino の和の体積 = 2 立体の体積の和」で補う。
 片方がもう片方に触れずに含まれる 2 立体の共通部分も空の配列を返すことがある（00000232 の 0-7。許容差 1e-5〜1e-2 のどれでも、順番を入れ替えても同じ。面どうしの交線が無いため）。
@@ -2376,7 +2376,7 @@ Rhino のブーリアンの返し方: 共通部分が無い 2 立体の共通部
 実部品の集計: `realcorpus_run.py pairs --records <tb_bool_corpus.py --mode pairs の記録>` が公開できる形の記録 `samples/realcorpus_v1_records/tb_pairs.jsonl` を作り、`merge` がそれと `tb_pairs_rhino.jsonl` を読んで、
 `dashboard/realmodels_summary.json` に行 1 つ（`rows` の末尾、`cat` = `all_pairs_tb`）と詳しい項目 `pairs_tb`（断りの文ごとの上位、Rhino の (a)(b)(c) の内訳、食い違いの一覧）を足す。`dashboard/realmodels.json` には `pairs_of_one_file_with_trimmed_faces`。記録が無ければ何も足さない。
 食い違いを手で調べた結論は `realcorpus_run.py` の `PAIRS_LOOKED_AT` に書く（Rhino の側の誤りと分かったものは誤りに数えない）。
-食い違いを調べる道具: `tools/rhino_pairprobe.py`（Rhino の中: 点ごとに各立体までの距離・許容差を変えた `IsPointInside`・半直線が立体を横切る回数、許容差を変えた Rhino のブーリアン、面を曲面ごとに数える）、`tools/tb/tb_pair_point.cpp`（カーネルの `tbPointInSolid` に同じ点を聞く）。
+食い違いを調べる道具: `tools/rhino/rhino_pairprobe.py`（Rhino の中: 点ごとに各立体までの距離・許容差を変えた `IsPointInside`・半直線が立体を横切る回数、許容差を変えた Rhino のブーリアン、面を曲面ごとに数える）、`tools/tb/tb_pair_point.cpp`（カーネルの `tbPointInSolid` に同じ点を聞く）。
 560 演算の結果（2026-12-10）: 食い違い 1（00000047 の 1-9 の和の 1 点。`IsPointInside` が許容差 0.001 のときだけ「立体 9 の中」と答える点で、半直線の横切りは 2・0・0 回 = 外。Rhino の側）。カーネルの結果の誤りは見つからなかった。
 面の数の違い（00000089 の 0-1 の和: カーネルのファイル 69 面、Rhino のブーリアン 85 面）は、同じ 46 枚の曲面の上で Rhino が面をまとめていないだけ（曲面ごとの面積の差は最大 2.5e-10 mm²）。記録の `faces`（`TbSolid` の面）は 1 枚の曲面の上の離れた領域を 1 面と数えるので、STEP の面の数より少ない。
 

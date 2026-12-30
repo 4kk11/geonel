@@ -1,4 +1,4 @@
-// report.js - what went wrong or took long, written down so that it can be asked again just as it was (tools/reports.mjs; the form: app/README.md). It stands before main.js and uses its engine, STORE, meshes.
+// report.js - what went wrong or took long, written down so that it can be asked again just as it was (tools/app/reports.mjs; the form: app/README.md). It stands before main.js and uses its engine, STORE, meshes.
 // By itself: what was refused, stopped, broke, or took longer than SLOW. Of one operation (from the beginning of a command to its end, one drag) no more than one: what is refused while a number is being typed
 // is no failure, so a refusal of what was only looked at counts when it stood for a while. By hand: "おかしい", for what came out wrong.
 // Where they go: to the server that gave this page (tools/cad.mjs, on this computer), and to nobody else. Opened as a file, the page keeps them until they are saved by hand.

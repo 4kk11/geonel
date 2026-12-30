@@ -89,13 +89,13 @@ scale:
 
 gallery:
 	@mkdir -p $(BIN)
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/gallery tools/gallery.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/gallery tools/gallery/gallery.cpp
 	$(BIN)/gallery gallery/models.json
 
 # the models of B-reps of trimmed faces (about 2 minutes to compile, 10 seconds to run; with their STEP files: samples/tb_out)
 gallery-tb:
 	@mkdir -p $(BIN)
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/gallery_tb tools/gallery_tb.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/gallery_tb tools/gallery/gallery_tb.cpp
 	$(BIN)/gallery_tb gallery/tb/models.json samples/tb_out
 
 # random pairs of free-form solids against the kernel's own Booleans (about 4 minutes for 40 pairs; SEED and N may be set)
@@ -107,25 +107,25 @@ fuzz-nurbs:
 # recompute the Booleans of free-form solids for their viewer page (gallery/freeform/index.html reads gallery/freeform/models.json; about 1.5 minutes)
 gallery-freeform:
 	@mkdir -p $(BIN)
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/gallery_freeform tools/gallery_freeform.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/gallery_freeform tools/gallery/gallery_freeform.cpp
 	$(BIN)/gallery_freeform gallery/freeform/models.json
 
 # recompute the NURBS examples for their own viewer page (gallery/nurbs/index.html reads gallery/nurbs/models.json; about 2 s)
 gallery-nurbs:
 	@mkdir -p $(BIN)
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/gallery_nurbs tools/gallery_nurbs.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/gallery_nurbs tools/gallery/gallery_nurbs.cpp
 	$(BIN)/gallery_nurbs gallery/nurbs/models.json
 
 # the examples of Booleans with faces on NURBS patches (gallery/patch/index.html reads gallery/patch/models.json; a few seconds)
 gallery-patch:
 	@mkdir -p $(BIN)
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/gallery_patch tools/gallery_patch.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/gallery_patch tools/gallery/gallery_patch.cpp
 	$(BIN)/gallery_patch gallery/patch/models.json
 
 # time a fixed list of representative Booleans (writes dashboard/bench.json; fails when a volume is wrong)
 stepcheck:
 	@mkdir -p $(BIN)
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/stepcheck tools/stepcheck.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/stepcheck tools/corpus/stepcheck.cpp
 
 # ほかのカーネル（Rhino 8・OCCT）と、同じ入力・同じ条件で比べて HTML にする（docs/COMPARE.md）
 #   make compare            抜き取り   make compare-full EACH=200   種類ごとに 200 組まで（EACH を省くと全件）
@@ -169,12 +169,12 @@ fuzz:
 # The steps keep their records in build/parity/ and skip what is recorded: `make parity-clean` first for a fresh run.
 parity:
 	@mkdir -p build/parity/corpus
-	$(CXX) $(CXXFLAGS) $(TOOL_LDFLAGS) -o build/parity_gen tools/parity_gen.cpp
+	$(CXX) $(CXXFLAGS) $(TOOL_LDFLAGS) -o build/parity_gen tools/corpus/parity_gen.cpp
 	build/parity_gen gen build/parity/corpus > build/parity/gen.log
-	$(PYTHON) tools/parity_run.py manifest --check
-	$(PYTHON) tools/parity_run.py kernel --jobs $(or $(P),4)
-	$(PYTHON) tools/parity_run.py rhino
-	$(PYTHON) tools/parity_run.py merge --jobs $(or $(P),4)
+	$(PYTHON) tools/corpus/parity_run.py manifest --check
+	$(PYTHON) tools/corpus/parity_run.py kernel --jobs $(or $(P),4)
+	$(PYTHON) tools/corpus/parity_run.py rhino
+	$(PYTHON) tools/corpus/parity_run.py merge --jobs $(or $(P),4)
 
 parity-clean:
 	rm -f build/parity/kernel.jsonl build/parity/rhino.jsonl build/parity/referee.jsonl
@@ -186,12 +186,12 @@ parity-clean:
 # The steps keep their records in build/realcorpus/ and skip what is recorded: `make realcorpus-clean` first for a fresh run.
 realcorpus:
 	@mkdir -p build/realcorpus
-	$(CXX) $(CXXFLAGS) $(TOOL_LDFLAGS) -o build/realcorpus_step tools/realcorpus_step.cpp
-	$(PYTHON) tools/realcorpus_run.py fetch
-	$(PYTHON) tools/realcorpus_run.py select --check
-	$(PYTHON) tools/realcorpus_run.py kernel --jobs $(or $(P),4)
-	$(PYTHON) tools/realcorpus_run.py rhino
-	$(PYTHON) tools/realcorpus_run.py merge
+	$(CXX) $(CXXFLAGS) $(TOOL_LDFLAGS) -o build/realcorpus_step tools/corpus/realcorpus_step.cpp
+	$(PYTHON) tools/corpus/realcorpus_run.py fetch
+	$(PYTHON) tools/corpus/realcorpus_run.py select --check
+	$(PYTHON) tools/corpus/realcorpus_run.py kernel --jobs $(or $(P),4)
+	$(PYTHON) tools/corpus/realcorpus_run.py rhino
+	$(PYTHON) tools/corpus/realcorpus_run.py merge
 
 realcorpus-clean:
 	rm -f build/realcorpus/kernel.jsonl build/realcorpus/rhino.jsonl build/realcorpus/load_start.txt

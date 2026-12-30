@@ -1,4 +1,4 @@
-// report_form.mjs - the form of a report of the app (app/report.js): what tools/cad.mjs takes in and tools/reports.mjs reads. Only what is listed here goes through; the rest is left out, or the whole is refused.
+// report_form.mjs - the form of a report of the app (app/report.js): what tools/cad.mjs takes in and tools/app/reports.mjs reads. Only what is listed here goes through; the rest is left out, or the whole is refused.
 import { homedir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { existsSync } from "node:fs";

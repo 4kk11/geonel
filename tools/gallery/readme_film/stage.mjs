@@ -1,6 +1,6 @@
 // stage.mjs - a page without a window that draws with app/view.js, and what puts its pictures into a GIF. Needs Chrome, playwright-core (PLAYWRIGHT=<folder of it>) and ffmpeg
 import { createRequire } from "node:module"; import { spawnSync } from "node:child_process"; import { mkdir, rm, readFile, writeFile } from "node:fs/promises";
-const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright-core"), root = new URL("../../", import.meta.url), js = (p) => readFile(new URL("app/" + p, root), "utf8"), b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString("base64");
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? "playwright-core"), root = new URL("../../../", import.meta.url), js = (p) => readFile(new URL("app/" + p, root), "utf8"), b64 = (a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength).toString("base64");
 export const pack = (m) => ({ box: m.box, ...Object.fromEntries(["p", "n", "t", "tf", "o", "l", "le", "v"].map((k) => [k, b64(m[k])])) });
 const css = `*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}
 #over{position:fixed;inset:0;font-family:"Helvetica Neue",Arial,sans-serif;color:var(--line);pointer-events:none}

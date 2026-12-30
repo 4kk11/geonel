@@ -11,8 +11,8 @@
 |---|---|---|
 | `tests.json` | テストスイートの実測（項目数・失敗数・秒） | `make status`（手で書かない） |
 | `bench.json` | 代表的な演算の時間（ms）と体積の照合 | `make bench`（手で書かない）。**ダッシュボードのページにはまだ出していない** |
-| `parity.json` / `parity_summary.json` | Rhino 8 との比較（1002 演算）。後者はダッシュボードに出す区分ごとの表 | `make parity`（Rhino が要る、約 40 分）のあと `python3 tools/parity_summary.py`。アセットを上げ直して `datasets/parity` を更新 |
-| `realmodels.json` / `realmodels_summary.json` | 実モデルコーパス v1（公開の STEP 538 個）と、食い込む演算の物差し。後者の `rows` がページの「実部品」の表になる（下の「ページが何を表示するか」） | `python tools/realcorpus_run.py merge`（記録から作り直す）のあと、**必ず `python tools/dashboard_rows.py`**（食い込む演算の行を足し、読める率を TB 込みに直し、古い数字に印を付け、meta を直す。merge だけだと消える）。食い込む演算の集計は `python tools/tb/tb_tool_corpus.py summary … --json samples/realcorpus_v1_records/tb_tools_summary.json`。`docs/REALCORPUS.md` |
+| `parity.json` / `parity_summary.json` | Rhino 8 との比較（1002 演算）。後者はダッシュボードに出す区分ごとの表 | `make parity`（Rhino が要る、約 40 分）のあと `python3 tools/corpus/parity_summary.py`。アセットを上げ直して `datasets/parity` を更新 |
+| `realmodels.json` / `realmodels_summary.json` | 実モデルコーパス v1（公開の STEP 538 個）と、食い込む演算の物差し。後者の `rows` がページの「実部品」の表になる（下の「ページが何を表示するか」） | `python tools/corpus/realcorpus_run.py merge`（記録から作り直す）のあと、**必ず `python tools/dashboard_rows.py`**（食い込む演算の行を足し、読める率を TB 込みに直し、古い数字に印を付け、meta を直す。merge だけだと消える）。食い込む演算の集計は `python tools/tb/tb_tool_corpus.py summary … --json samples/realcorpus_v1_records/tb_tools_summary.json`。`docs/REALCORPUS.md` |
 | `now.json` | 「いまやっていること」（実行中・完了・次）。**発注者の指示（2026-12-03）: 作業の節目ごとに必ず書き直してダッシュボードに反映する** | 手で書き直し、アセットを上げ直して `datasets/now` の `source.url` と `updated` を更新 |
 | `milestones.json` | 100 までの配点と獲得点（利用者の目の 8 項目。どの項目も実測の数字から機械的に決まる。いま 67） | `python tools/score.py`（手で書かない）。「使う入口」と「未修正の誤りの数」だけは `tools/score.py` の中の表を直す |
 | `milestones_until_2026-12-22.json` | 組み替える前の採点表（81 点）。記録として残す。ページには出さない | 直さない |
@@ -82,10 +82,10 @@
 公開先: （非公開のページ）
 
 - `gallery/index.html`: WebGL のビューア（外部ライブラリなし。指で回転、ピンチで拡大）。`models.json` を読み込む。
-- `gallery/models.json`: `make gallery` が `tools/gallery.cpp` から作る（1行に1モデル。三角形・法線・辺・位相の数字）。
+- `gallery/models.json`: `make gallery` が `tools/gallery/gallery.cpp` から作る（1行に1モデル。三角形・法線・辺・位相の数字）。
   2026-11-30 の実測: 20.96 MB は公開できた。21.2 MB は「32 MiB を超える」として断られた（送るときに膨らむらしい）。例を足すときは `emit` の最後の引数で分割を粗くする。
 
-例を足す時は `tools/gallery.cpp` に `emit(...)` を1行足して `make gallery`、2つのファイルを上げ直す
+例を足す時は `tools/gallery/gallery.cpp` に `emit(...)` を1行足して `make gallery`、2つのファイルを上げ直す
 （Claude のアーティファクト用ツールの `publish_files`、`slug` と `base_version` を指定）。
 ダッシュボードの「形で確かめる」からリンクしている。
 
@@ -94,11 +94,11 @@
 公開先: （非公開のページ） （非公開のアーティファクト。ファイル2つ: `index.html` と `models.json`）
 
 - `gallery/nurbs/index.html`: 上のギャラリーと同じビューア（見出しと項目名だけ NURBS 用。公開用の形式なので `<html>` などの外枠は書いていない）。
-- `gallery/nurbs/models.json`: `make gallery-nurbs` が `tools/gallery_nurbs.cpp` から作る（約 35 秒、38 例、14.2 MB。公開ページのファイルの上限は 16 MB なので、例を足すときは格子を粗くする）。
-- 例を足す時は `tools/gallery_nurbs.cpp` に `whole(...)` / `cut(...)` / `wedge(...)` / `inBox(...)` を1行足して `make gallery-nurbs`、2つのファイルを上げ直す
+- `gallery/nurbs/models.json`: `make gallery-nurbs` が `tools/gallery/gallery_nurbs.cpp` から作る（約 35 秒、38 例、14.2 MB。公開ページのファイルの上限は 16 MB なので、例を足すときは格子を粗くする）。
+- 例を足す時は `tools/gallery/gallery_nurbs.cpp` に `whole(...)` / `cut(...)` / `wedge(...)` / `inBox(...)` を1行足して `make gallery-nurbs`、2つのファイルを上げ直す
   （Claude の Artifact ツールで `gallery/nurbs/index.html` を公開し、`files` に `models.json` を指定。別の会話からは `url` に上の公開先を渡す）。
 - 画面の形は表示用のメッシュ（`nurbs_mesh.hpp`、数値的に切ったもの）。体積と断面の輪の数は厳密な配置（`nurbs_cut.hpp`）から。
-  もとのギャラリー（`gallery/models.json`、`tools/gallery.cpp`）には手を入れていない。
+  もとのギャラリー（`gallery/models.json`、`tools/gallery/gallery.cpp`）には手を入れていない。
 
 
 ## NURBS ブーリアン ギャラリー（別ページ。M5 の接続の結果）
@@ -106,9 +106,9 @@
 公開先: （非公開のページ） （非公開のアーティファクト。ファイル 2 つ: `index.html` と `models.json`）
 
 - `gallery/patch/index.html`: もとのギャラリーと同じビューア（公開用の形式なので `<html>` などの外枠は書いていない）。
-- `gallery/patch/models.json`: `make gallery-patch` が `tools/gallery_patch.cpp` から作る（約 1 分、27 例、15.3 MB（1 周 24 分割、大きい例は 20。上限まで 0.7 MB）。上限は 16 MB なので、例を足すときは分割を粗くする）。
+- `gallery/patch/models.json`: `make gallery-patch` が `tools/gallery/gallery_patch.cpp` から作る（約 1 分、27 例、15.3 MB（1 周 24 分割、大きい例は 20。上限まで 0.7 MB）。上限は 16 MB なので、例を足すときは分割を粗くする）。
   中身は `boolean()` の結果そのもの（`MixedSolid` の表示メッシュ）: NURBS のトーラス・自由な輪郭の押し出し・球と、箱の和・積・差。
-- 例を足す時は `tools/gallery_patch.cpp` に `emit(...)` を 1 行足して `make gallery-patch`、Artifact ツールで `gallery/patch/index.html` を公開し、
+- 例を足す時は `tools/gallery/gallery_patch.cpp` に `emit(...)` を 1 行足して `make gallery-patch`、Artifact ツールで `gallery/patch/index.html` を公開し、
   `files` に `models.json` を指定（別の会話からは `url` に上の公開先を渡す）。
 
 ## 自由曲面ブーリアン ギャラリー（NURBS 側のセッション、2026-12-01）
@@ -116,5 +116,5 @@
 公開先: （非公開のページ）
 
 - `gallery/freeform/index.html`（`gallery/nurbs/index.html` と同じビューア、見出しだけ違う）と `gallery/freeform/models.json`（`make gallery-freeform`、2026-12-02 の実測で 1 分半、11 MB、36 例）。
-- 例を足すときは `tools/gallery_freeform.cpp` の `main` に `three(...)` を 1 行足す（和・積・差の 3 例が出る）。公開は `Artifact` に `index.html` と `files: {"models.json": ...}`（別の会話からは `url` を渡す）。
+- 例を足すときは `tools/gallery/gallery_freeform.cpp` の `main` に `three(...)` を 1 行足す（和・積・差の 3 例が出る）。公開は `Artifact` に `index.html` と `files: {"models.json": ...}`（別の会話からは `url` を渡す）。
 

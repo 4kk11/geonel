@@ -1,5 +1,5 @@
 // rhino_pairs.cpp - writes pairs of solids as STEP files, with the kernel's own volumes of their union, intersection
-// and difference, for a comparison with Rhino's Booleans of the same two files (tools/rhino_boolcheck.py, run through
+// and difference, for a comparison with Rhino's Booleans of the same two files (tools/rhino/rhino_boolcheck.py, run through
 // rhino-cli). Usage: build/rhino_pairs <directory> [special]   (writes <name>_A.step, <name>_B.step and manifest.json)
 #include "display.hpp"
 #include "generic.hpp"

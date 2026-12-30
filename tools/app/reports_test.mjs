@@ -1,4 +1,4 @@
-// node tools/reports_test.mjs [build/wasm/ek_app.js] - the tools of the reports themselves (tools/reports.mjs, tools/report_form.mjs): what may go into the repository, what is judged, and a report from its folder to a test. In a folder of its own, with nothing of this computer.
+// node tools/app/reports_test.mjs [build/wasm/ek_app.js] - the tools of the reports themselves (tools/app/reports.mjs, tools/app/report_form.mjs): what may go into the repository, what is judged, and a report from its folder to a test. In a folder of its own, with nothing of this computer.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,9 +6,9 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { form, inGit } from "./report_form.mjs";
 import { formula, held, sane, signOf, wrong } from "./reports.mjs";
-import { packForm } from "../app/about.mjs";
+import { packForm } from "../../app/about.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), ".."), glue = resolve(process.argv[2] ?? join(root, "build/wasm/ek_app.js")); let n = 0, bad = 0;
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".."), glue = resolve(process.argv[2] ?? join(root, "build/wasm/ek_app.js")); let n = 0, bad = 0;
 const ok = (c, what) => { ++n; if (!c) { ++bad; console.log("FAILED", what); } }, no = (f, what) => { let t = null; try { f(); } catch (e) { t = e; } ok(t, `${what} is refused`); };
 
 // ---- values that are worked out
@@ -31,7 +31,7 @@ ok(signOf(test, { ok: false, kind: "radius", why: "at 3.5" }, 1) === signOf(test
 
 // ---- from the folder to a test, mended
 const dir = mkdtempSync(join(tmpdir(), "geonel-reports-test-")); try {
-  if (inGit(dir)) throw new Error(`${dir} is in a repository`); const from = join(dir, "from"), to = join(dir, "cases"), run = (...a) => { const r = spawnSync(process.execPath, [join(root, "tools/reports.mjs"), ...a, "--from", from, "--cases", to, "--module", glue], { encoding: "utf8", cwd: root }); return { code: r.status, text: r.stdout + r.stderr }; }, there = () => { try { return readdirSync(to); } catch { return []; } };
+  if (inGit(dir)) throw new Error(`${dir} is in a repository`); const from = join(dir, "from"), to = join(dir, "cases"), run = (...a) => { const r = spawnSync(process.execPath, [join(root, "tools/app/reports.mjs"), ...a, "--from", from, "--cases", to, "--module", glue], { encoding: "utf8", cwd: root }); return { code: r.status, text: r.stdout + r.stderr }; }, there = () => { try { return readdirSync(to); } catch { return []; } };
   // (a second box that has nothing to do with it, and a move: both have to go)
   const more = [box, { calls: [{ op: 1, args: [1, 50, 50, 0, 0, 0, 1, 1, 0, 0, 5, 5, 5] }], out: 20000, plane: null, ids: [20000] }], l = [report({ steps: more }), report({ steps: more, at: "2026-12-26T00:00:01.000Z" }), report({ origin: "file", at: "2026-12-26T00:00:02.000Z" })]; const given = join(dir, "saved.json"); writeFileSync(given, JSON.stringify({ format: 1, reports: l })); let r = run("add", given); ok(r.code === 0 && readdirSync(from).length === 3, `taken over: ${r.text}`);
   r = run("replay", "all"); ok(r.code === 0 && r.text.split("ページの答えと同じ").length === 4, `asked again: ${r.text}`); r = run("stack"); ok(there().length === 1 && /止めた 1 件/.test(r.text) && /手順 3 → 2/.test(r.text), `stacked: ${r.text}`); const f = there()[0], text = readFileSync(join(to, f), "utf8"); ok(!/bytes|note|picture|values/.test(text) && JSON.parse(text).steps.length === 2, `small: ${text}`);

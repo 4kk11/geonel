@@ -1,5 +1,5 @@
 // about.mjs - which version this is: the commit, whether app/ or include/ was changed after it, and the form of the bytes of a thing (app/ek_app_pack.hpp without its remarks and blanks).
-// Bytes are read back only by a module of the same form; what is older is made again from its steps (tools/reports.mjs)
+// Bytes are read back only by a module of the same form; what is older is made again from its steps (tools/app/reports.mjs)
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";

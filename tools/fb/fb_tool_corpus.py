@@ -10,7 +10,7 @@ samples/realcorpus_v1_records/tb_tools.jsonl with the same tools (their numbers:
 """
 import argparse, collections, json, os, statistics, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", "corpus")]
 import fb_corpus as fc  # noqa: E402
 import realcorpus_run as rc  # noqa: E402
 

@@ -145,6 +145,6 @@ for m in manifest:
     out.append(p)
 
 # Repeat the run (from the repo root, macOS):
-#   python3 -c 'import json,sys; print(json.dumps({"source":open(sys.argv[1]).read(),"result_expression":"json.dumps(out, indent=1)"}))' tools/rhino_boolcheck.py > "$TMPDIR/params.json"
+#   python3 -c 'import json,sys; print(json.dumps({"source":open(sys.argv[1]).read(),"result_expression":"json.dumps(out, indent=1)"}))' tools/rhino/rhino_boolcheck.py > "$TMPDIR/params.json"
 #   ~/.cargo/bin/rhino-cli --timeout 600 call rhino.run_python "$(cat "$TMPDIR/params.json")" > "$TMPDIR/result.json"
 # For a subset, prepend e.g. 'NAMES_OVERRIDE=["box_box"]\n' to the source in the first command.

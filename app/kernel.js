@@ -8,7 +8,7 @@
 //   {id, look: [ids], plane}   the meshes of what is there, with the numbers of that plane
 //       {file: bytes, kind: 0 STL, 1 OBJ} in the place of {open: text}: a mesh
 //       font (of a call): {n, name, bytes}: a font file, there for this call alone (op 287). n: another for every file, so that two questions with other files are not the same
-//   {id, write: [ids]}: a STEP file (text). as: "stl" (bytes) or "obj" (text), fine: [a distance, an angle in radians] (0: of its own choice)   {id, drop: [ids]}   {id, audit: number}: is it sound (tools/app_chain.mjs)
+//   {id, write: [ids]}: a STEP file (text). as: "stl" (bytes) or "obj" (text), fine: [a distance, an angle in radians] (0: of its own choice)   {id, drop: [ids]}   {id, audit: number}: is it sound (tools/app/app_chain.mjs)
 // In front of this file stands the glue of the module, which defines EkApp (app/build.mjs for the page, app/test.mjs for node).
 function ekApp(m) {
   const enc = new TextEncoder(), dec = new TextDecoder();

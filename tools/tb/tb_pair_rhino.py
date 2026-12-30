@@ -12,7 +12,7 @@
         build/pairrhino/files/, one line per operation in build/pairrhino/written.jsonl (an operation recorded there is
         not run again). The volume of the result is held against the volume of the record it was selected from.
   python tools/tb/tb_pair_rhino.py job <rhino_out.json> <list.jsonl> [more lists] [--only 00000043,...] [--slice 0:25] [--resume]
-        build/pairrhino/job_<name>.json and a copy of tools/rhino_pairbool.py with its path filled in; prints the path.
+        build/pairrhino/job_<name>.json and a copy of tools/rhino/rhino_pairbool.py with its path filled in; prints the path.
         Then, with Rhino 8 running and its script server started:  RhinoCode.exe script <that path>
         (the call returns at once; Rhino writes <rhino_out.json> pair by pair and sets "done": true at the end).
         --slice i:j: only the pairs i..j-1 of the sorted pairs of the lists (a shared Rhino: 20 to 30 pairs a job).
@@ -23,7 +23,7 @@
         volume, against the kernel's; (c) points: in the kernel's result exactly when a and b say so (Rhino's
         IsPointInside on the three files; no Boolean of Rhino). --records: one line per operation with the three
         answers and a verdict (confirmed / DIFFER / not judged), no path of this machine: the file that
-        tools/realcorpus_run.py merge reads as samples/realcorpus_v1_records/tb_pairs_rhino.jsonl.
+        tools/corpus/realcorpus_run.py merge reads as samples/realcorpus_v1_records/tb_pairs_rhino.jsonl.
 
 The corpus is ../corpus-data (--data). Rhino judges: nothing of the kernel reads the files back. Files are only text.
 """
@@ -129,7 +129,7 @@ def job(a):
     jb = {"pairs": ps, "out": os.path.abspath(a.path), "resume": bool(a.resume), "n_random": a.n_random, "per_face": a.per_face}
     if a.no_boolean: jb["no_boolean"] = True
     json.dump(jb, open(jp, "w", encoding="utf-8"), indent=1)
-    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(HERE, "..", "rhino_pairbool.py"), encoding="utf-8").read().replace("@JOB@", jp))
+    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(HERE, "..", "rhino", "rhino_pairbool.py"), encoding="utf-8").read().replace("@JOB@", jp))
     print("%d pairs, %d operations -> %s" % (len(ps), sum(len(p["ops"]) for p in ps), jp)); print(run)
 
 
@@ -221,7 +221,7 @@ def compare(a):
                     cn = pc["counts"]; ag = sum(v for k, v in cn.items() if k.endswith("agree")); df = sum(v for k, v in cn.items() if k.endswith("DIFFER")); un = sum(v for k, v in cn.items() if k.endswith("unclear"))
                     row["c"] = ("agree" if df == 0 else "DIFFER", "%d agree, %d differ, %d unclear; in the result %d" % (ag, df, un, pc["in_result"])); row["points"] = pc
                 row["rec"] = r; row["verdict"] = verdict(row); rows.append(row)
-    if a.records:  # one line per operation without a path of this machine (tools/realcorpus_run.py merge reads it)
+    if a.records:  # one line per operation without a path of this machine (tools/corpus/realcorpus_run.py merge reads it)
         names_of = {"union": 0, "intersection": 1, "difference": 2}
         with open(a.records, "w", encoding="utf-8", newline="\n") as f:
             for r in sorted(rows, key=lambda r: (r["rec"]["file"], r["rec"]["k"], r["rec"]["k2"], names_of[r["op"]])):

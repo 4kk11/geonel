@@ -17,10 +17,10 @@ make realcorpus         # ダウンロード → 選ぶ → カーネル側 → 
 - 初回は 1.6 GB をダウンロードします（下の表）。置き場所は `../corpus-data/`（リポジトリの外。`REALCORPUS_DATA` で変えられる）。
   **ダウンロードしたものはコミットしません。** コミットするのは名前・大きさ・ハッシュだけ（`samples/realcorpus_v1_manifest.json`）。
 - 要るもの: `7z` か `7zz`（ABC の書庫を開く。Homebrew の p7zip / sevenzip。無ければ `SEVENZIP` で指定）、`curl`、Rhino 8 と `rhino-cli`（体積の比較だけに使う）。
-- 手順を 1 つずつ: `python3 tools/realcorpus_run.py fetch | select [--check] | kernel | rhino | merge`。
+- 手順を 1 つずつ: `python3 tools/corpus/realcorpus_run.py fetch | select [--check] | kernel | rhino | merge`。
   途中経過は `build/realcorpus/`（`kernel.jsonl`、`rhino.jsonl`）。
 - かかった時間（2026-12-03、ほかのテストも走っている 10 コアの機械で 4 並列）: カーネル側 1649 秒、Rhino 側 約 6 分。
-- 読み込みの許容誤差を変えて 1 段目だけ走らせる: `python3 tools/realcorpus_run.py kernel --tol 1e-7`
+- 読み込みの許容誤差を変えて 1 段目だけ走らせる: `python3 tools/corpus/realcorpus_run.py kernel --tol 1e-7`
   （`build/realcorpus/read_tol_1e-7.jsonl` に書き、`merge` が `reader_tolerance_sensitivity` に載せる）。
 - ファイルは信用しないデータとして扱っています: `build/realcorpus_step` がテキストとして読むだけ、Rhino が取り込むだけで、
   中身を実行することはありません。道具はリポジトリの `tools/` に置き、ファイルの場所は引数で渡します。
@@ -45,7 +45,7 @@ make realcorpus         # ダウンロード → 選ぶ → カーネル側 → 
 どの手順も子プロセス 1 つで、**プロセッサ時間 60 秒**（時計で 240 秒）で打ち切ります。8 GB を超えた子も止めます（今回は 0 件）。
 
 1. **読む**: ファイルの立体（`MANIFOLD_SOLID_BREP` など。アセンブリの配置はせず、部品の定義ごとに 1 回）を 1 つずつ、
-   `tools/stepcheck.cpp` と同じ順で取り込む: `healBrep`（許容誤差 1e-5、ファイルの単位）→ `wholeNurbsSolidOfBrep` → `trimmedSolidOfBrep`。
+   `tools/corpus/stepcheck.cpp` と同じ順で取り込む: `healBrep`（許容誤差 1e-5、ファイルの単位）→ `wholeNurbsSolidOfBrep` → `trimmedSolidOfBrep`。
    ファイルが「読めた」= 中の立体が全部取り込めた。「一部」= いくつかだけ。1 ファイルにつき最初の 20 個まで（21 個目からは試していない: 124 個）。
 2. **平面で切る**: 読めた立体を、その外接箱の真ん中を通る x・y・z に垂直な平面で `splitByPlane`（3 演算）。
    通過 = 2 つの部分が返り、どちらも閉じていて、体積の和が元の体積と 1e-5 以内で合う。
@@ -504,7 +504,7 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
 - 3,147 演算の測定は約 30 分で終わった（「半日以上」という前の見積もりは外れ）。解けた 2,617 の秒は中央値 0.05、90% 点 1.2、最大 24.3。共通部分が空の演算 840。
 - 3 演算とも解けた 763 組の体積の恒等式の最悪は 1.06e-10（00000184 の 21-26。2 立体と共通部分の体積が 11 桁目まで同じ、ほぼ同一の立体どうし。1e-11 を超える組は 40）。
 - 断り 530 の内訳: 3 枚の共通点で 2 本の曲線が接する 156、結果の 2 つの部分が辺に沿って接する（立体にならない）106、結果の 2 面が辺の片側で接する（尖り）58、3 枚の共通点の探索の予算切れ 33、継ぎ目の交点・パッチの角を通る辺 27、パッチの辺の上の共通点 24、2 パッチの交線で曲面が接する 21、1 辺の上の 2 頂点 21、ほか。
-- **Rhino 8 での確かめ**（解けた 2,617 演算の全部、25 組ずつ 38 回）: confirmed 2,611、食い違い 6。6 つとも調べて Rhino 側と判定した（`tools/realcorpus_run.py` の `PAIRS_LOOKED_AT`）:
+- **Rhino 8 での確かめ**（解けた 2,617 演算の全部、25 組ずつ 38 回）: confirmed 2,611、食い違い 6。6 つとも調べて Rhino 側と判定した（`tools/corpus/realcorpus_run.py` の `PAIRS_LOOKED_AT`）:
   - 点の内外が食い違う 4 演算（00000232 の 7-8・7-9 の差、12-14 の和、00000487 の 6-8 の和。食い違う点は 5・7・1・1）: 結果の STEP も Rhino 自身のブーリアンも体積が核と合い（3.9e-14〜1.6e-8）、Rhino の `IsPointInside` の 3 つの答えが互いに矛盾する（「7 に無く、7 − 8 の結果に有る」「どちらの立体にも無く、和に有る」など）。核の厳密な `tbPointInSolid`（`tools/tb/tb_pair_point.cpp`）は、試した点で演算と矛盾しない答えを返す。Rhino の中での追加の調べ（許容差を変える、半直線）はしていない。
   - Rhino 自身のブーリアンが何も返さない 2 演算（00000232 の 7-10・7-11 の差）: 立体 10・11 が立体 7 の内側にあり、核の結果は空洞のある立体（殻 2 つ）。体積は |7| − |10| と 8.3e-15 以内で合い、Rhino が核のファイルを読んだ体積も合い（5.7e-14）、点の内外は全部一致。Rhino の `BooleanDifference` は曲面が交わらないとき空のリストを返す。
 - 解けた 3,350 演算の全部に Rhino の確かめがある（confirmed 3,343、Rhino 側と判定した食い違い 7）。支えが弱い所: 共通部分が空の演算 1,043 は、Rhino が何も返さないことと点の内外だけ。
@@ -677,7 +677,7 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
 
 ## 21 回目の測定（2026-12-10、Windows。丸めた辺の補助の平面が相手の立体の平面と同じ平面にある配置・2 立体の演算を Rhino で確かめる）
 
-20 回目の版に 2 本を合流して測った: `work-tbbool6`（接する辺に沿う相手の面・辺。`tb_flush.hpp`・`tb_boolean.hpp`・`tb.hpp`）、`work-pairrhino`（道具だけ: `tools/tb/tb_pair_out.cpp`・`tools/tb/tb_pair_rhino.py`・`tools/rhino_pairbool.py`）。
+20 回目の版に 2 本を合流して測った: `work-tbbool6`（接する辺に沿う相手の面・辺。`tb_flush.hpp`・`tb_boolean.hpp`・`tb.hpp`）、`work-pairrhino`（道具だけ: `tools/tb/tb_pair_out.cpp`・`tools/tb/tb_pair_rhino.py`・`tools/rhino/rhino_pairbool.py`）。
 **読む・切る・箱の測定は 20 回目と全部同じ**（TB の段を 6 並列で 1 巡: 809 ステップの状態が同じ、数値の違い 0）。今までの段は 16 回目の記録のまま。
 
 **同じファイルの 2 立体の演算**（753 演算、1 演算 90 秒、4 並列。合流後の測定。担当の測定と同じ数）:
@@ -1063,7 +1063,7 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
   `curved.hpp` の符号つき整数の桁あふれを検出した。直す前のビルドでは、コーパスの最初の 12 ファイルで「解けた」37 ステップのうち 35 が時間切れになり、読み込み 3 件が
   `BigInt division by zero` などで断った（誤った答えが外に出た例は見つかっていないが、探してもいない）。`long` を `long long` に統一した（`docs/DECISIONS.md` 2026-12-05）。
 - `tests_generic` と、サニタイザ版の `tests_ops` は、Windows の既定のスタック（1 MB）であふれた。Mac・Linux と同じ 8 MB にした（Makefile）。
-- 測定の道具（`tools/realcorpus_step.cpp`・`realcorpus_run.py`、`parity_gen.cpp`・`parity_run.py`）を Windows でも動くようにした: 処理時間の制限は見張りのスレッド（終了コード 155 / 142）、
+- 測定の道具（`tools/corpus/realcorpus_step.cpp`・`realcorpus_run.py`、`parity_gen.cpp`・`parity_run.py`）を Windows でも動くようにした: 処理時間の制限は見張りのスレッド（終了コード 155 / 142）、
   秒数は `QueryProcessCycleTime`。Rhino 側の手順（`rhino` の段）は Windows では試していない。
 
 ## 7 回目の測定（2026-12-03 深夜、丸めの輪のブーリアンの絞り込みと、セルの標本点の修正を取り込んだ版。全体をやり直した）
@@ -1258,12 +1258,12 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
 
 1. **平面がちょうど真ん中を通るとき、`boolean()` が体積のおかしい閉じた結果を返すことがある**（2 段目の `verify` 7 件）。
    `splitByPlane` の検算が止めたので「断った」に入っていますが、`boolean()` を直接呼ぶと受け取ってしまいます。
-   `tools/realcorpus_splitcheck.cpp` が同じ立体・同じ平面・同じブロックで 3 つの演算を 1 つずつやり、結果を 2 通り（`volume()` と表示用メッシュの体積）で測ります。
+   `tools/corpus/realcorpus_splitcheck.cpp` が同じ立体・同じ平面・同じブロックで 3 つの演算を 1 つずつやり、結果を 2 通り（`volume()` と表示用メッシュの体積）で測ります。
    - 再現した 6 件のうち 5 件: メッシュの体積は正しく、`volume()` だけがおかしい（例: 積が −5.9e-4。メッシュでは正しい 3.10e-8）。
      ブロックは立体の 1e10 倍ほどの大きさです（`reachOf` が届く範囲に 1 を足す。ファイルはメートルで、立体は数 mm）。
    - 1 件（`00000510_…_step_002` 立体 0、z）: メッシュの体積もおかしい（2.44e-6 の立体の積が 3.34e-6、差が −3.32e-6）。**結果そのものが誤っているように見えます。**
    - 平面を箱の 1/10000 だけずらすと、どれも恒等式が 1e-12 で合います。特別な位置（円柱の軸を通る、など）だけで起きます。
-   - 再現: `build/realcorpus_splitcheck <ファイル> <立体> <軸>`（作り方: `g++ -std=c++17 -O2 -Iinclude/ek -o build/realcorpus_splitcheck tools/realcorpus_splitcheck.cpp`）。出力は `kernel_findings_looked_at_by_hand` に要約、対象は
+   - 再現: `build/realcorpus_splitcheck <ファイル> <立体> <軸>`（作り方: `g++ -std=c++17 -O2 -Iinclude/ek -o build/realcorpus_splitcheck tools/corpus/realcorpus_splitcheck.cpp`）。出力は `kernel_findings_looked_at_by_hand` に要約、対象は
      `00000110…step_002` 3 0、`00000333…step_000` 0 0、`00000510…step_002` 0 2、`00000554…step_005` 0 1、`00000573…step_002` 3 0、`00000596…step_002` 3 0。
      （`00000333…step_000` 立体 1 の x は本番では `verify` で断りましたが、この道具では平面がちょうど x = 0 になって解けます。）
 2. **既定の許容誤差（1e-5）は、メートルのファイルでは 0.01 mm で、読んだ立体の体積が Rhino と最大 2.4% 違います**（幅の中なので「合う」と数えている）。
@@ -1280,7 +1280,7 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
 
 ### 読み込みの許容誤差を変えると（1 段目だけ）
 
-`python3 tools/realcorpus_run.py kernel --tol <値>` で、同じ 538 ファイルの 1 段目だけを走らせ直した結果です（Rhino との比較は同じ規則で、幅にはその許容誤差を使う。強い比較だけ）。
+`python3 tools/corpus/realcorpus_run.py kernel --tol <値>` で、同じ 538 ファイルの 1 段目だけを走らせ直した結果です（Rhino との比較は同じ規則で、幅にはその許容誤差を使う。強い比較だけ）。
 
 | 許容誤差（ファイルの単位） | 読み切れたファイル | 読めた立体（1576 のうち） | 時間切れ | Rhino と比べられた | 合う | 相対差の中央値 | 90% 点 | 1e-4 を超える |
 |---|---|---|---|---|---|---|---|---|
@@ -1313,6 +1313,6 @@ Rhino が 3 演算とも体積を返した 900 組で、Rhino 自身の体積の
 
 ## ファイル
 
-- `tools/realcorpus_run.py`（進行役）、`tools/realcorpus_step.cpp`（子プロセス: 数える・読む・切る・箱と演算）、
-  `tools/realcorpus_rhino.py`（Rhino 側）、`tools/realcorpus_splitcheck.cpp`（`verify` で断った切断を調べる）。
+- `tools/corpus/realcorpus_run.py`（進行役）、`tools/corpus/realcorpus_step.cpp`（子プロセス: 数える・読む・切る・箱と演算）、
+  `tools/corpus/realcorpus_rhino.py`（Rhino 側）、`tools/corpus/realcorpus_splitcheck.cpp`（`verify` で断った切断を調べる）。
 - `samples/realcorpus_v1_manifest.json`（目録）、`dashboard/realmodels.json`、`dashboard/realmodels_summary.json`。

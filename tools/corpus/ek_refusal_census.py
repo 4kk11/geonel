@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ek_refusal_census.py — every refusal of the records of real parts, by the kinds of ek_entry.hpp (ekClassify).
 
-  python tools/ek_refusal_census.py [--exe build/geonel.exe] [--records samples/realcorpus_v1_records] [--other] [--md]
+  python tools/corpus/ek_refusal_census.py [--exe build/geonel.exe] [--records samples/realcorpus_v1_records] [--other] [--md]
 
 The table of kinds is in ONE place (include/ek/ek_entry.hpp); this script only feeds it: every record of
 tb_pairs.jsonl, tb_tools.jsonl and kernel.jsonl that is not solved becomes a line "phase<TAB>stage<TAB>text" for

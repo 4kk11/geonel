@@ -12,8 +12,8 @@ make parity         # 生成 → カーネル側 → Rhino 側 → 集計。P=4 
 
 - Rhino 8 が起動していて、`rhino-cli ping` に答えること（答えなければ Rhino 側の手順が止まって、そう言います）。
 - 途中経過は `build/parity/`（コミットしない）: `corpus/`（STEP 668 個と `manifest.json`）、`kernel.jsonl`、`rhino.jsonl`。
-- 手順を 1 つずつ走らせるとき: `python3 tools/parity_run.py manifest --check | kernel | rhino | referee | merge`。
-- コーパスは `tools/parity_gen.cpp` が種から作ります。対の名前・種・STEP の中身のハッシュは `samples/parity_v1_seeds.json`。
+- 手順を 1 つずつ走らせるとき: `python3 tools/corpus/parity_run.py manifest --check | kernel | rhino | referee | merge`。
+- コーパスは `tools/corpus/parity_gen.cpp` が種から作ります。対の名前・種・STEP の中身のハッシュは `samples/parity_v1_seeds.json`。
   乱数は `std::mt19937` の生の出力だけ（`std::uniform_*_distribution` は使わない）、1 文で 1 回だけ引き、整数だけで決めます。
 
 ## コーパスの中身（固定）

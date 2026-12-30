@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes dashboard/parity_summary.json (one row per category, for the dashboard) from dashboard/parity.json."""
 import json, pathlib, subprocess
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 d = json.loads((ROOT / "dashboard" / "parity.json").read_text())
 NAMES = {"all": "全体", "aa": "解析曲面どうし", "af": "解析 × 自由曲面", "ff": "自由曲面どうし", "sp": "特別な配置"}
 def row(key, order, s):

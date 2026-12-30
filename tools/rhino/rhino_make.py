@@ -1,7 +1,7 @@
 import os
 # rhino_make.py - makes solids in Rhino 8 (primitives, Rhino's own Booleans, a lofted and a revolved free-form solid),
 # writes each as a STEP file and records Rhino's volume: files made by Rhino, to test the kernel's reader on
-# (tools/stepcheck). Run through rhino-cli (see docs/M5_ENGINE.md). Works in headless documents only.
+# (tools/corpus/stepcheck). Run through rhino-cli (see docs/M5_ENGINE.md). Works in headless documents only.
 import Rhino, System, json
 import Rhino.Geometry as rg
 OUT = os.path.expanduser(os.environ.get('GEONEL_DIR','~/geonel')) + '/samples/rhino_made/'

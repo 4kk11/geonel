@@ -15,7 +15,7 @@ that is no rolling ball fills a corner. wrong: at fewer, or an edge is still the
 """
 import argparse, collections, glob, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", "corpus")]
 K = ("ek", "Rhino", "OCCT")
 
 def records(path): return {(r["file"], r["k"], r["t"]): r for r in map(json.loads, open(path, encoding="utf-8")) if "k" in r}

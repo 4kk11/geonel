@@ -39,11 +39,11 @@
    - 毎回: `make verify-quick ID=<版> SINCE=<基準の版の git の名前>`（触ったヘッダのスイート + 2 立体と食い込む演算の抜き取り。見込み 1〜2 時間）。
    - 公開の前に 1 回: `make verify-full ID=<版> BASE_FILES=<前の版の tb_out_files>`（全件。サニタイザを含む。39 回目の実測で 7 時間 21 分、食い込む演算の全件の再生は別に足す）。
 2. `docs/STATUS.md` の先頭を更新する（できるようになったこと、次の一手、実測値）。制約が変わったら `docs/LIMITS.md` を直し、その回の記録は STATUS の履歴に足す。
-   `README.md`（英語）と `README.ja.md`（日本語）も同じコミットで最新にする。2 つは同じ内容に保つ。見る所: 数字と版の番号、使い方のコマンド、確認済みの環境。数字は STATUS と同じ実測を写し、実測の図は `tools/readme_figs.py` の数字を直して作り直す。ビルドの手順は `docs/WORKFLOW.md`、ファイルの表と個数は `docs/FILES.md`。変わる所が無ければそのままでよい。
+   `README.md`（英語）と `README.ja.md`（日本語）も同じコミットで最新にする。2 つは同じ内容に保つ。見る所: 数字と版の番号、使い方のコマンド、確認済みの環境。数字は STATUS と同じ実測を写し、実測の図は `tools/gallery/readme_figs.py` の数字を直して作り直す。ビルドの手順は `docs/WORKFLOW.md`、ファイルの表と個数は `docs/FILES.md`。変わる所が無ければそのままでよい。
 3. 進捗が動いたら `dashboard/milestones.json` / `dashboard/coverage.json` を更新し、`make status` で `dashboard/tests.json` を作り直す。
    Rhino のツールに近づく変更（部品やコマンドが新しくできた・範囲が広がった）なら、`dashboard/tree/tree.json` の状態も同じコミットで直し、`python tools/tree.py` でページを作り直す（手順は `dashboard/README.md` の「部品ツリー」）。
    コマンドを `done` にしたら、ブラウザの CAD にも足す（`app/README.md` の「コマンドを足すとき」。足さないと ctest の `wasm_app` が落ちる）。
-   目で確かめられる新しい形ができたら、`tools/gallery.cpp` に例を足して `make gallery`。
+   目で確かめられる新しい形ができたら、`tools/gallery/gallery.cpp` に例を足して `make gallery`。
 4. 設計判断をしたら `docs/DECISIONS.md` に1件追記する（日付・判断・理由・捨てた案）。
 5. コミットする。メッセージは「何が新しくできるようになったか」を1行目に。
    `Co-Authored-By: Claude …`・生成元の表示・セッションの URL は書かない。作者は人の名前にする（`git config user.name` が Claude なら、コミットの前に発注者へ聞く）。

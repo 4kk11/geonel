@@ -8,7 +8,7 @@
 //                                       single-threaded, so on a quiet machine that is the time on the clock; on a
 //                                       busy one it does not depend on what else is running) and 4 x LIMIT on the
 //                                       clock: when it does not end, the process dies of SIGPROF or SIGALRM and the
-//                                       caller (tools/parity_run.py) records "timeout". "seconds" is processor time,
+//                                       caller (tools/corpus/parity_run.py) records "timeout". "seconds" is processor time,
 //                                       "wall" the time on the clock.
 //                                       (On Windows there are no such signals: the process ends itself with
 //                                       exit code 155 or 142 instead, see cpuLimit below.)
@@ -301,7 +301,7 @@ static Pair buildPair(int id) {
 }
 static int totalPairs() { return N_PAIRS[0] + N_PAIRS[1] + N_PAIRS[2] + N_PAIRS[3]; }
 #ifdef _WIN32
-// (Windows has neither ITIMER_PROF nor alarm: a watchdog thread looks every 20 ms at the processor time of the process (user + kernel of all threads, what ITIMER_PROF counts) and at the clock, and ends the process at once, nothing flushed, with exit code 155 for the processor time (128 + SIGPROF) or 142 for the clock (128 + SIGALRM). tools/parity_run.py knows these two codes.)
+// (Windows has neither ITIMER_PROF nor alarm: a watchdog thread looks every 20 ms at the processor time of the process (user + kernel of all threads, what ITIMER_PROF counts) and at the clock, and ends the process at once, nothing flushed, with exit code 155 for the processor time (128 + SIGPROF) or 142 for the clock (128 + SIGALRM). tools/corpus/parity_run.py knows these two codes.)
 // (The processor time: the cycles the process has run (QueryProcessCycleTime) by the rate of the processor's counter (~MHz in the registry; within about 1 % of GetProcessTimes over seconds). GetProcessTimes itself moves in steps of 1/64 s, too coarse for steps of a few ms; it is used when the rate cannot be read.)
 static double cpuSeconds() {
   static const double hz = [] { DWORD m = 0, n = sizeof m; return RegGetValueA(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "~MHz", RRF_RT_REG_DWORD, nullptr, &m, &n) == ERROR_SUCCESS ? 1e6 * (double)m : 0.0; }();

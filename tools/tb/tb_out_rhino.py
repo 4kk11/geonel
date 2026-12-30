@@ -7,21 +7,21 @@
         (trip ... <prefix>) and KEPT as build/realcorpus/tb_out_files/<id>_k<k>_<what>_<name>.step.
         Appends to build/realcorpus/tb_out_written.jsonl (a step recorded there is not run again).
   python tools/tb/tb_out_rhino.py job <out.json> [more .step files or folders]
-        writes build/realcorpus/tb_out_rhino_job.json: the list of files for tools/rhino_tbout.py, which runs inside
-        Rhino (rhinocode script tools/rhino_tbout.py with RHINO_TBOUT_JOB unset reads that default path).
+        writes build/realcorpus/tb_out_rhino_job.json: the list of files for tools/rhino/rhino_tbout.py, which runs inside
+        Rhino (rhinocode script tools/rhino/rhino_tbout.py with RHINO_TBOUT_JOB unset reads that default path).
   python tools/tb/tb_out_rhino.py compare <rhino_out.json>
         each file: is it one valid closed solid in Rhino, the number of faces, and Rhino's volume against the kernel's
         volume of the solid that was written. Three classes: the same (within --eps of the volume + Rhino's own
         estimate of its error), within the width that Rhino's reading explains (see compare()), beyond it.
   python tools/tb/tb_out_rhino.py naked <out.json> <file.step ...>     (then: RhinoCode.exe script <the path it prints>)
-        where the Brep Rhino makes of a file is open: tools/rhino_tbout_naked.py.
+        where the Brep Rhino makes of a file is open: tools/rhino/rhino_tbout_naked.py.
   python tools/tb/tb_out_rhino.py edges <out.json> <file.step ...>
-        the edges with the largest tolerance in Rhino, and how far Rhino's own trims are from them: tools/rhino_tbout_edges.py.
+        the edges with the largest tolerance in Rhino, and how far Rhino's own trims are from them: tools/rhino/rhino_tbout_edges.py.
   python tools/tb/tb_out_rhino.py faces <out.json> <file.step ...>
         every face of every Brep that Rhino makes of a file - also of the Breps inside a block (a file that Rhino splits
         into several objects arrives as one) -: its surface with its numbers, its loops, its area, the box of its trims in
         the parameters of the surface; the naked edges; for a closed Brep without a volume, the volume of its mesh:
-        tools/rhino_tbout_faces.py. (naked takes only Breps that are objects of the document, not those inside a block.)
+        tools/rhino/rhino_tbout_faces.py. (naked takes only Breps that are objects of the document, not those inside a block.)
 
 The unit of length: the tool writes every file in the unit of the file its solid was read from (2026-12-09; before, all
 said millimetres and --metre made copies that said metres). compare takes the unit from the record of what was
@@ -88,13 +88,13 @@ def job(args):
     if args.doc_tol: jb["doc_tol"] = args.doc_tol
     json.dump(jb, open(JOB, "w", encoding="utf-8"))
     run = os.path.join(T.OUT, "rhino_tbout_run.py")
-    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rhino_tbout.py"), encoding="utf-8").read().replace("@JOB@", JOB))
+    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rhino", "rhino_tbout.py"), encoding="utf-8").read().replace("@JOB@", JOB))
     print("%d files -> %s" % (len(files), JOB))
     print("now, with Rhino 8 running and its script server started (command StartScriptServer): rhinocode script %s" % run)
 
 
 def probe(args):  # naked / edges: a job for one of the other scripts that run inside Rhino
-    tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", {"naked": "rhino_tbout_naked.py", "edges": "rhino_tbout_edges.py", "faces": "rhino_tbout_faces.py"}[args.step])
+    tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rhino", {"naked": "rhino_tbout_naked.py", "edges": "rhino_tbout_edges.py", "faces": "rhino_tbout_faces.py"}[args.step])
     os.makedirs(T.OUT, exist_ok=True); jp = os.path.join(T.OUT, "rhino_tbout_%s_job.json" % args.step); run = os.path.join(T.OUT, "rhino_tbout_%s_run.py" % args.step)
     if os.path.exists(os.path.abspath(args.path)): sys.exit("the output %s exists: a script is sent to Rhino once - take another name, or remove it" % args.path)
     json.dump({"files": [os.path.abspath(f) for f in args.more], "out": os.path.abspath(args.path), "tols": [0.001, 0.01, 0.1, 1.0], "most": 8}, open(jp, "w", encoding="utf-8"))

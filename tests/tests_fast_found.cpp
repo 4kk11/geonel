@@ -1,4 +1,4 @@
-// tests_fast_found — what tools/app_chain.mjs found: commands one after the other, drawn by lot, until something came out wrong. Each fault once more, as small as it could be made.
+// tests_fast_found — what tools/app/app_chain.mjs found: commands one after the other, drawn by lot, until something came out wrong. Each fault once more, as small as it could be made.
 // The referees: volumes and areas known from outside, shapes that are wrong on purpose (fastCheck has to say so) beside the same ones made right.
 #include "fast/fb_affine.hpp"
 #include "fast/fb_boolean.hpp"

@@ -1,9 +1,9 @@
 // app_chain.mjs - commands of the app one after the other, drawn by lot, each working on what those before it made (the module in node, no browser).
-//   node tools/app_chain.mjs <build/wasm/ek_app.js> [--n 200] [--seed 1] [--len 8] [--jobs 2] [--only Name,Name] [--out build/chain] [--quiet]   the heavy run: children of its own, 10 s a step
-//   node tools/app_chain.mjs <ek_app.js> --light                                                                       a short one in this process (ctest: wasm_chain)
-//   node tools/app_chain.mjs <ek_app.js> --steps steps.txt --n 300 --seed 1                                            the questions only, for tools/app_replay.cpp with the sanitizers
-//   node tools/app_chain.mjs <ek_app.js> --one 21001469                                                                one chain by its number, in this process
-//   node tools/app_chain.mjs <ek_app.js> --replay file.json                                                            one that was written down, and whether it still fails
+//   node tools/app/app_chain.mjs <build/wasm/ek_app.js> [--n 200] [--seed 1] [--len 8] [--jobs 2] [--only Name,Name] [--out build/chain] [--quiet]   the heavy run: children of its own, 10 s a step
+//   node tools/app/app_chain.mjs <ek_app.js> --light                                                                       a short one in this process (ctest: wasm_chain)
+//   node tools/app/app_chain.mjs <ek_app.js> --steps steps.txt --n 300 --seed 1                                            the questions only, for tools/app/app_replay.cpp with the sanitizers
+//   node tools/app/app_chain.mjs <ek_app.js> --one 21001469                                                                one chain by its number, in this process
+//   node tools/app/app_chain.mjs <ek_app.js> --replay file.json                                                            one that was written down, and whether it still fails
 // What a command needs is read off app/commands.js (flow, pick, vals), so that a new command takes part by itself. A tenth of the things are of a kind that does not fit: those have to be refused.
 // A failure: the module stops; a step longer than 10 s; an answer without a reason ("internal", or no words); a thing that is not sound (ek_audit); a volume of the wrong sign, larger than its box or
 // than its surface can hold; triangles that hold something else; a thing that was put in and is changed after; a STEP file that comes back as something else, an STL file that is not closed;
@@ -14,7 +14,7 @@ import { fork, execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname } from "node:path";
-const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; }, has = (k) => process.argv.includes(`--${k}`), root = resolve(dirname(fileURLToPath(import.meta.url)), ".."), glue = resolve(process.argv[2] ?? "build/wasm/ek_app.js");
+const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; }, has = (k) => process.argv.includes(`--${k}`), root = resolve(dirname(fileURLToPath(import.meta.url)), "..", ".."), glue = resolve(process.argv[2] ?? "build/wasm/ek_app.js");
 const LIMIT = 10000;
 
 // ---- one module and what is done with it
@@ -95,7 +95,7 @@ if (has("explain")) {  // --replay file --explain: every step with its answer, a
   const q = JSON.parse(readFileSync(arg("replay"), "utf8")), K = await open(), raw = K.ask, log = (s) => process.stdout.write(`${s}\n`); let depth = ""; K.ask = (x) => { const t = Date.now(), r = raw(x), d = Date.now() - t; if (d > 300) log(`      ${d} ms: ${x.write ? `write ${x.as ?? "step"}` : x.audit != null ? "audit" : x.calls ? x.calls.map((c) => `op ${c.op}`).join() : "drop"}`); return r; }; const B = new Bench(K);
   for (const s of q.steps) { log(`${s.i} ${tell(s)}`); for (const c of s.calls ?? []) log(`   op ${c.op} [${(c.args ?? []).map((a) => (typeof a === "number" ? +a.toPrecision(8) : a)).join(", ").slice(0, 900)}]`); const n = B.fail.length, r = B.take(s, false); log(r?.ok ? `   made ${r.made.map((x) => `${x.id}: ${kindOf(x)}, ${x.faces} faces, volume ${x.volume}, length ${x.length}, area ${B.things.get(x.id)?.area}, box ${B.things.get(x.id)?.box.map((v) => +v.toFixed(3))}`).join("\n        ")}` : `   refused ${r?.kind}: ${r?.why}`); for (const f of B.fail.slice(n)) log(`   FAILED ${f.what}: ${f.why}`); } process.exit(0);
 }
-if (has("steps")) {  // --steps file --n 300 --seed 1: the questions of so many chains, one a line, for tools/app_replay.cpp built with the sanitizers (the module reads beside its memory without a word, mostly)
+if (has("steps")) {  // --steps file --n 300 --seed 1: the questions of so many chains, one a line, for tools/app/app_replay.cpp built with the sanitizers (the module reads beside its memory without a word, mostly)
   const l = []; let K = await open(); for (let i = 0; i < +arg("n", 100); ++i) { const seed = +arg("seed", 1) * 1000000 + i; l.push(`# ${seed}`); const say = (s) => { for (const c of s.calls ?? []) if (c.args) l.push([c.op, c.temp != null ? 900 + c.temp : s.out, c.args.length, ...c.args].join(" ")); }; try { const r = await chain(seed, +arg("len", 8), null, say, true, K); if (r.dead) K = await open(); } catch { K = await open(); } } writeFileSync(arg("steps"), l.join("\n") + "\n"); console.log(`${l.length} lines`); process.exit(0);
 }
 if (has("one")) {  // --one seed: that chain and no other, in this process, told step by step and kept (build/chain/one.json), whatever happens

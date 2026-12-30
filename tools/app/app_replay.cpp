@@ -1,9 +1,9 @@
-// with the sanitizers: clang++ -std=c++17 -O1 -g -fsanitize=address,undefined ... ; node tools/app_chain.mjs build/wasm/ek_app.js --steps steps.txt --n 300; build/app_replay_san steps.txt | grep -E "^#|ERROR|runtime error"
+// with the sanitizers: clang++ -std=c++17 -O1 -g -fsanitize=address,undefined ... ; node tools/app/app_chain.mjs build/wasm/ek_app.js --steps steps.txt --n 300; build/app_replay_san steps.txt | grep -E "^#|ERROR|runtime error"
 // WRITE=folder: every thing as STEP, too
-// app_replay.cpp - a chain that tools/app_chain.mjs wrote down, without the browser's machine: for a debugger, a profiler, the sanitizers.
+// app_replay.cpp - a chain that tools/app/app_chain.mjs wrote down, without the browser's machine: for a debugger, a profiler, the sanitizers.
 //   node -e '...' or build/chain/steps.sh file.json > steps.txt (one question a line: op, the first number of its step, how many numbers, the numbers)
-//   clang++ -std=c++17 -O2 -g -Iinclude/ek -Iapp -Ibuild/stub -o build/app_replay tools/app_replay.cpp && build/app_replay steps.txt
-#include "../app/ek_app.cpp"
+//   clang++ -std=c++17 -O2 -g -Iinclude/ek -Iapp -Ibuild/stub -o build/app_replay tools/app/app_replay.cpp && build/app_replay steps.txt
+#include "../../app/ek_app.cpp"
 #include <algorithm>
 #include <chrono>
 #include <fstream>

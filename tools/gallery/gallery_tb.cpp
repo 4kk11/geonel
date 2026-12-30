@@ -5,11 +5,11 @@
 //   gallery_tb [out.json] [dir]     dir: every model is also kept there as <id>.step, written by tbWriteStep
 //                                   (tb_step_out.hpp) - the files of samples/tb_out
 //
-// A tool of its own, not a part of tools/gallery.cpp: (1) gallery/models.json is at the size limit of where it is
+// A tool of its own, not a part of tools/gallery/gallery.cpp: (1) gallery/models.json is at the size limit of where it is
 // published (dashboard/README.md); (2) a program that includes tb_any.hpp includes patch_boolean.hpp with it, and that
 // header gives boolean() the way through boxes (its last lines; detail::boxesFirst() of mixed.hpp): a torus less a
 // ball then has 22 faces of NURBS patches instead of the 5 of the generic engine (the same solid; docs/DECISIONS.md,
-// 2026-12-09), so the models of tools/gallery.cpp would change with these in the same file.
+// 2026-12-09), so the models of tools/gallery/gallery.cpp would change with these in the same file.
 #include "tb_step_out.hpp"
 #include "ops.hpp"
 #include <cstdio>

@@ -95,10 +95,10 @@ cmake --build --preset wasm --target app          # → build/wasm/geonel-app.ht
 | `main.js` `page.html` | 画面、選ぶ・描く、履歴 |
 | `report.js` | うまくいかなかった操作の記録と、「おかしい」 |
 | `about.mjs` | アプリの版（コミットと、バイト列の形式の指紋） |
-| `../tools/cad.mjs` `../tools/report_form.mjs` | アプリを開いて記録を受け取る保存係と、記録の形 |
-| `../tools/reports.mjs` | 記録をもう一度聞く・小さくする・試験にする（ctest の `wasm_reports`。道具の試験は `wasm_reports_tool`） |
+| `../tools/cad.mjs` `../tools/app/report_form.mjs` | アプリを開いて記録を受け取る保存係と、記録の形 |
+| `../tools/app/reports.mjs` | 記録をもう一度聞く・小さくする・試験にする（ctest の `wasm_reports`。道具の試験は `wasm_reports_tool`） |
 | `build.mjs` | 全部を 1 枚の HTML にする。ツリーのツールに絵が無いと止まる |
-| `../tools/app_chain.mjs` | コマンドを乱数で続けて使う試験。軽い版は ctest の `wasm_chain`。重い版は `node tools/app_chain.mjs build/wasm/ek_app.js --n 1000 --seed 5 --jobs 2`。落ちた列は `build/chain/` に短くして残り、`--replay ファイル` でもう一度、`--explain` を足すと 1 手ずつの答えと時間が出る |
+| `../tools/app/app_chain.mjs` | コマンドを乱数で続けて使う試験。軽い版は ctest の `wasm_chain`。重い版は `node tools/app/app_chain.mjs build/wasm/ek_app.js --n 1000 --seed 5 --jobs 2`。落ちた列は `build/chain/` に短くして残り、`--replay ファイル` でもう一度、`--explain` を足すと 1 手ずつの答えと時間が出る |
 | `test.mjs` | 窓口と、コマンド全部の試験（ctest の `wasm_app`） |
 | `try.mjs` | 本物の Chrome で、コマンド全部をマウスとキーで動かす試験（手で回す。playwright-core が要る） |
 | `try_lang.mjs` | 本物の Chrome で、言語の切り替えと、英語にしたとき全コマンドの画面に日本語が残らないかを見る試験（手で回す） |

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """fb_rhino.py - the STEP files the fast engine wrote (tools/fb/fb_write_step.cpp, fb_tool_step.cpp --keep), opened in Rhino 8.
 
-  fb_rhino.py job <name> <file.step or @list ...>    copies tools/rhino_tbout.py with the job filled in; prints the script to run
+  fb_rhino.py job <name> <file.step or @list ...>    copies tools/rhino/rhino_tbout.py with the job filled in; prints the script to run
                                             (RhinoCode.exe -r rhinocode_remotepipe_<pid> script <it>)
   fb_rhino.py compare <name> <facts.jsonl>  is each file one valid closed solid, as many faces as written, the same volume
         facts: lines with "path", "volume", "faces", "metres" (the unit), "solids", "voids"
@@ -14,7 +14,7 @@ def job(name, files):
     files = [y for x in files for y in (open(x[1:], encoding="utf-8").read().split("\n") if x[0] == "@" else [x]) if y]
     os.makedirs(B, exist_ok=True); fs = [os.path.abspath(x) for f in files for x in (sorted(glob.glob(f)) or [f])]
     j = os.path.join(B, name + "_job.json"); s = os.path.join(B, name + "_run.py"); json.dump({"files": fs, "out": os.path.join(B, name + "_out.json")}, open(j, "w", encoding="utf-8"))
-    t = open(os.path.join(ROOT, "tools", "rhino_tbout.py"), encoding="utf-8").read().replace("@JOB@", j); open(s, "w", encoding="utf-8", newline="\n").write(t); print(len(fs), "files:", s)
+    t = open(os.path.join(ROOT, "tools", "rhino", "rhino_tbout.py"), encoding="utf-8").read().replace("@JOB@", j); open(s, "w", encoding="utf-8", newline="\n").write(t); print(len(fs), "files:", s)
 
 
 def compare(name, facts):

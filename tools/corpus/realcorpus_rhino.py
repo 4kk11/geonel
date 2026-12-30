@@ -1,5 +1,5 @@
 # Rhino 8 (IronPython / RhinoCommon) side of the real-model corpus (docs/REALCORPUS.md).
-# Not run by hand: tools/realcorpus_run.py prepends FILES ([[id, path], ...]) and BUDGET and sends it through rhino-cli.
+# Not run by hand: tools/corpus/realcorpus_run.py prepends FILES ([[id, path], ...]) and BUDGET and sends it through rhino-cli.
 # For each file: import it into a headless document and, for every Brep (or Extrusion) that arrives, record whether it
 # is valid and closed, its volume (with Rhino's own error estimate), its area and its number of faces. No Boolean here.
 import Rhino, json, System

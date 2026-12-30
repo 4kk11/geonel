@@ -1,5 +1,5 @@
 # Rhino 8 (IronPython / RhinoCommon) side of the comparison corpus (docs/PARITY.md).
-# Not run by hand: tools/parity_run.py prepends CORPUS, NAMES, BUDGET (and MODE) and sends it through rhino-cli.
+# Not run by hand: tools/corpus/parity_run.py prepends CORPUS, NAMES, BUDGET (and MODE) and sends it through rhino-cli.
 #   MODE "bool":    for each pair read <name>_A.step / <name>_B.step and run Rhino's union, intersection and
 #                   difference A - B at the tolerance of the document the file was imported into. Result in `out`.
 #   MODE "referee": for the pairs in NAMES estimate the volume of A and B and of their intersection by classifying

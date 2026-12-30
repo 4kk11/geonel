@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tb_tool_corpus.py - the measure of "a tool bites into a part" on the real-part corpus (docs/REALCORPUS.md,
 "食い込む演算"): solids of the corpus, chosen by the number of their faces, and tools that dig into them
-(tools/tb/tb_tool_step.cpp), the same operations in Rhino 8 (tools/rhino_pairbool.py), and the tables.
+(tools/tb/tb_tool_step.cpp), the same operations in Rhino 8 (tools/rhino/rhino_pairbool.py), and the tables.
 
   tb_tool_corpus.py list <kernel.jsonl> <list.jsonl> [--per 60] [--jobs 2] [--data ../corpus-data] [--exe ...]
         The solids the kernel reads (kernel.jsonl: `read` or `tbread` is "read"), in five layers by the number of faces
@@ -19,7 +19,7 @@
         done at any time is the same number of solids of every layer. The solid, the tool and the result are written
         as STEP files under --files (not in the repository). A run that is interrupted goes on where it stopped.
   tb_tool_corpus.py job <out.jsonl> <rhino_out.json> [--slice i:j] [--resume] [--n-random 200] [--per-face 2]
-        the job for Rhino (a copy of tools/rhino_pairbool.py with its path filled in; prints the path):
+        the job for Rhino (a copy of tools/rhino/rhino_pairbool.py with its path filled in; prints the path):
         RhinoCode.exe script <that path>. Every solid and tool of <out.jsonl> whose two operands were written.
   tb_tool_corpus.py points <out.jsonl> <points.jsonl> <rhino_out.json> ... --list <list.jsonl>
         the points on which Rhino's IsPointInside disagrees with the operation, asked of the kernel's own exact test
@@ -211,14 +211,14 @@ def cmd_job(a):
     if a.slice: i, j = a.slice.split(":"); print("pairs %s of %d" % (a.slice, len(ps))); ps = ps[int(i or 0):int(j) if j else None]
     out = os.path.abspath(a.more[0]); name = os.path.splitext(os.path.basename(out))[0]; d = os.path.dirname(out); jp = os.path.join(d, "job_%s.json" % name); run = os.path.join(d, "run_%s.py" % name)
     json.dump({"pairs": ps, "out": out, "resume": bool(a.resume), "n_random": a.n_random, "per_face": a.per_face}, open(jp, "w", encoding="utf-8"), indent=1)
-    src = open(os.path.join(HERE, "..", "rhino_pairbool.py"), encoding="utf-8").read(); line = '        P["a"], A, tol = load(pj["a"]); P["b"], B, tolb = load(pj["b"])\n'
-    assert src.count(line) == 1, "tools/rhino_pairbool.py has changed: the line that loads the two solids is not found"
+    src = open(os.path.join(HERE, "..", "rhino", "rhino_pairbool.py"), encoding="utf-8").read(); line = '        P["a"], A, tol = load(pj["a"]); P["b"], B, tolb = load(pj["b"])\n'
+    assert src.count(line) == 1, "tools/rhino/rhino_pairbool.py has changed: the line that loads the two solids is not found"
     src = src.replace(line, MOVE_IN_RHINO)
     open(run, "w", encoding="utf-8", newline="\n").write(src.replace("@JOB@", jp))
     print("%d solids with a tool (%d left out: an operand was not written; %d moved copies that Rhino makes itself), %d results of the kernel -> %s" % (len(ps), left, moved, sum(1 for p in ps for v in p["ops"].values() if v), jp)); print(run)
 
 
-# (in the copy of tools/rhino_pairbool.py: a moved copy that the kernel did not make is made by Rhino from its own reading of the solid)
+# (in the copy of tools/rhino/rhino_pairbool.py: a moved copy that the kernel did not make is made by Rhino from its own reading of the solid)
 MOVE_IN_RHINO = '''        P["a"], A, tol = load(pj["a"])
         if pj.get("b_move"):
             per = {"Millimeters": 1e-3, "Meters": 1.0, "Centimeters": 1e-2, "Inches": 0.0254, "Feet": 0.3048}[P["a"].get("units", "Millimeters")]; u = pj["unit_metres"] / per

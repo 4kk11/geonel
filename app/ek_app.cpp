@@ -560,7 +560,7 @@ EMSCRIPTEN_KEEPALIVE int ek_export(const double* d, int n) {
 EMSCRIPTEN_KEEPALIVE int ek_import(int out, int what, const char* p, size_t n) {
   g_made.clear(); const int r = guarded([&] { const std::string s(p, n); keepPoly(out, what ? readObj(s) : readStl(s)); g_json = "{\"ok\": true, \"made\": [" + made(out) + "], \"refused\": 0, \"why\": \"\"}"; return 1; }); if (!r) for (int i : g_made) g_items.erase(i); return r; }
 
-// a thing looked at closely, for tools/app_chain.mjs: is it sound, and if not, why. Nothing on the screen asks for this
+// a thing looked at closely, for tools/app/app_chain.mjs: is it sound, and if not, why. Nothing on the screen asks for this
 EMSCRIPTEN_KEEPALIVE int ek_audit(int id) {
   return guarded([&] {
     const auto it = g_items.find(id); if (it == g_items.end()) return no("input", "no such thing"); const Item& q = it->second; std::string why; bool good = true; const Box b = seen(q); if (!std::isfinite(b.lo.x + b.lo.y + b.lo.z + b.hi.x + b.hi.y + b.hi.z)) { good = false; why = "its box is no number"; }

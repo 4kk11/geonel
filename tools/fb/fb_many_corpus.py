@@ -11,7 +11,7 @@
 """
 import collections, glob, json, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", "corpus")]
 import realcorpus_run as rc  # noqa: E402
 import fb_rhino_bool as rb  # noqa: E402
 ROOT = rc.ROOT; D = os.path.join(ROOT, "samples", "fast_v1_records"); OPS = ("union", "intersection", "difference"); TOOLS = "bcsm"

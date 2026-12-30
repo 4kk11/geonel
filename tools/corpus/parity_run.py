@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 """Driver of the Rhino comparison corpus v1 (docs/PARITY.md).
 
-  python3 tools/parity_run.py manifest [--check]    writes (or compares with) samples/parity_v1_seeds.json
-  python3 tools/parity_run.py kernel [--jobs 4]     every operation in its own child process (build/parity_gen run)
-  python3 tools/parity_run.py rhino  [--batch 12]   the same pairs through Rhino 8 (rhino-cli, tools/parity_rhino.py)
-  python3 tools/parity_run.py referee               random points against the input solids, for the disagreements
-  python3 tools/parity_run.py merge                 writes dashboard/parity.json
+  python3 tools/corpus/parity_run.py manifest [--check]    writes (or compares with) samples/parity_v1_seeds.json
+  python3 tools/corpus/parity_run.py kernel [--jobs 4]     every operation in its own child process (build/parity_gen run)
+  python3 tools/corpus/parity_run.py rhino  [--batch 12]   the same pairs through Rhino 8 (rhino-cli, tools/corpus/parity_rhino.py)
+  python3 tools/corpus/parity_run.py referee               random points against the input solids, for the disagreements
+  python3 tools/corpus/parity_run.py merge                 writes dashboard/parity.json
 
 Raw records go to build/parity/kernel.jsonl and build/parity/rhino.jsonl (one line per operation / per pair). Both
 steps skip what is already recorded, so an interrupted run continues where it stopped (delete the file to start over).
 """
 import argparse, concurrent.futures, datetime, json, os, platform, random, signal, statistics, subprocess, sys, threading, time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "build", "parity")
 CORPUS = os.path.join(OUT, "corpus") + "/"
 WINDOWS = os.name == "nt"
@@ -24,7 +24,7 @@ RHINO_CLI = os.environ.get("RHINO_CLI", os.path.expanduser("~/.cargo/bin/rhino-c
 OPS = ["union", "intersection", "difference"]
 LIMIT = 60
 # how the child ends at a limit: killed by SIGPROF (processor time) / SIGALRM (clock); on Windows, where there are no
-# such signals, tools/parity_gen.cpp ends itself with exit code 155 / 142. RC_KILLED: this driver stopped it.
+# such signals, tools/corpus/parity_gen.cpp ends itself with exit code 155 / 142. RC_KILLED: this driver stopped it.
 RC_CPU, RC_CLOCK, RC_KILLED = (155, 142, 1) if WINDOWS else (-signal.SIGPROF, -signal.SIGALRM, -signal.SIGKILL)
 
 
@@ -46,7 +46,7 @@ def cmd_manifest(args):
     """samples/parity_v1_seeds.json: name, seed and a hash of the two STEP files of every pair (the files themselves are
     not committed). With --check: compare the corpus just generated with the committed list."""
     import hashlib
-    cur = {"corpus": "Rhino comparison corpus v1", "generator": "tools/parity_gen.cpp", "base_seed": manifest()["base_seed"], "pairs": []}
+    cur = {"corpus": "Rhino comparison corpus v1", "generator": "tools/corpus/parity_gen.cpp", "base_seed": manifest()["base_seed"], "pairs": []}
     for p in manifest()["pairs"]:
         h = hashlib.sha1(open(CORPUS + p["name"] + "_A.step", "rb").read() + open(CORPUS + p["name"] + "_B.step", "rb").read()).hexdigest()[:12]
         cur["pairs"].append([p["name"], p["seed"], h])
@@ -110,7 +110,7 @@ def cmd_kernel(args):
 
 # ------------------------------------------------------------------ Rhino
 def rhino_call(header, timeout):
-    src = header + open(os.path.join(ROOT, "tools", "parity_rhino.py"), encoding="utf-8").read()
+    src = header + open(os.path.join(ROOT, "tools", "corpus", "parity_rhino.py"), encoding="utf-8").read()
     params = json.dumps({"source": src, "result_expression": "json.dumps(out)"})
     try:
         p = subprocess.run([RHINO_CLI, "--timeout", str(timeout), "call", "rhino.run_python", params], capture_output=True, text=True, timeout=timeout + 30)
@@ -354,7 +354,7 @@ def cmd_merge(args):
             "title": "Rhino comparison corpus v1 (pairs of solids)", "generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
             "machine": platform.platform() + ", " + str(os.cpu_count()) + " cores", "load_average": {"at_start_of_kernel_run": (open(os.path.join(OUT, "load_start.txt"), encoding="utf-8").read().strip().split("load averages:")[-1].strip() if os.path.exists(os.path.join(OUT, "load_start.txt")) else None), "at_merge": None if load is None else [round(x, 2) for x in load]},
             "rhino": args.rhino_version, "rhino_tolerance": sorted({r.get("tol") for r in rh.values() if r.get("tol") is not None}),
-            "corpus": {"generator": "tools/parity_gen.cpp", "base_seed": man["base_seed"], "pairs": len(pairs), "operations": 3 * len(pairs), "limit_seconds": man["limit_seconds"]},
+            "corpus": {"generator": "tools/corpus/parity_gen.cpp", "base_seed": man["base_seed"], "pairs": len(pairs), "operations": 3 * len(pairs), "limit_seconds": man["limit_seconds"]},
             "definitions": {
                 "operation": "one of union, intersection, difference A - B on one pair of solids. Rhino reads the pair from the two STEP files the generator wrote (coordinates as 17-digit decimals); the kernel builds the same pair again from the seed (exact rationals).",
                 "kernel solved / refused / timeout": "boolean() returned a solid / threw BoolError or another exception (stage and text recorded) / did not return within 60 s of processor time, or 240 s on the clock (the child process is killed by the timer). One child process per operation; only the boolean() call is timed, in processor seconds of that process (the kernel is single-threaded: on a quiet machine this is the time on the clock, and it does not grow when other jobs share the machine).",

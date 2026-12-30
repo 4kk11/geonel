@@ -1,12 +1,12 @@
 // realcorpus_step — one step of the real-model corpus (docs/REALCORPUS.md) on one STEP file, in a process of its own.
-// Driven by tools/realcorpus_run.py; prints one line of JSON. The file is only read as text; nothing in it is run.
+// Driven by tools/corpus/realcorpus_run.py; prints one line of JSON. The file is only read as text; nothing in it is run.
 //
 //   realcorpus_step count <file>              parse the file (readStep): how many solids it holds, and the faces of each
-//   realcorpus_step read  <file> <k>          take solid k in, exactly as tools/stepcheck.cpp and solidsOfStep do it:
+//   realcorpus_step read  <file> <k>          take solid k in, exactly as tools/corpus/stepcheck.cpp and solidsOfStep do it:
 //                                             healBrep, then wholeNurbsSolidOfBrep, prismSolidOfBrep, trimmedSolidOfBrep,
 //                                             revolvedSolidOfBrep
 //   realcorpus_step selfx <file> <k>          the solid as `read` takes it in, then selfIntersection (generic.hpp): do its
-//                                             faces cross each other? (driven by tools/selfx_corpus.py)
+//                                             faces cross each other? (driven by tools/corpus/selfx_corpus.py)
 //   realcorpus_step cut   <file> <k> <axis>   splitByPlane (ops.hpp) by the plane x_axis = middle of the bounding box
 //   realcorpus_step bool  <file> <k> <op>     boolean() with a box over the lower-x half of the bounding box, moved by
 //                                             a non-round part of the box's size in x, y and z (op 0 union, 1
@@ -78,7 +78,7 @@ static double TOL = std::getenv("REALCORPUS_TOL") ? std::atof(std::getenv("REALC
 static const double REL = std::getenv("REALCORPUS_TOL") && !std::strncmp(std::getenv("REALCORPUS_TOL"), "rel:", 4) ? std::atof(std::getenv("REALCORPUS_TOL") + 4) : 0;
 
 #ifdef _WIN32
-// (Windows has neither ITIMER_PROF nor alarm: a watchdog thread looks every 20 ms at the processor time of the process (user + kernel of all threads, what ITIMER_PROF counts) and at the clock, and ends the process at once, nothing flushed, with exit code 155 for the processor time (128 + SIGPROF) or 142 for the clock (128 + SIGALRM). tools/realcorpus_run.py knows these two codes.)
+// (Windows has neither ITIMER_PROF nor alarm: a watchdog thread looks every 20 ms at the processor time of the process (user + kernel of all threads, what ITIMER_PROF counts) and at the clock, and ends the process at once, nothing flushed, with exit code 155 for the processor time (128 + SIGPROF) or 142 for the clock (128 + SIGALRM). tools/corpus/realcorpus_run.py knows these two codes.)
 // (The processor time: the cycles the process has run (QueryProcessCycleTime) by the rate of the processor's counter (~MHz in the registry; within about 1 % of GetProcessTimes over seconds). GetProcessTimes itself moves in steps of 1/64 s, too coarse for steps of a few ms; it is used when the rate cannot be read.)
 static double cpuSeconds() {
   static const double hz = [] { DWORD m = 0, n = sizeof m; return RegGetValueA(HKEY_LOCAL_MACHINE, "HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0", "~MHz", RRF_RT_REG_DWORD, nullptr, &m, &n) == ERROR_SUCCESS ? 1e6 * (double)m : 0.0; }();
@@ -98,7 +98,7 @@ static void cpuLimit(int seconds) { itimerval t; t.it_interval.tv_sec = 0; t.it_
 static std::string esc(const std::string& s) { std::string o; for (char ch : s) { if (ch == '"' || ch == '\\') { o += '\\'; o += ch; } else if (ch == '\n' || ch == '\r' || ch == '\t') o += ' '; else if ((unsigned char)ch < 0x20 || (unsigned char)ch >= 0x7f) o += '?'; else o += ch; } return o; }
 static double vol(const MixedSolid& m) { return m.faces.empty() ? 0.0 : volume(m); }
 
-// one solid of the file, the way tools/stepcheck.cpp takes it in. way: "heal", "whole free-form surfaces", "prism", "whole solids and a formula"
+// one solid of the file, the way tools/corpus/stepcheck.cpp takes it in. way: "heal", "whole free-form surfaces", "prism", "whole solids and a formula"
 static MixedSolid takeIn(const LooseBrep& b, std::string& way) {
   HealReport r;
   try { way = "heal"; return healBrep(b, TOL, &r); }

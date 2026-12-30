@@ -11,7 +11,7 @@ Seeds 1-999 and the even files of the corpus are for finding what to mend; seeds
 """
 import argparse, collections, glob, json, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", "corpus")]
 FAMILIES = ["lobes", "ellipse", "corners", "cross", "round", "neck", "wavy", "loft"]
 
 

@@ -1,4 +1,4 @@
-// refusals.mjs - the refusals met while the films were made (docs/mac-notes.md), asked again. node tools/readme_film/refusals.mjs [near|cut|many]: nothing given, all three. host has to be there (README.md)
+// refusals.mjs - the refusals met while the films were made (docs/mac-notes.md), asked again. node tools/gallery/readme_film/refusals.mjs [near|cut|many]: nothing given, all three. host has to be there (README.md)
 import { start } from "./kernel.mjs"; const want = process.argv[2], c = start(8), T = 2 * Math.PI;
 // all straight edges that do not lie on the floor
 const straight = async (H) => { const e = await edgesOf(H), by = await midOf(H); return [...by].filter(([k, l]) => e[k][0] && l.length === 2 && Math.hypot(...l[0].map((v, i) => v - l[1][i])) > 1 && !l.every((q) => q[2] < 1e-3)).map((x) => x[0]); };

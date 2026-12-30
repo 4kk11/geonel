@@ -9,7 +9,7 @@
 //   ekReadOne      one solid of a file, alone.
 //   ekBoolean      anyBoolean (tb_any.hpp) of two operands. Nothing of the operations is changed here.
 //   ekClassify     a refusal - the stage and the text of a BoolError, or the reason a reader gave - as one of a few
-//                  kinds for the user. The table is below, in this one place; tools/ek_refusal_census.py holds it
+//                  kinds for the user. The table is below, in this one place; tools/corpus/ek_refusal_census.py holds it
 //                  against every refusal of the records of real parts (samples/realcorpus_v1_records/).
 //
 // Nothing here answers where the engines refuse: a refusal stays a refusal, with its text as it was.

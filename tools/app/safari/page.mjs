@@ -9,7 +9,7 @@ import { createServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-const root = fileURLToPath(new URL("../..", import.meta.url)), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), BUTTON = { left: 0, middle: 1, right: 2 };
+const root = fileURLToPath(new URL("../../..", import.meta.url)), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), BUTTON = { left: 0, middle: 1, right: 2 };
 // a key: [what it types, the number of the key on a Mac, the letter of WebDriver]
 const KEYS = { Enter: ["\r", 36, "\uE007"], Tab: ["\t", 48, "\uE004"], Escape: ["\x1b", 53, "\uE00C"], Backspace: ["\x7f", 51, "\uE003"], Delete: ["\uF728", 117, "\uE017"], ArrowLeft: ["\uF702", 123, "\uE012"], ArrowRight: ["\uF703", 124, "\uE014"], ArrowDown: ["\uF701", 125, "\uE015"], ArrowUp: ["\uF700", 126, "\uE013"], F10: ["\uF70D", 109, "\uE03A"], Shift: ["", 56, "\uE008"], Control: ["", 59, "\uE009"], Alt: ["", 58, "\uE00A"], Meta: ["", 55, "\uE03D"] }, MODS = ["Shift", "Control", "Alt", "Meta"];
 const CODE = {}; [["asdfhgzxcv", 0], ["bqweryt", 11], ["123465=97-80]ou[ip", 18], ["lj'k;\\,/nm.", 37], [" ", 49]].forEach(([l, n]) => { let k = n; for (const c of l) { if (k === 36) ++k; CODE[c] = k++; } }); CODE["`"] = 50;
@@ -17,7 +17,7 @@ const PLAIN = Object.fromEntries([..."~!@#$%^&*()_+{}|:\"<>?"].map((c, i) => [c,
 
 // ---- the two ways to a page: each has goto, run(body, arg) -> what it returns, mouse, key, text, shot, close, and tells of events
 async function webkit(size, tell) {
-  const exe = process.env.WEBKIT_HOST ?? join(root, "build/webkit_host"); if (!existsSync(exe)) throw new Error(`${exe} is missing: node tools/app_safari.mjs builds it`);
+  const exe = process.env.WEBKIT_HOST ?? join(root, "build/webkit_host"); if (!existsSync(exe)) throw new Error(`${exe} is missing: node tools/app/app_safari.mjs builds it`);
   const p = spawn(exe, [String(size.width), String(size.height), mkdtempSync(join(tmpdir(), "geonel-webkit-"))], { stdio: ["pipe", "pipe", "ignore"] }), open = new Map(); let n = 0, begun; const ready = new Promise((r) => (begun = r));
   const end = () => { for (const [, no] of open.values()) no(new Error("the host ended")); open.clear(); }; p.on("exit", end); process.on("exit", () => p.kill());
   createInterface({ input: p.stdout }).on("line", (l) => { const x = JSON.parse(l); if (x.event === "ready") return begun(); if (x.event) return tell(x); const o = open.get(x.id); open.delete(x.id); if (o) x.ok ? o[0](x.value) : o[1](new Error(x.why)); });

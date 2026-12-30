@@ -14,7 +14,7 @@ Exit code of both and diff: 1 when an operation is solved on one side only, or a
 """
 import argparse, json, os, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", "corpus")]
 import realcorpus_run as rc  # noqa: E402
 
 ap = argparse.ArgumentParser(); ap.add_argument("what", choices=("run", "both", "diff")); ap.add_argument("x"); ap.add_argument("y"); ap.add_argument("--every", type=int, default=11); ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--limit", type=float, default=120); a = ap.parse_args()

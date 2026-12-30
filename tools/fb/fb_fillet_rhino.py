@@ -9,7 +9,7 @@
 Edges are found in Rhino by the middles the record gives (all edges of the tangent chains; where Rhino has parted an edge, the other parts too).
 """
 import collections, glob, json, math, os, subprocess, sys, time
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", "corpus")]
 import fb_many_corpus as mc  # noqa: E402
 import fb_rhino_bool as rb  # noqa: E402
 import realcorpus_run as rc  # noqa: E402

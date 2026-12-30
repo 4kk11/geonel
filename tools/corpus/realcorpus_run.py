@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Driver of the real-model corpus v1 (docs/REALCORPUS.md): STEP files this kernel did not make.
 
-  python3 tools/realcorpus_run.py fetch              downloads the public archives (curl) into the data folder
-  python3 tools/realcorpus_run.py select [--check]   picks the files, unpacks them, writes samples/realcorpus_v1_manifest.json
-  python3 tools/realcorpus_run.py kernel [--jobs 4]  every step in its own child process (build/realcorpus_step)
+  python3 tools/corpus/realcorpus_run.py fetch              downloads the public archives (curl) into the data folder
+  python3 tools/corpus/realcorpus_run.py select [--check]   picks the files, unpacks them, writes samples/realcorpus_v1_manifest.json
+  python3 tools/corpus/realcorpus_run.py kernel [--jobs 4]  every step in its own child process (build/realcorpus_step)
                                      [--stages old|tb|all]  old: read / cut / bool as before; tb: only the steps on a
                                      B-rep of trimmed faces (tbread / tbcut / tbbool) for the solids that `read` did not
                                      take in; all (default): both
-  python3 tools/realcorpus_run.py rhino              the same files through Rhino 8 (rhino-cli, tools/realcorpus_rhino.py)
-  python3 tools/realcorpus_run.py merge              writes dashboard/realmodels.json and dashboard/realmodels_summary.json
-  python3 tools/realcorpus_run.py pairs --records <tb_pairs.jsonl>
+  python3 tools/corpus/realcorpus_run.py rhino              the same files through Rhino 8 (rhino-cli, tools/corpus/realcorpus_rhino.py)
+  python3 tools/corpus/realcorpus_run.py merge              writes dashboard/realmodels.json and dashboard/realmodels_summary.json
+  python3 tools/corpus/realcorpus_run.py pairs --records <tb_pairs.jsonl>
                                      the records of tools/tb/tb_bool_corpus.py --mode pairs (two solids of one file) without the
                                      paths of this machine -> samples/realcorpus_v1_records/tb_pairs.jsonl, which `merge` reads
                                      (with tb_pairs_rhino.jsonl of tools/tb/tb_pair_rhino.py compare --records, if it is there)
@@ -22,7 +22,7 @@ Raw records go to build/realcorpus/kernel.jsonl and rhino.jsonl; both steps skip
 import shutil
 import argparse, concurrent.futures, datetime, hashlib, json, os, platform, re, signal, statistics, subprocess, sys, threading, time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.environ.get("REALCORPUS_DATA", os.path.join(os.path.dirname(ROOT), "corpus-data"))
 OUT = os.path.join(ROOT, "build", "realcorpus")
 WINDOWS = os.name == "nt"
@@ -34,7 +34,7 @@ RHINO_CLI = os.environ.get("RHINO_CLI", os.path.expanduser("~/.cargo/bin/rhino-c
 SEVENZIP = os.environ.get("SEVENZIP") or ("7z" if shutil.which("7z") else "7zz")  # (Homebrew's sevenzip installs 7zz)
 LIMIT = 60
 # how the child ends at a limit: killed by SIGPROF (processor time) / SIGALRM (clock); on Windows, where there are no
-# such signals, tools/realcorpus_step.cpp ends itself with exit code 155 / 142
+# such signals, tools/corpus/realcorpus_step.cpp ends itself with exit code 155 / 142
 RC_CPU, RC_CLOCK = (155, 142) if WINDOWS else (-signal.SIGPROF, -signal.SIGALRM)
 MEMORY_LIMIT_KB = 8 * 1024 * 1024   # a child that grows beyond 8 GB is stopped and recorded as "memory"
 OPS = ["union", "intersection", "difference"]
@@ -317,7 +317,7 @@ def cmd_kernel(args):
 
 # ------------------------------------------------------------------ Rhino
 def rhino_call(header, timeout):
-    src = header + open(os.path.join(ROOT, "tools", "realcorpus_rhino.py"), encoding="utf-8").read()
+    src = header + open(os.path.join(ROOT, "tools", "corpus", "realcorpus_rhino.py"), encoding="utf-8").read()
     params = json.dumps({"source": src, "result_expression": "json.dumps(out)"})
     try:
         p = subprocess.run([RHINO_CLI, "--timeout", str(timeout), "call", "rhino.run_python", params], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout + 30)
@@ -381,7 +381,7 @@ def cmd_rhino(args):
 # ------------------------------------------------------------------ merge
 REL_QUAD = 1e-6    # the kernel's own volumes are double-precision quadrature (about 1e-6 on the free-form path)
 IDENT_REL = 1e-5   # bound of the kernel's own identities, relative to V(A) + V(B) (the same as in the pair corpus)
-READ_TOL = 1e-5    # the tolerance the solids were taken in with until 2026-12-22 (tools/realcorpus_step.cpp); a record tells its own ("tol"), and that is used where it is there
+READ_TOL = 1e-5    # the tolerance the solids were taken in with until 2026-12-22 (tools/corpus/realcorpus_step.cpp); a record tells its own ("tol"), and that is used where it is there
 
 
 def norm_reason(stage, text):
@@ -519,7 +519,7 @@ INVESTIGATED = {
 }
 KERNEL_FINDINGS = [
     {"what": "boolean() returns closed results whose volume() is wrong when a plane goes exactly through the middle of some solids (caught by splitByPlane's own check: recorded as refused, stage 'verify', 7 cuts)",
-     "detail": "tools/realcorpus_splitcheck.cpp runs the three Booleans with splitByPlane's block one by one and measures each result twice. In 5 of the 6 cuts that reproduce, volume() of one result is far off (even negative: -5.9e-4 for an intersection whose display mesh has the right volume 3.10e-8) while the display mesh is right: the measure is wrong, the block is about 1e10 times the solid (reachOf adds 1 unit to the reach; these files are in metres). In 1 (00000510 solid 0, cut z) the display mesh is wrong as well (intersection 3.34e-6 for a solid of 2.44e-6, difference -3.32e-6): the result itself looks wrong. With the plane moved by 1/10000 of the box all identities hold to 1e-12.",
+     "detail": "tools/corpus/realcorpus_splitcheck.cpp runs the three Booleans with splitByPlane's block one by one and measures each result twice. In 5 of the 6 cuts that reproduce, volume() of one result is far off (even negative: -5.9e-4 for an intersection whose display mesh has the right volume 3.10e-8) while the display mesh is right: the measure is wrong, the block is about 1e10 times the solid (reachOf adds 1 unit to the reach; these files are in metres). In 1 (00000510 solid 0, cut z) the display mesh is wrong as well (intersection 3.34e-6 for a solid of 2.44e-6, difference -3.32e-6): the result itself looks wrong. With the plane moved by 1/10000 of the box all identities hold to 1e-12.",
      "reproduce": ["build/realcorpus_splitcheck <abc>/00000510/00000510_d1c0a44331fd41faa91d4c2e_step_002.step 0 2", "build/realcorpus_splitcheck <abc>/00000110/00000110_ce24e0cbec8e45c89735d148_step_002.step 3 0", "build/realcorpus_splitcheck <abc>/00000333/00000333_65da1d92ab8542f68d9f1caf_step_000.step 0 0",
                    "build/realcorpus_splitcheck <abc>/00000554/00000554_41a24c0b74a34217832f5af0_step_005.step 0 1", "(the same solid as 00000110 solid 3: 00000573 ..._step_002 solid 3 axis 0, 00000596 ..._step_002 solid 3 axis 0; 00000333 solid 1 axis 0 was refused in the run but solves in the check, where the plane lands on x = 0 exactly)"]},
     {"what": "the reader moves the volume by up to 2.4 % at its default tolerance on files in metres",
@@ -531,7 +531,7 @@ PAIRS = os.path.join(ROOT, "samples", "realcorpus_v1_records", "tb_pairs.jsonl")
 PAIRS_RHINO = os.path.join(ROOT, "samples", "realcorpus_v1_records", "tb_pairs_rhino.jsonl")  # written by tools/tb/tb_pair_rhino.py compare --records
 
 
-# operations on which Rhino and the kernel differ, looked at by hand (tools/rhino_pairprobe.py, tools/tb/tb_pair_point.cpp): whose error it is
+# operations on which Rhino and the kernel differ, looked at by hand (tools/rhino/rhino_pairprobe.py, tools/tb/tb_pair_point.cpp): whose error it is
 PAIRS_LOOKED_AT = {
     ("abc/00000047_1a67c6032bbd479492910b39_step_001", 1, 9, "union"): {
         "whose": "rhino",
@@ -968,7 +968,7 @@ def cmd_merge(args):
         out["with_trimmed_faces"] = tb
         return out
 
-    # ---- stage 1 again at other tolerances of the reader (python3 tools/realcorpus_run.py kernel --tol 1e-7): how the
+    # ---- stage 1 again at other tolerances of the reader (python3 tools/corpus/realcorpus_run.py kernel --tol 1e-7): how the
     # number of files read and the distance to Rhino's volumes depend on it
     import glob
     sens = []
@@ -1019,7 +1019,7 @@ def cmd_merge(args):
                        "abc_skipped_by_size_limit": len(man["abc_skipped_by_size_limit"]), "abc_size_limit_bytes": ABC_MAX_BYTES, "limit_seconds": LIMIT, "read_tolerance": READ_TOL,
                        "solids_read_per_file_at_most": MAX_SOLIDS_READ, "solids_cut_and_combined_per_file_at_most": MAX_SOLIDS_OPS},
             "definitions": {
-                "stage 1, read": "per solid of the file (MANIFOLD_SOLID_BREP, BREP_WITH_VOIDS, FACETED_BREP; each once, where the part is defined - not placed by the assembly): healBrep at tolerance 1e-5, then wholeNurbsSolidOfBrep, then trimmedSolidOfBrep, as tools/stepcheck.cpp does. A file counts as read when every solid in it was taken in (and the solid is closed and has a volume); 'partly' when some were. One child process per solid, 60 s of processor time.",
+                "stage 1, read": "per solid of the file (MANIFOLD_SOLID_BREP, BREP_WITH_VOIDS, FACETED_BREP; each once, where the part is defined - not placed by the assembly): healBrep at tolerance 1e-5, then wholeNurbsSolidOfBrep, then trimmedSolidOfBrep, as tools/corpus/stepcheck.cpp does. A file counts as read when every solid in it was taken in (and the solid is closed and has a volume); 'partly' when some were. One child process per solid, 60 s of processor time.",
                 "stage 2, cut": "splitByPlane (ops.hpp) of a read solid by the plane through the middle of its bounding box, at a right angle to x, y, z: 3 operations per solid. Passed: it returned two parts, both closed, whose volumes add up to the solid's within 1e-5 of it.",
                 "stage 3, boolean": "boolean() of a read solid with a box: the lower-x half of the solid's bounding box, moved by 0.0371, 0.0613, 0.0457 of the box's size in x, y, z. Union, intersection, difference solid - box: 3 operations per solid. Passed: it returned a closed result and the identities it takes part in hold (U + I = A + B, A - I = D, within 1e-5 of V_A + V_B; an identity with a missing term is not checked).",
                 "refused / timeout / crashed / memory": "threw BoolError or another exception (stage and text recorded, numbers taken out for grouping) / did not end within 60 s of processor time (240 s on the clock) / the child died of another signal / the child grew beyond 8 GB and was stopped.",

@@ -8,7 +8,7 @@ import { spawn, spawnSync, execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { folder, form, inGit } from "./report_form.mjs";
+import { folder, form, inGit } from "./app/report_form.mjs";
 
 const LIMITS = { body: 96 * 2 ** 20, picture: 8 * 2 ** 20, files: 2000, all: 4 * 2 ** 30, minute: 60, atOnce: 2, seconds: 60 };
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]; }, has = (k) => process.argv.includes(`--${k}`), root = fileURLToPath(new URL("..", import.meta.url)), page = resolve(arg("page", join(root, "build", "wasm", "geonel-app.html")));

@@ -123,10 +123,10 @@ if(EMSCRIPTEN)
     -sSINGLE_FILE_BINARY_ENCODE=0 -sEXPORTED_FUNCTIONS=_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPU8)
   add_custom_target(app COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/app/build.mjs $<TARGET_FILE:ek_app> ${CMAKE_BINARY_DIR}/geonel-app.html DEPENDS ek_app VERBATIM)
   add_test(NAME wasm_app COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/app/test.mjs $<TARGET_FILE:ek_app>)
-  add_test(NAME wasm_chain COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tools/app_chain.mjs $<TARGET_FILE:ek_app> --light)  # commands one after the other, drawn by lot
+  add_test(NAME wasm_chain COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tools/app/app_chain.mjs $<TARGET_FILE:ek_app> --light)  # commands one after the other, drawn by lot
   add_test(NAME wasm_app_tilted COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/app/test.mjs $<TARGET_FILE:ek_app> tilted)  # everything on a plane that leans
-  add_test(NAME wasm_reports COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tools/reports.mjs test $<TARGET_FILE:ek_app>)  # what went wrong in the app (tests/reports): mended has to hold, not mended yet is told of
-  add_test(NAME wasm_reports_tool COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tools/reports_test.mjs $<TARGET_FILE:ek_app>)
+  add_test(NAME wasm_reports COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tools/app/reports.mjs test $<TARGET_FILE:ek_app>)  # what went wrong in the app (tests/reports): mended has to hold, not mended yet is told of
+  add_test(NAME wasm_reports_tool COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${CMAKE_CURRENT_SOURCE_DIR}/tools/app/reports_test.mjs $<TARGET_FILE:ek_app>)
   # the stand-in of the module with threads whose threads stop, grow the memory and use it up when told to
   add_executable(ek_wasm_stops tests/wasm_stops.cpp)
   target_link_libraries(ek_wasm_stops PRIVATE ek_program)

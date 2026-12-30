@@ -918,7 +918,7 @@ static void testChordRimsExact() {
   }
 }
 
-// Made in Rhino 8 by tools/rhino_make.py and exported by Rhino itself: the volumes are Rhino's own (manifest.json).
+// Made in Rhino 8 by tools/rhino/rhino_make.py and exported by Rhino itself: the volumes are Rhino's own (manifest.json).
 // Rhino writes circles as TRIMMED_CURVE and gives the control points of a closed surface twice (once per end of the
 // seam, a rounding apart): both are read. Faces that are trimmed pieces of a free-form surface are refused with the reason.
 static std::string rhinoMade(const std::string& name) {
@@ -999,7 +999,7 @@ static void testRhinoMade() {
 }
 
 // ---------------------------------------------------------------- a second, wider set written by Rhino 8 (samples/rhino_made2)
-// tools/rhino_make2.py: a loft, a solid of revolution, a pipe along a curve, an extruded free curve, an ellipsoid, a
+// tools/rhino/rhino_make2.py: a loft, a solid of revolution, a pipe along a curve, an extruded free curve, an ellipsoid, a
 // torus - and Rhino's own differences, unions and intersections of them with boxes, cylinders, spheres and a cone
 // (one with two tools, one with shrunk faces). Each read and compared with Rhino's volume. What these files needed
 // beyond the first set: a surface written twice (two faces cut out of it), the open ends of a pipe (planar up to a
@@ -1060,7 +1060,7 @@ static void testRhinoMade2() {
 }
 
 // ---------------------------------------------------------------- a third set written by Rhino 8 (samples/rhino_made3)
-// tools/rhino_make3.py: Rhino's own Booleans of two free-form solids (a loft, an ellipsoid, an extruded free curve, a
+// tools/rhino/rhino_make3.py: Rhino's own Booleans of two free-form solids (a loft, an ellipsoid, an extruded free curve, a
 // solid of revolution), and solids cut by an OPEN free-form surface and closed with the piece of it inside them (a
 // box, a cylinder and a loft under a wavy surface; a loft cut by a slanted plane). The open surface is no solid by
 // itself: it becomes one with four walls straight down from its sides to a plane far below (thickSheet).
@@ -1095,7 +1095,7 @@ static void testRhinoMade3() {
 }
 
 // ---------------------------------------------------------------- a fourth set written by Rhino 8 (samples/rhino_made4)
-// tools/rhino_make4.py: nothing along the coordinate axes. Free-form solids turned in space (their caps: slanted
+// tools/rhino/rhino_make4.py: nothing along the coordinate axes. Free-form solids turned in space (their caps: slanted
 // planes), cut by turned boxes and by cylinders with slanted axes; both pieces of a difference that fell apart, as two
 // solids in one file. What these needed: a cylinder's axis as a unit vector with rational components (near the
 // file's: then its circles have rational control points whichever way it is turned), and a piece of a result as
@@ -1138,7 +1138,7 @@ static void testRhinoMade4() {
 }
 
 // ---------------------------------------------------------------- a fifth set written by Rhino 8 (samples/rhino_made5)
-// tools/rhino_make5.py: several operations one after another, the way parts are modelled - blind holes, two balls
+// tools/rhino/rhino_make5.py: several operations one after another, the way parts are modelled - blind holes, two balls
 // taken out, five tools in a row, a block with a pipe as a handle and a hole across. What these needed: a curve with
 // the same patch on both sides is no edge (the plane of a blind hole's bottom runs on through the body); a surface
 // written whole and in halves; and, in booleanMany, a point outside every box of a solid's patches along some axis is
@@ -1175,7 +1175,7 @@ static void testRhinoMade5() {
 }
 
 // ---------------------------------------------------------------- a sixth set written by Rhino 8 (samples/rhino_made6)
-// tools/rhino_make6.py: what the fifth set left out. A box with all twelve edges rounded (balls in its corners), a
+// tools/rhino/rhino_make6.py: what the fifth set left out. A box with all twelve edges rounded (balls in its corners), a
 // chamfered and a hollowed box (the exact reader); a cone, a ring and a chamfered box as tools; a rounded box turned
 // in space as a tool (its frame: three rational unit vectors at right angles near the file's); a body cut by two open
 // surfaces over the same rectangle (the walls of the two solids under them lean outward by different amounts).

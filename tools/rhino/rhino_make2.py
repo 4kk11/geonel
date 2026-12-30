@@ -1,6 +1,6 @@
 # rhino_make2.py - a second, wider set of solids made in Rhino 8 and written by Rhino as STEP: free-form solids (loft,
 # revolution, pipe, extrusion, ellipsoid) and Rhino's own Booleans of them with boxes, cylinders, spheres and cones,
-# rounded edges, shrunk faces. With Rhino's volume for each (manifest.json). For tools/stepcheck and tests.
+# rounded edges, shrunk faces. With Rhino's volume for each (manifest.json). For tools/corpus/stepcheck and tests.
 # Run through rhino-cli (docs/M5_ENGINE.md). OUT is put in front by the caller.
 import Rhino, System, json
 import Rhino.Geometry as rg
