@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tb_tool_corpus.py - the measure of "a tool bites into a part" on the real-part corpus (docs/REALCORPUS.md,
 "食い込む演算"): solids of the corpus, chosen by the number of their faces, and tools that dig into them
-(tools/tb_tool_step.cpp), the same operations in Rhino 8 (tools/rhino_pairbool.py), and the tables.
+(tools/tb/tb_tool_step.cpp), the same operations in Rhino 8 (tools/rhino_pairbool.py), and the tables.
 
   tb_tool_corpus.py list <kernel.jsonl> <list.jsonl> [--per 60] [--jobs 2] [--data ../corpus-data] [--exe ...]
         The solids the kernel reads (kernel.jsonl: `read` or `tbread` is "read"), in five layers by the number of faces
@@ -34,7 +34,7 @@ The files of the corpus are only read as text; nothing in them is run.
 import argparse, collections, hashlib, json, os, re, statistics, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 SEED = "measure40"
 LAYERS = ["<=6", "7-20", "21-50", "51-100", "101+"]
@@ -211,7 +211,7 @@ def cmd_job(a):
     if a.slice: i, j = a.slice.split(":"); print("pairs %s of %d" % (a.slice, len(ps))); ps = ps[int(i or 0):int(j) if j else None]
     out = os.path.abspath(a.more[0]); name = os.path.splitext(os.path.basename(out))[0]; d = os.path.dirname(out); jp = os.path.join(d, "job_%s.json" % name); run = os.path.join(d, "run_%s.py" % name)
     json.dump({"pairs": ps, "out": out, "resume": bool(a.resume), "n_random": a.n_random, "per_face": a.per_face}, open(jp, "w", encoding="utf-8"), indent=1)
-    src = open(os.path.join(HERE, "rhino_pairbool.py"), encoding="utf-8").read(); line = '        P["a"], A, tol = load(pj["a"]); P["b"], B, tolb = load(pj["b"])\n'
+    src = open(os.path.join(HERE, "..", "rhino_pairbool.py"), encoding="utf-8").read(); line = '        P["a"], A, tol = load(pj["a"]); P["b"], B, tolb = load(pj["b"])\n'
     assert src.count(line) == 1, "tools/rhino_pairbool.py has changed: the line that loads the two solids is not found"
     src = src.replace(line, MOVE_IN_RHINO)
     open(run, "w", encoding="utf-8", newline="\n").write(src.replace("@JOB@", jp))
@@ -235,8 +235,8 @@ MOVE_IN_RHINO = '''        P["a"], A, tol = load(pj["a"])
 
 
 def rhino_side(op, kv, o, P, O):
-    """(a), (b), (c) of tools/tb_pair_rhino.py compare for one operation. kv: the kernel's volume or None (not solved).
-    o: {"a": ..., "b": ..., "result": ...} as tools/tb_pair_out.cpp writes them. -> dict"""
+    """(a), (b), (c) of tools/tb/tb_pair_rhino.py compare for one operation. kv: the kernel's volume or None (not solved).
+    o: {"a": ..., "b": ..., "result": ...} as tools/tb/tb_pair_out.cpp writes them. -> dict"""
     import tb_pair_rhino as T
     row = {}; wa = o["a"]; u = T.unit_mm(P["a"], wa) if "written" in wa else 1000.0; tol = (P.get("tol") or 0) / u
     if kv is None: row["a"] = ("-", "")

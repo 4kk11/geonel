@@ -1,4 +1,4 @@
-# The ways of Rhino 8 beside ours: tools/fb_rhino_ways.cpp writes what goes in and what comes out of us. How to run: tools/rhino/mac_rhino.py. Commands: tools/rhino/commands.py.
+# The ways of Rhino 8 beside ours: tools/fb/fb_rhino_ways.cpp writes what goes in and what comes out of us. How to run: tools/rhino/mac_rhino.py. Commands: tools/rhino/commands.py.
 import os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(HERE)),'commands.py')).read())
 import json, math

@@ -9,7 +9,7 @@
 #include "fast/fb_push.hpp"
 #include "fast/fb_volume.hpp"
 #include "tests_fast_shapes.hpp"
-#include "../tools/fb_parts.hpp"
+#include "../tools/fb/fb_parts.hpp"
 #include <numeric>
 #include <cstdio>
 #include <functional>

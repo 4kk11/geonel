@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """fb_records_diff.py - two records of the same measure, operation by operation.
 
-  python tools/fb_records_diff.py <all|pairs|tools|split|fillet|many|read> <old.jsonl> <new.jsonl> [--out diff.jsonl] [--eps 1e-9] [--show 12]
+  python tools/fb/fb_records_diff.py <all|pairs|tools|split|fillet|many|read> <old.jsonl> <new.jsonl> [--out diff.jsonl] [--eps 1e-9] [--show 12]
 
 Every operation falls in one of: same, refused both (same words / other words), solved -> refused, refused -> solved,
 volume (further apart than --eps of the solids that went in), faces (only the number of faces, parts or solids is another),

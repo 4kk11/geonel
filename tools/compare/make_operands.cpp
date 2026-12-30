@@ -1,11 +1,11 @@
 // make_operands - writes the operands of tools/compare as STEP files, by the writer of the fast engine. Lines on stdin, by tabs:
-//   tool <src.step> <k> <tool> <out a> <out b> <number>...    a solid of a part and a tool of tools/fb_tool_step.cpp
+//   tool <src.step> <k> <tool> <out a> <out b> <number>...    a solid of a part and a tool of tools/fb/fb_tool_step.cpp
 //   copy <src.step> <k> <out>                                 a solid of a part
 //   prim <out> box x0 y0 z0 x1 y1 z1 | cyl x y z axis r h | sph x y z r       in millimetres
 //   info <file.step>                                          the box that holds the solids, in metres
 // One JSON line each: "ok", "box" (metres), "unit" (metres), or "why".
 #define main fb_tool_step_main
-#include "../fb_tool_step.cpp"
+#include "../fb/fb_tool_step.cpp"
 #undef main  // (that main is never called: it ends without a return)
 static std::string boxText(const Solid& S) { const Box b = fastBox(S); const double u = S.unitInMetres > 0 ? S.unitInMetres : 0.001; char t[400]; std::snprintf(t, sizeof t, "\"unit\": %.17g, \"box\": [%.17g, %.17g, %.17g, %.17g, %.17g, %.17g]", u, b.lo.x * u, b.lo.y * u, b.lo.z * u, b.hi.x * u, b.hi.y * u, b.hi.z * u); return t; }
 static void put(const Solid& S, const std::string& p) { std::ofstream f(p, std::ios::binary); f << writeStepFast(S, {}); if (!f) throw FastError("output", "not written"); }

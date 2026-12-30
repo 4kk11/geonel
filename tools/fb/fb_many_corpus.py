@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """fb_many_corpus.py - more than two solids at once (geonel many) on real parts: every part with several tools together.
 
-  python tools/fb_many_corpus.py run <folder> [--every N] [--jobs 4] [--out rows.jsonl]
+  python tools/fb/fb_many_corpus.py run <folder> [--every N] [--jobs 4] [--out rows.jsonl]
         <folder>: operands as STEP files (made here by build/fb_all_step.exe where they are not there yet): the solid and its
         tools b (block), c (cylinder), s (ball), m (a moved copy). Three operations each, with b, c, s and m together:
         union of all five, the solid less the four, the solid cut by the four. Every N-th solid without free-form faces,
         all with. Judged by |A - T| + |A n T| = |A|. Writes <folder>/many_run.py: the same in Rhino 8
         --exe, --maker: another geonel, another fb_all_step (two versions on the same operands); --results: the folder of the answers
-  python tools/fb_many_corpus.py compare <folder> [--out rows.jsonl]     the volumes against Rhino's
+  python tools/fb/fb_many_corpus.py compare <folder> [--out rows.jsonl]     the volumes against Rhino's
 """
 import collections, glob, json, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 import realcorpus_run as rc  # noqa: E402
 import fb_rhino_bool as rb  # noqa: E402
 ROOT = rc.ROOT; D = os.path.join(ROOT, "samples", "fast_v1_records"); OPS = ("union", "intersection", "difference"); TOOLS = "bcsm"

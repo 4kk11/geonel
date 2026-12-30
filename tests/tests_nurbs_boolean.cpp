@@ -226,7 +226,7 @@ static void testFreeForm() {
 // ---------------------------------------------------------------- curves along seams: an edge of a patch on the other solid's surface
 static void testSeams() {
   std::printf("[curves along seams: a face of one solid holds a seam of the other - against the kernel's Booleans]\n");
-  // the shapes of tools/fuzz_nurbs.cpp on the half-integer grid (0 ball, 1 torus, 2 cylinder, 3 box); each pair was refused before
+  // the shapes of tools/fuzz/fuzz_nurbs.cpp on the half-integer grid (0 ball, 1 torus, 2 cylinder, 3 box); each pair was refused before
   struct Shape { NurbsSolid n; MixedSolid m; };
   auto make = [&](int kind, int a, int b, int c, int rr) {
     const V3 o = v3(q(a, 2), q(b, 2), q(c, 2)); const Q r = q(rr, 2);

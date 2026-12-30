@@ -1,7 +1,7 @@
 // ek_entry.hpp — the thin entrance for someone who USES the kernel (docs/USAGE.md; docs/DECISIONS.md 2026-12-22):
 //
 //   ekReadPair     one solid of each of two STEP files, read the way the measurements of real parts read two solids
-//                  (tools/tb_bool_step.cpp `pair`, tools/tb_pair_out.cpp, tools/tb_tool_step.cpp): as B-reps of
+//                  (tools/tb/tb_bool_step.cpp `pair`, tools/tb/tb_pair_out.cpp, tools/tb/tb_tool_step.cpp): as B-reps of
 //                  trimmed faces, both in ONE unit of length (planes that the two share are then the same planes),
 //                  the second with the list of the surfaces of the first. A solid refused so is read once more in its
 //                  own unit, and after that by the reader so far (mixedOfBrep, tb_any.hpp). Which way read a solid is
@@ -125,7 +125,7 @@ struct EkOperand {
 
 namespace entry_detail {
 inline double clock() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
-// the box of the points of a solid's edges, as tools/tb_bool_step.cpp `sizeOf` measures it (the tolerance of reading
+// the box of the points of a solid's edges, as tools/tb/tb_bool_step.cpp `sizeOf` measures it (the tolerance of reading
 // is a part of its diagonal)
 inline bool sizeOf(const LooseBrep& b, double lo[3], double hi[3]) {
   for (int c = 0; c < 3; ++c) { lo[c] = 1e300; hi[c] = -1e300; }
@@ -134,7 +134,7 @@ inline bool sizeOf(const LooseBrep& b, double lo[3], double hi[3]) {
   return true;
 }
 inline double diagOf(const LooseBrep& b) { double lo[3], hi[3]; if (!sizeOf(b, lo, hi)) return 0; const double d = std::sqrt((hi[0] - lo[0]) * (hi[0] - lo[0]) + (hi[1] - lo[1]) * (hi[1] - lo[1]) + (hi[2] - lo[2]) * (hi[2] - lo[2])); return std::isfinite(d) ? d : 0; }
-// tools/tb_bool_step.cpp `readSolid`, line for line: tbSolidOfBrep, then (a tangent edge, points of an edge off its
+// tools/tb/tb_bool_step.cpp `readSolid`, line for line: tbSolidOfBrep, then (a tangent edge, points of an edge off its
 // surfaces, a vertex in which curves touch) ttSolidOfBrep - each with the list of the pair's surfaces, then without.
 inline bool readTb(const LooseBrep& b, double tol, TbSolid& T, std::string& why, std::string& via) {
   via = "tb"; if (tbReadShared([&]() -> bool { why.clear(); return tbSolidOfBrep(b, tol, T, why); })) return true;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fb_offset_table.py - the answers of tools/fb_real_ops.py for offset and shell, as a table in Markdown (docs/hardening/offset.md).
+"""fb_offset_table.py - the answers of tools/fb/fb_real_ops.py for offset and shell, as a table in Markdown (docs/hardening/offset.md).
 
   fb_offset_table.py table <answers.jsonl>...            solved, refused, wrong, too long and seconds: outwards and inwards, with and without a face left out; the reasons, most first
   fb_offset_table.py diff <before.jsonl> <after.jsonl>   every operation whose status or reason changed, by part and try

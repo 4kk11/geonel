@@ -63,7 +63,7 @@ using namespace tb_detail;
 inline BoolError wrapErr(const std::runtime_error& e, const char* what) { return refuse(std::string(what) + ": " + e.what()); }
 // The search for the common points of three surfaces failed. Three planes whose normals are dependent (exactly) have a
 // line in common, or nothing: an edge of one solid lies in the plane of a face of the other - the reason by its name.
-// (for the measurements only: the three patches of the last search that failed - tools/tb_bool_step.cpp names what they are)
+// (for the measurements only: the three patches of the last search that failed - tools/tb/tb_bool_step.cpp names what they are)
 inline std::vector<BezierPatch>& tbLastTriple() { static std::vector<BezierPatch> t; return t; }
 // (the same, with EK_TBDBG: which of the three is the surface of the other solid - 0, 1, 2; -1 not told -, and points along the edge of the other two)
 inline int& tbLastTripleX() { static int x = -1; return x; }

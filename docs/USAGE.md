@@ -26,7 +26,7 @@
 - macOS で最初の設定が `tapi error: malformed file` で止まるときは、Xcode と Command Line Tools の版が食い違っている。`export SDKROOT=$(xcrun --sdk macosx --show-sdk-path)` を先に打ち、`build/mac` を消してやり直す。
 - 確かめた環境と、まだの環境は `docs/LIMITS.md` の「速いエンジンの環境」。
 - 厳密なエンジンとの突き合わせ（`tests_fast_exact`）は既定では外してある。足すには `cmake --preset <環境> -DEK_EXACT_TEST=ON` を先に打つ。
-- 実部品で 2 つの環境の答えを比べるには、両方で `cmake --build --preset <環境> --target corpus` のあと `python tools/fb_port_compare.py both build/win build/wasm`。別の機械どうしなら `run` で記録を作り、`diff` で比べる。
+- 実部品で 2 つの環境の答えを比べるには、両方で `cmake --build --preset <環境> --target corpus` のあと `python tools/fb/fb_port_compare.py both build/win build/wasm`。別の機械どうしなら `run` で記録を作り、`diff` で比べる。
 
 **JavaScript から使う**: `bindings/js/ek_fast_api.mjs`。STEP の文字列を渡すと、STEP の文字列が返る。
 

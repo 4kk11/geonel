@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fb_rhino.py - the STEP files the fast engine wrote (tools/fb_write_step.cpp, fb_tool_step.cpp --keep), opened in Rhino 8.
+"""fb_rhino.py - the STEP files the fast engine wrote (tools/fb/fb_write_step.cpp, fb_tool_step.cpp --keep), opened in Rhino 8.
 
   fb_rhino.py job <name> <file.step or @list ...>    copies tools/rhino_tbout.py with the job filled in; prints the script to run
                                             (RhinoCode.exe -r rhinocode_remotepipe_<pid> script <it>)
@@ -7,7 +7,7 @@
         facts: lines with "path", "volume", "faces", "metres" (the unit), "solids", "voids"
 """
 import glob, json, os, statistics, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); B = os.path.join(ROOT, "build", "fast_rhino")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); B = os.path.join(ROOT, "build", "fast_rhino")
 
 
 def job(name, files):

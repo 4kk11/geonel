@@ -1,4 +1,4 @@
-// tools/fb_turned_wall.cpp - an offset or a hollowing of one solid, turned and shifted many ways: the volume has to stay what it is, or the answer has to be a refusal (tools/fb_turned_step.cpp does the same for two solids).   <exe> [turns = 24]
+// tools/fb/fb_turned_wall.cpp - an offset or a hollowing of one solid, turned and shifted many ways: the volume has to stay what it is, or the answer has to be a refusal (tools/fb/fb_turned_step.cpp does the same for two solids).   <exe> [turns = 24]
 //   line in: name \t file \t shell|offset \t d (mm) \t open: a place on the face and its normal, or -      argument: how many turns (the first is none)      line out: json
 #include "fast/fb_entry.hpp"
 #include "fast/fb_offset.hpp"

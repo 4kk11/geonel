@@ -1,5 +1,5 @@
 // fb_rhino_wires.cpp - curves of ours as JSON, to hold against those that RhinoCommon makes of the same numbers (tools/rhino/compare_wires.py): name -> 65 places
-// evenly by length, for each curve of the answer.   clang++ -std=c++17 -O2 -Iinclude/ek -o w tools/fb_rhino_wires.cpp && ./w > ours.json
+// evenly by length, for each curve of the answer.   clang++ -std=c++17 -O2 -Iinclude/ek -o w tools/fb/fb_rhino_wires.cpp && ./w > ours.json
 #include "fast/fb_wire_blend.hpp"
 #include "fast/fb_wire_conic.hpp"
 #include "fast/fb_wire_fillet.hpp"

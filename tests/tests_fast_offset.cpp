@@ -10,7 +10,7 @@
 #include "fast/fb_hole.hpp"
 #include "fast/fb_prim.hpp"
 #include "tests_fast_shapes.hpp"
-#include "../tools/fb_parts.hpp"
+#include "../tools/fb/fb_parts.hpp"
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
@@ -363,7 +363,7 @@ static void pocketsInTheMouth(int N) {
   std::printf("  pockets in the mouth: %d of %d solved, %d of them with a foot beside the wall\n", solved, asked, needed); ok(solved * 10 >= asked * 9, "pockets in the mouth: only " + std::to_string(solved) + " of " + std::to_string(asked) + " solved"); }
 
 // a slot across a round post that grows thinner upwards, or across a block, at an angle, with one side of the slot left out and one face of the solid. Past that side the hollow may come out through the other face left out as a
-// groove by itself, a tenth of the wall wide or less, apart from the rest of the hollow: it was left out, and what was given had wall there (seed 4, 1205 and seed 8, 43 of tools/fb_shell_wide.cpp, 2026-12-29). By places: how deep
+// groove by itself, a tenth of the wall wide or less, apart from the rest of the hollow: it was left out, and what was given had wall there (seed 4, 1205 and seed 8, 43 of tools/fb/fb_shell_wide.cpp, 2026-12-29). By places: how deep
 // each lies under every face tells whether there is wall. What is not solved is refused.
 // (The check is by places: a groove thinner than about 0.03 of the wall may lie between them and be left out all the same. Places that near to where the hollow ends are not asked)
 static void grooves(int N) {

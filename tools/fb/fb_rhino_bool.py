@@ -2,16 +2,16 @@
 """fb_rhino_bool.py - Rhino's own Booleans where no other engine has answered: the solids with free-form faces against the
 four tools of fb_all_step.cpp, and the pairs of solids that only the fast engine solves.
 
-  python tools/fb_rhino_bool.py job <folder> [--parts 2]    writes the operands as STEP files (build/fb_all_step.exe with a
+  python tools/fb/fb_rhino_bool.py job <folder> [--parts 2]    writes the operands as STEP files (build/fb_all_step.exe with a
         folder, build/fb_write_step.exe) and one script a part; run each in a Rhino 8 of its own:
         RhinoCode.exe -r rhinocode_remotepipe_<pid> script <folder>/run_<n>.py       (answers go to <folder>/out_<n>.jsonl)
-  python tools/fb_rhino_bool.py compare <folder>            the volumes against samples/fast_v1_records/all.jsonl, pairs.jsonl;
+  python tools/fb/fb_rhino_bool.py compare <folder>            the volumes against samples/fast_v1_records/all.jsonl, pairs.jsonl;
         writes samples/fast_v1_records/rhino_bool.jsonl
 Rhino works at the tolerance of its document, in millimetres.
 """
 import collections, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 import realcorpus_run as rc  # noqa: E402
 ROOT = rc.ROOT; D = os.path.join(ROOT, "samples", "fast_v1_records"); OPS = ("union", "intersection", "difference")
 RUN = r'''#! python3

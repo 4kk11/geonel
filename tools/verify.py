@@ -8,11 +8,11 @@ cmp_records.py), which were outside git:
   suites    run them, P at a time; <suite>.log ends with "exit=<suite> <code> <seconds>"
   tb        the real-part corpus, the steps on B-reps of trimmed faces (tools/realcorpus_run.py kernel --stages tb)
   cmp       the records of `tb` against the base: keys, states, volumes and numbers of faces
-  pairs     the Booleans of two solids of one file again (tools/tb_bool_corpus.py replay): all, or a fixed sample
-  tools     the Booleans of a part and a tool that bites into it again (tools/tb_tool_corpus.py run): all, or a sample
+  pairs     the Booleans of two solids of one file again (tools/tb/tb_bool_corpus.py replay): all, or a fixed sample
+  tools     the Booleans of a part and a tool that bites into it again (tools/tb/tb_tool_corpus.py run): all, or a sample
   again     the operations that turned into a timeout in `pairs` / `tools`, one at a time (pairs: 150 s)
   diff      `pairs` and `tools` against the base: lost, newly solved, the volumes of what both solved (the records
-            of the base may be the published ones, so the table of tools/tb_shared_corpus.py diff is not made here)
+            of the base may be the published ones, so the table of tools/tb/tb_shared_corpus.py diff is not made here)
   sanitize  ASan + UBSan on the seven suites of the trimmed B-reps
   stepout   the STEP files of the cuts and Booleans written again, compared byte by byte with the base's files
   check     every stage of the plan: did it run, is its line of results there, is anything lost (always the last)
@@ -229,7 +229,7 @@ def pair_key(r): return (r["file"].replace("\\", "/").split("/")[-1].replace(".s
 
 
 def flat_pair(r):
-    """a record of tools/tb_bool_corpus.py (raw: "result": {...}, op 0 1 2) or a published one (samples/..., op by name) in one form"""
+    """a record of tools/tb/tb_bool_corpus.py (raw: "result": {...}, op 0 1 2) or a published one (samples/..., op by name) in one form"""
     o = {"file": r["file"], "k": r["k"], "k2": r["k2"], "op": OPS.index(r["op"]) if isinstance(r["op"], str) else r["op"], "status": r["status"], "wall": r.get("wall")}
     res = r.get("result") if isinstance(r.get("result"), dict) else None
     o["volume"] = res["volume"] if res else r.get("volume"); o["faces"] = res["faces"] if res else r.get("faces")
@@ -238,7 +238,7 @@ def flat_pair(r):
 
 
 def corpus_paths(data):
-    """the id of a published record (abc/<name>) -> the file under the data folder, as tools/tb_bool_corpus.py wants it"""
+    """the id of a published record (abc/<name>) -> the file under the data folder, as tools/tb/tb_bool_corpus.py wants it"""
     m = {}
     for d, _, fs in os.walk(os.path.join(data, "abc", "files")):
         for f in fs:
@@ -268,7 +268,7 @@ class Run:
 
     def compile_tool(self, name):
         cxx = os.environ.get("CXX") or ("clang++" if WINDOWS else "g++")
-        args = [cxx, "-std=c++17", "-O2", "-Iinclude/ek"] + (["-Wl,--stack,8388608"] if WINDOWS else []) + ["-o", os.path.join("build", name + (".exe" if WINDOWS else "")), "tools/%s.cpp" % name]
+        args = [cxx, "-std=c++17", "-O2", "-Iinclude/ek"] + (["-Wl,--stack,8388608"] if WINDOWS else []) + ["-o", os.path.join("build", name + (".exe" if WINDOWS else "")), "tools/%s/%s.cpp" % ({"tb": "tb", "realcorpus": "corpus"}[name.split("_")[0]], name)]
         return self.call(args, self.p("compile_%s.log" % name))
 
     # -- the stages
@@ -308,21 +308,21 @@ class Run:
         t0 = now(); rc = self.compile_tool("tb_bool_step")
         if rc == 0:
             aside(self.p("pairs.jsonl"))
-            rc = self.call([sys.executable, "tools/tb_bool_corpus.py", "replay", self.p("pairs_base.jsonl"), self.p("pairs.jsonl"), "--jobs", str(self.a.replay_jobs), "--timeout", "90", "--data", self.plan["data"]], self.p("pairs.log"))
+            rc = self.call([sys.executable, "tools/tb/tb_bool_corpus.py", "replay", self.p("pairs_base.jsonl"), self.p("pairs.jsonl"), "--jobs", str(self.a.replay_jobs), "--timeout", "90", "--data", self.plan["data"]], self.p("pairs.log"))
         self.record("pairs", t0, rc)
 
     def tools(self):
         t0 = now(); rc = self.compile_tool("tb_tool_step")
         if rc == 0:
             for n in ("tools_raw.jsonl", "tools.jsonl", "tool_files"): aside(self.p(n))
-            rc = self.call([sys.executable, "tools/tb_tool_corpus.py", "run", self.p("tools_list.jsonl"), self.p("tools_raw.jsonl"), "--jobs", str(self.a.tool_jobs), "--limit", "90", "--points", "8", "--files", self.p("tool_files"), "--data", self.plan["data"]], self.p("tools.log"))
+            rc = self.call([sys.executable, "tools/tb/tb_tool_corpus.py", "run", self.p("tools_list.jsonl"), self.p("tools_raw.jsonl"), "--jobs", str(self.a.tool_jobs), "--limit", "90", "--points", "8", "--files", self.p("tool_files"), "--data", self.plan["data"]], self.p("tools.log"))
             if rc == 0: rc = self.tool_records("tools_raw.jsonl", "tools.jsonl", "tools_records.log")
         self.record("tools", t0, rc)
 
     def tool_records(self, raw, out, log):
         # (--points-file must be given: without it the tool takes the number of --points for the name of the file)
         dump(self.p("no_points.jsonl"), [])
-        return self.call([sys.executable, "tools/tb_tool_corpus.py", "records", self.p(raw), self.p(out), "--points-file", self.p("no_points.jsonl")], self.p(log))
+        return self.call([sys.executable, "tools/tb/tb_tool_corpus.py", "records", self.p(raw), self.p(out), "--points-file", self.p("no_points.jsonl")], self.p(log))
 
     def again(self):
         """what turned into a timeout while the base was none: once more, one at a time (another measurement on the same machine does that)"""
@@ -331,7 +331,7 @@ class Run:
             new = {pair_key(r): r for r in map(flat_pair, load(self.p("pairs.jsonl")))}; base = load(self.p("pairs_base.jsonl"))
             rows = [r for r in base if r["status"] != "timeout" and new.get(pair_key(r), {}).get("status") == "timeout"]; n["pairs"] = len(rows)
             dump(self.p("again_pairs_base.jsonl"), rows); aside(self.p("again_pairs.jsonl"))
-            if rows: rc = self.call([sys.executable, "tools/tb_bool_corpus.py", "replay", self.p("again_pairs_base.jsonl"), self.p("again_pairs.jsonl"), "--jobs", "1", "--timeout", "150", "--data", self.plan["data"]], self.p("again_pairs.log"))
+            if rows: rc = self.call([sys.executable, "tools/tb/tb_bool_corpus.py", "replay", self.p("again_pairs_base.jsonl"), self.p("again_pairs.jsonl"), "--jobs", "1", "--timeout", "150", "--data", self.plan["data"]], self.p("again_pairs.log"))
             else: dump(self.p("again_pairs.jsonl"), [])
         if "tools" in self.plan["stages"] and os.path.exists(self.p("tools.jsonl")):
             new = {tool_key(r): r for r in load(self.p("tools.jsonl"))}; base = {tool_key(r): r for r in load(self.plan["base_tools"])}
@@ -340,7 +340,7 @@ class Run:
             dump(self.p("again_tools_list.jsonl"), rows)
             for f in ("again_tools_raw.jsonl", "again_tools.jsonl"): aside(self.p(f))
             if rows:
-                r2 = self.call([sys.executable, "tools/tb_tool_corpus.py", "run", self.p("again_tools_list.jsonl"), self.p("again_tools_raw.jsonl"), "--jobs", "1", "--limit", "90", "--points", "8", "--files", self.p("tool_files_again"), "--data", self.plan["data"]], self.p("again_tools.log"))
+                r2 = self.call([sys.executable, "tools/tb/tb_tool_corpus.py", "run", self.p("again_tools_list.jsonl"), self.p("again_tools_raw.jsonl"), "--jobs", "1", "--limit", "90", "--points", "8", "--files", self.p("tool_files_again"), "--data", self.plan["data"]], self.p("again_tools.log"))
                 if r2 == 0: r2 = self.tool_records("again_tools_raw.jsonl", "again_tools.jsonl", "again_tools_records.log")
                 rc = rc or r2
             else: dump(self.p("again_tools.jsonl"), [])
@@ -370,7 +370,7 @@ class Run:
         t0 = now(); rc = self.compile_tool("tb_out_step")
         if rc == 0:
             for n in ("tb_out_written.jsonl", "tb_out_files"): aside(os.path.join(self.rc, n))   # (a record left there makes the tool skip the step: in the 39th version nothing was written in the final run)
-            rc = self.call([sys.executable, "tools/tb_out_rhino.py", "write", "-j", str(self.a.replay_jobs), "--timeout", "300"], self.p("stepout.log"))
+            rc = self.call([sys.executable, "tools/tb/tb_out_rhino.py", "write", "-j", str(self.a.replay_jobs), "--timeout", "300"], self.p("stepout.log"))
         self.record("stepout", t0, rc)
 
 

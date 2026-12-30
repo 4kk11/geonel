@@ -4,7 +4,7 @@
 // What is measured (the same as fvol::measureAnew says it measures; the definition is shared, the arithmetic is not): a third of the flux of x - c through the face, up to the feet (nearest points of the surface, within its
 // parameters) of the points of its edges, and through the strip of straight lines from each point of the edge to its foot. With the strips a solid is shut even where edges lie beside their faces.
 //   side = true: the feet are looked for on the sides of the parameters alone: another way to shut the same gaps, which tells how much hangs on the way chosen
-// The solid comes as bare numbers (tools/flux_dump.hpp writes them). Not done, and told (`ok` is false, `why`): rings round one pole or both ways, edges that come to a pole, rings that do not close or run the wrong way round, and where the integrals across u and across v do not agree
+// The solid comes as bare numbers (tools/fb/flux_dump.hpp writes them). Not done, and told (`ok` is false, `why`): rings round one pole or both ways, edges that come to a pole, rings that do not close or run the wrong way round, and where the integrals across u and across v do not agree
 #pragma once
 #if defined(__MINGW32__) && !defined(__USE_MINGW_ANSI_STDIO)
 #define __USE_MINGW_ANSI_STDIO 1  // (else printf there does not know a long double)

@@ -1,5 +1,5 @@
 // fb_rhino_hidden.cpp - drawings with their hidden lines (fast/fb_hidden.hpp) held against HiddenLineDrawing of Rhino 8 (Make2D).
-//   c++ -std=c++17 -O2 -Iinclude/ek -Itests -o build/rhino_hidden tools/fb_rhino_hidden.cpp && mkdir -p build/hidden
+//   c++ -std=c++17 -O2 -Iinclude/ek -Itests -o build/rhino_hidden tools/fb/fb_rhino_hidden.cpp && mkdir -p build/hidden
 //   build/rhino_hidden make build/hidden [parts.step ...]      the bodies as STEP files, and what ours makes of them (ours.jsonl). Parts: files of one's own choice, such as those of NIST; they are not in the repository
 //   python3 tools/rhino/mac_rhino.py run tools/rhino/compare_make2d.py build/hidden     the same drawings by Rhino (starts a Rhino of its own, and closes only that): lengths side by side, places of its lines (rhino.txt)
 //   build/rhino_hidden judge build/hidden [the same parts]     where the two say other things of a place, triangles thrown at it tell who is right

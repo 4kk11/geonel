@@ -82,13 +82,13 @@ list(APPEND suites tests_fast_text)  # letters of a font file (TextObject)
 list(APPEND suites tests_fast_hidden)  # a drawing with its hidden lines (Make2D)
 list(APPEND suites tests_fast_flat)  # a face laid flat (Smash, Squish, SquishBack)
 list(APPEND suites tests_fast_fillet tests_fast_fillet_wall tests_fast_vary tests_fast_swallow tests_fast_net)  # edges rounded, with few random ones (make test-fb has them all)
-list(APPEND suites tests_fast_chain)  # operations one after another, each step held against referees that are not the engine (tests_fast_chain.hpp, tools/fb_chain.cpp)
+list(APPEND suites tests_fast_chain)  # operations one after another, each step held against referees that are not the engine (tests_fast_chain.hpp, tools/fb/fb_chain.cpp)
 list(APPEND suites tests_fast_bool_stress)  # Booleans and cuts on awkward placings (flush, touching, a hair apart, thin, turned)
 list(APPEND suites tests_fast_offset_parts)  # offsets and hollowed solids of part-like solids, another way (fb_offset_parts.hpp)
 list(APPEND suites tests_fast_offset_mend)  # offsets where a few places come to nothing, against the cells of a grid (fb_offset_mend.hpp)
-list(APPEND suites tests_fast_parts)  # solids like real parts made from a seed, with what each face came from (tools/fb_parts.hpp): the referee of what heals
+list(APPEND suites tests_fast_parts)  # solids like real parts made from a seed, with what each face came from (tools/fb/fb_parts.hpp): the referee of what heals
 if(NOT EMSCRIPTEN)
-  list(APPEND suites tests_fast_flux)  # the independent judge of volumes (tools/flux_judge.hpp) against formulas, and the engine against it
+  list(APPEND suites tests_fast_flux)  # the independent judge of volumes (tools/fb/flux_judge.hpp) against formulas, and the engine against it
 endif()
 foreach(s IN LISTS suites suites_surfaces)
   ek_console(${s} tests/${s}.cpp)
@@ -172,10 +172,10 @@ else()
   ek_run(cli_units "solved .union.: 8 faces, volume 1029.32153" ${S}/rhino8_box_mm.step ${S}/rhino8_ball_m.step union cli_u.step --force)
 endif()
 
-# the programs that measure on the corpus (tools/fb_port_compare.py): cmake --build --preset <p> --target corpus
+# the programs that measure on the corpus (tools/fb/fb_port_compare.py): cmake --build --preset <p> --target corpus
 find_package(Threads)
 foreach(t fb_all_step fb_split_step)
-  ek_console(${t} tools/${t}.cpp EXCLUDE_FROM_ALL)
+  ek_console(${t} tools/fb/${t}.cpp EXCLUDE_FROM_ALL)
   if(NOT EMSCRIPTEN)
     target_link_libraries(${t} PRIVATE Threads::Threads)
   endif()

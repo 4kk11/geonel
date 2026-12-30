@@ -1423,7 +1423,7 @@ struct Flush : Mix {
 };
 }  // namespace tbf_detail
 
-// For the measurements only (tools/tb_bool_step.cpp): after tbBooleanFlush, 1 when some piece of a curve had both
+// For the measurements only (tools/tb/tb_bool_step.cpp): after tbBooleanFlush, 1 when some piece of a curve had both
 // solids next to it (they overlap, or lie against each other over an area: a union is then one body), 0 when none had.
 // (Two solids without edges - whole balls - are not seen by it. Not part of the result, and no decision rests on it.)
 inline int& tbFlushContact() { static int c = -1; return c; }

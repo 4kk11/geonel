@@ -2,7 +2,7 @@
 // extremes (a thousandth, ten thousand times, a million away from the origin). One line a solid and a way: triangles, time, and what is wrong.
 // The referees are other than the mesher: every side of a triangle once each way (checkMesh, by the bits of the corners), the volume of fastVolume,
 // the area of every face of measureSolid (a face drawn twice over, or folded, has too much of it), and the normals of the surfaces.
-//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/mesh_bench tools/fb_mesh_bench.cpp -lpthread && build/mesh_bench samples > a.txt
+//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/mesh_bench tools/fb/fb_mesh_bench.cpp -lpthread && build/mesh_bench samples > a.txt
 //   mesh_bench file.step: that one alone.  FBMB_WAYS=1: only as they are.  FBMB_REPS=n: time the meshing n times, the least (default 3).  The sum of the times goes to stderr.
 #include "fast/fb_make.hpp"
 #include "fast/fb_mesh.hpp"

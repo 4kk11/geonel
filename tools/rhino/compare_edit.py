@@ -1,5 +1,5 @@
 import os
-# Offsets, hollowed solids, moved faces, longer sheets: made by Rhino 8 of the same input, beside what the fast engine made (tools/fb_rhino_edit.cpp makes the files). In Rhino only,
+# Offsets, hollowed solids, moved faces, longer sheets: made by Rhino 8 of the same input, beside what the fast engine made (tools/fb/fb_rhino_edit.cpp makes the files). In Rhino only,
 # in a document without a window; the open ones are left alone.
 import Rhino, json, math, System
 import Rhino.Geometry as G

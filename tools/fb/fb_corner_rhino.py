@@ -2,7 +2,7 @@
 """fb_corner_rhino.py - corners of three edges with three radii: what Rhino 8 makes of the same edges and radii, beside filletNet.
 
   FBN_ONLY=unlike FBN_DUMP=<folder> FBN_SEED=<s> build/tests_fast_net      writes <folder>/s<seed>_<i>.step and .json
-  python tools/fb_corner_rhino.py <folder>                                 asks Rhino and says how much either takes away
+  python tools/fb/fb_corner_rhino.py <folder>                                 asks Rhino and says how much either takes away
 Starts a Rhino of its own, and stops that one only. The edges are found in Rhino by their middles; Brep.CreateFilletEdges, rolling ball.
 """
 import glob, json, os, subprocess, sys, time

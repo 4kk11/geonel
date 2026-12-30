@@ -1,6 +1,6 @@
 // e12_nurbs_ball_step.cpp — a ball made NURBS (nurbsSolid), written to STEP and read back, comes back as a ball (kind Sphere) whose
 // seam goes along an edge and back, turning at a vertex that is no pole (chain::spur; fastCheck passes).
-// Found by tools/fb_chain 498 0 0 2 (steps 0-2: a ball, nurbs, STEP).
+// Found by tools/fb/fb_chain 498 0 0 2 (steps 0-2: a ball, nurbs, STEP).
 //   g++ -std=c++17 -O2 -Iinclude/ek -o e12 tests/chain_cases/e12_nurbs_ball_step.cpp -lpthread && ./e12
 #include "../tests_fast_chain.hpp"
 using namespace fb;

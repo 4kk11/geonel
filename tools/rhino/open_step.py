@@ -1,4 +1,4 @@
-# The STEP files of tools/fb_rhino_open.cpp opened in Rhino 8 (documents without a window) and held against ours.jsonl. How to run: tools/rhino/mac_rhino.py.
+# The STEP files of tools/fb/fb_rhino_open.cpp opened in Rhino 8 (documents without a window) and held against ours.jsonl. How to run: tools/rhino/mac_rhino.py.
 # Looked at: how many solids, sheets, faces, curves, points; valid; areas; free edges; lengths; closed or not; how far our places are from what Rhino has; the side a face looks to.
 import Rhino, json
 import Rhino.Geometry as G

@@ -13,7 +13,7 @@
 //   tb_seam36 [name ...]      without names: every arrangement.   TB_SEAM_POINTS=<n>: points per answer (default 150)
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb_seam36.cpp -o build/tb_seam36.exe -Wl,--stack,8388608
+//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_seam36.cpp -o build/tb_seam36.exe -Wl,--stack,8388608
 #include "step_tb_tangent.hpp"
 #include "tb_boolean.hpp"
 #include "tb_any.hpp"

@@ -103,9 +103,9 @@ def build(a):
     if os.path.isdir(ek):
         shutil.rmtree(ek)
     os.makedirs(a.out, exist_ok=True)
-    shutil.copytree(os.path.join(HERE, '..', 'include', 'ek'), ek)
+    shutil.copytree(os.path.join(HERE, '..', '..', 'include', 'ek'), ek)
     patch(ek)
-    cmd = ['clang++', '-std=c++17', '-O2', '-I' + ek, '-Wl,--stack,8388608', '-o', os.path.join(a.out, 'step.exe'), os.path.join(HERE, 'realcorpus_step.cpp')]
+    cmd = ['clang++', '-std=c++17', '-O2', '-I' + ek, '-Wl,--stack,8388608', '-o', os.path.join(a.out, 'step.exe'), os.path.join(HERE, '..', 'realcorpus_step.cpp')]
     if os.name != 'nt':
         cmd = [c for c in cmd if not c.startswith('-Wl,--stack')]
     print(' '.join(cmd), flush=True)

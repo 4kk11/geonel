@@ -1,4 +1,4 @@
-// fb_tool_step.cpp - the fast Boolean of solids of a STEP file with the tools of tools/tb_tool_step.cpp (the measure "a tool bites
+// fb_tool_step.cpp - the fast Boolean of solids of a STEP file with the tools of tools/tb/tb_tool_step.cpp (the measure "a tool bites
 // into a part"). One process, one file, as many operations as are asked for on stdin; one JSON line each.
 //
 //   fb_tool_step <file> [--limit 10] [--keep <folder>] [--check-points n]

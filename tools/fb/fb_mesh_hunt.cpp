@@ -2,7 +2,7 @@
 // places (fast/fb_gap.hpp) of random Booleans of shapes at the extremes: needles, thin plates, tiny ones, free forms drawn to a point, far from
 // the origin. The referees are not the code they judge: every side of a triangle once each way (by the bits of the corners), the area of every face
 // (measureSolid), the normals of the surfaces, the volume (fastVolume); for the box, points of the triangles; for distances, the points of the triangles.
-//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/mesh_hunt tools/fb_mesh_hunt.cpp -lpthread && build/mesh_hunt [n] [seed] [only]
+//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/mesh_hunt tools/fb/fb_mesh_hunt.cpp -lpthread && build/mesh_hunt [n] [seed] [only]
 //   prints a line for each solid with something wrong ("BAD"), and a sum at the end. FBMH_KEEP=i: the solid of number i to kept_i.step
 #include "fast/fb_boolean.hpp"
 #include "fast/fb_box.hpp"

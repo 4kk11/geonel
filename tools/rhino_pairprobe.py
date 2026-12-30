@@ -1,6 +1,6 @@
 #! python3
 # rhino_pairprobe.py - runs INSIDE Rhino 8 (RhinoCode.exe script <a copy with @JOB@ filled in>). A closer look at operations on
-# which Rhino and the kernel differ (tools/tb_pair_rhino.py compare). The job (JSON): {"out": path, "cases": [{"id", "a", "b",
+# which Rhino and the kernel differ (tools/tb/tb_pair_rhino.py compare). The job (JSON): {"out": path, "cases": [{"id", "a", "b",
 # "r" (the kernel's result, or ""), "op" (0, 1, 2), "points": [[x, y, z], ...] (Rhino's units), "tols": [...]}]}. Recorded:
 #   - for every point: the distance to a, b, the result and to Rhino's own Boolean; IsPointInside (strictly and loosely) of each
 #     at every tolerance of "tols";

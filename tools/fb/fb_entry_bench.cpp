@@ -1,6 +1,6 @@
 // fb_entry_bench.cpp — where the time of the entrance goes (fb_entry.hpp: read, Boolean, check, write), on every solid of samples/ with the
-// box, the rod and the ball of tools/fb_samples.cpp, and whether the answers are the same with 1, 2 and 4 threads.
-//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o bench tools/fb_entry_bench.cpp -lpthread && ./bench samples [threads] [repeat] [filter]
+// box, the rod and the ball of tools/fb/fb_samples.cpp, and whether the answers are the same with 1, 2 and 4 threads.
+//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o bench tools/fb/fb_entry_bench.cpp -lpthread && ./bench samples [threads] [repeat] [filter]
 // Prints the sums of the four parts (ms) and of all; with FBB_EACH=1 one line per operation (with a hash of the text it gives, or of why not); with FBB_SAME=1 every answer again with
 // 1, 2 and 4 threads, which must give the same text, volume and words (the count of those that differ is printed).
 #include "fast/fb_entry.hpp"

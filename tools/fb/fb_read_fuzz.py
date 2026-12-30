@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""fb_read_fuzz.py - drives tools/fb_read_fuzz.cpp: cases in chunks, each with a time limit and a limit of memory, so that a read that does
+"""fb_read_fuzz.py - drives tools/fb/fb_read_fuzz.cpp: cases in chunks, each with a time limit and a limit of memory, so that a read that does
 not end, a crash and all the memory are seen too. The case that killed a chunk is written out again (FUZZ_DUMP) and the chunk goes on after it.
 
-  python3 tools/fb_read_fuzz.py <program> <samples-dir> <seed> <count> [--chunk 200] [--limit 120] [--memory-gb 4] [--out dir] [--kind k]
+  python3 tools/fb/fb_read_fuzz.py <program> <samples-dir> <seed> <count> [--chunk 200] [--limit 120] [--memory-gb 4] [--out dir] [--kind k]
 Prints the BAD lines and a last line of totals; the whole output of the program goes to <out>/log.txt.
 """
 import argparse, os, resource, subprocess, sys, time

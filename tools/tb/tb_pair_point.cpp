@@ -1,14 +1,14 @@
-// tb_pair_point — points asked of the kernel: two solids of ONE STEP file read as tools/tb_pair_out.cpp reads them, one
+// tb_pair_point — points asked of the kernel: two solids of ONE STEP file read as tools/tb/tb_pair_out.cpp reads them, one
 // Boolean of the two, and for every point given: is it in the first solid, in the second, in the result
 // (tbPointInSolid of tb_boolean.hpp: exact; 1 in, 0 out, "refused" when the point is on the boundary or too near)?
-// For a point on which Rhino's IsPointInside and the kernel's result differ (tools/tb_pair_rhino.py compare, column c).
+// For a point on which Rhino's IsPointInside and the kernel's result differ (tools/tb/tb_pair_rhino.py compare, column c).
 //
 //   tb_pair_point <file> <k1> <k2> <op> <scale> x y z [x y z ...]
 //       op: 0 union, 1 intersection, 2 difference. The coordinates are multiplied by <scale> (Rhino brings a file in
 //       metres in as millimetres: 0.001).
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek -Itools tools/tb_pair_point.cpp -o build/tb_pair_point.exe -Wl,--stack,8388608
+//   clang++ -std=c++17 -O2 -Iinclude/ek -Itools/tb tools/tb/tb_pair_point.cpp -o build/tb_pair_point.exe -Wl,--stack,8388608
 #include "tb_step_out.hpp"
 #include "step_tb_tangent.hpp"
 #include "tb_boolean.hpp"
@@ -40,7 +40,7 @@ int main(int argc, char** argv) {
     const size_t k[2] = {(size_t)std::atoi(argv[2]), (size_t)std::atoi(argv[3])}; if (k[0] >= bs.size() || k[1] >= bs.size()) { std::printf("{\"status\": \"no such solid\"}\n"); return 2; }
     const int opArg = std::atoi(argv[4]); const Op op = opArg == 0 ? Op::Union : opArg == 1 ? Op::Intersection : Op::Difference;
     const double scale = std::atof(argv[5]);
-    // ---- reading: the lines of tools/tb_pair_out.cpp
+    // ---- reading: the lines of tools/tb/tb_pair_out.cpp
     TbSolid T[2]; double lo[3], hi[3]; ek::TbShared fileSurfaces; double size = 0;
     for (int i = 0; i < 2; ++i) { if (!pairtool::sizeOf(bs[k[i]], lo, hi)) continue; size = std::max(size, std::sqrt((hi[0] - lo[0]) * (hi[0] - lo[0]) + (hi[1] - lo[1]) * (hi[1] - lo[1]) + (hi[2] - lo[2]) * (hi[2] - lo[2]))); }
     if (size > 0) ek::tbReadUnit() = ek::tbUnitOf(size);

@@ -1,4 +1,4 @@
-# Curves of the fast engine held against those that RhinoCommon makes of the same numbers (tools/fb_rhino_wires.cpp writes ours.json). In Rhino only; calculations
+# Curves of the fast engine held against those that RhinoCommon makes of the same numbers (tools/fb/fb_rhino_wires.cpp writes ours.json). In Rhino only; calculations
 # alone, no document is touched. First run on 2026-12-24. For each: how many curves, the lengths, and how far our places are from the nearest curve of Rhino.
 import Rhino, json
 import Rhino.Geometry as G

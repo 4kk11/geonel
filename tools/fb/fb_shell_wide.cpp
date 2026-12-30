@@ -1,6 +1,6 @@
-// tools/fb_shell_wide.cpp: solids of a few faces with one or two left out, walls inwards and outwards, against the rule told by how deep a place lies under each surface by itself
+// tools/fb/fb_shell_wide.cpp: solids of a few faces with one or two left out, walls inwards and outwards, against the rule told by how deep a place lies under each surface by itself
 //   fb_shell_wide seed N [only]     only: that one of the N, with the places that differ. SAY=1: a line for every one. WAY=push|offset|parts: one face pushed, all faces moved, shellByParts
-//   g++ -std=c++17 -O2 -pthread -Iinclude/ek tools/fb_shell_wide.cpp -o fb_shell_wide        (docs/hardening/shell3.md)
+//   g++ -std=c++17 -O2 -pthread -Iinclude/ek tools/fb/fb_shell_wide.cpp -o fb_shell_wide        (docs/hardening/shell3.md)
 #include "fast/fb_entry.hpp"
 #include "fast/fb_offset.hpp"
 #include "fast/fb_prim.hpp"

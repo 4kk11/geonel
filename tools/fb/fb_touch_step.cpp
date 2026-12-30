@@ -1,4 +1,4 @@
-// tools/fb_touch_step.cpp - two solids by the entrance the app has (fastAnswer), as it is and with contacts asked for:   <exe> [repeats]
+// tools/fb/fb_touch_step.cpp - two solids by the entrance the app has (fastAnswer), as it is and with contacts asked for:   <exe> [repeats]
 //   a job a line on stdin: <a.step> TAB <b.step> TAB <union|intersection|difference> TAB <the result.step, or -> ; a line of JSON each
 // ms: the whole entrance (read, operation, file written and read back, all checks), in the middle of the repeats
 #include "fast/fb_entry.hpp"

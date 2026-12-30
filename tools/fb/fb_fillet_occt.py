@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""fb_fillet_occt.py - the fillets of tools/fb_fillet_corpus.py by OCCT (BRepFilletAPI_MakeFillet), in the environment of tools/compare.
+"""fb_fillet_occt.py - the fillets of tools/fb/fb_fillet_corpus.py by OCCT (BRepFilletAPI_MakeFillet), in the environment of tools/compare.
 
-  python tools/fb_fillet_occt.py run <folder> <record.jsonl> [--parts 4] [--stall 20]
+  python tools/fb/fb_fillet_occt.py run <folder> <record.jsonl> [--parts 4] [--stall 20]
         <folder>: what fb_fillet_corpus.py --folder made (<stem>_k<k>.step); the same files and jobs Rhino gets. A worker that hangs for
         --stall seconds on one fillet, or dies, is started anew after it. --keep file/k/task,... or @list: only these, the results as STEP in <folder>/occt/. Answers: <folder>/occt_fillet<p>.jsonl (goes on where it was)
-  python tools/fb_fillet_bench.py ...        the table (ours, Rhino, OCCT)
+  python tools/fb/fb_fillet_bench.py ...        the table (ours, Rhino, OCCT)
 Edges are found by the middles the record gives; OCCT itself goes on along tangent edges. Time: MakeFillet, Add and Build, of a fresh copy.
 """
 import json, math, os, subprocess, sys, time
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def work(job, out, part, parts, keep):
@@ -82,7 +82,7 @@ def work(job, out, part, parts, keep):
 
 
 def run(folder, record):
-    sys.path.insert(0, os.path.join(ROOT, "tools")); import realcorpus_run as rc
+    sys.path[:0] = [os.path.join(ROOT, "tools", "corpus"), os.path.join(ROOT, "tools")]; import realcorpus_run as rc
     from compare import kernels
     arg = lambda n, d: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
     path = {e["id"]: rc.local_path(e) for e in rc.manifest()["files"]}; J = []; folder = os.path.abspath(folder); q = arg("--keep", ""); keep = set(open(q[1:]).read().split() if q[:1] == "@" else [x for x in q.split(",") if x]); tag = "keep" if keep else ""; kd = os.path.join(folder, "occt") if keep else ""

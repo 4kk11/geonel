@@ -4,7 +4,7 @@
 //   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o e5 tests/chain_cases/e5_push_step_volume.cpp -lpthread && EK_FB_THREADS=1 ./e5 chain
 //   (./e5 tests/chain_cases/e5_push_88.step: the same input written and read back: there the two agree. ./e5 chain write: also writes
 //   e5_readback.step, the pushed solid as written. ./e5 tests/chain_cases/e5_readback.step measure: fb_volume face by face against a mesh)
-// Found by tools/fb_chain 88 (step 7; the input written by CHAIN_DUMP). Exit 1 while the two volumes are more than 1e-5 apart.
+// Found by tools/fb/fb_chain 88 (step 7; the input written by CHAIN_DUMP). Exit 1 while the two volumes are more than 1e-5 apart.
 #include "../tests_fast_chain.hpp"
 #include <fstream>
 #include <sstream>
@@ -12,7 +12,7 @@ using namespace fb;
 static double meshVolume(const Solid& S, double turn, std::vector<double>* per = nullptr, P3 c = P3{0, 0, 0}) { MeshOptions o; o.turn = turn; o.most = 2000; const SolidMesh M = meshSolid(S, o); double v = 0;
   for (const FaceMesh& f : M.f) { double w = 0; for (size_t i = 0; i + 2 < f.tri.size(); i += 3) w += dot(f.p[(size_t)f.tri[i]] - c, cross(f.p[(size_t)f.tri[i + 1]] - c, f.p[(size_t)f.tri[i + 2]] - c)); if (per) per->push_back(w / 6); v += w; } return v / 6; }
 int main(int argc, char** argv) {
-  // the input: argv[1] a STEP file, or "chain": the solid of tools/fb_chain 88 before step 7, made in memory (it has chain edges, which
+  // the input: argv[1] a STEP file, or "chain": the solid of tools/fb/fb_chain 88 before step 7, made in memory (it has chain edges, which
   // the STEP file has not; only that one shows E5)
   Solid S; if (std::string(argv[1]) == "chain") { chain::Run Q(88); Q.quiet = true; (void)Q.g.I(26); Q.go(7); S = Q.S; }
   else { std::ifstream in(argv[1]); std::stringstream ss; ss << in.rdbuf(); S = readStepFast(ss.str()).at(0).s; }

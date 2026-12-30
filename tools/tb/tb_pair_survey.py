@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """tb_pair_survey.py — what two solids of one file ARE to each other, for the operations a measurement of pairs did not
-solve (records of tools/tb_bool_corpus.py --mode pairs / replay). Nothing of the library is changed; every run is
+solve (records of tools/tb/tb_bool_corpus.py --mode pairs / replay). Nothing of the library is changed; every run is
 build/tb_bool_step.exe in a process of its own.
 
-  python tools/tb_pair_survey.py run <records.jsonl> [more.jsonl: later lines win] --out build/ref36/survey.jsonl [-j 3]
+  python tools/tb/tb_pair_survey.py run <records.jsonl> [more.jsonl: later lines win] --out build/ref36/survey.jsonl [-j 3]
         per pair with an operation that is not solved, one line: the boxes of the two solids (`boxes`), the kinds of
         their surfaces and the surfaces that are all but one (`shared`), a lattice of points of the common box asked of
         both solids (TB_OVERLAP: is there a common volume - exact point tests, no Boolean), and the union once more with
         EK_TBDBG (what touches at the triple of a search that failed). A pair that is there already is not run again.
         --files 00000232,00000253: only the pairs of these files. --reverse: the pairs in falling order.
-  python tools/tb_pair_survey.py table <survey.jsonl>
+  python tools/tb/tb_pair_survey.py table <survey.jsonl>
         one line per pair.
 
 The corpus is ../corpus-data (--data).
@@ -17,7 +17,7 @@ The corpus is ../corpus-data (--data).
 import argparse, json, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 EXE = os.path.join(ROOT, "build", "tb_bool_step.exe")
 
 

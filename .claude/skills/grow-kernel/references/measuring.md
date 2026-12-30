@@ -22,7 +22,7 @@
 同じ入力、同じ機械、同じ引数で、**変更前の版も作り直して**測る。保存してある記録と比べると、入力・機械の混み方・測り方の違いが、変更の効果に見える。
 
 - 速さと成否は、`tools/compare/compare.py run --kernels ek,ek@版` で前の版を同じ場に並べられる。問題ごとに続けて測るので、機械の揺れが両方に同じようにかかる。
-- 記録どうしは `tools/compare/compare.py diff`、環境どうしは `tools/fb_port_compare.py`。
+- 記録どうしは `tools/compare/compare.py diff`、環境どうしは `tools/fb/fb_port_compare.py`。
 - 成否だけでなく、断った理由・面の数・体積・書いた STEP も比べる。解けた数が同じでも、中身が入れ替わっていることがある。
 - 基準の引数を記録しておく。`--every` は「何件おきに取るか」で、道具ごとに既定が違う。
 
@@ -48,7 +48,7 @@
 4. 読めない部品も外さず、「答えなし」に数える。
 5. 中を見て直した部品は、もう「使っていない部品」ではない。直した後の数字は、そう書いて分ける。次は種を替え、前に使った組を除く。
 
-手本は `tools/compare/blind.py` と `tools/fb_fillet_unseen.py` の先頭の説明。
+手本は `tools/compare/blind.py` と `tools/fb/fb_fillet_unseen.py` の先頭の説明。
 
 こちらが読めた立体だけから課題を作る、入力の STEP をこちらが書き直す、のどちらも ek に有利になりうる。避けられなければ、限界として書く。
 
@@ -65,14 +65,14 @@
 
 コードを読んで確かめた（2026-12-24、54 回目の版）。直っているかもしれないので、使う前に見直す。
 
-- **`tools/fb_all_corpus.py` は import するだけで全件が走る。** `__main__` の守りが無い。既定の `--out` は `samples/fast_v1_records/all.jsonl` で、走り終えると基準の記録を上書きする。中の関数を借りたいときも import しない。
-- `tools/fb_split_corpus.py` も同じ形で、`samples/fast_v1_records/split.jsonl` を上書きする。
-- `tools/fb_pair_corpus.py` も import で走る。書き先の既定は `build/fb_pairs.jsonl`。
-- `tools/fb_tool_corpus.py` と `tools/fb_fillet_corpus.py` は import では走らないが、`--out` の既定は `samples/fast_v1_records/` の下。
+- **`tools/fb/fb_all_corpus.py` は import するだけで全件が走る。** `__main__` の守りが無い。既定の `--out` は `samples/fast_v1_records/all.jsonl` で、走り終えると基準の記録を上書きする。中の関数を借りたいときも import しない。
+- `tools/fb/fb_split_corpus.py` も同じ形で、`samples/fast_v1_records/split.jsonl` を上書きする。
+- `tools/fb/fb_pair_corpus.py` も import で走る。書き先の既定は `build/fb_pairs.jsonl`。
+- `tools/fb/fb_tool_corpus.py` と `tools/fb/fb_fillet_corpus.py` は import では走らないが、`--out` の既定は `samples/fast_v1_records/` の下。
 
 試しに回すときは、`--out` で `build/` の下を指す。基準を替えるのは、全件を測り、違いを説明できた後だけ。`fb_all_corpus.py` と `fb_split_corpus.py` の `--table` は、測らずに記録から表だけを出す。
 
-- **`tools/fb_many_corpus.py run` は `--every` で入力の集まりが変わる。** 既定は、自由曲面の無い立体を 4 つおき。前回と違う値で回すと、足りない入力の STEP をいまの版で書き足し、同じファイルにある立体の STEP も書き直す。前と違う入力を比べることになるので、前回と同じ `--every` を付ける。入力の一覧は `samples/fast_v1_records/all.jsonl` から作るので、上の上書きの影響も受ける。
+- **`tools/fb/fb_many_corpus.py run` は `--every` で入力の集まりが変わる。** 既定は、自由曲面の無い立体を 4 つおき。前回と違う値で回すと、足りない入力の STEP をいまの版で書き足し、同じファイルにある立体の STEP も書き直す。前と違う入力を比べることになるので、前回と同じ `--every` を付ける。入力の一覧は `samples/fast_v1_records/all.jsonl` から作るので、上の上書きの影響も受ける。
 
 終わったら `git status` で、`samples/` に意図しない変更が無いかを見る。
 

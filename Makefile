@@ -25,7 +25,7 @@ $(BIN)/tests_nurbs_ssi: tests/tests_nurbs_ssi_same.inc tests/tests_nurbs_ssi_tur
 $(BIN)/tests_tb_tangent: tests/tests_tb_tangent_corner.inc tests/tests_tb_tangent_mitre.inc tests/tests_tb_tangent_skew.inc tests/tests_tb_tangent_hint.inc tests/tests_tb_tangent_ring.inc tests/tests_tb_tangent_join.inc tests/tests_tb_tangent_rail.inc tests/tests_tb_tangent_touchcorner.inc tests/tests_tb_tangent_turn.inc tests/tests_tb_tangent_cusp.inc tests/tests_tb_tangent_dimple.inc tests/tests_tb_dimple.inc tests/tests_tb_flip.inc tests/tests_tb_tangent_sink.inc tests/tests_tb_sink.inc
 $(BIN)/tests_tb_step: tests/tests_tb_dimple.inc tests/tests_tb_flip.inc tests/tests_tb_sink.inc
 # (tests_tb_out.cpp takes the referee in whole: the text of the tool)
-$(BIN)/tests_tb_out: tools/tb_tangent_step.cpp
+$(BIN)/tests_tb_out: tools/tb/tb_tangent_step.cpp
 
 $(BIN)/%: tests/%.cpp include/ek/*.hpp
 	@mkdir -p $(BIN)
@@ -39,7 +39,7 @@ geonel: $(BIN)/geonel
 $(BIN)/geonel: cli/geonel.cpp include/ek/*.hpp include/ek/fast/*.hpp
 	@mkdir -p $(BIN)
 	$(CXX) $(CXXFLAGS) $(THREADS) $(TOOL_LDFLAGS) -o $@ $<
-$(BIN)/tests_geonel: include/ek/fast/*.hpp cli/geonel.cpp tools/tb_tool_step.cpp tools/tb_pair_out.cpp tools/tb_bool_step.cpp
+$(BIN)/tests_geonel: include/ek/fast/*.hpp cli/geonel.cpp tools/tb/tb_tool_step.cpp tools/tb/tb_pair_out.cpp tools/tb/tb_bool_step.cpp
 test-geonel: $(BIN)/geonel $(BIN)/tests_geonel
 	cd $(BIN) && ./tests_geonel
 
@@ -101,7 +101,7 @@ gallery-tb:
 # random pairs of free-form solids against the kernel's own Booleans (about 4 minutes for 40 pairs; SEED and N may be set)
 fuzz-nurbs:
 	@mkdir -p $(BIN)
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_nurbs tools/fuzz_nurbs.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_nurbs tools/fuzz/fuzz_nurbs.cpp
 	$(BIN)/fuzz_nurbs $(or $(SEED),1) $(or $(N),40)
 
 # recompute the Booleans of free-form solids for their viewer page (gallery/freeform/index.html reads gallery/freeform/models.json; about 1.5 minutes)
@@ -147,20 +147,20 @@ bench:
 # search for failures on random degenerate configurations (2 to 5 s each): make fuzz N=300 SEED=7
 fuzz:
 	@mkdir -p $(BIN)
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_parallel tools/fuzz_parallel.cpp
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_spheres tools/fuzz_spheres.cpp
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_cross tools/fuzz_cross.cpp
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_cone tools/fuzz_cone.cpp
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_torus tools/fuzz_torus.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_parallel tools/fuzz/fuzz_parallel.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_spheres tools/fuzz/fuzz_spheres.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_cross tools/fuzz/fuzz_cross.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_cone tools/fuzz/fuzz_cone.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_torus tools/fuzz/fuzz_torus.cpp
 	$(BIN)/fuzz_parallel $(or $(N),100) $(or $(SEED),1)
 	$(BIN)/fuzz_spheres $(or $(N),100) $(or $(SEED),1)
 	$(BIN)/fuzz_cross $(or $(N),100) $(or $(SEED),1)
 	$(BIN)/fuzz_cone $(or $(N),100) $(or $(SEED),1)
 	$(BIN)/fuzz_torus $(or $(NT),20) $(or $(SEED),1)
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_patch tools/fuzz_patch.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_patch tools/fuzz/fuzz_patch.cpp
 	$(BIN)/fuzz_patch $(or $(NP),40) $(or $(SEED),1)
 	$(BIN)/fuzz_patch $(or $(NPN),20) $(or $(SEED),1) nn
-	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_flat tools/fuzz_flat.cpp
+	$(CXX) $(CXXFLAGS) $(STACK_LDFLAGS) -o $(BIN)/fuzz_flat tools/fuzz/fuzz_flat.cpp
 	$(BIN)/fuzz_flat $(or $(NF),100) $(or $(SEED),1)
 	$(BIN)/fuzz_flat $(or $(NFS),40) $(or $(SEED),1) 4 slant
 

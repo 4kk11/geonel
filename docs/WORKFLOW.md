@@ -13,7 +13,7 @@
 
 審判は後から足せる形にする（テストは「結果」と「審判の列」を分ける）。
 
-体積の最後の桁が版の間で違うとき: エンジンのヘッダを使わない積分器 `tools/flux_judge.cpp`（long double。立体は `tools/flux_dump.hpp` で書く。使い方と限りは `docs/hardening/flux.md`）。
+体積の最後の桁が版の間で違うとき: エンジンのヘッダを使わない積分器 `tools/fb/flux_judge.cpp`（long double。立体は `tools/fb/flux_dump.hpp` で書く。使い方と限りは `docs/hardening/flux.md`）。
 
 ## 機能の完了条件
 
@@ -96,7 +96,7 @@ python tools/verify.py run --id 40 --mode full --stages sanitize,stepout …   #
 
 ## 失敗の扱い
 
-- 失敗探索の道具: `make fuzz N=300 SEED=7`（`tools/fuzz_parallel.cpp` と `tools/fuzz_spheres.cpp`。格子上の退化配置。失敗した配置を表示する）。
+- 失敗探索の道具: `make fuzz N=300 SEED=7`（`tools/fuzz/fuzz_parallel.cpp` と `tools/fuzz/fuzz_spheres.cpp`。格子上の退化配置。失敗した配置を表示する）。
   新しい面の種類や述語を入れたら、コミットの前に必ず回す（球の最初の版は、テストが全部通ったあとでファザーが10件の失敗を見つけた）。
 - **結果の形（頂点・辺・弧の表）や、どの演算の出口・入口にも効く変更は、push の前に既存のファザーを全部回す**（`make fuzz`: 平行な円柱・球・交わる曲面・円錐・トーラス・パッチ）。
   スイートが全部通っても足りない: 2026-12-01、くびれた頂点を分ける変更は 27 スイートを通ったあと、トーラスのファザーが「結果をもう一度オペランドにすると断る」回帰を見つけた（push のあとだった）。

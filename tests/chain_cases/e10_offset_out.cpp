@@ -2,9 +2,9 @@
 // sharp corners (OffsetOptions::round false, the default) carry the moved faces on to where they meet. Kept as the judge of that: it
 // exits 1 only for points away from those edges (chain::sharpZone); both files give 0. First thought: a point whose distance to S is more than d is inside
 // the result. The judge is not the engine: the distance to a fine triangle mesh of S, brute force, at the point the chain found
-// and on a 40^3 grid.  Found by tools/fb_chain 267 0 0 2 (step 10; the input written by CHAIN_DUMP).
+// and on a 40^3 grid.  Found by tools/fb/fb_chain 267 0 0 2 (step 10; the input written by CHAIN_DUMP).
 //   g++ -std=c++17 -O2 -Iinclude/ek -o e10 tests/chain_cases/e10_offset_out.cpp -lpthread && ./e10 tests/chain_cases/e10_offset_267.step
-//   ./e10 tests/chain_cases/e10_offset_374.step 0.11683412088693582   (tools/fb_chain 374 0 0 2, step 25; both inputs are two lumps)
+//   ./e10 tests/chain_cases/e10_offset_374.step 0.11683412088693582   (tools/fb/fb_chain 374 0 0 2, step 25; both inputs are two lumps)
 #include "../tests_fast_chain.hpp"
 #include <fstream>
 #include <sstream>

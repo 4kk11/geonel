@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """tb_out_corpus.py — the real-model corpus through the STEP writer of B-reps of trimmed faces (tb_step_out.hpp).
 
-  python tools/tb_out_corpus.py run [-j 3] [--timeout 300] [--only <text>]
+  python tools/tb/tb_out_corpus.py run [-j 3] [--timeout 300] [--only <text>]
         every solid that the last measurement read as a B-rep of trimmed faces (build/realcorpus/kernel.jsonl:
         step "tbread", status "read"), and every operation on it that was solved there (tbcut: its two parts;
         tbbool: the result with the box): written as a STEP file, read back, and its volume taken from the file's
         surfaces and curves alone (build/tb_out_step trip ...; one process per step, with a time limit).
         Appends to build/realcorpus/tb_out.jsonl; a step that is recorded there is not run again.
-  python tools/tb_out_corpus.py summary
+  python tools/tb/tb_out_corpus.py summary
         the table of docs/DECISIONS.md.
 
 Nothing of a file is run; the files are only read as text by the kernel's tool. Rhino is not used.
@@ -15,7 +15,7 @@ Nothing of a file is run; the files are only read as text by the kernel's tool. 
 import argparse, collections, json, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.environ.get("REALCORPUS_DATA", os.path.join(os.path.dirname(ROOT), "corpus-data"))
 OUT = os.path.join(ROOT, "build", "realcorpus")
 KERNEL = os.path.join(OUT, "kernel.jsonl")

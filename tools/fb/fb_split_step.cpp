@@ -2,7 +2,7 @@
 // line a sheet. p: a turned plane by the middle; a: the plane across the third axis through the middle, along the faces of most parts;
 // c: the side of a turned cylinder; f: a turned free-form face (degree 3 x 3); x: two turned planes that cross in the solid.
 // All but x are the border of a solid B as far as they come near: the parts behind the sheet must have the volume and the lumps
-// of A n B, those before it of A - B, by fastBoolean. folder: the parts are written there as STEP files. (tools/fb_split_corpus.py)
+// of A n B, those before it of A - B, by fastBoolean. folder: the parts are written there as STEP files. (tools/fb/fb_split_corpus.py)
 #include "fast/fb_make.hpp"
 #include "fast/fb_split.hpp"
 #include "fast/fb_step_in.hpp"
@@ -20,7 +20,7 @@ static int lumps(const Solid& S) { if (S.f.empty()) return 0; const SolidMeasure
 int main(int n, char** v) {
   if (n < 2) return 2; const int from = n > 2 ? std::atoi(v[2]) : 0; const std::string keep = n > 3 ? v[3] : ""; std::string stem = v[1]; stem = stem.substr(stem.find_last_of("/\\") + 1); stem = stem.substr(0, stem.find_last_of('.'));
   std::ifstream f(v[1], std::ios::binary); std::stringstream ss; ss << f.rdbuf(); std::vector<StepSolid> S; try { S = readStepFast(ss.str()); } catch (const std::exception&) { return 0; }
-#ifndef __EMSCRIPTEN__  // (no threads there: tools/fb_port_compare.py has a limit of its own)
+#ifndef __EMSCRIPTEN__  // (no threads there: tools/fb/fb_port_compare.py has a limit of its own)
   std::thread([] { for (;;) { std::this_thread::sleep_for(std::chrono::milliseconds(20)); const double s = since; if (s >= 0 && now() - s > 10) { std::printf("\"timeout\": 1}\n"); std::fflush(stdout); std::_Exit(3); } } }).detach();
 #endif
   const double c1 = 3.0 / 5, s1 = 4.0 / 5, c2 = 5.0 / 13, s2 = 12.0 / 13; const P3 R[3] = {{c1, s1, 0}, {-s1 * c2, c1 * c2, s2}, {s1 * s2, -c1 * s2, c2}};

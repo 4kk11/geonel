@@ -60,7 +60,7 @@
 // volumes and numbers of faces of the two solids and of the result). The kinds of refusal: ek_entry.hpp, ekClassify.
 //
 // The limit of time (--timeout, default 300 s) counts reading, the operation, making the text of the file and the
-// check; a watching thread of this process ends the process when it is passed (as tools/tb_tool_step.cpp does).
+// check; a watching thread of this process ends the process when it is passed (as tools/tb/tb_tool_step.cpp does).
 // Paths are used as given: no shell, nothing but the two files is read, nothing but <out.step> (and the file beside
 // it, "<out.step>.ek-tmp-…") is written.
 //

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """fb_offset_count.py - which way of the second try of offset and shell (rearranged in include/ek/fast/fb_offset.hpp) solves what, and at what cost.
 
-  python tools/fb_offset_count.py build [--cxx clang++] [--out build/offset_count]
+  python tools/fb/fb_offset_count.py build [--cxx clang++] [--out build/offset_count]
         two programs: `marked`, from a copy of the headers in which rearranged tells each way it tries; `plain`, from the headers as they are (for answers and times)
-  python tools/fb_offset_count.py run <marked or plain> <folder or file>... [--out ...] [--jobs 1] [--limit 120] [--name records]
+  python tools/fb/fb_offset_count.py run <marked or plain> <folder or file>... [--out ...] [--jobs 1] [--limit 120] [--name records]
         every .step/.stp below; goes on where the records end. An operation over the limit is written down as `timeout`, one that crashes as `crash`, and the next one is begun
-  python tools/fb_offset_count.py table [--out ...] [--name records]        the ways: tried, solved, seconds; what only the last two solved; the reasons
-  python tools/fb_offset_count.py compare <records> <records> [--out ...] [--limit 120]   what was lost, won, changed, and by how much; the seconds of both (a timeout counts as the limit)
+  python tools/fb/fb_offset_count.py table [--out ...] [--name records]        the ways: tried, solved, seconds; what only the last two solved; the reasons
+  python tools/fb/fb_offset_count.py compare <records> <records> [--out ...] [--limit 120]   what was lost, won, changed, and by how much; the seconds of both (a timeout counts as the limit)
 
 The four ways, in the order they are tried (each only where the ones before it were refused): `beside` arranged(Z, 0, true), up to 250 faces; then, up to 40 faces only,
 `0`, `0.6` and `0.9`: arranged(Z, wide), where wide is how far flat faces, cylinders and cones are laid out, as a share of the size. The last two are `0.6` and `0.9`.
 A solid without lines `  way` was solved, or refused for good, before the second try. Set EK_FB_THREADS=1 to compare seconds (the program does).
 """
 import argparse, collections, concurrent.futures as cf, glob, os, re, shutil, subprocess, sys
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WAYS = ("beside", "0", "0.6", "0.9")
 MARK = '''inline void sayWay(const char* way, const std::function<void()>& f) { const double t = foffcount::cpu(); std::string m = "solved"; std::exception_ptr e; try { f(); } catch (const FastError& x) { m = "refused " + x.kind + " | " + x.what(); e = std::current_exception(); } std::printf("  at . cpu %.3f\\n", foffcount::cpu()); std::printf("  way %s cpu %.3f %s\\n", way, foffcount::cpu() - t, m.c_str()); if (e) std::rethrow_exception(e); }
 '''
@@ -32,7 +32,7 @@ def build(a):
     s = once(s, "#pragma once", '#pragma once\n#include <cstdio>\n#include <exception>\n#include <functional>\n#include "fb_offset_count_cpu.hpp"'); open(p, "w", encoding="utf-8", newline="").write(s)
     job = []
     for name, inc in (("marked", d), ("plain", os.path.join(ROOT, "include", "ek"))):
-        c = [a.cxx, "-std=c++17", "-O2", "-ffp-contract=off", "-pthread", "-I" + inc, "-I" + os.path.join(ROOT, "tools"), os.path.join(ROOT, "tools", "fb_offset_count.cpp"), "-o", program(a, name)]
+        c = [a.cxx, "-std=c++17", "-O2", "-ffp-contract=off", "-pthread", "-I" + inc, "-I" + os.path.join(ROOT, "tools", "fb"), os.path.join(ROOT, "tools", "fb", "fb_offset_count.cpp"), "-o", program(a, name)]
         if os.name == "nt": c[4:5] = ["-static", "-Wl,--stack,8388608"]
         print(" ".join(c), flush=True); job.append(subprocess.Popen(c))
     if any([q.wait() for q in job]): sys.exit("it does not compile")

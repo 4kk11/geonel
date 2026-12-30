@@ -1,7 +1,7 @@
-// fb_write_bench.cpp — the time of writing STEP (fb_step_out.hpp) alone, on the results of tools/fb_samples.cpp: every solid of samples/ with
+// fb_write_bench.cpp — the time of writing STEP (fb_step_out.hpp) alone, on the results of tools/fb/fb_samples.cpp: every solid of samples/ with
 // the box, the rod and the ball, united, intersected and taken away (the Booleans are made once and not timed). Each result is written `rounds`
 // times; the least time of each is summed. Also a hash of all the texts written: two versions that write the same give the same hash.
-//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o wbench tools/fb_write_bench.cpp -lpthread && ./wbench samples [threads] [rounds]
+//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o wbench tools/fb/fb_write_bench.cpp -lpthread && ./wbench samples [threads] [rounds]
 // (with 1 thread and 1 round about 13 s of writing and 10 s of Booleans on the cloud machine, 2026-12-25)
 #include "fast/fb_boolean.hpp"
 #include "fast/fb_make.hpp"

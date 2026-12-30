@@ -1,5 +1,5 @@
 #! python3
-# rhino_tbout_faces.py - runs INSIDE Rhino 8 (RhinoCode.exe script <copy with @JOB@ filled in>; tools/tb_out_rhino.py faces): for each
+# rhino_tbout_faces.py - runs INSIDE Rhino 8 (RhinoCode.exe script <copy with @JOB@ filled in>; tools/tb/tb_out_rhino.py faces): for each
 # STEP file of the job, every Brep that Rhino makes of it - also the Breps inside a block, which is how a file arrives that Rhino
 # splits into several objects (an open shell and a whole torus; a solid and an untrimmed plane) - and every face of each: its surface
 # with its numbers (a plane, cylinder, sphere, cone or torus as Rhino recognises it), its loops, its area (None where Rhino's

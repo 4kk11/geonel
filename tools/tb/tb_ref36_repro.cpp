@@ -17,7 +17,7 @@
 //   TB_REPRO_STEP=<dir>: the two solids of every arrangement are also written as <dir>/<name>_a.step and _b.step
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb_ref36_repro.cpp -o build/tb_ref36_repro.exe -Wl,--stack,8388608
+//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_ref36_repro.cpp -o build/tb_ref36_repro.exe -Wl,--stack,8388608
 #include "step_tb_tangent.hpp"
 #include "tb_boolean.hpp"
 #include "tb_any.hpp"

@@ -1,6 +1,6 @@
 // e14_fillet_deep.cpp — fastFillet of two convex edges (r 0.0464; edge 4 a chain edge where a ball meets a torus that was taken away,
 // the normals 1.38 rad apart) takes away a point that lies 0.016 inside the solid and 0.089 from the nearest rounded edge: twice the
-// radius, far beyond the set back r tan(angle / 2) = 0.038. After it the point is 0.041 outside. Found by tools/fb_chain 473 0 0 2 (step 3),
+// radius, far beyond the set back r tan(angle / 2) = 0.038. After it the point is 0.041 outside. Found by tools/fb/fb_chain 473 0 0 2 (step 3),
 // whose referee saw it only at step 8. The solid is made in memory as the chain makes it (a ball, minus a torus, plus a cylinder).
 //   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o e14 tests/chain_cases/e14_fillet_deep.cpp -lpthread && EK_FB_THREADS=1 ./e14
 #include "../tests_fast_chain.hpp"

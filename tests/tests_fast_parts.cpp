@@ -1,9 +1,9 @@
-// tests_fast_parts — the parts made from a seed for tests and tools (tools/fb_parts.hpp).
+// tests_fast_parts — the parts made from a seed for tests and tools (tools/fb/fb_parts.hpp).
 //   FBP_N=n   parts (default 10)   FBP_SEED=s   the first seed (default 1)
 // What is held: the same seed gives the same part (its own random numbers, pinned here by value); every part is sound and of the size of a real one; every face is told to the step it
 // came from, and that step made such a face (a hole a cylinder, a corner a ball, a foot a ring); made again without a step that stands alone, the volume is that of the part less what
 // the step added: by the volume of the Boolean, not by the step.
-#include "../tools/fb_parts.hpp"
+#include "../tools/fb/fb_parts.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <map>

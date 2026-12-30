@@ -51,7 +51,7 @@
 //             sphere). Where no half circle is free it stays as it was. TbStepOptions::poles = false: as it was.
 //   read back tbStepReadBack (at the end): the file read by the kernel's own reader and held against the solid
 //             - the number of faces, the volume, points in and out. The writer does not call it (reading costs
-//             many times the writing); the tools that write files of results do (tools/tb_pair_out.cpp, TB_BACK).
+//             many times the writing); the tools that write files of results do (tools/tb/tb_pair_out.cpp, TB_BACK).
 //   seams     A free-form surface that closes is the same surface wherever it starts. Where a face crosses its start
 //             without going round it, the surface is written from another start that no such face crosses (see
 //             there: Rhino 8 does not trim a face across the start). TbStepOptions::seam = false: as it is.
@@ -75,7 +75,7 @@
 // halves of a tangent edge that are not one curve or do not name each other) is no file either: BoolError("internal").
 // Not checked here: that another system reads the file (the tests: the file is read back by the kernel's own
 // readers, its volume is taken from its surfaces and curves alone, and its flat faces are checked to be one region
-// each. Rhino 8 is asked from outside: tools/tb_out_rhino.py, docs/DESIGN.md).
+// each. Rhino 8 is asked from outside: tools/tb/tb_out_rhino.py, docs/DESIGN.md).
 #pragma once
 #include "tb_any.hpp"
 #include "tb_mesh.hpp"
@@ -1033,7 +1033,7 @@ inline std::string anyWriteStep(const AnySolid& s, const std::string& name = "pa
 //           -1: read back as ANOTHER solid: the file is wrong, or the reader is. Never to be passed on unseen.
 // It costs what reading costs - on the 870 files of real parts the reading took 15 times as long as the writing
 // (median 2 s, the longest 290 s) -, so tbWriteStep does not do it by itself: the tools that write files for others
-// do (tools/tb_pair_out.cpp, TB_BACK; tools/tb_out_step.cpp), and the tests.
+// do (tools/tb/tb_pair_out.cpp, TB_BACK; tools/tb/tb_out_step.cpp), and the tests.
 struct TbStepBack { int verdict = 0; std::string why; size_t solids = 0, read = 0, faces = 0; double volume = 0, rel = 0; int asked = 0, told = 0, wrong = 0; double seconds = 0, pointSeconds = 0; };
 inline TbStepBack tbStepReadBack(const TbSolid& T, const std::string& text, const TbStepReport& rep, int points = 16, double pointSeconds = 20) {
   TbStepBack B; const auto t0 = std::chrono::steady_clock::now();

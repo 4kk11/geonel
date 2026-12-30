@@ -1,5 +1,5 @@
 // fb_rhino_shapes.cpp - shapes of the fast engine written to STEP, with their area and volume, for tools/rhino/compare_shapes.py to read and to build again in Rhino 8.
-//   clang++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_shapes tools/fb_rhino_shapes.cpp && mkdir -p build/rhino_check && build/rhino_shapes build/rhino_check
+//   clang++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_shapes tools/fb/fb_rhino_shapes.cpp && mkdir -p build/rhino_check && build/rhino_shapes build/rhino_check
 //   then run compare_shapes.py in Rhino (MCP run_python), D set to that folder. It works in documents without a window and leaves the open one alone.
 #include "fast/fb_step_open.hpp"
 #include "fast/fb_boolean.hpp"

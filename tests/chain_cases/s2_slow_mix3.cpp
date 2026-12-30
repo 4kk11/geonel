@@ -1,4 +1,4 @@
-// s2_slow_mix3.cpp — two operations of tools/fb_chain mix 3 that take longer than 10 s on one thread (g++ -O2, the cloud machine):
+// s2_slow_mix3.cpp — two operations of tools/fb/fb_chain mix 3 that take longer than 10 s on one thread (g++ -O2, the cloud machine):
 //   1. blendEdges on three convex edges (7 1 10, r 0.108): 15 s, solved (fb_chain 1006 0 0 3, step 5; the solid made in memory as the chain makes it)
 //   2. ballFillet between faces 0 and 2 (radii 0.369 to 0.333): 8.8 s alone (12.5 s beside two other chains), then refused as "edge"
 //      (fb_chain 1097 0 0 3, step 27)

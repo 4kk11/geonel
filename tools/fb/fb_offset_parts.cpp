@@ -1,5 +1,5 @@
-// fb_offset_parts.cpp - parts made from a seed (tools/fb_parts.hpp) for measuring offsetSolid and shellSolid (include/ek/fast/fb_offset.hpp) as real parts are measured.
-//   fb_offset_parts dump <folder> <first seed> <last seed>     each part as part<seed>.step: then tools/fb_real_ops.py run <folder> --only offset (or shell), as on the Mac
+// fb_offset_parts.cpp - parts made from a seed (tools/fb/fb_parts.hpp) for measuring offsetSolid and shellSolid (include/ek/fast/fb_offset.hpp) as real parts are measured.
+//   fb_offset_parts dump <folder> <first seed> <last seed>     each part as part<seed>.step: then tools/fb/fb_real_ops.py run <folder> --only offset (or shell), as on the Mac
 //   fb_offset_parts say <seed>                                   what the part is: its faces by kind, its steps
 //   fb_offset_parts why <seed> <d>                               where moving the faces of it by d (all of them) is refused: which faces bend too much, which vertices and edges fail
 #include "fb_parts.hpp"

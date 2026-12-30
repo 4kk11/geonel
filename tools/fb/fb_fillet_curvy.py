@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""fb_fillet_curvy.py - tools/fb_fillet_curvy.cpp over many solids, and the table.
+"""fb_fillet_curvy.py - tools/fb/fb_fillet_curvy.cpp over many solids, and the table.
 
-  python tools/fb_fillet_curvy.py run <out.jsonl> --exe build/fb_fillet_curvy.exe [--seeds 1-40] [--files even|odd|none] [--jobs 4] [--limit 20]
-  python tools/fb_fillet_curvy.py table <out.jsonl> [--show 3]
-  python tools/fb_fillet_curvy.py diff <before.jsonl> <after.jsonl>        what became solved, refused, slower, or came out another solid
-  python tools/fb_fillet_curvy.py rhino <out.jsonl> --folder <folder> [--which refused|fits|all] [--rhinos 2]     the same edges and radii by Rhino 8 (Brep.CreateFilletEdges, rolling
+  python tools/fb/fb_fillet_curvy.py run <out.jsonl> --exe build/fb_fillet_curvy.exe [--seeds 1-40] [--files even|odd|none] [--jobs 4] [--limit 20]
+  python tools/fb/fb_fillet_curvy.py table <out.jsonl> [--show 3]
+  python tools/fb/fb_fillet_curvy.py diff <before.jsonl> <after.jsonl>        what became solved, refused, slower, or came out another solid
+  python tools/fb/fb_fillet_curvy.py rhino <out.jsonl> --folder <folder> [--which refused|fits|all] [--rhinos 2]     the same edges and radii by Rhino 8 (Brep.CreateFilletEdges, rolling
         ball), into <folder>/rhino<p>.jsonl. <folder>: what CURVY_KEEP (with CURVY_INPUT=1) made. Starts Rhinos of its own and stops those only
-  python tools/fb_fillet_curvy.py beside <out.jsonl> --folder <folder>     what either solves, and whether they take away the same
+  python tools/fb/fb_fillet_curvy.py beside <out.jsonl> --folder <folder>     what either solves, and whether they take away the same
 Seeds 1-999 and the even files of the corpus are for finding what to mend; seeds from 1001 and the odd files are looked at only when the mending is done.
 """
 import argparse, collections, glob, json, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 FAMILIES = ["lobes", "ellipse", "corners", "cross", "round", "neck", "wavy", "loft"]
 
 

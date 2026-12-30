@@ -1,4 +1,4 @@
-# Sheets cut by sheets and curves made anew: what RhinoCommon makes of the numbers of tools/fb_rhino_sheets.cpp. In Rhino only; calculations alone, no document is touched.
+# Sheets cut by sheets and curves made anew: what RhinoCommon makes of the numbers of tools/fb/fb_rhino_sheets.cpp. In Rhino only; calculations alone, no document is touched.
 import Rhino.Geometry as G
 from System.Collections.Generic import List
 P=G.Point3d; V=G.Vector3d; T=1e-3

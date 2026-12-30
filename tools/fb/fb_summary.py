@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """fb_summary.py - the records of the fast engine (samples/fast_v1_records) in the figures of the table of points.
 
-  python tools/fb_summary.py       writes samples/fast_v1_records/summary.json and prints it
+  python tools/fb/fb_summary.py       writes samples/fast_v1_records/summary.json and prints it
 
 The same operations as tb_tools_summary.json: "cut" = the tool bites into the part (what is apart or nested is not
 counted: there Rhino returns no closed solid by design, and counting it would make Rhino look worse than it is).
 confirmed: the volume is that of the exact engine within 1e-5 of the two solids, or that of Rhino 8 within 1e-4.
 """
 import json, os, statistics as st
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D = os.path.join(ROOT, "samples", "fast_v1_records"); E = os.path.join(ROOT, "samples", "realcorpus_v1_records")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); D = os.path.join(ROOT, "samples", "fast_v1_records"); E = os.path.join(ROOT, "samples", "realcorpus_v1_records")
 
 
 def load(p): return [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]

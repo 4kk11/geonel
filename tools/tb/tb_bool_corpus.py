@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The Boolean of B-reps of trimmed faces (tb_boolean.hpp) on the real-part corpus: every solid that tb_step read,
-with a box, three operations (union, intersection, difference), each in a process of its own (tools/tb_bool_step.cpp).
+with a box, three operations (union, intersection, difference), each in a process of its own (tools/tb/tb_bool_step.cpp).
 
   tb_bool_corpus.py run <tb_corpus.jsonl>[,<more.jsonl>...] <kernel.jsonl> <out.jsonl> [--exe build/tb_bool_step.exe]
                         [--data ../corpus-data] [--jobs 4] [--timeout 90] [--mode box|pairs|moved] [--cap 4] [--every 1]

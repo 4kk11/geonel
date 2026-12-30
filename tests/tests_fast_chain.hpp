@@ -1,5 +1,5 @@
-// tests_fast_chain.hpp — the machinery of tools/fb_chain.cpp and tests/tests_fast_chain.cpp: one solid through operations chosen
-// at random, each step checked against referees that are not the engine (see tools/fb_chain.cpp for what is looked at).
+// tests_fast_chain.hpp — the machinery of tools/fb/fb_chain.cpp and tests/tests_fast_chain.cpp: one solid through operations chosen
+// at random, each step checked against referees that are not the engine (see tools/fb/fb_chain.cpp for what is looked at).
 #pragma once
 #include "fast/fb_affine.hpp"
 #include "fast/fb_ballsheet.hpp"
@@ -28,7 +28,7 @@
 #include "fast/fb_step_out.hpp"
 #include "fast/fb_sweep.hpp"
 #include "fast/fb_volume.hpp"
-#include "../tools/fb_parts.hpp"
+#include "../tools/fb/fb_parts.hpp"
 #include "vary_judge.hpp"
 #include <chrono>
 #include <cstdio>
@@ -748,7 +748,7 @@ struct Run {
       st.ms = clockMs() - t0; if (why.empty()) { st.result = "ok"; st.faces = l.size(); } else { st.result = "wrong"; st.why = why; ++wrong; } put(st); }
     catch (const FastError& x) { refused(st, x, t0); } }
 
-  // mix 4. A part made as a real one (tools/fb_parts.hpp): a hole, a slot or a countersunk hole taken out again (withoutFeature), held
+  // mix 4. A part made as a real one (tools/fb/fb_parts.hpp): a hole, a slot or a countersunk hole taken out again (withoutFeature), held
   // against the same part made without that step (replay); a hole moved (withHoles), held against that part less the hole at its new place (movedJudge). The chain's solid
   // is not touched
   void feature() {

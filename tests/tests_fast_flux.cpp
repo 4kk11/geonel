@@ -1,8 +1,8 @@
-// The independent judge of volumes (tools/flux_judge.hpp) itself: shapes whose volume a formula tells, built here by hand without the engine, laid and looked at from anywhere; with edges that lie beside their faces too.
-// Last, solids of the engine go through tools/flux_dump.hpp, and both have to say the same.
-#include "../tools/flux_judge.hpp"
+// The independent judge of volumes (tools/fb/flux_judge.hpp) itself: shapes whose volume a formula tells, built here by hand without the engine, laid and looked at from anywhere; with edges that lie beside their faces too.
+// Last, solids of the engine go through tools/fb/flux_dump.hpp, and both have to say the same.
+#include "../tools/fb/flux_judge.hpp"
 #include "fast/fb_fillet.hpp"
-#include "../tools/flux_dump.hpp"
+#include "../tools/fb/flux_dump.hpp"
 #include <limits>
 #include <random>
 typedef flux::R R; typedef flux::P P;

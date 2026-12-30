@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """fb_port_compare.py - does the fast engine answer the same on another platform? The measuring programs of the corpus
-(tools/fb_all_step.cpp: four tools, three Booleans each; tools/fb_split_step.cpp: five cuts), built for two platforms
+(tools/fb/fb_all_step.cpp: four tools, three Booleans each; tools/fb/fb_split_step.cpp: five cuts), built for two platforms
 (`cmake --build --preset <p> --target corpus`), on every n-th file of the corpus.
 
-  python tools/fb_port_compare.py run <build folder> <out.jsonl> [--every 11] [--jobs 2] [--limit 120]
-  python tools/fb_port_compare.py both <build folder> <build folder> [--every 11] ...    each file on both, one after the
+  python tools/fb/fb_port_compare.py run <build folder> <out.jsonl> [--every 11] [--jobs 2] [--limit 120]
+  python tools/fb/fb_port_compare.py both <build folder> <build folder> [--every 11] ...    each file on both, one after the
                                        other in the same minute: the times can be held against each other
-  python tools/fb_port_compare.py diff <a.jsonl> <b.jsonl>        what `both` prints at its end; a is the reference
+  python tools/fb/fb_port_compare.py diff <a.jsonl> <b.jsonl>        what `both` prints at its end; a is the reference
 
 A build folder holds fb_all_step and fb_split_step (.exe, or .js for wasm: run by node). The corpus: REALCORPUS_DATA.
 The volumes of `run` are doubles printed in full; the times are of the operation alone (reading is not in them).
@@ -14,7 +14,7 @@ Exit code of both and diff: 1 when an operation is solved on one side only, or a
 """
 import argparse, json, os, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 import realcorpus_run as rc  # noqa: E402
 
 ap = argparse.ArgumentParser(); ap.add_argument("what", choices=("run", "both", "diff")); ap.add_argument("x"); ap.add_argument("y"); ap.add_argument("--every", type=int, default=11); ap.add_argument("--jobs", type=int, default=2); ap.add_argument("--limit", type=float, default=120); a = ap.parse_args()

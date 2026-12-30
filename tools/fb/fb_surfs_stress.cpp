@@ -6,7 +6,7 @@
 //   bool   a box through its middle: V(A u B) + V(A n B) = V(A) + V(B), and A - B = A - (A n B)
 //   step   written and read again: the same volume
 // A refusal (FastError) is fine; an answer that one of the referees calls wrong is not. Prints one line a case and the sum at the end.
-//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/fb_surfs_stress tools/fb_surfs_stress.cpp -pthread && build/fb_surfs_stress [only]
+//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/fb_surfs_stress tools/fb/fb_surfs_stress.cpp -pthread && build/fb_surfs_stress [only]
 #include "fast/fb_entry.hpp"
 #include "fast/fb_skin.hpp"
 #include "fast/fb_revolve.hpp"

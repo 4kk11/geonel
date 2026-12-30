@@ -1,8 +1,8 @@
-// tools/fb_check_good.cpp — good solids that fastCheck (fb_check.hpp) must not refuse, made from every solid of samples/ that reads and checks:
+// tools/fb/fb_check_good.cpp — good solids that fastCheck (fb_check.hpp) must not refuse, made from every solid of samples/ that reads and checks:
 // with a void inside (the solid small and turned inside out, in a cube the Boolean finds all within the material), with a copy far apart
 // (two solids), and hollowed (shellSolid, walls of 1% and 3% of the size; where it refuses, its reason is counted: it checks what it makes).
 // Prints for each list how many were made, how many fastCheck passed as one solid (CheckOptions::one), and the reasons of the rest; two versions give the same lists.
-//   g++ -std=c++17 -O2 -Iinclude/ek -o good tools/fb_check_good.cpp -lpthread && ./good samples   (about 3 minutes on the cloud machine)
+//   g++ -std=c++17 -O2 -Iinclude/ek -o good tools/fb/fb_check_good.cpp -lpthread && ./good samples   (about 3 minutes on the cloud machine)
 #include "fast/fb_entry.hpp"
 #include "fast/fb_offset.hpp"
 #include <cstdio>

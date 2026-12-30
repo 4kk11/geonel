@@ -1,7 +1,7 @@
 // fb_fillet_step <file> [from] [folder] — edges of every solid of a STEP file rounded with fastFillet, eight tasks a solid: one JSON
 // line a task. s, t, u: one edge (and what goes on from it), radius 0.01 of the box; S, T, U: another, 0.03; f: all edges round one
 // face, 0.01; a: every edge, 0.005. Which edges: by a seed of the solid's own. `at`: the middle of every edge that is rounded, those that go on from the picked ones too.
-// folder: solid <stem>_k<k>.step as read, results <stem>_k<k>_<task>.step. env FILLET_TASKS: only these. FILLET_JUDGE=1: with the judge of tests/fillet_judge.hpp. (tools/fb_fillet_corpus.py)
+// folder: solid <stem>_k<k>.step as read, results <stem>_k<k>_<task>.step. env FILLET_TASKS: only these. FILLET_JUDGE=1: with the judge of tests/fillet_judge.hpp. (tools/fb/fb_fillet_corpus.py)
 //   arcs, arcs_away, arcs_gap, broken: fj::gapsOf, whether the blend is all there along the edges asked for (broken: so many edges where it is not)
 //   With the judge, where the blend ends in creases: `bent`, what fj::movedIn finds wrong (nothing: ""). creases, feet, turns: as in FilletReport
 // FILLET_VARY=1: the tasks of one edge with a radius that changes from half to one and a half of it (fb_fillet_vary.hpp); ends: where the edge begins and ends

@@ -6,7 +6,7 @@
 #include "fast/fb_prim.hpp"
 #include "tests_fast_shapes.hpp"
 #include "fast/fb_taper.hpp"
-#include "../tools/fb_parts.hpp"
+#include "../tools/fb/fb_parts.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <functional>

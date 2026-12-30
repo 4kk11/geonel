@@ -1,4 +1,4 @@
-// tools/fb_turned_step.cpp - the same solids turned together, many ways: the volume has to stay what it is, or the answer has to be a refusal.   <exe> [turns = 100]
+// tools/fb/fb_turned_step.cpp - the same solids turned together, many ways: the volume has to stay what it is, or the answer has to be a refusal.   <exe> [turns = 100]
 //   a job a line on stdin, tabs between; a line of JSON for each operation: how often which volume came, and which refusal, and in which turn first
 //     name  a.step  b.step;b.step;...                                       union, intersection, difference (more than one b: fastManyAnswer)
 //     name  a.step  -  offset|shell|chamfer|fillet  d  x y z x y z ...      one solid: d and the points in mm. shell: a point on the flat face that is left out, and its normal; chamfer, fillet: a point on every edge

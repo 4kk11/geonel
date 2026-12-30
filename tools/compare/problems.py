@@ -51,7 +51,7 @@ class Maker:
         """fb_all_step: the solids of a file and the tools c b s m, placed by the box of the solid"""
         stem = os.path.splitext(os.path.basename(self.source(f)))[0]; base = "%s_k%d" % (stem, k); names = [base] + [base + "_" + t for t in "cbsm"]
         if not all(os.path.exists(self.path(n)) for n in names):
-            e = paths.exe("fb_all_step"); paths.compile(os.path.join(paths.ROOT, "tools", "fb_all_step.cpp"), e); subprocess.run([e, self.source(f), "0", self.dir, "all"], capture_output=True, timeout=120)
+            e = paths.exe("fb_all_step"); paths.compile(os.path.join(paths.ROOT, "tools", "fb", "fb_all_step.cpp"), e); subprocess.run([e, self.source(f), "0", self.dir, "all"], capture_output=True, timeout=120)
         miss = [n for n in names if not os.path.exists(self.path(n))]
         if miss: raise ValueError("an operand is not written")
         return {t: self.path(base + ("_" + t if t else "")) for t in ("", "c", "b", "s", "m")}

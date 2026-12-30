@@ -1,5 +1,5 @@
 // e8_push_step.cpp — pushFace (Push::Auto) gives a solid that fastCheck passes, but its STEP does not read back:
-// "an edge without a length".  Found by tools/fb_chain 8 0 0 1 (step 18; the input written by CHAIN_DUMP).
+// "an edge without a length".  Found by tools/fb/fb_chain 8 0 0 1 (step 18; the input written by CHAIN_DUMP).
 //   g++ -std=c++17 -O2 -Iinclude/ek -o e8 tests/chain_cases/e8_push_step.cpp -lpthread && ./e8 tests/chain_cases/e8_push_8.step
 #include "fast/fb_check.hpp"
 #include "fast/fb_push.hpp"

@@ -1,4 +1,4 @@
-// tools/fb_skin_step.cpp - lofts, sweeps and single faces given a thickness by geonel, one job a line on stdin:   <exe> [repeats]
+// tools/fb/fb_skin_step.cpp - lofts, sweeps and single faces given a thickness by geonel, one job a line on stdin:   <exe> [repeats]
 //   loft <straight|normal|straight-own> <path>;<path>;...       sweep <rail>;<section>        sweep2 - <rail>;<rail>;<section>        thicken <file.step> <d> <x y z>   (tabs between the words; the point is on the face; d below 0: inwards; mm)
 //   holes: <that of the outside>|<that of a hole>|...: fastLoftHoled, fastSweepHoled (fb_holed.hpp); holes along another rail than the outside: made by themselves and taken off. joined: 1: put together, 0: taken off by Booleans. thicken: the points of several faces that hang together, one after the other
 //   a path:  C ox oy oz nx ny nz xx xy xz r   a circle   |   x y z then  L x y z   A x y z  tx ty tz (through)   S x y z x y z x y z (a cubic: two poles and the end)

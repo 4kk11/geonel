@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""tb_pair_rhino.py — the Booleans of two solids of one file (tools/tb_bool_step.cpp `pair`), judged by Rhino 8.
+"""tb_pair_rhino.py — the Booleans of two solids of one file (tools/tb/tb_bool_step.cpp `pair`), judged by Rhino 8.
 
-  python tools/tb_pair_rhino.py select <old.jsonl> <new.jsonl> <list.jsonl> [--tag r21]
-        the operations that <new> solved and <old> did not (records of tools/tb_bool_corpus.py --mode pairs / replay).
-  python tools/tb_pair_rhino.py controls <old.jsonl> <list.jsonl> [--n 30] [--tag control] [--not <list.jsonl> ...]
+  python tools/tb/tb_pair_rhino.py select <old.jsonl> <new.jsonl> <list.jsonl> [--tag r21]
+        the operations that <new> solved and <old> did not (records of tools/tb/tb_bool_corpus.py --mode pairs / replay).
+  python tools/tb/tb_pair_rhino.py controls <old.jsonl> <list.jsonl> [--n 30] [--tag control] [--not <list.jsonl> ...]
         operations that <old> solved already: pairs whose intersection is not empty first, then others, whole pairs.
-  python tools/tb_pair_rhino.py all <records.jsonl> <list.jsonl> [--tag all]
+  python tools/tb/tb_pair_rhino.py all <records.jsonl> <list.jsonl> [--tag all]
         every operation that <records> solved.
-  python tools/tb_pair_rhino.py write <list.jsonl> [more lists] [-j 3] [--timeout 400]
+  python tools/tb/tb_pair_rhino.py write <list.jsonl> [more lists] [-j 3] [--timeout 400]
         build/tb_pair_out.exe for every operation of the lists: the two solids and the result as STEP files under
         build/pairrhino/files/, one line per operation in build/pairrhino/written.jsonl (an operation recorded there is
         not run again). The volume of the result is held against the volume of the record it was selected from.
-  python tools/tb_pair_rhino.py job <rhino_out.json> <list.jsonl> [more lists] [--only 00000043,...] [--slice 0:25] [--resume]
+  python tools/tb/tb_pair_rhino.py job <rhino_out.json> <list.jsonl> [more lists] [--only 00000043,...] [--slice 0:25] [--resume]
         build/pairrhino/job_<name>.json and a copy of tools/rhino_pairbool.py with its path filled in; prints the path.
         Then, with Rhino 8 running and its script server started:  RhinoCode.exe script <that path>
         (the call returns at once; Rhino writes <rhino_out.json> pair by pair and sets "done": true at the end).
         --slice i:j: only the pairs i..j-1 of the sorted pairs of the lists (a shared Rhino: 20 to 30 pairs a job).
-  python tools/tb_pair_rhino.py compare <rhino_out.json> [more] [--md] [--records <out.jsonl>]
+  python tools/tb/tb_pair_rhino.py compare <rhino_out.json> [more] [--md] [--records <out.jsonl>]
         one line per operation: the kernel's volume; (a) the kernel's STEP file in Rhino - as many valid closed solids
-        as written, and the volume in the three classes of tools/tb_out_rhino.py compare (same / within the width that
+        as written, and the volume in the three classes of tools/tb/tb_out_rhino.py compare (same / within the width that
         Rhino's edge tolerances explain / beyond); (b) Rhino's own Boolean of the two solids - how many Breps, their
         volume, against the kernel's; (c) points: in the kernel's result exactly when a and b say so (Rhino's
         IsPointInside on the three files; no Boolean of Rhino). --records: one line per operation with the three
@@ -30,7 +30,7 @@ The corpus is ../corpus-data (--data). Rhino judges: nothing of the kernel reads
 import argparse, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "build", "pairrhino"); FILES = os.path.join(OUT, "files"); WRITTEN = os.path.join(OUT, "written.jsonl")
 EXE = os.path.join(ROOT, "build", "tb_pair_out.exe")
 
@@ -129,7 +129,7 @@ def job(a):
     jb = {"pairs": ps, "out": os.path.abspath(a.path), "resume": bool(a.resume), "n_random": a.n_random, "per_face": a.per_face}
     if a.no_boolean: jb["no_boolean"] = True
     json.dump(jb, open(jp, "w", encoding="utf-8"), indent=1)
-    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(HERE, "rhino_pairbool.py"), encoding="utf-8").read().replace("@JOB@", jp))
+    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(HERE, "..", "rhino_pairbool.py"), encoding="utf-8").read().replace("@JOB@", jp))
     print("%d pairs, %d operations -> %s" % (len(ps), sum(len(p["ops"]) for p in ps), jp)); print(run)
 
 

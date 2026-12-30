@@ -3404,7 +3404,7 @@ static void testSeamRuns() {
   }
 }
 // ---------------------------------------------------------------- searches that did not end (2026-12-20)
-// Placements found by tools/tb_attack37.cpp for which a Boolean, or the question of a point, did not come back
+// Placements found by tools/tb/tb_attack37.cpp for which a Boolean, or the question of a point, did not come back
 // (docs/DECISIONS.md, 2026-12-20 "終わらない配置"). None of them was answered wrongly; two searches had no end in sight:
 //  (a) nssi_detail::seamRun, step 2 - a side of a patch that TOUCHES the other patch in a point of that patch's own
 //      side (two balls that touch in a point of both equators, a ball in a tube of its radius): every exact point tried

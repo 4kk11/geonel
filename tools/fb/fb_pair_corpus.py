@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """fb_pair_corpus.py - the fast Boolean on two solids of one file: the operations of tb_pairs.jsonl (the exact records).
 
-  python tools/fb_pair_corpus.py [--out build/fb_pairs.jsonl] [--exe build/fb_pair_step.exe] [--jobs 3]
-        one process a file (tools/fb_pair_step.cpp; 10 s an operation), then the table: solved, reasons, volumes against
+  python tools/fb/fb_pair_corpus.py [--out build/fb_pairs.jsonl] [--exe build/fb_pair_step.exe] [--jobs 3]
+        one process a file (tools/fb/fb_pair_step.cpp; 10 s an operation), then the table: solved, reasons, volumes against
         the exact ones, the identities, and what the fast engine says where the exact one refused
 """
 import argparse, collections, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 import realcorpus_run as rc  # noqa: E402
 ROOT = rc.ROOT; OPS = ("union", "intersection", "difference")
 ap = argparse.ArgumentParser(); ap.add_argument("--out", default="build/fb_pairs.jsonl"); ap.add_argument("--exe", default="build/fb_pair_step.exe"); ap.add_argument("--jobs", type=int, default=3); a = ap.parse_args()

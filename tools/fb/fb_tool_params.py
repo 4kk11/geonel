@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """fb_tool_params.py - the numbers of the tools of samples/realcorpus_v1_records/tb_tools_list.jsonl, as the exact tool
-(tools/tb_tool_step.cpp) makes them: the fast engine's measure (tools/fb_tool_step.cpp) makes the same tools from them.
+(tools/tb/tb_tool_step.cpp) makes them: the fast engine's measure (tools/fb/fb_tool_step.cpp) makes the same tools from them.
 
   fb_tool_params.py [--exe build/tb_tool_step] [--out samples/fast_v1_records/tool_params.jsonl] [--jobs 2]
 
@@ -8,10 +8,10 @@ One line per line of the list with a tool: "params" (what tb_tool_step prints as
 process is ended there), or for the moved copies "box" (the box of the solid, from which the move is made)."""
 import argparse, json, os, re, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", "tb")]
 from tb_tool_corpus import load, paths  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def until(args, pattern, limit):

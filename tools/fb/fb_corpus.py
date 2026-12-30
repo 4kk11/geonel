@@ -10,10 +10,10 @@
           rhino    Rhino 8 (samples/realcorpus_v1_records/rhino.jsonl): file by file, paired by volume, the nearest pairs first
 """
 import argparse, collections, json, os, statistics, subprocess, sys, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 import realcorpus_run as rc  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REC = os.path.join(ROOT, "samples", "fast_v1_records")
 CUTS = (1e-10, 1e-8, 1e-6, 1e-5, 1e-4, 1e-3)
 

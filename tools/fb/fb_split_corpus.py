@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""fb_split_corpus.py - the solids of the corpus cut by five sheets each (tools/fb_split_step.cpp): a plane, a plane along the faces, the
+"""fb_split_corpus.py - the solids of the corpus cut by five sheets each (tools/fb/fb_split_step.cpp): a plane, a plane along the faces, the
 side of a cylinder, a free-form face, two planes that cross. The parts must add up to the solid; the parts on either side of
 the first four have the volume and the number of lumps of A n B and A - B by fastBoolean.
 
-  python tools/fb_split_corpus.py [--out samples/fast_v1_records/split.jsonl] [--exe build/fb_split_step.exe] [--jobs 3] [--table] [--keep folder]
-        --keep: every part as a STEP file, and <folder>/facts.jsonl for tools/fb_rhino.py compare
+  python tools/fb/fb_split_corpus.py [--out samples/fast_v1_records/split.jsonl] [--exe build/fb_split_step.exe] [--jobs 3] [--table] [--keep folder]
+        --keep: every part as a STEP file, and <folder>/facts.jsonl for tools/fb/fb_rhino.py compare
 The table: the 243 solids of the tools' corpus (tools.jsonl), the solids with free-form faces, all.
 """
 import argparse, collections, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 import realcorpus_run as rc  # noqa: E402
 REC = os.path.join(rc.ROOT, "samples", "fast_v1_records"); T = "pacfx"
 ap = argparse.ArgumentParser(); ap.add_argument("--out", default=os.path.join(REC, "split.jsonl")); ap.add_argument("--exe", default="build/fb_split_step.exe"); ap.add_argument("--jobs", type=int, default=3); ap.add_argument("--table", action="store_true"); ap.add_argument("--keep"); ap.add_argument("--show", type=int, default=5); a = ap.parse_args()

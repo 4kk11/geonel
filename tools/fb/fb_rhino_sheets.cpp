@@ -1,5 +1,5 @@
 // fb_rhino_sheets.cpp - sheets cut by sheets and curves made anew, as numbers to hold against what RhinoCommon makes of the same points (tools/rhino/compare_sheets.py).
-//   clang++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_sheets tools/fb_rhino_sheets.cpp && build/rhino_sheets
+//   clang++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_sheets tools/fb/fb_rhino_sheets.cpp && build/rhino_sheets
 #include "fast/fb_extrude.hpp"
 #include "fast/fb_refit.hpp"
 #include "fast/fb_trim.hpp"

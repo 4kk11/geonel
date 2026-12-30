@@ -110,7 +110,7 @@ static void testThree() {
 // ---------------------------------------------------------------- curves along seams: the same table as the two-solid Boolean
 static void testSeams() {
   std::printf("[curves along seams: a face of one solid holds a seam of the other - the two-solid Boolean's table]\n");
-  auto make = [&](int kind, int a, int b, int c, int rr) {  // the shapes of tools/fuzz_nurbs.cpp on the half-integer grid (0 ball, 1 torus, 2 cylinder, 3 box)
+  auto make = [&](int kind, int a, int b, int c, int rr) {  // the shapes of tools/fuzz/fuzz_nurbs.cpp on the half-integer grid (0 ball, 1 torus, 2 cylinder, 3 box)
     const V3 o = v3(q(a, 2), q(b, 2), q(c, 2)); const Q r = q(rr, 2);
     if (kind == 0) return ball(o, r);
     if (kind == 1) return solidOfRevolution(circleAt(o + EX * (r * q(2)), EX, EZ, r * q(1, 2)), o, EZ);

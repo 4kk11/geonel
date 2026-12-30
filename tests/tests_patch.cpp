@@ -711,7 +711,7 @@ static void testBooleanNurbs() {
     for (int o = 0; o < 3; ++o) { const Op op = o == 0 ? Op::Intersection : o == 1 ? Op::Difference : Op::Union; const MixedSolid T = boolean(F, cx.t, op);
       checkedBoolean("a cubic outline, extruded, and a NURBS cylinder", F, cx.n, op, vol0(T), 1e-7, st, analyze(T).genus); }
   }
-  {  // found by tools/fuzz_patch (2026-12-01)
+  {  // found by tools/fuzz/fuzz_patch (2026-12-01)
     // a box of flat patches and a NURBS cylinder whose axis lies in a face of the box and which touches the next face
     // along the edge between them: a corner of the box lies on a ruling of the cylinder - a vertex on a patch that no
     // face of its own solid is on
@@ -738,7 +738,7 @@ static void testBooleanNurbs() {
       CHECK(analyze(R3).S == 2 && analyze(R3).genus == 0 && analyze(T3).S == 2 && analyze(T3).genus == 0);
       // The vertex in the point of contact is there twice, once per lump; the inner vertex of every named arc is still
       // a point of its arc (the first version renumbered the vertices and left the arcs' inner vertices behind: found by
-      // tools/fuzz_torus as a refusal when such a result became an operand), and joined again the solid is as before.
+      // tools/fuzz/fuzz_torus as a refusal when such a result became an operand), and joined again the solid is as before.
       for (const MixedSolid* m : {&T3, &R3}) {
         CHECK(hasSplitVertices(*m));
         bool midsOnArcs = true;
@@ -1705,7 +1705,7 @@ static void testEdgeInFlatFace() {
 // inside one of its sides, or in one of its corners - and the Booleans of solids with planar faces in the special
 // positions that this solves: a vertex of one solid on an edge or in a vertex of the other, two curves in one corner
 // of a patch, a vertex on a seam that only one of the two patches along it sees a curve from, an edge that only
-// touches a face through the middle of a patch. Found by tools/fuzz_flat.cpp (the pairs below are its examples).
+// touches a face through the middle of a patch. Found by tools/fuzz/fuzz_flat.cpp (the pairs below are its examples).
 static void testFlatByFlat() {
   std::printf("[two flat patches: the exact segment, and what it makes solvable]\n");
   using namespace nssi_detail;

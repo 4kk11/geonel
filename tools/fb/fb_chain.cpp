@@ -10,13 +10,13 @@
 //   sound    fastCheck on everything that is returned (a broken solid that is not refused is a wrong answer)
 //   STEP     every result written and read back: as many faces, the same volume (1e-5)
 // One line per step (stdout, flushed): seed step op parameters -> ok|refused|wrong|empty, volume to 9 digits, faces; the time in ms
-// at the end of the line after '#'. Runs that crash or do not end are caught by tools/fb_chain.py, which runs one seed per process.
+// at the end of the line after '#'. Runs that crash or do not end are caught by tools/fb/fb_chain.py, which runs one seed per process.
 //   fb_chain <seed> [steps 5..30, 0: chosen by the seed] [points of the referee per step, default 160] [mix: 0, or 1 to also draw
 //   many (several primitives at once, checked against one Boolean after another) and nurbs (all faces made NURBS); 2: also profile (a
 //   polygon extruded or revolved, then a Boolean with it) and roundsplit (a split by the walls of an extruded circle); other chains]
 // The random numbers are this file's own (splitmix64): the same on every compiler and standard library. No two draws are ever in
 // one expression (the order of evaluation of arguments is not fixed in C++).
-#include "../tests/tests_fast_chain.hpp"
+#include "../../tests/tests_fast_chain.hpp"
 
 int main(int argc, char** argv) {
   if (argc < 2) { std::fprintf(stderr, "fb_chain <seed> [steps] [points] [mix]\n"); return 2; }

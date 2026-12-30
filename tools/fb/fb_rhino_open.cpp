@@ -1,6 +1,6 @@
 // fb_rhino_open.cpp - open faces, curves and points written by fast/fb_step_open.hpp, one STEP file for every case, and what each of them is (ours.jsonl), for
 // tools/rhino/open_step.py to read in Rhino 8 and to compare: how many, areas, lengths, free edges, places and the side a face looks to.
-//   c++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_open tools/fb_rhino_open.cpp && mkdir -p build/open && build/rhino_open build/open
+//   c++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_open tools/fb/fb_rhino_open.cpp && mkdir -p build/open && build/rhino_open build/open
 //   then python3 tools/rhino/mac_rhino.py run tools/rhino/open_step.py build/open     (starts a Rhino of its own, and closes only that)
 #include "fast/fb_boolean.hpp"
 #include "fast/fb_step_open.hpp"

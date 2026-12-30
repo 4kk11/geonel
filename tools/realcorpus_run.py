@@ -10,9 +10,9 @@
   python3 tools/realcorpus_run.py rhino              the same files through Rhino 8 (rhino-cli, tools/realcorpus_rhino.py)
   python3 tools/realcorpus_run.py merge              writes dashboard/realmodels.json and dashboard/realmodels_summary.json
   python3 tools/realcorpus_run.py pairs --records <tb_pairs.jsonl>
-                                     the records of tools/tb_bool_corpus.py --mode pairs (two solids of one file) without the
+                                     the records of tools/tb/tb_bool_corpus.py --mode pairs (two solids of one file) without the
                                      paths of this machine -> samples/realcorpus_v1_records/tb_pairs.jsonl, which `merge` reads
-                                     (with tb_pairs_rhino.jsonl of tools/tb_pair_rhino.py compare --records, if it is there)
+                                     (with tb_pairs_rhino.jsonl of tools/tb/tb_pair_rhino.py compare --records, if it is there)
 
 The data folder (REALCORPUS_DATA, default ../corpus-data next to the repository) is outside every git tree: nothing
 downloaded is committed, only names, sizes and hashes (the manifest). The files are untrusted data: they are only
@@ -29,7 +29,7 @@ WINDOWS = os.name == "nt"
 STEP = os.path.join(ROOT, "build", "realcorpus_step" + (".exe" if WINDOWS else ""))
 KERNEL = os.environ.get("REALCORPUS_KERNEL", os.path.join(OUT, "kernel.jsonl"))  # (REALCORPUS_KERNEL: the records of another run)
 RHINO = os.path.join(OUT, "rhino.jsonl")
-MANIFEST = os.environ.get("REALCORPUS_MANIFEST", os.path.join(ROOT, "samples", "realcorpus_v1_manifest.json"))  # (REALCORPUS_MANIFEST: other files, as tools/fb_fillet_unseen.py makes them)
+MANIFEST = os.environ.get("REALCORPUS_MANIFEST", os.path.join(ROOT, "samples", "realcorpus_v1_manifest.json"))  # (REALCORPUS_MANIFEST: other files, as tools/fb/fb_fillet_unseen.py makes them)
 RHINO_CLI = os.environ.get("RHINO_CLI", os.path.expanduser("~/.cargo/bin/rhino-cli"))
 SEVENZIP = os.environ.get("SEVENZIP") or ("7z" if shutil.which("7z") else "7zz")  # (Homebrew's sevenzip installs 7zz)
 LIMIT = 60
@@ -528,10 +528,10 @@ KERNEL_FINDINGS = [
 
 
 PAIRS = os.path.join(ROOT, "samples", "realcorpus_v1_records", "tb_pairs.jsonl")              # written by `pairs`
-PAIRS_RHINO = os.path.join(ROOT, "samples", "realcorpus_v1_records", "tb_pairs_rhino.jsonl")  # written by tools/tb_pair_rhino.py compare --records
+PAIRS_RHINO = os.path.join(ROOT, "samples", "realcorpus_v1_records", "tb_pairs_rhino.jsonl")  # written by tools/tb/tb_pair_rhino.py compare --records
 
 
-# operations on which Rhino and the kernel differ, looked at by hand (tools/rhino_pairprobe.py, tools/tb_pair_point.cpp): whose error it is
+# operations on which Rhino and the kernel differ, looked at by hand (tools/rhino_pairprobe.py, tools/tb/tb_pair_point.cpp): whose error it is
 PAIRS_LOOKED_AT = {
     ("abc/00000047_1a67c6032bbd479492910b39_step_001", 1, 9, "union"): {
         "whose": "rhino",
@@ -541,16 +541,16 @@ PAIRS_LOOKED_AT = {
                    "(The kernel's own tbPointInSolid refuses this point for solid 9 and for the result: a search ran out of its budget.)"},
     ("abc/00000232_5e5904b362dd41179fc77b86_step_000", 7, 8, "difference"): {
         "whose": "rhino",
-        "finding": "(a) and (b) agree (one solid, the volume within 3.9e-14); of 2372 points 5 differ, all on one vertical line x = -7.78668, y = 3.94721 mm, 0.064 mm off a face of the result: Rhino's IsPointInside says not in solid 7, in solid 8, and in the result of 7 - 8 (which cannot be). The kernel: not in 7, in 8, not in the result. The kernel's exact tbPointInSolid (tools/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."},
+        "finding": "(a) and (b) agree (one solid, the volume within 3.9e-14); of 2372 points 5 differ, all on one vertical line x = -7.78668, y = 3.94721 mm, 0.064 mm off a face of the result: Rhino's IsPointInside says not in solid 7, in solid 8, and in the result of 7 - 8 (which cannot be). The kernel: not in 7, in 8, not in the result. The kernel's exact tbPointInSolid (tools/tb/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."},
     ("abc/00000232_5e5904b362dd41179fc77b86_step_000", 7, 9, "difference"): {
         "whose": "rhino",
-        "finding": "(a) and (b) agree (one solid, the volume within 5.3e-14); of 2484 points 7 differ, on two vertical lines 0.064 mm off faces of the result: Rhino's IsPointInside says in the result of 7 - 9 at points it says are not in 7 (4 points) or in 9 (3 points). The kernel: not in the result at the points tried (one of each line and a second of one). The kernel's exact tbPointInSolid (tools/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."},
+        "finding": "(a) and (b) agree (one solid, the volume within 5.3e-14); of 2484 points 7 differ, on two vertical lines 0.064 mm off faces of the result: Rhino's IsPointInside says in the result of 7 - 9 at points it says are not in 7 (4 points) or in 9 (3 points). The kernel: not in the result at the points tried (one of each line and a second of one). The kernel's exact tbPointInSolid (tools/tb/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."},
     ("abc/00000232_5e5904b362dd41179fc77b86_step_000", 12, 14, "union"): {
         "whose": "rhino",
-        "finding": "(a) and (b) agree (one solid, the volume within 2.1e-11 and 2.7e-12); of 2264 points one differs: (7.995026, 0.005372, -1.267505) mm. Rhino's IsPointInside says in solid 12 and not in the union of 12 and 14 (which cannot be). The kernel: in 12, not in 14, in the result. The kernel's exact tbPointInSolid (tools/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."},
+        "finding": "(a) and (b) agree (one solid, the volume within 2.1e-11 and 2.7e-12); of 2264 points one differs: (7.995026, 0.005372, -1.267505) mm. Rhino's IsPointInside says in solid 12 and not in the union of 12 and 14 (which cannot be). The kernel: in 12, not in 14, in the result. The kernel's exact tbPointInSolid (tools/tb/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."},
     ("abc/00000487_a7d0c851b5f24a97a7cac950_step_004", 6, 8, "union"): {
         "whose": "rhino",
-        "finding": "(a) and (b) agree (one solid, the volume within 1.6e-8); of 2776 points one differs: (3.964066, -125.091987, 47.465598) mm. Rhino's IsPointInside says in the union at a point it says is in neither solid (which cannot be). The kernel: in neither, not in the result. The kernel's exact tbPointInSolid (tools/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."},
+        "finding": "(a) and (b) agree (one solid, the volume within 1.6e-8); of 2776 points one differs: (3.964066, -125.091987, 47.465598) mm. Rhino's IsPointInside says in the union at a point it says is in neither solid (which cannot be). The kernel: in neither, not in the result. The kernel's exact tbPointInSolid (tools/tb/tb_pair_point.cpp) answers these points consistently with the operation; Rhino's three IsPointInside answers contradict each other. Not probed further inside Rhino (other tolerances, half lines)."},
     ("abc/00000232_5e5904b362dd41179fc77b86_step_000", 7, 10, "difference"): {
         "whose": "rhino",
         "finding": "Solid 10 lies inside solid 7: the kernel's result is solid 7 with a void (two shells), its volume |7| - |10| within 8.3e-15, and Rhino reads the kernel's file with the same volume (5.7e-14); the points agree (2447, none differs). Rhino's own BooleanDifference returns an empty list (the surfaces of the two do not meet): Rhino gave no result, not another result."},
@@ -561,14 +561,14 @@ PAIRS_LOOKED_AT = {
 
 
 def pair_file_id(path):
-    """abc/files/00000014/00000014_..._step_000.step (the records of tools/tb_bool_corpus.py) -> the id of the manifest"""
+    """abc/files/00000014/00000014_..._step_000.step (the records of tools/tb/tb_bool_corpus.py) -> the id of the manifest"""
     p = path.replace("\\", "/").split("/")
     return p[0] + "/" + os.path.splitext(p[-1])[0]
 
 
 def cmd_pairs(args):
-    """the records of tools/tb_bool_corpus.py --mode pairs in a form that can be published: no path of this machine"""
-    if not args.records: sys.exit("usage: realcorpus_run.py pairs --records <tb_pairs.jsonl of tools/tb_bool_corpus.py --mode pairs>")
+    """the records of tools/tb/tb_bool_corpus.py --mode pairs in a form that can be published: no path of this machine"""
+    if not args.records: sys.exit("usage: realcorpus_run.py pairs --records <tb_pairs.jsonl of tools/tb/tb_bool_corpus.py --mode pairs>")
     ids = {e["id"] for e in manifest()["files"]}; n = 0
     with open(PAIRS, "w", encoding="utf-8", newline="\n") as f:
         for r in read_jsonl(args.records):
@@ -598,7 +598,7 @@ def pairs_summary():
         if r["status"] != "refused": continue
         e = ref.setdefault(norm_reason(r.get("stage"), r.get("why")), {"count": 0, "example": "%s solids %d and %d, %s" % (r["file"], r["k"], r["k2"], r["op"])}); e["count"] += 1
     secs = sorted(r["seconds"] for r in recs if r["status"] == "solved" and "seconds" in r)
-    out = {"what": "every two solids of one file that were both read as B-reps of trimmed faces (tools/tb_bool_corpus.py --mode pairs: tbBoolean of tb_boolean.hpp; union, intersection, difference; 90 s on the clock an operation). The files are the ABC files of the corpus in which at least two solids are read that way.",
+    out = {"what": "every two solids of one file that were both read as B-reps of trimmed faces (tools/tb/tb_bool_corpus.py --mode pairs: tbBoolean of tb_boolean.hpp; union, intersection, difference; 90 s on the clock an operation). The files are the ABC files of the corpus in which at least two solids are read that way.",
            "records": "samples/realcorpus_v1_records/tb_pairs.jsonl", "operations": len(recs), "pairs": len({(r["file"], r["k"], r["k2"]) for r in recs}), "files": len({r["file"] for r in recs}),
            "solved": st.get("solved", 0), "refused": st.get("refused", 0), "timeout": st.get("timeout", 0), "other": sum(v for k, v in st.items() if k not in ("solved", "refused", "timeout")), "by_outcome": dict(sorted(st.items(), key=lambda kv: -kv[1])),
            "pass_percent": None if not recs else round(100.0 * st.get("solved", 0) / len(recs), 1),
@@ -616,7 +616,7 @@ def pairs_summary():
             return dict(sorted(c.items(), key=lambda kv: -kv[1]))
         differ = [r for r in rh if r["verdict"] == "DIFFER"]; looked = lambda r: PAIRS_LOOKED_AT.get((r["file"], r["k"], r["k2"], r["op"]), {})
         no_answer = [r for r in rh if r["verdict"] == "not judged"]
-        out["rhino"] = {"what": "the solved operations judged by Rhino 8 (tools/tb_pair_rhino.py; the two solids and the kernel's result written as STEP files): (a) the kernel's file read by Rhino - as many valid closed solids as written, the same volume; (b) Rhino's own Boolean of the two solids - the number of solids and the volume; (c) points - in the kernel's result exactly when Rhino's IsPointInside on the two solids says so. 'differ': one of the three contradicts the kernel's result. 'confirmed': none contradicts and at least one of (a), (b), (c) gave an answer.",
+        out["rhino"] = {"what": "the solved operations judged by Rhino 8 (tools/tb/tb_pair_rhino.py; the two solids and the kernel's result written as STEP files): (a) the kernel's file read by Rhino - as many valid closed solids as written, the same volume; (b) Rhino's own Boolean of the two solids - the number of solids and the volume; (c) points - in the kernel's result exactly when Rhino's IsPointInside on the two solids says so. 'differ': one of the three contradicts the kernel's result. 'confirmed': none contradicts and at least one of (a), (b), (c) gave an answer.",
                         "records": "samples/realcorpus_v1_records/tb_pairs_rhino.jsonl", "solved_operations": len(solved), "judged": len(rh), "not_sent_to_rhino": len(solved) - len(rh),
                         "confirmed": sum(1 for r in rh if r["verdict"] == "confirmed"), "differ": len(differ), "differ_and_found_to_be_rhinos_error": sum(1 for r in differ if looked(r).get("whose") == "rhino"),
                         "differ_and_found_to_be_the_kernels_error": sum(1 for r in differ if looked(r).get("whose") == "kernel"), "differ_and_not_looked_at": sum(1 for r in differ if not looked(r)), "rhino_gave_no_answer_at_all": len(no_answer),

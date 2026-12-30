@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 """tb_out_rhino.py — the STEP files written from B-reps of trimmed faces (tb_step_out.hpp), opened in Rhino.
 
-  python tools/tb_out_rhino.py write [-j 3] [--timeout 300]
+  python tools/tb/tb_out_rhino.py write [-j 3] [--timeout 300]
         every solid that the last measurement read as a B-rep of trimmed faces (build/realcorpus/kernel.jsonl: step
         "tbread", status "read"), its three cuts and its three Booleans with the box: written by build/tb_out_step
         (trip ... <prefix>) and KEPT as build/realcorpus/tb_out_files/<id>_k<k>_<what>_<name>.step.
         Appends to build/realcorpus/tb_out_written.jsonl (a step recorded there is not run again).
-  python tools/tb_out_rhino.py job <out.json> [more .step files or folders]
+  python tools/tb/tb_out_rhino.py job <out.json> [more .step files or folders]
         writes build/realcorpus/tb_out_rhino_job.json: the list of files for tools/rhino_tbout.py, which runs inside
         Rhino (rhinocode script tools/rhino_tbout.py with RHINO_TBOUT_JOB unset reads that default path).
-  python tools/tb_out_rhino.py compare <rhino_out.json>
+  python tools/tb/tb_out_rhino.py compare <rhino_out.json>
         each file: is it one valid closed solid in Rhino, the number of faces, and Rhino's volume against the kernel's
         volume of the solid that was written. Three classes: the same (within --eps of the volume + Rhino's own
         estimate of its error), within the width that Rhino's reading explains (see compare()), beyond it.
-  python tools/tb_out_rhino.py naked <out.json> <file.step ...>     (then: RhinoCode.exe script <the path it prints>)
+  python tools/tb/tb_out_rhino.py naked <out.json> <file.step ...>     (then: RhinoCode.exe script <the path it prints>)
         where the Brep Rhino makes of a file is open: tools/rhino_tbout_naked.py.
-  python tools/tb_out_rhino.py edges <out.json> <file.step ...>
+  python tools/tb/tb_out_rhino.py edges <out.json> <file.step ...>
         the edges with the largest tolerance in Rhino, and how far Rhino's own trims are from them: tools/rhino_tbout_edges.py.
-  python tools/tb_out_rhino.py faces <out.json> <file.step ...>
+  python tools/tb/tb_out_rhino.py faces <out.json> <file.step ...>
         every face of every Brep that Rhino makes of a file - also of the Breps inside a block (a file that Rhino splits
         into several objects arrives as one) -: its surface with its numbers, its loops, its area, the box of its trims in
         the parameters of the surface; the naked edges; for a closed Brep without a volume, the volume of its mesh:
@@ -88,13 +88,13 @@ def job(args):
     if args.doc_tol: jb["doc_tol"] = args.doc_tol
     json.dump(jb, open(JOB, "w", encoding="utf-8"))
     run = os.path.join(T.OUT, "rhino_tbout_run.py")
-    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "rhino_tbout.py"), encoding="utf-8").read().replace("@JOB@", JOB))
+    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rhino_tbout.py"), encoding="utf-8").read().replace("@JOB@", JOB))
     print("%d files -> %s" % (len(files), JOB))
     print("now, with Rhino 8 running and its script server started (command StartScriptServer): rhinocode script %s" % run)
 
 
 def probe(args):  # naked / edges: a job for one of the other scripts that run inside Rhino
-    tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), {"naked": "rhino_tbout_naked.py", "edges": "rhino_tbout_edges.py", "faces": "rhino_tbout_faces.py"}[args.step])
+    tpl = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", {"naked": "rhino_tbout_naked.py", "edges": "rhino_tbout_edges.py", "faces": "rhino_tbout_faces.py"}[args.step])
     os.makedirs(T.OUT, exist_ok=True); jp = os.path.join(T.OUT, "rhino_tbout_%s_job.json" % args.step); run = os.path.join(T.OUT, "rhino_tbout_%s_run.py" % args.step)
     if os.path.exists(os.path.abspath(args.path)): sys.exit("the output %s exists: a script is sent to Rhino once - take another name, or remove it" % args.path)
     json.dump({"files": [os.path.abspath(f) for f in args.more], "out": os.path.abspath(args.path), "tols": [0.001, 0.01, 0.1, 1.0], "most": 8}, open(jp, "w", encoding="utf-8"))
@@ -160,7 +160,7 @@ def compare(args):
         area = sum(o.get("area") or 0 for o in breps) / u ** 2; etol = max(o.get("max_edge_tol") or 0 for o in breps) / u
         width = (etol + args.tol / u) * area + args.errs * err + args.rel * abs(w["volume"]); several += ns > 1; faces_same += sum(o.get("faces") for o in breps) == w.get("faces")
         # Rhino's volume is an integral with its own estimate of the error; a file is the same when the difference is within that estimate plus eps
-        # (... and twice the spread of the kernel's own three volumes - the fluxes along x, y and z -, as tools/tb_out_step.cpp allows its own reading back: a sliver's volume is known no better)
+        # (... and twice the spread of the kernel's own three volumes - the fluxes along x, y and z -, as tools/tb/tb_out_step.cpp allows its own reading back: a sliver's volume is known no better)
         if abs(v - w["volume"]) <= args.eps * abs(w["volume"]) + args.errs * err + 2 * (w.get("volume_spread") or 0): good += 1; rels.append(rel); by_back[(back, "agree")] = by_back.get((back, "agree"), 0) + 1; continue
         if abs(v - w["volume"]) <= width and all(o.get("area") is not None for o in breps):
             within.append((rel, name, abs(v - w["volume"]) / width, etol)); parts.append(abs(v - w["volume"]) / width); by_back[(back, "within")] = by_back.get((back, "within"), 0) + 1; continue

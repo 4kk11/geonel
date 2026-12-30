@@ -1,5 +1,5 @@
 // fb_pair_step <file> [--limit s] — pairs of solids of one STEP file through the fast engine. stdin: lines "i j"; for
-// each, one JSON line with the three operations (status, volume, faces, milliseconds). (tools/fb_pair_corpus.py)
+// each, one JSON line with the three operations (status, volume, faces, milliseconds). (tools/fb/fb_pair_corpus.py)
 #include "fast/fb_boolean.hpp"
 #include "fast/fb_step_in.hpp"
 #include "fast/fb_volume.hpp"

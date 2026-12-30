@@ -1,6 +1,6 @@
 // fb_samples.cpp - do the answers stay the same, on a machine without the corpus of real parts? Every STEP file of samples/ (162 on 2026-12-24): what is
 // read of it, and the three Booleans with a box, a rod and a ball placed by its size: volumes to 10 digits, faces, refusals. The time goes to stderr.
-//   for v in <old> <new>: clang++ -std=c++17 -O2 -ffp-contract=off -I<v>/include/ek -o <v>.out tools/fb_samples.cpp && <v>.out samples > <v>.txt;  then diff the two
+//   for v in <old> <new>: clang++ -std=c++17 -O2 -ffp-contract=off -I<v>/include/ek -o <v>.out tools/fb/fb_samples.cpp && <v>.out samples > <v>.txt;  then diff the two
 #include "fast/fb_entry.hpp"
 #include <chrono>
 #include <cstdio>

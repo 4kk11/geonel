@@ -1,5 +1,5 @@
 // fillet_region_step — what the judge of tests/fillet_judge.hpp may not see in a fillet: material left where the ball went, material gone where it did not go, and the volume by a formula where there is one.
-// One job a line on stdin as for tools/fillet_judge_step.cpp: name  A.step  R.step  metres  r  x y z x y z ... (the middles of the edges). One JSON line each. argv[1]: places along an edge (96).
+// One job a line on stdin as for tools/fb/fillet_judge_step.cpp: name  A.step  R.step  metres  r  x y z x y z ... (the middles of the edges). One JSON line each. argv[1]: places along an edge (96).
 //   track     at places along every edge asked for, up to its ends: the ball that touches both faces (its centre is r off both, and both feet lie on the faces; else `away`). In its plane, between the feet, just outside the arc (1.02 r, and halfway to the
 //             edge) nothing of A may be left of a ridge (`left`; `post`: below a thing that stands on the face there, or behind the face that ends the edge, carried on); just inside (0.98 r) and halfway to the centre all of A has to be there (`gone`). At a hollow edge the other way round. `left_n`, `gone_n`: of so many points; at: the first of them;
 //             t: where along the edge. Places another edge asked for reaches are not counted (`other`).

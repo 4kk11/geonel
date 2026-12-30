@@ -1,4 +1,4 @@
-// e13_sliver_step.cpp — a solid written to STEP (this file: what tools/fb_chain 466 0 0 2 wrote before its step 19) reads back with a
+// e13_sliver_step.cpp — a solid written to STEP (this file: what tools/fb/fb_chain 466 0 0 2 wrote before its step 19) reads back with a
 // face of no area (face 44: area 4.7e-22, two line edges 1.8e-5 long that lie on each other). fastCheck lets it through; mirrored()
 // then gives "face 44: the border runs the wrong way round" (fb_chain 466 step 22, 473 step 8 as well).
 // The solid in memory before writing has no such face (fb_chain 466 passes the same check up to step 18).

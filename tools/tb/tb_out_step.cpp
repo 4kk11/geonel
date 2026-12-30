@@ -11,7 +11,7 @@
 //
 // For every solid written: what tbWriteStep reports (the kinds of surfaces and curves, the measured distances); the
 // file read back by tbSolidsOfStepAny (how many solids, faces, the volume against the solid's own); the volume taken
-// from the file's surfaces and curves alone (rv2 of tools/tb_tangent_step.cpp: shares readStep with the readers and
+// from the file's surfaces and curves alone (rv2 of tools/tb/tb_tangent_step.cpp: shares readStep with the readers and
 // nothing else); and for `solid`, the three cuts of the solid read back against the same cuts of the solid written.
 #include "tb_step_out.hpp"
 #include <chrono>

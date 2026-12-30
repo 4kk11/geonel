@@ -1,5 +1,5 @@
 // tests_fast_chain — operations of the fast engine one after another, as a user strings them together (tests_fast_chain.hpp,
-// the same machinery as tools/fb_chain.cpp). Every step is held against referees that are not the engine: a formula of the inside
+// the same machinery as tools/fb/fb_chain.cpp). Every step is held against referees that are not the engine: a formula of the inside
 // asked of a triangle mesh, the volume identities, fastCheck, the STEP file read back.
 //   1. sideOf: a part of a split that the sheet does not touch (side 0) is put on its side (the tool once dropped such parts)
 //   2. 6 chains of 12 steps (no offset and shell: seconds each), seeds 1..6, and 3 of the table with more operations (mix 2: many, nurbs,
@@ -78,7 +78,7 @@ int main(int argc, char** argv) {
     for (const chain::Step& s : R.log) { ++done; refused += s.result == "refused"; if (s.result != "wrong") continue; const std::string k = known(s); if (!k.empty()) { ++seen[k]; continue; } ++wrong; ok(false, "seed " + std::to_string(seed) + ": " + s.op + " " + s.args + ": " + s.why); } } }
   std::printf("chains: %d seeds from %llu (and half as many of mix 2, 3 and 4), %d steps, %d refused, %d wrong that are not known", chains, first, done, refused, wrong); for (const auto& k : seen) std::printf(", %s known %d", k.first.c_str(), k.second); std::printf("\n");
 
-  // 2b. E4 (offsetSolid that did not end; fixed in main d1cf5a2): tools/fb_chain 150 up to its 10th step, an offset of 0.05136, must come
+  // 2b. E4 (offsetSolid that did not end; fixed in main d1cf5a2): tools/fb/fb_chain 150 up to its 10th step, an offset of 0.05136, must come
   // back (refused or not) and nothing may be wrong. (fb_chain 72, the other one, takes another way since main 8a34c5e and no longer meets it.)
   if (onlyMix < 0) { const auto t0 = std::chrono::steady_clock::now(); chain::Run R(150); R.seed = 150; R.quiet = true; (void)R.g.I(26); R.go(11); int bad = 0; for (const chain::Step& s : R.log) bad += s.result == "wrong" && known(s).empty();
     const double sec = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); const bool reached = R.log.size() == 11 && R.log.back().op == "offset";

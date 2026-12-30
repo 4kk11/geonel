@@ -4,15 +4,15 @@ out of time), written as STEP files, and Rhino 8's own Booleans of the two (the 
 docs/HANDOFF.md: "断りが正しいかを Rhino に聞く型"). Rhino returns valid closed manifold solids: the kernel should solve
 it. Rhino fails, or returns something that is not a closed manifold: the refusal may be right.
 
-  python tools/tb_refused_rhino.py write <records.jsonl> [more.jsonl: later lines win] [--only 00000232_4_8,...] [-j 2]
+  python tools/tb/tb_refused_rhino.py write <records.jsonl> [more.jsonl: later lines win] [--only 00000232_4_8,...] [-j 2]
         build/tb_pair_out.exe for every pair with an operation that is not solved: <dir>/files/<pair>_a.step and _b.step
         (the process is stopped as soon as the two are written; the Boolean is not waited for), one line per pair in
         <dir>/written.jsonl with the recorded status and reason of each operation. A pair there already is not run again.
-  python tools/tb_refused_rhino.py job <name> [--only ...] [--slice 0:25]
+  python tools/tb/tb_refused_rhino.py job <name> [--only ...] [--slice 0:25]
         <dir>/job_<name>.json and <dir>/run_<name>.py (tools/rhino_pairbool.py with the path filled in); prints the
         path. Then, with Rhino 8 running and its script server started:  RhinoCode.exe script <absolute path of run_<name>.py>
         Rhino writes <dir>/rhino_<name>.json pair by pair and sets "done": true at the end.
-  python tools/tb_refused_rhino.py compare <name> [more names]
+  python tools/tb/tb_refused_rhino.py compare <name> [more names]
         one line per operation: the kernel's status and reason; Rhino's Boolean - how many Breps, valid / closed /
         manifold, non-manifold and naked edges, volume - and a verdict:
           "Rhino solves"      valid closed manifold Brep(s) (or, for an intersection / difference, an empty list)
@@ -25,7 +25,7 @@ it. Rhino fails, or returns something that is not a closed manifold: the refusal
 import argparse, json, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
 EXE = os.path.join(ROOT, "build", "tb_pair_out.exe")
 
 
@@ -96,7 +96,7 @@ def job(a):
     if a.slice: i, j = a.slice.split(":"); ps = ps[int(i or 0):int(j) if j else None]
     jp = os.path.abspath(os.path.join(a.dir, "job_%s.json" % name)); run = os.path.abspath(os.path.join(a.dir, "run_%s.py" % name))
     json.dump({"pairs": ps, "out": os.path.abspath(os.path.join(a.dir, "rhino_%s.json" % name)), "resume": bool(a.resume), "no_points": True}, open(jp, "w", encoding="utf-8"), indent=1)
-    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(HERE, "rhino_pairbool.py"), encoding="utf-8").read().replace("@JOB@", jp))
+    open(run, "w", encoding="utf-8", newline="\n").write(open(os.path.join(HERE, "..", "rhino_pairbool.py"), encoding="utf-8").read().replace("@JOB@", jp))
     print("%d pairs -> %s" % (len(ps), jp)); print(run)
 
 

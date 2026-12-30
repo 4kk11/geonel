@@ -1,7 +1,7 @@
-// flux_judge <solid.txt> <cx> <cy> <cz> [side] [faces ...] — what faces of a solid give to the volume, by tools/flux_judge.hpp (no header of the engine, long double). All faces where none is named: then the last line is the volume.
-//   solid.txt: written by tools/flux_dump.hpp. c: where it is seen from (that of the engine, to compare face by face; over a shut solid it makes no difference). side: see flux_judge.hpp
+// flux_judge <solid.txt> <cx> <cy> <cz> [side] [faces ...] — what faces of a solid give to the volume, by tools/fb/flux_judge.hpp (no header of the engine, long double). All faces where none is named: then the last line is the volume.
+//   solid.txt: written by tools/fb/flux_dump.hpp. c: where it is seen from (that of the engine, to compare face by face; over a shut solid it makes no difference). side: see flux_judge.hpp
 //   a line a face: its number, the volume with the strips, without them, what is left unsure, how far its edges lie from it, how often the feet leap, what hangs on how that is shut, and how far the integrals across u and across v are from each other; or "not done" and why
-//   g++ -O2 -std=c++17 tools/flux_judge.cpp -o flux_judge
+//   g++ -O2 -std=c++17 tools/fb/flux_judge.cpp -o flux_judge
 #include "flux_judge.hpp"
 #include <cstdlib>
 int main(int n, char** a) { if (n < 5) { std::fprintf(stderr, "flux_judge <solid.txt> <cx> <cy> <cz> [side] [faces ...]\n"); return 2; }

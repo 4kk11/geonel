@@ -1,7 +1,7 @@
 // fb_real_ops.cpp - the newer operations on parts from STEP files, each judged by something other than the tests of its own lane. mac and Linux (fork).
 //   fb_real_ops <file.step> [--seed n] [--limit seconds, 10] [--only name] [--one name,try] [--solid k] [--times n, 1] [--keep folder]
 // Every operation runs in a process of its own. One JSON line each: file, k, op, try, args, status (right, refused, wrong, crash, timeout), kind, why, seconds.
-// tools/fb_real_ops.py runs it over folders and counts.
+// tools/fb/fb_real_ops.py runs it over folders and counts.
 //
 // The judges: what the volume has to be (halves add up; twisting, mirroring, sewing, writing keep it; an offset grows as area x distance does, told from two distances so that
 // edges and corners drop out; a chamfer takes half a parallelogram along the edge), the triangles (volume, slices, shadow), and going back to where one came from.

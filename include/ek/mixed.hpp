@@ -3858,7 +3858,7 @@ namespace detail {
 // sampled again here, at equal distances along the curve itself: points brought onto the two surfaces through the arc
 // (planes, cylinders, spheres, cones, tori: their equations in doubles). Arcs on NURBS patches, arcs on one surface
 // only (seams) and arcs that are followed well are returned as they are.
-// (Found by tools/fuzz_patch, 2026-12-01: a torus and a ball, volume off by 3.7e-4 while the solid itself was right.)
+// (Found by tools/fuzz/fuzz_patch, 2026-12-01: a torus and a ball, volume off by 3.7e-4 while the solid itself was right.)
 inline std::vector<std::array<double, 3>> arcPointsForIntegration(const MixedSolid& m, const MixedSolid::ToricArc& arc) {
   std::vector<std::array<double, 3>> P = arc.pts;
   if (!arc.onPatch.empty() || P.size() < 3) return P;

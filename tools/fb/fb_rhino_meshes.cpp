@@ -1,5 +1,5 @@
 // fb_rhino_meshes.cpp - meshes of the fast engine as Python data, for RhinoCommon to look at (tools/rhino/compare_meshes.py): name -> corners, faces, our volume and area.
-//   clang++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_meshes tools/fb_rhino_meshes.cpp && build/rhino_meshes > build/rhino_meshes.py
+//   clang++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_meshes tools/fb/fb_rhino_meshes.cpp && build/rhino_meshes > build/rhino_meshes.py
 #include "fast/fb_boolean.hpp"
 #include "fast/fb_make.hpp"
 #include "fast/fb_polymesh.hpp"

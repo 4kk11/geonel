@@ -1,4 +1,4 @@
-// fb_feature_parts.cpp - withoutFeature (include/ek/fast/fb_feature.hpp) on parts made from a seed (tools/fb_parts.hpp): which of its ways solves it.
+// fb_feature_parts.cpp - withoutFeature (include/ek/fast/fb_feature.hpp) on parts made from a seed (tools/fb/fb_parts.hpp): which of its ways solves it.
 //   fb_feature_parts <first seed> <last seed> [every]     every: of the curved faces of a part, every 5th is asked
 // A line for each face: seed face kind l w (faces of the net of one radius, and with what goes on in it whatever its radius); then the ways in the order of withoutFeature up to the first
 // that is solved (net; band: the net of one radius, what else hangs on it made again; wide; one: the face alone): milliseconds and why it is refused, or how many faces go and the volume; for all but net also `off`, and the volume held against that

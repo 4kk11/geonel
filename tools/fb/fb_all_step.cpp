@@ -1,6 +1,6 @@
 // fb_all_step <file> — every solid of a STEP file against four tools placed by its box, three operations each, with the
 // fast engine: one JSON line a tool. c: a turned cylinder through the middle; b: a turned box at a vertex; s: a ball at
-// the middle of an edge; m: a turned and moved copy. (tools/fb_all_corpus.py; the records of the exact engine cover only
+// the middle of an edge; m: a turned and moved copy. (tools/fb/fb_all_corpus.py; the records of the exact engine cover only
 // the solids that it reads, these cover all of them)
 #include "fast/fb_boolean.hpp"
 #include "fast/fb_make.hpp"
@@ -19,7 +19,7 @@ int main(int n, char** v) {
   if (n < 2) return 2; const int from = n > 2 ? std::atoi(v[2]) : 0; const std::string keep = n > 3 ? v[3] : "";  // from: the first line to do (after a time limit)
   std::ifstream f(v[1], std::ios::binary); std::stringstream ss; ss << f.rdbuf(); std::vector<StepSolid> S;
   try { S = readStepFast(ss.str()); } catch (const std::exception&) { return 0; }
-#ifndef __EMSCRIPTEN__  // (no threads there: tools/fb_port_compare.py has a limit of its own)
+#ifndef __EMSCRIPTEN__  // (no threads there: tools/fb/fb_port_compare.py has a limit of its own)
   std::thread([] { for (;;) { std::this_thread::sleep_for(std::chrono::milliseconds(20)); const double s = since; if (s >= 0 && now() - s > 10) { std::printf("\"timeout\": 1}\n"); std::fflush(stdout); std::_Exit(3); } } }).detach();
 #endif
   const double c1 = 3.0 / 5, s1 = 4.0 / 5, c2 = 5.0 / 13, s2 = 12.0 / 13; const P3 R[3] = {{c1, s1, 0}, {-s1 * c2, c1 * c2, s2}, {s1 * s2, -c1 * s2, c2}};

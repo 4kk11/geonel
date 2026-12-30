@@ -17,10 +17,10 @@
 //   tb_c3_repro [name ...]         without names: every arrangement
 //   EK_TB_NOCURVEDCORNER=1         the way before 2026-12-20 (refused)
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb_c3_repro.cpp -o build/tb_c3_repro.exe -Wl,--stack,8388608
+//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_c3_repro.cpp -o build/tb_c3_repro.exe -Wl,--stack,8388608
 #include "step_tb.hpp"
 #include "tb_boolean.hpp"
-#include "../tests/tb_judge.hpp"
+#include "../../tests/tb_judge.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -76,8 +76,8 @@ struct Sf {
   }
 };
 
-#include "../tests/tests_tb_dimple.inc"
-#include "../tests/tests_tb_sink.inc"
+#include "../../tests/tests_tb_dimple.inc"
+#include "../../tests/tests_tb_sink.inc"
 static bool readOne(const std::string& text, TbSolid& T, std::string& why) {
   const std::vector<LooseBrep> bs = readStep(text); if (bs.empty()) { why = "no solid"; return false; }
   double lo[3], hi[3]; if (!tbBoxOfBrep(bs[0], lo, hi)) { why = "nothing to measure"; return false; }

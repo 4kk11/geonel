@@ -1,5 +1,5 @@
 // fb_read_fuzz.cpp - STEP text broken on purpose, made from the files of samples/, read by the fast reader (fast/fb_step_in.hpp).
-// What must not happen: a crash, an exception that is not FastError, a read that does not end (the driver tools/fb_read_fuzz.py kills it),
+// What must not happen: a crash, an exception that is not FastError, a read that does not end (the driver tools/fb/fb_read_fuzz.py kills it),
 // all the memory, and a solid that is returned but is not sound. What is returned is judged by another make than the reader's own sums:
 //   - fastCheck (closed, faces that agree, edges on their faces) and a volume that is a finite number above 0
 //   - the volume of the triangles of meshSolid (Delaunay of the faces' own points; not the Gauss sums of fb_volume) within 1 % of the volume told

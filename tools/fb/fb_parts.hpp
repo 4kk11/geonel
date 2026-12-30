@@ -1,4 +1,4 @@
-// tools/fb_parts.hpp — solids that look like real parts, made from a seed: for tests and tools of every lane (heal, Booleans, roundings, checks).
+// tools/fb/fb_parts.hpp — solids that look like real parts, made from a seed: for tests and tools of every lane (heal, Booleans, roundings, checks).
 //
 //   fparts::Part p = fparts::makePart(seed, options)    a plate, a box with a pocket, or a bracket (an L) with holes through and blind, countersunk holes, bosses, ribs, slots,
 //                                                       roundings of several radii and chamfers. Every kind the options allow is tried on every part; what the engine refuses is

@@ -39,12 +39,12 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
-// (the solids of the tools - a cylinder, a ball - are those of tools/tb_tool_step.cpp: its text, its main() under another name)
+// (the solids of the tools - a cylinder, a ball - are those of tools/tb/tb_tool_step.cpp: its text, its main() under another name)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-function"
 namespace tooltext {
 #define main tb_tool_step_main
-#include "../tools/tb_tool_step.cpp"
+#include "../tools/tb/tb_tool_step.cpp"
 #undef main
 }
 #define GEONEL_NO_MAIN

@@ -14,13 +14,13 @@
 //   tb_attack37 [name ...]     without names: every arrangement.  -l: the names.  TB_ATTACK_POINTS=<n> (default 40 + 40)
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb_attack37.cpp -o build/tb_attack37.exe -Wl,--stack,8388608
+//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_attack37.cpp -o build/tb_attack37.exe -Wl,--stack,8388608
 #include "step_tb_tangent.hpp"
 #include "tb_boolean.hpp"
 #include "tb_any.hpp"
 #include "ops.hpp"
 #include "nurbs_csg.hpp"
-#include "../tests/tb_judge.hpp"
+#include "../../tests/tb_judge.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -32,7 +32,7 @@ static const V3 EX = v3(q(1), q(0), q(0)), EY = v3(q(0), q(1), q(0)), EZ = v3(q(
 static double now() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 typedef std::array<double, 3> P3;
 static P3 d3(const V3& v) { return {v[0].toDouble(), v[1].toDouble(), v[2].toDouble()}; }
-// (the solids: as in tests/tests_tb_boolean.cpp and tools/tb_seam36.cpp)
+// (the solids: as in tests/tests_tb_boolean.cpp and tools/tb/tb_seam36.cpp)
 static NurbsCurve circleAt(const V3& c, const V3& e1, const V3& e2, const Q& r) {
   const long long X[9] = {1, 1, 0, -1, -1, -1, 0, 1, 1}, Y[9] = {0, 1, 1, 1, 0, -1, -1, -1, 0}, W[9] = {1, 1, 2, 2, 4, 4, 8, 8, 16};
   std::vector<V3> p; std::vector<Q> w; for (int i = 0; i < 9; ++i) { p.push_back(c + e1 * (r * q(X[i])) + e2 * (r * q(Y[i]))); w.push_back(q(W[i])); }

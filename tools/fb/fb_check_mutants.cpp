@@ -4,7 +4,7 @@
 //   after   what the entrance does with a result after the Boolean (fb_entry.hpp) but the sums: fastCheck, a volume more than 0, the
 //           text written and read back as as many faces and the same volume
 // Also counted: solids that are moved or turned only (good ones), and what the two say of them (a good solid that is refused is a fault too).
-//   g++ -std=c++17 -O2 -Iinclude/ek -o mut tools/fb_check_mutants.cpp -lpthread && ./mut samples [seed] [made]
+//   g++ -std=c++17 -O2 -Iinclude/ek -o mut tools/fb/fb_check_mutants.cpp -lpthread && ./mut samples [seed] [made]
 // One line per kind: how many, how many each saw, and what was missed with a volume within 1e-5 (the sums of the entrance would miss it too).
 // FBM_SHOW=kind prints the solids missed of that kind.
 #include "fast/fb_entry.hpp"

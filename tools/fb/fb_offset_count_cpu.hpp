@@ -1,4 +1,4 @@
-// the seconds this thread has used (tools/fb_offset_count.cpp, and the marked header)
+// the seconds this thread has used (tools/fb/fb_offset_count.cpp, and the marked header)
 #pragma once
 #ifdef _WIN32
 #ifndef NOMINMAX

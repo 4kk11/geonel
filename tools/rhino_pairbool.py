@@ -1,6 +1,6 @@
 #! python3
-# rhino_pairbool.py - runs INSIDE Rhino 8 (RhinoCode.exe script <copy made by tools/tb_pair_rhino.py job>). For every pair of the
-# job: the two solids (a, b) and the kernel's results of their Booleans, each a STEP file written by tools/tb_pair_out.cpp, are
+# rhino_pairbool.py - runs INSIDE Rhino 8 (RhinoCode.exe script <copy made by tools/tb/tb_pair_rhino.py job>). For every pair of the
+# job: the two solids (a, b) and the kernel's results of their Booleans, each a STEP file written by tools/tb/tb_pair_out.cpp, are
 # imported into headless documents. Recorded, per pair:
 #   - each file as Rhino reads it: valid closed solid(s), faces, naked edges, orientation, volume, area, largest edge tolerance, box;
 #   - Rhino's OWN Booleans of a and b (Brep.CreateBooleanUnion / Intersection / Difference, the document's tolerance): how many
@@ -9,7 +9,7 @@
 #     files; no Boolean of Rhino is used)? Points at random in the box of the two, and points a little off every face of a, b
 #     and the result, on either side. Points that Rhino cannot place clearly (strictly in differs from loosely in) are left out.
 # Nothing of Rhino's settings or of the open document is touched. The result is written after every pair (a run that stops
-# leaves what it had). See tools/tb_pair_rhino.py.
+# leaves what it had). See tools/tb/tb_pair_rhino.py.
 import Rhino, json, os, random, time
 import System
 from System.Collections.Generic import List

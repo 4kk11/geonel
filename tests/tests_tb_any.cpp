@@ -429,7 +429,7 @@ static void testMesh() {
 }
 
 // ---------------------------------------------------------------- a circle that touches a line in a vertex, through the entrance
-// (2026-12-08: tbSolidOfBrepAny takes the turn that tools/tb_tangent_step.cpp took alone - where tbSolidOfBrep refuses
+// (2026-12-08: tbSolidOfBrepAny takes the turn that tools/tb/tb_tangent_step.cpp took alone - where tbSolidOfBrep refuses
 //  a solid and ttKissInBrep sees a vertex in which a circle touches a line, ttSolidOfBrep reads it and proves the vertex.)
 struct SfK : Sf { int cone(const P3& o, const P3& z, double r, double angle) { return add("CONICAL_SURFACE(''," + ref(axis(o, z)) + "," + num(r) + "," + num(angle) + ")"); } };
 // A prism over a regular polygon of N sides (the sides at the distance a from the axis, from z = 0 to c; the side i

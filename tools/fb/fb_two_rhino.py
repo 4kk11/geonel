@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """fb_two_rhino.py - two solids at once, a free-form face in one of them at least: the time (Boolean + check of the volumes) and the
-volume of geonel against Rhino's own Boolean of the same two STEP files (written and timed by tools/fb_rhino_bool.py in <folder>).
+volume of geonel against Rhino's own Boolean of the same two STEP files (written and timed by tools/fb/fb_rhino_bool.py in <folder>).
 
   fb_two_rhino.py run <folder> [--exe build/geonel.exe] [--jobs 6] [--every 1] [--keep <folder for the results>]
   fb_two_rhino.py table            the record (samples/fast_v1_records/two_rhino.jsonl)
 """
 import collections, glob, hashlib, json, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); REC = os.path.join(ROOT, "samples", "fast_v1_records", "two_rhino.jsonl")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); REC = os.path.join(ROOT, "samples", "fast_v1_records", "two_rhino.jsonl")
 arg = lambda n, d: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
 
 

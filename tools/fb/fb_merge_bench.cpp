@@ -1,6 +1,6 @@
-// tools/fb_merge_bench.cpp — how long mergeFaces (fb_tidy.hpp) takes on many faces: a torus of facets made a solid, without and with merging
+// tools/fb/fb_merge_bench.cpp — how long mergeFaces (fb_tidy.hpp) takes on many faces: a torus of facets made a solid, without and with merging
 // (Rhino: MeshToNURB, then MergeAllCoplanarFaces), and a hash of each solid made (two versions that merge the same give the same hashes).
-//   g++ -std=c++17 -O2 -Iinclude/ek -o mbench tools/fb_merge_bench.cpp -lpthread && ./mbench [how many of the 3 sizes]   (under a minute)
+//   g++ -std=c++17 -O2 -Iinclude/ek -o mbench tools/fb/fb_merge_bench.cpp -lpthread && ./mbench [how many of the 3 sizes]   (under a minute)
 #include "fast/fb_make.hpp"
 #include "fast/fb_prim.hpp"
 #include "fast/fb_polymesh.hpp"

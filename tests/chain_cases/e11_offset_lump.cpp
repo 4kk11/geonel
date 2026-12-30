@@ -1,7 +1,7 @@
 // e11_offset_lump.cpp — offsetSolid(S, d) outwards of a solid of two lumps (a big one, and a small one of volume 6.9e-6 with 4 faces)
 // gives the offset of the big lump only: the small one is gone, though an outward offset holds the solid it was made from.
 // The judge: a 40^3 grid, the winding numbers of fine meshes of S and of the result (and the engine's own inside test, which agrees).
-// Found by tools/fb_chain 374 0 0 2 (step 25), by the distance judge of offsets (Run::offsetJudge).
+// Found by tools/fb/fb_chain 374 0 0 2 (step 25), by the distance judge of offsets (Run::offsetJudge).
 //   g++ -std=c++17 -O2 -Iinclude/ek -o e11 tests/chain_cases/e11_offset_lump.cpp -lpthread && ./e11 tests/chain_cases/e11_offset_lump.step
 #include "../tests_fast_chain.hpp"
 #include <fstream>

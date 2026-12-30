@@ -1,4 +1,4 @@
-// fb_fillet_curvy.cpp - edges that bend a lot, or lie beside faces that do, rounded with fastFillet: solved, refused, wrong, how long. One JSON line a task. (tools/fb_fillet_curvy.py)
+// fb_fillet_curvy.cpp - edges that bend a lot, or lie beside faces that do, rounded with fastFillet: solved, refused, wrong, how long. One JSON line a task. (tools/fb/fb_fillet_curvy.py)
 //   fb_fillet_curvy shape <family> <seed> [from]      a solid made from a seed; families: see made()
 //   fb_fillet_curvy file <file.step> <seed> [from]    every sound solid of a file, of the first 8
 //   env CURVY_KEEP=<folder>: the solid and every result as STEP. CURVY_INPUT=1: the solids only. CURVY_ONLY=<task>: that one only. CURVY_LIMIT=<seconds, 20>

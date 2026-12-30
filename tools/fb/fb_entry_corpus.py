@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""fb_entry_corpus.py - the entrance itself (build/geonel --engine fast) on the operands that tools/fb_rhino_bool.py job wrote:
+"""fb_entry_corpus.py - the entrance itself (build/geonel --engine fast) on the operands that tools/fb/fb_rhino_bool.py job wrote:
 does what the fast engine solves also pass the checks of the entrance (fb_entry.hpp)?
 
-  python tools/fb_entry_corpus.py <folder of the job> [--every 6] [--jobs 4]
+  python tools/fb/fb_entry_corpus.py <folder of the job> [--every 6] [--jobs 4]
 """
 import collections, glob, json, os, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor

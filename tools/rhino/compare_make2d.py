@@ -1,4 +1,4 @@
-# Drawings with their hidden lines: HiddenLineDrawing of Rhino 8 beside ours (tools/fb_rhino_hidden.cpp makes the STEP files and ours.jsonl, and judges rhino.txt afterwards). How to run: tools/rhino/mac_rhino.py.
+# Drawings with their hidden lines: HiddenLineDrawing of Rhino 8 beside ours (tools/fb/fb_rhino_hidden.cpp makes the STEP files and ours.jsonl, and judges rhino.txt afterwards). How to run: tools/rhino/mac_rhino.py.
 # Told of each: the lengths of the lines seen and hidden, ours and Rhino's; what Rhino calls Duplicate (it lies under another line) is left out, as ours leaves it out.
 import Rhino, json, collections
 import Rhino.Geometry as G

@@ -53,14 +53,14 @@ make test-geonel                                          # 入口（geonel）�
 
 CMake の `suites` と Makefile の `FB` は中身が違う（丸めは Makefile、三角形・スイープ・線は CMake にだけある。2026-12-24）。片方だけでは全部にならない。
 
-実部品での前の版との比べは、`tools/fb_tool_corpus.py`・`fb_pair_corpus.py`・`fb_all_corpus.py`（`CLAUDE.md` の「速いエンジンと厳密なエンジン」）。リポジトリの隣の `corpus-data/`（1.6 GB、取り方は `docs/REALCORPUS.md`）が要る。無い PC では、ダウンロードの前に利用者に聞く。回せなかったら、`docs/STATUS.md` と報告に「実部品では確かめていない」と書く。
+実部品での前の版との比べは、`tools/fb/fb_tool_corpus.py`・`fb_pair_corpus.py`・`fb_all_corpus.py`（`CLAUDE.md` の「速いエンジンと厳密なエンジン」）。リポジトリの隣の `corpus-data/`（1.6 GB、取り方は `docs/REALCORPUS.md`）が要る。無い PC では、ダウンロードの前に利用者に聞く。回せなかったら、`docs/STATUS.md` と報告に「実部品では確かめていない」と書く。
 
 実部品のデータが無い PC でも、`samples/` の STEP での前の版との比べは回せる（1,413 演算、数秒。体積 10 桁・面の数・断りが同じか）。前からあるヘッダを変えたら、少なくともこれを回す。
 
 ```
 git worktree add --detach /tmp/geonel-base <前の版>          # 終わったら git worktree remove /tmp/geonel-base
-clang++ -std=c++17 -O2 -ffp-contract=off -I/tmp/geonel-base/include/ek -o build/s0 tools/fb_samples.cpp && build/s0 samples > build/s0.txt
-clang++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/s1 tools/fb_samples.cpp && build/s1 samples > build/s1.txt
+clang++ -std=c++17 -O2 -ffp-contract=off -I/tmp/geonel-base/include/ek -o build/s0 tools/fb/fb_samples.cpp && build/s0 samples > build/s0.txt
+clang++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/s1 tools/fb/fb_samples.cpp && build/s1 samples > build/s1.txt
 diff build/s0.txt build/s1.txt && echo 同じ
 ```
 

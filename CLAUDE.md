@@ -51,7 +51,7 @@
 ## 速いエンジンと厳密なエンジン
 
 - **速いエンジン**（`include/ek/fast/`、名前空間 `fb`。2026-12-23 から入口が先に使う）: 倍精度 + 許容差。`fb.hpp`（型）→ `fb_step_in` / `fb_boolean` / `fb_check` / `fb_step_out` → `fb_entry.hpp`（入口）。厳密側のヘッダは取り込まない。
-  試験は、書きながら確かめるなら `make -j3 test-fb`（**代表の 11 本だけ**）、全部なら `cmake --workflow --preset linux`（win・mac も同じ。104 本。4 コアで作るのに約 20 分、走るのに 13 分）。「全試験が通った」と書いてよいのは後の方だけ。物差しは `tools/fb_tool_corpus.py`・`fb_pair_corpus.py`・`fb_all_corpus.py`（各 1〜3 分）→ `tools/fb_summary.py` → `tools/score.py`。
+  試験は、書きながら確かめるなら `make -j3 test-fb`（**代表の 11 本だけ**）、全部なら `cmake --workflow --preset linux`（win・mac も同じ。104 本。4 コアで作るのに約 20 分、走るのに 13 分）。「全試験が通った」と書いてよいのは後の方だけ。物差しは `tools/fb/fb_tool_corpus.py`・`fb_pair_corpus.py`・`fb_all_corpus.py`（各 1〜3 分）→ `tools/fb/fb_summary.py` → `tools/score.py`。
 - **厳密なエンジン**（`include/ek/*.hpp`）: 控えと照合用。下の 2 つはその中の話。
 
 ## 2つのエンジン（厳密なエンジンの中）

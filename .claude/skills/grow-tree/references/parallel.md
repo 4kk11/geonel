@@ -25,7 +25,7 @@
 | 面の上の線（6ca657） | 変形と点: Rib・Fin・変形・制御点・Smash・Squish | boss deform points rework place flat unroll uvmap meet pull silhouette geodesic onface |
 | 変形と編集（961213） | 立体: SolidPtOn・ToBoundary・Untrim 系・ToNURBS | extend affine local trim nurbs |
 | cloud-offset・cloud-shell2（窓口 05110c） | ずらす・肉抜きの断りを減らす（2 つのやり方で、答えを突き合わせる） | offset、新しい offset_parts |
-| cloud-heal（枝は `lane/cloud-edges`、窓口 bf8baf） | 面を抜く断りを減らす。実部品に似た形を作る道具 `tools/fb_parts.hpp` | feature reface |
+| cloud-heal（枝は `lane/cloud-edges`、窓口 bf8baf） | 面を抜く断りを減らす。実部品に似た形を作る道具 `tools/fb/fb_parts.hpp` | feature reface |
 | cloud-push（窓口 8b6896） | 面を動かす断りを減らす | push |
 | cloud-ballsheet（窓口 8b6896） | 面と面の丸めの断りを減らす（VariableFilletSrf の直しが入ってから。それまでは d3f9c6） | ballsheet |
 | 線（ad5221） | 線と画面: Hyperbola・RibbonOffset・線の設定、`app/` の共通部分 | wire* slab refit iso curvature |
@@ -70,7 +70,7 @@ NIST のファイルはクラウドへ送らない。前後の成績は、連絡
 
 担当のすること:
 
-1. 自分の部品の試験（種と回数を変えた分も）と、アプリの自分の節だけを通し、枝に全部コミットする。前からあるヘッダを変えたら `tools/fb_samples.cpp` の比べも通す。全部の ctest と `try.mjs` は回さない。
+1. 自分の部品の試験（種と回数を変えた分も）と、アプリの自分の節だけを通し、枝に全部コミットする。前からあるヘッダを変えたら `tools/fb/fb_samples.cpp` の比べも通す。全部の ctest と `try.mjs` は回さない。
 2. ときどき `git fetch && git merge origin/main` で追いつき、衝突を小さくしておく。`graph.html`・`commands.html` は手で直さず `python3 tools/tree.py`。
 3. 受付に出す: `python3 tools/landing.py submit "<何が使えるようになったか 1 行>"`（自分の作業フォルダで。今の HEAD を出す）。全部コミットしていないと断られる。**出したら待たずに次の部品へ進む。**
 4. 試験官から「入った」か「返す」が届く。返されたら、直して出し直すのを先にする。

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""fb_fillet_rhino.py - the fillets of tools/fb_fillet_corpus.py by Rhino 8 itself (Brep.CreateFilletEdges, rolling ball), and the comparison.
+"""fb_fillet_rhino.py - the fillets of tools/fb/fb_fillet_corpus.py by Rhino 8 itself (Brep.CreateFilletEdges, rolling ball), and the comparison.
 
-  python tools/fb_fillet_rhino.py run <folder> <record.jsonl> [--parts 3] [--keep file/k/task,...]
+  python tools/fb/fb_fillet_rhino.py run <folder> <record.jsonl> [--parts 3] [--keep file/k/task,...]
         <folder>: what fb_fillet_corpus.py --folder made (<stem>_k<k>.step). Starts Rhinos of its own (never touches others), each works on
         a part of the jobs; one that hangs for --stall seconds on one fillet is stopped and started anew after it.
         Answers: <folder>/rhino_fillet<p>.jsonl. --keep: only these, and the results as STEP files in <folder>/rhino/
-  python tools/fb_fillet_rhino.py compare <folder> <record.jsonl> [--show 10]
+  python tools/fb/fb_fillet_rhino.py compare <folder> <record.jsonl> [--show 10]
 Edges are found in Rhino by the middles the record gives (all edges of the tangent chains; where Rhino has parted an edge, the other parts too).
 """
 import collections, glob, json, math, os, subprocess, sys, time
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 import fb_many_corpus as mc  # noqa: E402
 import fb_rhino_bool as rb  # noqa: E402
 import realcorpus_run as rc  # noqa: E402

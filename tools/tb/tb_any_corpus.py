@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The one reader of B-reps of trimmed faces (tb_any.hpp, tbSolidOfBrepAny) on the real-part corpus, each solid in a
-process of its own (tools/tb_any_step.cpp), and the comparison with the records of the two readers it is made of.
+process of its own (tools/tb/tb_any_step.cpp), and the comparison with the records of the two readers it is made of.
 
   tb_any_corpus.py run <list.jsonl> <out.jsonl> [--exe build/tb_any_step.exe] [--data ../corpus-data] [--jobs 4]
                        [--timeout 240] [--mode read|mesh] [--only-read]

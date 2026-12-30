@@ -20,19 +20,19 @@
 //     bf        a pocket: from outside the face of the box nearest to P up to P, round P in the two other directions
 //     br        a block turned by R, through P: 11/32 m by 17/32 m across, through the whole box along R ez
 //     s0 s1     a ball round P, radius 19/64 m and 45/64 m
-//     m0 m1     a copy of the solid itself, moved (m1: and turned) - the two variants of tools/tb_bool_step.cpp `moved`
+//     m0 m1     a copy of the solid itself, moved (m1: and turned) - the two variants of tools/tb/tb_bool_step.cpp `moved`
 //     fb0 fb1   a box with one face IN the plane of a flat face of the solid: into the solid (fb0), away from it (fb1)
 //     fc0 fc1 fc2  a cylinder with the AXIS of a cylinder of the solid: 3/2 of its radius, 1/2, and the same radius
 //   TB_ASK="x,y,z;x,y,z;...": after the Boolean, every such point is asked of the solid, the tool and the result
 //   (tbPointInSolid, exact for the double given): "asked": [[in solid, in tool, in result], ...] - to judge points on
-//   which Rhino's IsPointInside disagrees (tools/tb_tool_corpus.py points).
-//   TB_POINTS=n: the referee by points of tools/tb_bool_step.cpp (n random rational points asked of the two operands and
+//   which Rhino's IsPointInside disagrees (tools/tb/tb_tool_corpus.py points).
+//   TB_POINTS=n: the referee by points of tools/tb/tb_bool_step.cpp (n random rational points asked of the two operands and
 //   of the result; it stops after TB_POINTS_LIMIT seconds, default 20).  TB_TOOL_LIMIT=s (default 90): reading the solid and the Boolean together may
 //   take s seconds; then the process prints "status": "timeout" and ends. Making the tool has the same limit of its own
 //   ("status": "tool timeout": a moved copy of a large solid is built and proved anew). Writing files and the referee are not counted.
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb_tool_step.cpp -o build/tb_tool_step.exe -Wl,--stack,8388608
+//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_tool_step.cpp -o build/tb_tool_step.exe -Wl,--stack,8388608
 #include "tb_step_out.hpp"
 #include "step_tb_tangent.hpp"
 #include "tb_boolean.hpp"
@@ -48,7 +48,7 @@
 #include <thread>
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wunused-function"
-namespace pairout {  // (readSolid, sizeOf, moveOf, readMoved, samePlanes, measure of tools/tb_bool_step.cpp; writeOne of tools/tb_pair_out.cpp)
+namespace pairout {  // (readSolid, sizeOf, moveOf, readMoved, samePlanes, measure of tools/tb/tb_bool_step.cpp; writeOne of tools/tb/tb_pair_out.cpp)
 #include "tb_pair_out.cpp"
 }
 #pragma GCC diagnostic pop
@@ -72,7 +72,7 @@ static void watch() {
     if (s >= 0 && g_used + (now() - s) > g_limit) { std::printf(", \"status\": \"timeout\", \"limit\": %g}\n", (double)g_limit); std::fflush(stdout); std::_Exit(0); } }
 }
 
-// ---- the solids of the tools (as tools/tb_attack37.cpp and tests/tests_tb_boolean.cpp make them)
+// ---- the solids of the tools (as tools/tb/tb_attack37.cpp and tests/tests_tb_boolean.cpp make them)
 static NurbsCurve circleAt(const V3& c, const V3& e1, const V3& e2, const Q& r) {
   const long long X[9] = {1, 1, 0, -1, -1, -1, 0, 1, 1}, Y[9] = {0, 1, 1, 1, 0, -1, -1, -1, 0}, W[9] = {1, 1, 2, 2, 4, 4, 8, 8, 16};
   std::vector<V3> p; std::vector<Q> w; for (int i = 0; i < 9; ++i) { p.push_back(c + e1 * (r * q(X[i])) + e2 * (r * q(Y[i]))); w.push_back(q(W[i])); }
@@ -258,7 +258,7 @@ int main(int argc, char** argv) {
     disarm();
     std::printf(", \"seconds\": %.3f, \"contact\": %d", now() - t0, ek::tbFlushContact()); pairtool::measure("result", R); std::printf(", \"solved\": true"); std::fflush(stdout);
     if (!pr.empty()) { std::printf("%s", writeOne("written", R, pr, length, true).c_str()); std::fflush(stdout); }
-    if (const char* pe = std::getenv("TB_POINTS")) {  // (the referee of tools/tb_bool_step.cpp runOp, with a limit of time)
+    if (const char* pe = std::getenv("TB_POINTS")) {  // (the referee of tools/tb/tb_bool_step.cpp runOp, with a limit of time)
       const int n = std::max(1, std::atoi(pe)); const double tp = now(); int asked = 0, told = 0, wrong = 0; double l6[6], h6[6], small = 1e300; bool have = false;
       for (int i = 0; i < 6; ++i) { l6[i] = 1e300; h6[i] = -1e300; }
       for (const TbSolid* S : {&T, &M.B}) { ek::tb_detail::Ctx C(*S); double l[3], h[3]; if (!ek::tbb_detail::solidBox(C, l, h)) continue; have = true; for (int c = 0; c < 3; ++c) { l6[c] = std::min(l6[c], l[c]); h6[c] = std::max(h6[c], h[c]); }

@@ -1,7 +1,7 @@
 // fb_rhino_ways.cpp - where Rhino may go another way than we do: how far a chamfer of two curves goes, which place of one rail belongs to which of the other, lofts of sections of lines
 // and arcs that go on in one another, what stays when a trim is taken away, faces cut at their knots, extrusions up to another thing, the corner of chamfered edges, ribs and bosses.
 // What goes in and what comes out as STEP files (i_NAME_k, o_NAME_k) and numbers (ways.jsonl), for tools/rhino/ways.py.
-//   c++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_ways tools/fb_rhino_ways.cpp && mkdir -p build/ways && build/rhino_ways build/ways
+//   c++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_ways tools/fb/fb_rhino_ways.cpp && mkdir -p build/ways && build/rhino_ways build/ways
 //   then python3 tools/rhino/mac_rhino.py run tools/rhino/ways.py build/ways
 #include "fast/fb_boolean.hpp"
 #include "fast/fb_step_open.hpp"

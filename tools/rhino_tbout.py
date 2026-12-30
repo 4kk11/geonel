@@ -1,8 +1,8 @@
 #! python3
-# rhino_tbout.py - runs INSIDE Rhino 8 (rhinocode script <copy made by tools/tb_out_rhino.py job>): imports each STEP file of the job into
-# a headless document and records whether it is a valid closed solid, its faces, naked edges and volume. See tools/tb_out_rhino.py.
+# rhino_tbout.py - runs INSIDE Rhino 8 (rhinocode script <copy made by tools/tb/tb_out_rhino.py job>): imports each STEP file of the job into
+# a headless document and records whether it is a valid closed solid, its faces, naked edges and volume. See tools/tb/tb_out_rhino.py.
 import Rhino, json, os
-JOB = r"@JOB@"  # (tools/tb_out_rhino.py job writes a copy of this file with the path filled in: build/realcorpus/rhino_tbout_run.py)
+JOB = r"@JOB@"  # (tools/tb/tb_out_rhino.py job writes a copy of this file with the path filled in: build/realcorpus/rhino_tbout_run.py)
 job = json.load(open(JOB, encoding="utf-8"))
 def describe(b, e):
         ok, log = b.IsValidWithLog(); e["valid"] = bool(ok)

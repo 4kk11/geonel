@@ -5,7 +5,7 @@
 // with each other (V(shell) = V(S) - V(offset)), fastCheck passes: only a distance that is not the engine's shows it.
 // The judge: the distance to a fine triangle mesh of S (turn 0.05), brute force; points on a 30^3 grid.
 //   g++ -std=c++17 -O2 -Iinclude/ek -o e7 tests/chain_cases/e7_shell_out.cpp -lpthread && ./e7 tests/chain_cases/e7_shell_94.step
-// Found by tools/fb_chain 94 0 0 1 (the input of step 3, written by CHAIN_DUMP). Exit 1 while points are missing.
+// Found by tools/fb/fb_chain 94 0 0 1 (the input of step 3, written by CHAIN_DUMP). Exit 1 while points are missing.
 #include "../tests_fast_chain.hpp"
 #include <fstream>
 #include <sstream>

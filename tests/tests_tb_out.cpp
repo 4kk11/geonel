@@ -1,7 +1,7 @@
 // tests_tb_out.cpp — a B-rep of trimmed faces WRITTEN as a STEP file (tb_step_out.hpp): tbWriteStep / anyWriteStep.
 //
 // Every solid written here is checked three ways, none of which shares anything with the writer but the STEP parser:
-//   - the referee: the volume taken from the file's surfaces and curves alone (rv2 of tools/tb_tangent_step.cpp -
+//   - the referee: the volume taken from the file's surfaces and curves alone (rv2 of tools/tb/tb_tangent_step.cpp -
 //     the flux of every face, its curves as the file gives them), against the solid's own volume;
 //   - read back through the one entrance (anySolidsOfStep) and as trimmed faces (tbSolidsOfStepAny): the volume, the
 //     number of faces, and three cuts of the solid read back against the same cuts of the solid written;
@@ -26,7 +26,7 @@
 #pragma GCC diagnostic ignored "-Wunused-function"
 namespace rvtool {
 #define main tb_tangent_step_main
-#include "../tools/tb_tangent_step.cpp"
+#include "../tools/tb/tb_tangent_step.cpp"
 #undef main
 }
 #pragma GCC diagnostic pop

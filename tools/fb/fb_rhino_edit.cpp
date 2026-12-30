@@ -1,5 +1,5 @@
 // fb_rhino_edit.cpp - solids and what fb_offset.hpp, fb_push.hpp, fb_place.hpp make of them, as STEP files, for tools/rhino/compare_edit.py to do the same in Rhino 8.
-//   clang++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_edit tools/fb_rhino_edit.cpp && mkdir -p build/rhino_edit_check && build/rhino_edit build/rhino_edit_check
+//   clang++ -std=c++17 -O2 -Iinclude/ek -o build/rhino_edit tools/fb/fb_rhino_edit.cpp && mkdir -p build/rhino_edit_check && build/rhino_edit build/rhino_edit_check
 //   then compare_edit.py in Rhino (MCP run_python), D set to that folder. It works in a document without a window and leaves the open ones alone.
 #include "fast/fb_entry.hpp"
 #include "fast/fb_push.hpp"

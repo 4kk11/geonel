@@ -12,7 +12,7 @@
 | `tests.json` | テストスイートの実測（項目数・失敗数・秒） | `make status`（手で書かない） |
 | `bench.json` | 代表的な演算の時間（ms）と体積の照合 | `make bench`（手で書かない）。**ダッシュボードのページにはまだ出していない** |
 | `parity.json` / `parity_summary.json` | Rhino 8 との比較（1002 演算）。後者はダッシュボードに出す区分ごとの表 | `make parity`（Rhino が要る、約 40 分）のあと `python3 tools/parity_summary.py`。アセットを上げ直して `datasets/parity` を更新 |
-| `realmodels.json` / `realmodels_summary.json` | 実モデルコーパス v1（公開の STEP 538 個）と、食い込む演算の物差し。後者の `rows` がページの「実部品」の表になる（下の「ページが何を表示するか」） | `python tools/realcorpus_run.py merge`（記録から作り直す）のあと、**必ず `python tools/dashboard_rows.py`**（食い込む演算の行を足し、読める率を TB 込みに直し、古い数字に印を付け、meta を直す。merge だけだと消える）。食い込む演算の集計は `python tools/tb_tool_corpus.py summary … --json samples/realcorpus_v1_records/tb_tools_summary.json`。`docs/REALCORPUS.md` |
+| `realmodels.json` / `realmodels_summary.json` | 実モデルコーパス v1（公開の STEP 538 個）と、食い込む演算の物差し。後者の `rows` がページの「実部品」の表になる（下の「ページが何を表示するか」） | `python tools/realcorpus_run.py merge`（記録から作り直す）のあと、**必ず `python tools/dashboard_rows.py`**（食い込む演算の行を足し、読める率を TB 込みに直し、古い数字に印を付け、meta を直す。merge だけだと消える）。食い込む演算の集計は `python tools/tb/tb_tool_corpus.py summary … --json samples/realcorpus_v1_records/tb_tools_summary.json`。`docs/REALCORPUS.md` |
 | `now.json` | 「いまやっていること」（実行中・完了・次）。**発注者の指示（2026-12-03）: 作業の節目ごとに必ず書き直してダッシュボードに反映する** | 手で書き直し、アセットを上げ直して `datasets/now` の `source.url` と `updated` を更新 |
 | `milestones.json` | 100 までの配点と獲得点（利用者の目の 8 項目。どの項目も実測の数字から機械的に決まる。いま 67） | `python tools/score.py`（手で書かない）。「使う入口」と「未修正の誤りの数」だけは `tools/score.py` の中の表を直す |
 | `milestones_until_2026-12-22.json` | 組み替える前の採点表（81 点）。記録として残す。ページには出さない | 直さない |

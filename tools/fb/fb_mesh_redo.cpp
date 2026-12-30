@@ -1,6 +1,6 @@
 // fb_mesh_redo — the triangles of shapes on which meshSolid draws faces again finer (flat eggs, thin ellipsoids, a loft that runs through
 // itself, the same cut and turned): how many triangles, how many look the other way, how long. To set two versions side by side.
-//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/fbredo tools/fb_mesh_redo.cpp && EK_FB_THREADS=1 build/fbredo [a.step ...]
+//   g++ -std=c++17 -O2 -ffp-contract=off -Iinclude/ek -o build/fbredo tools/fb/fb_mesh_redo.cpp && EK_FB_THREADS=1 build/fbredo [a.step ...]
 // One line a shape and a setting; the STEP files given are meshed at four settings (sag of the size and turn and most).
 #include "fast/fb_boolean.hpp"
 #include "fast/fb_make.hpp"

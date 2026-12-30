@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""fb_chain.py — runs tools/fb_chain.cpp over many seeds, one process per seed (a crash or a run that does not end is caught),
+"""fb_chain.py — runs tools/fb/fb_chain.cpp over many seeds, one process per seed (a crash or a run that does not end is caught),
 and counts: per operation ok / refused (by kind) / wrong / none, crashes and timeouts, times, and which operation is refused
 most after which.
 
-  python3 tools/fb_chain.py run  --bin build/chain/fb_chain_gcc --seeds 1-200 --out build/chain/gcc [--jobs 3] [--timeout 300] [--env K=V]
-  python3 tools/fb_chain.py sum  build/chain/gcc                     tables (markdown) of one run
-  python3 tools/fb_chain.py diff build/chain/gcc build/chain/clang   steps whose answer differs (time not counted)
-  python3 tools/fb_chain.py compare old=build/chain/a new=build/chain/b   per operation: ok / refused / wrong and times, side by side
+  python3 tools/fb/fb_chain.py run  --bin build/chain/fb_chain_gcc --seeds 1-200 --out build/chain/gcc [--jobs 3] [--timeout 300] [--env K=V]
+  python3 tools/fb/fb_chain.py sum  build/chain/gcc                     tables (markdown) of one run
+  python3 tools/fb/fb_chain.py diff build/chain/gcc build/chain/clang   steps whose answer differs (time not counted)
+  python3 tools/fb/fb_chain.py compare old=build/chain/a new=build/chain/b   per operation: ok / refused / wrong and times, side by side
 """
 import argparse, collections, concurrent.futures as cf, os, re, signal, statistics, subprocess, sys
 

@@ -1,4 +1,4 @@
-// tools/fb_chamfer_ways.cpp - one chamfer turned many ways, or gone every way there is: the volume has to stay what it is, or the answer has to be a refusal.   <exe> turned|ways [turns = 24]
+// tools/fb/fb_chamfer_ways.cpp - one chamfer turned many ways, or gone every way there is: the volume has to stay what it is, or the answer has to be a refusal.   <exe> turned|ways [turns = 24]
 //   a job a line on stdin: name TAB A.step TAB d in mm TAB x y z x y z ... (points on the edges, in mm); a line of JSON for each
 // turned: the solid turned, written as STEP and read again, chamfered. The turns are the same for every job; the first is none. With OUT=folder every result is written there as name_turn.step.
 // ways: fastChamfer goes several ways one after the other and gives back the first that comes out sound. Here each is gone by itself, and with each size of the tools: `w` tells the volume of all that come out.

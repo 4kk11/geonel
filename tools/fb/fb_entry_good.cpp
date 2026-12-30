@@ -1,10 +1,10 @@
-// tools/fb_entry_good.cpp — the entrance (fastAnswer, fb_entry.hpp) on operands of several shells, made from every solid of samples/ that reads
+// tools/fb/fb_entry_good.cpp — the entrance (fastAnswer, fb_entry.hpp) on operands of several shells, made from every solid of samples/ that reads
 // and checks: the solid with a copy far apart, with a copy moved by a third of its size (they overlap), and with a void inside (the solid small
 // and turned inside out, in a cube the Boolean finds all within it). Each is written to a file as one operand (solid 0 of the file, and solid 1
-// where the writer made two), and united, intersected and taken away with a box, a rod and a ball as tools/fb_samples.cpp does.
+// where the writer made two), and united, intersected and taken away with a box, a rod and a ball as tools/fb/fb_samples.cpp does.
 // Prints per list how many answers were ok, refused (by kind), and said not one solid; with FBE_EACH=1 one line and a hash per answer, so that
 // two versions can be compared answer by answer.
-//   g++ -std=c++17 -O2 -Iinclude/ek -o egood tools/fb_entry_good.cpp -lpthread && ./egood samples [how many solids, default all]
+//   g++ -std=c++17 -O2 -Iinclude/ek -o egood tools/fb/fb_entry_good.cpp -lpthread && ./egood samples [how many solids, default all]
 #include "fast/fb_entry.hpp"
 #include "fast/fb_make.hpp"
 #include <cstdio>

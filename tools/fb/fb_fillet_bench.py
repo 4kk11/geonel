@@ -1,21 +1,21 @@
 """The rounding of edges by three kernels - ours, Rhino 8, OCCT - on the same tasks: who answers, who is right, how long it takes.
 
-  python tools/fb_fillet_corpus.py --out build/fillet_time.jsonl --jobs 4            ours, for the times
-  FILLET_JUDGE=1 python tools/fb_fillet_corpus.py --out build/fillet_judged.jsonl    ours, every answer looked at by the judge
-  python tools/fb_fillet_rhino.py run <folder> <record> ...                          Rhino's answers  (folder/rhino_fillet*.jsonl)
-  python tools/fb_fillet_occt.py run <folder> <record> ...                           OCCT's answers   (folder/occt_fillet*.jsonl)
-  python tools/fb_fillet_bench.py judge <folder> build/fillet_time.jsonl build/fillet_judged.jsonl     which answers have to be looked at
-        (needs build/fjs.exe, made of tools/fillet_judge_step.cpp; writes folder/need_rhino.txt, need_occt.txt; run the two tools above with --keep @these, then this again: it judges what is saved)
-  python tools/fb_fillet_bench.py table <folder> build/fillet_time.jsonl build/fillet_judged.jsonl [--out samples/fast_v1_records/fillet_three.jsonl]
+  python tools/fb/fb_fillet_corpus.py --out build/fillet_time.jsonl --jobs 4            ours, for the times
+  FILLET_JUDGE=1 python tools/fb/fb_fillet_corpus.py --out build/fillet_judged.jsonl    ours, every answer looked at by the judge
+  python tools/fb/fb_fillet_rhino.py run <folder> <record> ...                          Rhino's answers  (folder/rhino_fillet*.jsonl)
+  python tools/fb/fb_fillet_occt.py run <folder> <record> ...                           OCCT's answers   (folder/occt_fillet*.jsonl)
+  python tools/fb/fb_fillet_bench.py judge <folder> build/fillet_time.jsonl build/fillet_judged.jsonl     which answers have to be looked at
+        (needs build/fjs.exe, made of tools/fb/fillet_judge_step.cpp; writes folder/need_rhino.txt, need_occt.txt; run the two tools above with --keep @these, then this again: it judges what is saved)
+  python tools/fb/fb_fillet_bench.py table <folder> build/fillet_time.jsonl build/fillet_judged.jsonl [--out samples/fast_v1_records/fillet_three.jsonl]
 
 What is right. Two kernels that change the volume by the same (2 % of the change, or 1e-5 of the solid): both right. An answer that nobody
-shares is looked at by itself (tests/fillet_judge.hpp, tools/fillet_judge_step.cpp): at places all over its blends the ball of the radius must
+shares is looked at by itself (tests/fillet_judge.hpp, tools/fb/fillet_judge_step.cpp): at places all over its blends the ball of the radius must
 touch two other faces, and no edge that was asked for may still be there. right: at 95 % of the places or more. other: at 50 to 95 %: a patch
 that is no rolling ball fills a corner. wrong: at fewer, or an edge is still there. untold: the result cannot be read, or was not saved.
 """
 import argparse, collections, glob, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 K = ("ek", "Rhino", "OCCT")
 
 def records(path): return {(r["file"], r["k"], r["t"]): r for r in map(json.loads, open(path, encoding="utf-8")) if "k" in r}

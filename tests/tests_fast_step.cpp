@@ -260,7 +260,7 @@ static void turned() {
       catch (const std::exception& e) { ok(false, name + ": " + e.what()); } catch (const fin::Bad& e) { ok(false, name + ": " + e.m); } } } }
 
 
-// ---- files of samples/ broken as tools/fb_read_fuzz.cpp broke them (2026-12-25): what was read wrong, or took a minute. The referee is the
+// ---- files of samples/ broken as tools/fb/fb_read_fuzz.cpp broke them (2026-12-25): what was read wrong, or took a minute. The referee is the
 // untouched file (its volume), and fastCheck for what is read
 
 // ---- the flag of every bound of a written shape told the other way, one at a time (2026-12-25, from files OCCT writes: a whole torus of one face
@@ -388,7 +388,7 @@ static void corner() {
     if (back.size() == 1 && back[0].ok) ok(std::fabs(fastVolume(back[0].s) - want) <= 1e-9, std::string(w) + ": read back, the volume");
     Box b; for (const Vertex& v : R.v) b.add(v.p); Solid D = R; if (dropSlivers(D, std::min(1e-4, 2e-5 * b.size()))) for (const Edge& e : D.e) if (e.v0 == e.v1) ok(dist(e.c.eval(e.t0), e.c.eval(e.t1)) <= 1e-9, std::string(w) + ": what is left has no closed edge with an open curve"); } }
 
-// E13 (tools/fb_chain 466 step 19 on main ee54821, the chain's tests/chain_cases/e13_sliver_step.cpp): corner() with a free-form cut. The small
+// E13 (tools/fb/fb_chain 466 step 19 on main ee54821, the chain's tests/chain_cases/e13_sliver_step.cpp): corner() with a free-form cut. The small
 // triangle is a face on a B-spline with point-list edges; dropping its two short sides left the long one as a closed edge that does not come back,
 // and the file read back with a face of no area (fastCheck let it through; mirrored: "the border runs the wrong way round"), or not at all ("an edge
 // without a length"). The block under makeBumpy's free-form top, bent by bend over its 4 x 4, turned so that the top passes through the first point

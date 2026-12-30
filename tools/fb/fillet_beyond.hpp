@@ -1,4 +1,4 @@
-// tools/fillet_beyond.hpp — does the ball of a fillet touch a face that nobody asked for? (a groove or a step beside the edge: the ball rolls over it
+// tools/fb/fillet_beyond.hpp — does the ball of a fillet touch a face that nobody asked for? (a groove or a step beside the edge: the ball rolls over it
 // and rests on what lies behind; the shape is the ball's all the same, but edges that were not picked are cut too)
 // Every blend is looked at in some places: the ball there, and the faces of A it touches within their borders. Faces beside the edges that were
 // rounded, and what goes on from those smoothly, are the asked ones.

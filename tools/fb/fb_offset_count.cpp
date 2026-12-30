@@ -1,5 +1,5 @@
 // fb_offset_count.cpp - offset and shell on every solid of a STEP file, one line an operation: what came out, why it was refused, how long it took; and which of the ways of the second try solved it.
-//   fb_offset_count <file.step> [first operation, 0] [limit in seconds, 120]        (tools/fb_offset_count.py builds it, runs it over folders and counts)
+//   fb_offset_count <file.step> [first operation, 0] [limit in seconds, 120]        (tools/fb/fb_offset_count.py builds it, runs it over folders and counts)
 // Four operations a solid: offset0 +0.002 and offset1 -0.002 of the size of its box, shell0 with a wall of 0.004 of it, shell1 the same with the first flat face left out.
 // solved: faces, volume to the last digit, a hash of the STEP text (two builds give the same answer where these are the same); then e edges, v vertices, area, tol: the greatest of the solid, its edges and its
 // vertices, top: a hash of what hangs together, check: 1 where fastCheck passes. cpu: seconds of the thread.

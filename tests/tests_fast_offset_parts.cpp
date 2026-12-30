@@ -1,7 +1,7 @@
 // tests_fast_offset_parts — offsets and hollowed solids of part-like solids: a milled plate with holes (through, blind with a drill point, countersunk, counterbored), bosses, ribs,
 // slots, pockets, small shallow steps, roundings and chamfers of several sizes (include/ek/fast/fb_offset.hpp, fb_offset_parts.hpp).
-//   FBP_N=n     parts (from seed 1; without FBP_N, FBP_OWN, FBP_ONLY, FBP_FROM: plates made here with two features, seeds 1-12, and parts 11 and 14 of tools/fb_parts.hpp)   FBP_FROM=s: the first seed   FBP_SAY=1: every case, its time and why it is refused   FBP_OWN=1: the plates made here, not tools/fb_parts.hpp
-// The distances as tools/fb_real_ops.cpp has them: offset d = 0.002 L (+1 or -1) U(0.5, 1.5), and d / 2 (both have to be solved); hollowed t = 0.004 L U(0.5, 1.5), and t / 2, without
+//   FBP_N=n     parts (from seed 1; without FBP_N, FBP_OWN, FBP_ONLY, FBP_FROM: plates made here with two features, seeds 1-12, and parts 11 and 14 of tools/fb/fb_parts.hpp)   FBP_FROM=s: the first seed   FBP_SAY=1: every case, its time and why it is refused   FBP_OWN=1: the plates made here, not tools/fb/fb_parts.hpp
+// The distances as tools/fb/fb_real_ops.cpp has them: offset d = 0.002 L (+1 or -1) U(0.5, 1.5), and d / 2 (both have to be solved); hollowed t = 0.004 L U(0.5, 1.5), and t / 2, without
 // any face or without one of the three largest flat faces. Where both ways solve, the solids are the same (volume, faces once those that go on in one another are one, places inside); what only this way solves is held against
 // referees of its own: how the volume grows against the area (4 b - a = A d within 5%), places at the distance, the checks, and the solid read back from its file.
 // Random numbers: the raw values of std::mt19937, one draw in a statement (no distribution: they differ between the libraries).
@@ -12,7 +12,7 @@
 #include "fast/fb_mesh.hpp"
 #include "fast/fb_offset.hpp"
 #include "fast/fb_offset_parts.hpp"
-#include "../tools/fb_parts.hpp"
+#include "../tools/fb/fb_parts.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -112,7 +112,7 @@ int main() {
   openBesideRounding(); pastTheEnd();
   const int N = std::getenv("FBP_N") ? std::atoi(std::getenv("FBP_N")) : 3; const unsigned from = std::getenv("FBP_FROM") ? (unsigned)std::atoi(std::getenv("FBP_FROM")) : 1u; const bool say = std::getenv("FBP_SAY") != nullptr, own = std::getenv("FBP_OWN") != nullptr; if (std::getenv("FBP_KINDS")) g_kinds = (unsigned)std::strtoul(std::getenv("FBP_KINDS"), nullptr, 0);
   if (std::getenv("FBP_MAXF")) g_maxf = std::atoi(std::getenv("FBP_MAXF"));
-  // the cases: as asked; without anything asked, the plates made here with two features (seeds 1-12) and two parts of tools/fb_parts.hpp that this way solves (11, 14)
+  // the cases: as asked; without anything asked, the plates made here with two features (seeds 1-12) and two parts of tools/fb/fb_parts.hpp that this way solves (11, 14)
   struct Case { bool own; unsigned seed; int maxf; }; std::vector<Case> cases; if (std::getenv("FBP_N") || std::getenv("FBP_OWN") || std::getenv("FBP_ONLY") || std::getenv("FBP_FROM")) { for (int i = 0; i < N; ++i) cases.push_back({own, from + (unsigned)i, g_maxf}); } else { for (unsigned i = 1; i <= 12; ++i) cases.push_back({true, i, 2}); cases.push_back({false, 11, 0}); cases.push_back({false, 14, 0}); }
   Tally off[2], parts[2], both[2], shell[2], shellP[2], shellE[2]; int only = 0, onlyBase = 0, onlyShell = 0;
   for (const Case& c : cases) { const unsigned seed = c.seed; g_maxf = c.maxf; if (std::getenv("FBP_ONLY") && (unsigned)std::atoi(std::getenv("FBP_ONLY")) != seed) continue; const auto t0 = std::chrono::steady_clock::now(); Solid S; std::string name; if (c.own) { const Part P = part(seed * 1000u); S = P.s; name = P.name; } else { const fparts::Part P = fparts::makePart(seed); S = P.s; name = P.base + ", " + std::to_string(P.steps.size()) + " steps"; } const double made = secs(t0);
@@ -139,7 +139,7 @@ int main() {
       if (g2 && !g1) { ++onlyShell; std::string why; ok(fastCheck(Y1, &why), ws + ": " + why); const double V = fastVolume(S), a = fastVolume(Y1), b = fastVolume(Y2); double gone = 0; for (int f : open) gone += fastArea(faceSheet(S, f)); ok(fastVolume(Y1) < V && std::fabs(4 * b - a - (area - gone) * t) <= 0.05 * (area - gone) * t, ws + ": the walls hold " + std::to_string(4 * b - a) + " for " + std::to_string((area - gone) * t)); apart(ws, S, -t, Y1); apart(ws + " / 2", S, -0.5 * t, Y2); { FastInside in(Y1), was(S); int bad = 0, seen = 0; for (int f = 0; f < (int)S.f.size(); ++f) { if (std::find(open.begin(), open.end(), f) != open.end()) continue; for (const Spot& z : gridOn(S, f, 3, 3)) if (z.on) { const P3 x = z.f.o - z.f.z * (0.5 * t); bool w = false, y = false; try { w = was(x); } catch (const FastError&) {} if (!w) continue; ++seen; try { y = in(x); } catch (const FastError&) {} if (!y) ++bad; } } ok(bad == 0, ws + ": " + std::to_string(bad) + " of " + std::to_string(seen) + " places half a wall in are not in the walls"); } try { const double v = fastVolume(back(Y1)); ok(std::fabs(v - fastVolume(Y1)) <= 1e-6 * fastVolume(Y1), ws + ": from its file " + std::to_string(v)); } catch (const FastError& e) { ok(false, ws + ", its file: " + e.what()); } } } }
   const char* dir[2] = {"outwards", "inwards"}; for (int k = 0; k < 2; ++k) { std::printf(" %s\n", dir[k]); show("offset (fb_offset.hpp)", off[k]); show("offset (by parts)", parts[k]); show("offset (either)", both[k]); }
   const char* how[2] = {"closed", "one face open"}; for (int k = 0; k < 2; ++k) { std::printf(" shell, %s\n", how[k]); show("shell (fb_offset.hpp)", shell[k]); show("shell (by parts)", shellP[k]); show("shell (either)", shellE[k]); } std::printf("  offsets solved by parts only: %d, by fb_offset.hpp only: %d; shells by parts only: %d\n", only, onlyBase, onlyShell);
-  // a moved smooth edge whose points came twice in a row (part 6 of tools/fb_parts.hpp, offset d as above: 0.2375): refused for that once, not now (solved or refused for the shape)
+  // a moved smooth edge whose points came twice in a row (part 6 of tools/fb/fb_parts.hpp, offset d as above: 0.2375): refused for that once, not now (solved or refused for the shape)
   if (cases.size() == 14) { const Solid S = fparts::makePart(6).s; rnd.seed(6u * 7919u + 17u); const int sign = (rnd() % 2u) ? 1 : -1; const double d = 0.002 * fmeet::boxOfAll(S).size() * sign * R(0.5, 1.5); std::string why; try { offsetByParts(S, d); } catch (const FastError& e) { why = e.what(); } ok(why.find("twice in a row") == std::string::npos, "part 6, offset 0.2375: " + why); }
   // what it may take is told by the number of faces, not by the clock: a part of 102 faces is refused before anything is cut, moved and hollowed, closed and with a face left out
   if (cases.size() == 14) { const Solid S = fparts::makePart(1).s; const double d = 0.002 * fmeet::boxOfAll(S).size(); int flat = 0; while (S.f[(size_t)flat].s.kind != Surf::Plane) ++flat; ok(S.f.size() > 100, "part 1 has " + std::to_string(S.f.size()) + " faces");

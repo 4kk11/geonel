@@ -1,4 +1,4 @@
-# Meshes of ours (M: tools/fb_rhino_meshes.cpp, put in front of this) as Rhino.Geometry.Mesh: are they closed and sound to Rhino, and as large. In Rhino only; calculations alone, no document is touched.
+# Meshes of ours (M: tools/fb/fb_rhino_meshes.cpp, put in front of this) as Rhino.Geometry.Mesh: are they closed and sound to Rhino, and as large. In Rhino only; calculations alone, no document is touched.
 import Rhino.Geometry as G
 for n,(v,f,vol,area) in M.items():
     m=G.Mesh()

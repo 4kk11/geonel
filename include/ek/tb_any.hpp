@@ -13,7 +13,7 @@
 //                      step_tb_tangent.hpp's way (the two ways are disjoint: tbSpecOfBrep refuses every solid with a
 //                      tangent edge by that reason, and ttSolidOfBrep is made for those), and that way too where a
 //                      circle touches a line in a vertex (ttKissInBrep: the rim of a countersink on the side of a
-//                      hexagonal block) - the same turn as tools/tb_tangent_step.cpp takes.
+//                      hexagonal block) - the same turn as tools/tb/tb_tangent_step.cpp takes.
 //   anyOfBrep          one solid of a STEP file: first exactly what solidsOfStep (step.hpp) does for it - a solid that
 //                      was read so far is the same solid, bit for bit - and only where that refuses, as a TbSolid.
 //   anySolidsOfStep    every solid of a file that way (a solid neither way reads: an entry with the two reasons).

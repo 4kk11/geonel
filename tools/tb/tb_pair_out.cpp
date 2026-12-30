@@ -1,7 +1,7 @@
-// tb_pair_out — two solids of ONE STEP file, read as the measurement of pairs reads them (tools/tb_bool_step.cpp
+// tb_pair_out — two solids of ONE STEP file, read as the measurement of pairs reads them (tools/tb/tb_bool_step.cpp
 // `pair`: one unit of length for both, the second with the list of the surfaces of the first), one Boolean of the two
 // (tb_boolean.hpp), and the two solids and the result WRITTEN as STEP files (tb_step_out.hpp) in the unit of length of
-// the file they came from - for another system to judge (Rhino: tools/tb_pair_rhino.py, tools/rhino_pairbool.py).
+// the file they came from - for another system to judge (Rhino: tools/tb/tb_pair_rhino.py, tools/rhino_pairbool.py).
 // Prints one line of JSON. The file is only read as text.
 //
 //   tb_pair_out <file> <k1> <k2> <op> <prefix>        op: 0 union, 1 intersection, 2 difference (k1 - k2)
@@ -13,7 +13,7 @@
 //   A file read back as ANOTHER solid is not kept ("write": "withdrawn").
 //
 // build (Windows, llvm-mingw):
-//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb_pair_out.cpp -o build/tb_pair_out.exe -Wl,--stack,8388608
+//   clang++ -std=c++17 -O2 -Iinclude/ek tools/tb/tb_pair_out.cpp -o build/tb_pair_out.exe -Wl,--stack,8388608
 #include "tb_step_out.hpp"
 #include "step_tb_tangent.hpp"
 #include "tb_boolean.hpp"
@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
     const std::vector<LooseBrep> bs = readStep(ss.str());
     const size_t k[2] = {(size_t)std::atoi(argv[2]), (size_t)std::atoi(argv[3])}; if (k[0] >= bs.size() || k[1] >= bs.size()) { std::printf("{\"status\": \"no such solid\"}\n"); return 2; }
     const int opArg = std::atoi(argv[4]); const Op op = opArg == 0 ? Op::Union : opArg == 1 ? Op::Intersection : Op::Difference;
-    // ---- reading: exactly the lines of twoSolids() of tools/tb_bool_step.cpp for `pair`
+    // ---- reading: exactly the lines of twoSolids() of tools/tb/tb_bool_step.cpp for `pair`
     TbSolid T[2]; double lo[3], hi[3]; ek::TbShared fileSurfaces; double size = 0;
     for (int i = 0; i < 2; ++i) { if (!pairtool::sizeOf(bs[k[i]], lo, hi)) continue; size = std::max(size, std::sqrt((hi[0] - lo[0]) * (hi[0] - lo[0]) + (hi[1] - lo[1]) * (hi[1] - lo[1]) + (hi[2] - lo[2]) * (hi[2] - lo[2]))); }
     if (size > 0 && !std::getenv("EK_TB_OWNUNIT")) ek::tbReadUnit() = ek::tbUnitOf(size);

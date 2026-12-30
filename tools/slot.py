@@ -4,7 +4,7 @@
   slot.py [--limit 1800] [--slots 2] [--wait 7200] -- <command ...>      waits for a free place, runs the command, ends with its exit code (124: over the limit, 75: no place came free)
   slot.py --who                                                          who holds the places
 
-For whatever takes more than about two minutes or more than one core: the corpus (tools/fb_real_ops.py), random runs in numbers, app_chain, sanitizers. Not for the
+For whatever takes more than about two minutes or more than one core: the corpus (tools/fb/fb_real_ops.py), random runs in numbers, app_chain, sanitizers. Not for the
 examiner, nor for building and testing one suite. A place is a lock of the system on a file, held by the command as well: it is free again when both
 have ended, however that comes about.
 """

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """fb_all_corpus.py - every solid of the corpus (free-form faces too) against four tools, three operations each, with
-the fast engine (tools/fb_all_step.cpp), and the table by kind of solid. No other engine answers these: what is checked
+the fast engine (tools/fb/fb_all_step.cpp), and the table by kind of solid. No other engine answers these: what is checked
 is the engine's own check and the identities of the volumes.
 
-  python tools/fb_all_corpus.py [--out samples/fast_v1_records/all.jsonl] [--exe build/fb_all_step.exe] [--jobs 3]
+  python tools/fb/fb_all_corpus.py [--out samples/fast_v1_records/all.jsonl] [--exe build/fb_all_step.exe] [--jobs 3]
 """
 import argparse, collections, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 import realcorpus_run as rc  # noqa: E402
 ap = argparse.ArgumentParser(); ap.add_argument("--out", default=os.path.join(rc.ROOT, "samples", "fast_v1_records", "all.jsonl")); ap.add_argument("--exe", default="build/fb_all_step.exe"); ap.add_argument("--jobs", type=int, default=3); ap.add_argument("--table", action="store_true"); a = ap.parse_args()
 OPS = ("union", "intersection", "difference")

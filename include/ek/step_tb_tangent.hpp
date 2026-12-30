@@ -175,7 +175,7 @@ inline bool& ttKeepFreeFormApart() { static bool k = false; return k; }  // (tes
 // read before is read as before. ttNoRails() = true (or EK_TB_NORAIL): never (tests; the reader as until then).
 namespace stt_detail { inline bool& railPass() { static bool on = false; return on; } inline bool& railSeen() { static bool seen = false; return seen; } }
 inline bool& ttNoRails() { static bool off = std::getenv("EK_TB_NORAIL") != nullptr; return off; }
-// (for measuring only - tools/tb_refusal_census.cpp: when set, the pass that tells which edges are tangent does not stop
+// (for measuring only - tools/tb/tb_refusal_census.cpp: when set, the pass that tells which edges are tangent does not stop
 //  at the first edge it cannot read; every reason is counted here, per edge, and the reading is refused after the pass
 //  with the first of them. Null - always, but in that tool - changes nothing.)
 namespace stt_detail { inline std::map<std::string, int>*& edgeCensus() { static std::map<std::string, int>* c = nullptr; return c; } }

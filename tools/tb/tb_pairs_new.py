@@ -2,7 +2,7 @@
 """The list of the pairs of solids of one file, made again, and the operations that an earlier record does not have.
 
   tb_pairs_new.py list <tb_corpus.jsonl>[,<more>...] <kernel.jsonl> <earlier pairs.jsonl> <jobs.json> [--exe build/tb_bool_step.exe] [--data ../corpus-data]
-        the solids that were read as B-reps of trimmed faces: `read` in one of the lists of tools/tb_bool_corpus.py
+        the solids that were read as B-reps of trimmed faces: `read` in one of the lists of tools/tb/tb_bool_corpus.py
         (one line per solid: file, k, read.status), or a `tbread` step with the status `read` in the engine's records
         (kernel.jsonl of tools/realcorpus_run.py). Every two of them in one file whose boxes meet or touch (the same
         rule as tb_bool_corpus.py --mode pairs, without a cap). Written to <jobs.json>: the pairs that the earlier

@@ -1,7 +1,7 @@
-// fb_ssi_bench.cpp - the time of each operation on samples/ (about 30 s on one thread): the 9 Booleans of tools/fb_samples.cpp and the
-// 5 cuts of tools/fb_split_step.cpp (a turned plane, a plane along the axes, a cylinder, a free-form sheet, two crossing planes).
+// fb_ssi_bench.cpp - the time of each operation on samples/ (about 30 s on one thread): the 9 Booleans of tools/fb/fb_samples.cpp and the
+// 5 cuts of tools/fb/fb_split_step.cpp (a turned plane, a plane along the axes, a cylinder, a free-form sheet, two crossing planes).
 // The cuts are where most of the time goes: a free-form face meets the edges of the other (fb_ssi.hpp curveSurf) and the faces are traced (fb_face.hpp).
-//   g++ -std=c++17 -O2 -ffp-contract=off -pthread -I include/ek -o build/fb_ssi_bench tools/fb_ssi_bench.cpp
+//   g++ -std=c++17 -O2 -ffp-contract=off -pthread -I include/ek -o build/fb_ssi_bench tools/fb/fb_ssi_bench.cpp
 //   EK_FB_THREADS=1 build/fb_ssi_bench samples [part of a path] [repeats] > out.txt     one line an operation: file solid op free-faces ms answer
 //   NO_SPLIT=1 or NO_BOOL=1 leaves the one or the other out. The answers of two versions are the same when the lines are, but for the ms
 //   (python: [l.split()[:4] + l.split()[5:] for l in open(f)]). On stderr: the sums of the Booleans and of the cuts.

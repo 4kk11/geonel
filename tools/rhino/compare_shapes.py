@@ -1,8 +1,8 @@
-# Shapes of the fast engine read back by Rhino 8, and the same shapes built by Rhino itself (tools/fb_rhino_shapes.cpp makes the files). In Rhino only.
+# Shapes of the fast engine read back by Rhino 8, and the same shapes built by Rhino itself (tools/fb/fb_rhino_shapes.cpp makes the files). In Rhino only.
 import Rhino, json, glob, os, math
 import Rhino.Geometry as G
 from System.Collections.Generic import List
-P=G.Point3d; V=G.Vector3d; D=os.path.expanduser(os.environ.get('GEONEL_DIR','~/geonel')) + '/build/rhino_check/'  # the folder of tools/fb_rhino_shapes.cpp
+P=G.Point3d; V=G.Vector3d; D=os.path.expanduser(os.environ.get('GEONEL_DIR','~/geonel')) + '/build/rhino_check/'  # the folder of tools/fb/fb_rhino_shapes.cpp
 ours={}
 for l in open(D+'ours.jsonl'):
     r=json.loads(l); ours[r['name']]=r

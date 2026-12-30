@@ -8,6 +8,6 @@
 //   EK_FB_THREADS=1 ./d1g > a; EK_FB_THREADS=1 ./d1c > b; cmp a b      (a 2nd argument: print the solid before the map: alike)
 #include "../tests_fast_chain.hpp"
 int main(int argc, char**) {
-  chain::Run R(74); R.quiet = true; (void)R.g.I(26); R.go(2);  // tools/fb_chain 74: a ball and a torus united (step 1)
+  chain::Run R(74); R.quiet = true; (void)R.g.I(26); R.go(2);  // tools/fb/fb_chain 74: a ball and a torus united (step 1)
   if (argc > 1) { for (const fb::Edge& e : R.S.e) for (const fb::P3& p : e.c.pts) std::printf("%.17g %.17g %.17g\n", p.x, p.y, p.z); return 0; }
   fb::Frame f0; f0.o = chain::bbox(R.S).lo; std::printf("%s", fb::writeStepFast(fb::mapped(R.S, fb::scaleMap(f0, 0.9797798, 1.1966, 1.1))).c_str()); }

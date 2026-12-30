@@ -7,7 +7,7 @@
 Adopted on 2026-12-22 (docs/DECISIONS.md); the table before it is dashboard/milestones_until_2026-12-22.json. Every
 item is "weight x a rate that a file of records gives", rounded down; what is not measured counts 0 and says so.
 Since 2026-12-23 the figures are those of the fast engine, which the entrances use first: samples/fast_v1_records/
-summary.json (tools/fb_summary.py). Before that they were those of the exact engine (67 points on 2026-12-22).
+summary.json (tools/fb/fb_summary.py). Before that they were those of the exact engine (67 points on 2026-12-22).
 """
 import argparse, json, math, os
 

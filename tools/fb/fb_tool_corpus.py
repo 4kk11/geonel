@@ -3,18 +3,18 @@
 samples/realcorpus_v1_records/tb_tools.jsonl with the same tools (their numbers: samples/fast_v1_records/tool_params.jsonl).
 
   fb_tool_corpus.py run [--out samples/fast_v1_records/tools.jsonl] [--limit 10] [--jobs 1] [--keep <folder>] [--only text] [--every n]
-        one process a file (tools/fb_tool_step.cpp); after a crash or a timeout it is started again with what is left
+        one process a file (tools/fb/fb_tool_step.cpp); after a crash or a timeout it is started again with what is left
   fb_tool_corpus.py table [--out ...] [--show 20]
         how many are solved, the reasons where not; the volumes against the exact kernel ("volume" of the records) and
         Rhino ("rhino"); the seconds of the Boolean against both, on the operations that both solved
 """
 import argparse, collections, json, os, statistics, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 import fb_corpus as fc  # noqa: E402
 import realcorpus_run as rc  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); REC = os.path.join(ROOT, "samples", "fast_v1_records"); OPS = ("union", "intersection", "difference")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); REC = os.path.join(ROOT, "samples", "fast_v1_records"); OPS = ("union", "intersection", "difference")
 OLD = os.path.join(ROOT, "samples", "realcorpus_v1_records", "tb_tools.jsonl"); load, quant, rel = fc.load, fc.quant, fc.rel
 
 

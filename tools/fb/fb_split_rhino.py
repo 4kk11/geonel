@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """fb_split_rhino.py - real parts cut by a surface that does not close (geonel split), against Rhino 8's own BooleanSplit.
 
-  python tools/fb_split_rhino.py job <folder> [--parts 3] [--first 0] [--not-metres]     <folder>: what fb_many_corpus.py run made (many_job.json). Writes
+  python tools/fb/fb_split_rhino.py job <folder> [--parts 3] [--first 0] [--not-metres]     <folder>: what fb_many_corpus.py run made (many_job.json). Writes
         <folder>/split_run<p>.py: in Rhino 8, for every solid a tilted plane or a waved free-form surface (in turn) through the
         middle of its box, written as <folder>/sheets/<solid>.step, and Rhino's own parts (split_rhino<p>.jsonl)
-  python tools/fb_split_rhino.py run <folder> [--jobs 6]      the same cuts by build/geonel.exe, and the table
+  python tools/fb/fb_split_rhino.py run <folder> [--jobs 6]      the same cuts by build/geonel.exe, and the table
 """
 import collections, glob, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor

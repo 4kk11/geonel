@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two solids of one file that share a surface: is it ONE surface after reading? (tools/tb_bool_step.cpp `shared`)
+"""Two solids of one file that share a surface: is it ONE surface after reading? (tools/tb/tb_bool_step.cpp `shared`)
 
   tb_shared_corpus.py run <pairs.jsonl> <out.jsonl> [--exe build/tb_bool_step.exe] [--data ../corpus-data] [--jobs 1] [--timeout 300]
         for every pair of solids of <pairs.jsonl> (a record of tb_bool_corpus.py --mode pairs): the surfaces, one of each

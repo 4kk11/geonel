@@ -83,7 +83,7 @@ struct Report { int sheets = 0, pieces = 0, kept = 0, slow = 0; double cut = 0, 
 
 // the skin of the solid of the Region R: the moved faces laid wide, cut by one another, the pieces kept that the test puts on the border
 // open: the hollowed solid with these faces left out (its skin: the old faces and the moved ones, as the walls tell)
-// what it may take: told by the number of faces, so that the answer is the same on a machine that is busy. (Parts of tools/fb_parts.hpp, seeds 1-80, given a minute a call: solved up to
+// what it may take: told by the number of faces, so that the answer is the same on a machine that is busy. (Parts of tools/fb/fb_parts.hpp, seeds 1-80, given a minute a call: solved up to
 // 68 faces, none of those with more; a real part of 89 faces is solved.) The clock is only the last stop, for shapes the number of faces says nothing of. FBP_FACES and FBP_LIMIT (seconds): to measure with others
 inline int mostFaces() { const char* e = std::getenv("FBP_FACES"); return e ? std::atoi(e) : 100; }
 inline double mostSeconds() { const char* e = std::getenv("FBP_LIMIT"); return e ? std::atof(e) : 60.0; }

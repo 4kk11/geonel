@@ -4,14 +4,14 @@
   source    the ABC archive that is at hand (abc_0000_step_v00.7z), without the 500 files of samples/realcorpus_v1_manifest.json, without the
             candidates of tools/compare/blind.py (some of them were used to mend the reader), and without any file of a document one came from
   order     by a hash of the name, one file of a document; the first 300 that hold a solid (told from the text; no kernel is asked), of any size
-  tasks     those of tools/fb_fillet_step.cpp, of every solid our reader reads (what it does not read is counted, not compared)
+  tasks     those of tools/fb/fb_fillet_step.cpp, of every solid our reader reads (what it does not read is counted, not compared)
   repeated  no: the first complete run is the result. Times: ours again where the machine was not quiet, answers never
 
-  python tools/fb_fillet_unseen.py <folder>        unpacks them to <folder>/abc/files and writes <folder>/manifest.json
-Then REALCORPUS_DATA=<folder> REALCORPUS_MANIFEST=<folder>/manifest.json before the tools of tools/fb_fillet_bench.py.
+  python tools/fb/fb_fillet_unseen.py <folder>        unpacks them to <folder>/abc/files and writes <folder>/manifest.json
+Then REALCORPUS_DATA=<folder> REALCORPUS_MANIFEST=<folder>/manifest.json before the tools of tools/fb/fb_fillet_bench.py.
 """
 import hashlib, json, os, re, shutil, subprocess, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", d) for d in ("fb", ".")]
 import realcorpus_run as rc  # noqa: E402
 from compare import blind  # noqa: E402
 
