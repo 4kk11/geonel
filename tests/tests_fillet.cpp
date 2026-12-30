@@ -222,7 +222,7 @@ static Solid poly(const std::vector<P3>& p, const std::vector<std::vector<int>>&
 // all edges of a solid of planes that all touch one ball of the radius q: what is left is the solid drawn in by r (the same one, smaller by
 // 1 - r / q) and all that is within r of it, whose volume is a formula. And the same solid as a hollow in a block
 static void drawnIn(const std::string& nm, const Solid& S, double q, double r) {
-  double area = 0, turn = 0; area = area(S); for (const EdgeInfo& e : filletEdges(S)) turn += 0.5 * e.length * e.angle; const double k = 1 - r / q, v = volume(S), want = v * k * k * k + area * k * k * r + turn * k * r * r + 4.0 / 3 * PI * r * r * r; solved(nm + " by " + num(r), S, picks(edgesOf(S, 1), r), want, 1e-9);
+  double area = 0, turn = 0; area = geonel::area(S); for (const EdgeInfo& e : filletEdges(S)) turn += 0.5 * e.length * e.angle; const double k = 1 - r / q, v = volume(S), want = v * k * k * k + area * k * k * r + turn * k * r * r + 4.0 / 3 * PI * r * r * r; solved(nm + " by " + num(r), S, picks(edgesOf(S, 1), r), want, 1e-9);
   Box b = boxOf(S); const Solid H = boolean(makeBox(b.lo - P3{1, 1, 1}, b.hi + P3{1, 1, 1}), S, Op::Difference); solved(nm + ", hollow, by " + num(r), H, picks(edgesOf(H, -1), r), volume(H) + v - want, 1e-9); }
 
 static void corners() {

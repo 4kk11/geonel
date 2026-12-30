@@ -107,13 +107,13 @@ inline bool joined(const Solid& S, const std::vector<Solid>& holes, Solid& R, st
 }  // namespace fholed
 
 inline Solid hollowed(const Solid& S, const std::vector<Solid>& holes, bool check = true, HoledReport* report = nullptr) {
-  HoledReport rep; Solid R; if (holes.empty()) return S; rep.joined = fholed::joined(S, holes, R, rep.why); std::string bad; if (rep.joined && !check(R, &bad)) { rep.joined = false; rep.why = bad; }
+  HoledReport rep; Solid R; if (holes.empty()) return S; rep.joined = fholed::joined(S, holes, R, rep.why); std::string bad; if (rep.joined && !geonel::check(R, &bad)) { rep.joined = false; rep.why = bad; }
   if (!rep.joined) { R = S; Options o; o.merge = 0; o.check = check; for (const Solid& H : holes) R = boolean(R, H, Op::Difference, o); } if (report) *report = rep; return R; }
 
 namespace fholed {
 // made: a part, with its own check (true) or without. First without, for that of the whole looks at the same faces and edges; anything that is found then is asked again the long way, so that what is said is said of the part
 template <class F> inline Solid whole(size_t holes, bool check, HoledReport* report, F made) {
-  if (check && holes) { try { const Solid S = made(0, false); std::vector<Solid> H; for (size_t i = 1; i <= holes; ++i) H.push_back(made(i, false)); HoledReport rep; Solid R; if ((rep.joined = joined(S, H, R, rep.why)) && check(R)) { if (report) *report = rep; return R; } } catch (const Error&) {} }
+  if (check && holes) { try { const Solid S = made(0, false); std::vector<Solid> H; for (size_t i = 1; i <= holes; ++i) H.push_back(made(i, false)); HoledReport rep; Solid R; if ((rep.joined = joined(S, H, R, rep.why)) && geonel::check(R)) { if (report) *report = rep; return R; } } catch (const Error&) {} }
   const Solid S = made(0, true); std::vector<Solid> H; for (size_t i = 1; i <= holes; ++i) H.push_back(made(i, true)); return hollowed(S, H, check, report); }
 }  // namespace fholed
 

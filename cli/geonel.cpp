@@ -90,7 +90,10 @@
 #endif
 
 namespace geonelbool {
+#ifndef GEONEL_FAST_ONLY
 using namespace geonel::exact;
+#endif
+using geonel::label; using geonel::RefusalKind;
 namespace fs = std::filesystem;
 #ifdef GEONEL_FAST_ONLY
 constexpr bool kFastOnly = true;

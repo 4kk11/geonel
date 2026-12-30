@@ -18,11 +18,11 @@ static int g_n = 0, g_bad = 0;
 static void ok(bool c, const std::string& w) { ++g_n; if (!c && ++g_bad < 60) std::printf("FAILED %s\n", w.c_str()); }
 static std::string num(double v) { char b[40]; std::snprintf(b, sizeof b, "%.10g", v); return b; }
 static std::mt19937 g; static double U(double a, double b) { return a + (b - a) * (g() / 4294967296.0); }
-static double area(const Solid& S) { return areaMoments(S).m; }
+static double areaByMoments(const Solid& S) { return areaMoments(S).m; }
 template <class F> static void refused(const std::string& w, const std::string& kind, F f) { try { f(); ok(false, w + ": not refused"); } catch (const Error& e) { ok(e.kind == kind, w + ": refused as " + e.kind + " (" + e.what() + "), not as " + kind); } }
 // the sharp edge nearest to a place (kind 0: either kind)
 static int close(const Solid& S, const P3& p, int kind = 0) { const auto E = filletEdges(S); int b = -1; double w = 1e300; for (size_t i = 0; i < E.size(); ++i) { if (std::abs(E[i].kind) != 1 || (kind && E[i].kind != kind)) continue; double d; closestOnCurve(S.e[i].c, S.e[i].t0, S.e[i].t1, p, &d); if (d < w) { w = d; b = (int)i; } } return b; }
-static bool same(const std::string& nm, const Solid& R, const Solid& W, double tol) { std::string why; ok(check(R, &why), nm + ": " + why); const double a = area(W), dv = std::fabs(volume(R) - volume(W)), da = std::fabs(area(R) - a); ok(dv < 4 * tol * a, nm + ": the volume is " + num(volume(R)) + ", of the solid without the strip " + num(volume(W))); ok(da < 1e-5 * a, nm + ": the area is " + num(area(R)) + ", of that one " + num(a)); ok(R.f.size() == W.f.size(), nm + ": " + std::to_string(R.f.size()) + " faces, that one " + std::to_string(W.f.size())); return true; }
+static bool same(const std::string& nm, const Solid& R, const Solid& W, double tol) { std::string why; ok(check(R, &why), nm + ": " + why); const double a = areaByMoments(W), dv = std::fabs(volume(R) - volume(W)), da = std::fabs(areaByMoments(R) - a); ok(dv < 4 * tol * a, nm + ": the volume is " + num(volume(R)) + ", of the solid without the strip " + num(volume(W))); ok(da < 1e-5 * a, nm + ": the area is " + num(areaByMoments(R)) + ", of that one " + num(a)); ok(R.f.size() == W.f.size(), nm + ": " + std::to_string(R.f.size()) + " faces, that one " + std::to_string(W.f.size())); return true; }
 static Solid prism(const std::vector<std::array<double, 2>>& p, double l = 10) { Frame f; f.x = {0, 1, 0}; f.y = {0, 0, 1}; f.z = {1, 0, 0}; return makePrism(f, p, {}, 0, l); }
 
 static void known() {

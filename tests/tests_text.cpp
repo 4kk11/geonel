@@ -82,7 +82,7 @@ static double inside(const std::vector<Ring0>& l, bool cubic) {
 // one letter as curves, faces and solids: they agree with one another, the solids are sound, and the area is what it is said to be
 static bool same(const std::string& w, const FontFile& F, uint32_t c, double area, int islands, double e, bool may = false) {
   try { TextOptions o; o.height = F.cap; o.at = frameZ({3, -2, 5}, {1, 2, 2}, {1, 0, 1}); TextReport R, Q; const auto S = textSolids(F, {c}, 50, o, &R); const auto T = textSheets(F, {c}, o, &Q); const auto L = textCurves(F, {c}, o); double v = 0, a = 0, l = 0; std::string why;
-    for (const Solid& s : S) { v += volume(s); ok(check(s, &why), w + ": sound: " + why); } for (const Solid& s : T) a += area(s); for (const Path& p : L) l += fwx::areaOf(p, o.at); near(w + ": volume", v, 50 * area, e); near(w + ": area", a, area, e); near(w + ": round the curves", l, area, e);
+    for (const Solid& s : S) { v += volume(s); ok(check(s, &why), w + ": sound: " + why); } for (const Solid& s : T) a += geonel::area(s); for (const Path& p : L) l += fwx::areaOf(p, o.at); near(w + ": volume", v, 50 * area, e); near(w + ": area", a, area, e); near(w + ": round the curves", l, area, e);
     if (islands >= 0) ok((int)S.size() == islands && R.islands == islands && Q.islands == islands, w + ": " + std::to_string(S.size()) + " solids, expected " + std::to_string(islands)); ok(S.size() == T.size(), w + ": as many faces as solids"); return true; }
   catch (const Error& x) { if (!may) ok(false, w + ": " + x.kind + ": " + x.what()); return false; } }
 

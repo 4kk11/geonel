@@ -349,8 +349,8 @@ struct Run {
   void combine(Step& st, const Prim& T, Op op, double t0) {
     explain = [&T](const P3& p) { std::fprintf(stderr, "  the other solid: formula %.6g, inside %d\n", T.f(p), (int)Inside(T.s)(p)); };
     struct Off { std::function<void(const P3&)>& e; ~Off() { e = nullptr; } } off{explain};
-    try { Options o; o.merge = 1; Also also; also.op = op == Op::Intersection ? Op::Difference : Op::Intersection; Solid R = boolean(S, T.s, op, o, &also);
-      Solid C; bool haveC = false; if (also.ok) { C = std::move(also.s); haveC = true; } else { try { C = boolean(S, T.s, also.op, o); haveC = true; } catch (const Error&) {} }
+    try { Options o; o.merge = 1; Also also; also.op = op == Op::Intersection ? Op::Difference : Op::Intersection; Solid R = geonel::boolean(S, T.s, op, o, &also);
+      Solid C; bool haveC = false; if (also.ok) { C = std::move(also.s); haveC = true; } else { try { C = geonel::boolean(S, T.s, also.op, o); haveC = true; } catch (const Error&) {} }
       const double VT = volume(T.s); const double vc = haveC ? (C.f.empty() ? 0 : volume(C)) : -1; const double want = !haveC ? -1 : op == Op::Union ? V + VT - vc : V - vc;
       Field f = op == Op::Union ? Field([A = F, B = T.f](const P3& p) { return std::min(A(p), B(p)); }) : op == Op::Intersection ? Field([A = F, B = T.f](const P3& p) { return std::max(A(p), B(p)); }) : Field([A = F, B = T.f](const P3& p) { return std::max(A(p), -B(p)); });
       if (R.f.empty()) { st.ms = clockMs() - t0; if (haveC && std::fabs(want) > 1e-5 * (V + VT)) { st.result = "wrong"; char m[120]; std::snprintf(m, sizeof m, "empty, but the identity wants %.9g", want); st.why = m; ++wrong; put(st); return; } st.result = "empty"; put(st); S = Solid(); return; }
@@ -381,7 +381,7 @@ struct Run {
     const double tx = g.U(0.15, 0.85); const double ty = g.U(0.15, 0.85); const double tz = g.U(0.15, 0.85); P3 o{b.lo.x + (b.hi.x - b.lo.x) * tx, b.lo.y + (b.hi.y - b.lo.y) * ty, b.lo.z + (b.hi.z - b.lo.z) * tz};
     if (sq) { const double grid = z / 8; o.x = grid * std::round(o.x / grid); o.y = grid * std::round(o.y / grid); o.z = grid * std::round(o.z / grid); }
     const int side = g.coin(0.5) ? 1 : -1; const bool bigger = g.coin(0.7); char m[200]; std::snprintf(m, sizeof m, "plane at %.4g %.4g %.4g normal %.4g %.4g %.4g keep %d%s", o.x, o.y, o.z, n.x, n.y, n.z, side, sq ? " square" : ""); st.args = m; const double t0 = clockMs();
-    try { Options op; op.merge = 1; const Solid sheet = sheetAt(o, n, 2 * z); std::vector<SplitPart> P = split(S, sheet, op); double sum = 0; std::vector<Solid> keep, other; for (SplitPart& p : P) { sum += volume(p.s); const int ps = sideOf(p, o, n);
+    try { Options op; op.merge = 1; const Solid sheet = sheetAt(o, n, 2 * z); std::vector<SplitPart> P = geonel::split(S, sheet, op); double sum = 0; std::vector<Solid> keep, other; for (SplitPart& p : P) { sum += volume(p.s); const int ps = sideOf(p, o, n);
         (ps == side ? keep : other).push_back(p.s); }
       if (P.size() >= 2 && !(std::fabs(sum - V) <= 1e-5 * V)) { st.ms = clockMs() - t0; st.result = "wrong"; std::snprintf(m, sizeof m, "the parts add up to %.9g, the solid is %.9g", sum, V); st.why = m; ++wrong; put(st); return; }
       int s = side; if (bigger && !keep.empty() && !other.empty()) { double a = 0, c = 0; for (const Solid& q : keep) a += volume(q); for (const Solid& q : other) c += volume(q); if (c > a) { std::swap(keep, other); s = -side; } } if (keep.empty()) { keep = other; s = -side; } if (keep.empty()) { st.ms = clockMs() - t0; st.result = "none"; put(st); return; } st.args += " kept " + std::to_string(s) + " of " + std::to_string(P.size());
@@ -475,7 +475,7 @@ struct Run {
       Many M; if (sub) M = subtractMany(S, tools, o); else { std::vector<Solid> all{S}; for (const Solid& t : tools) all.push_back(t); M = uniteMany(all, o); }
       std::vector<Field> fs; for (const Prim& t : T) fs.push_back(t.f);
       Field f = sub ? Field([A = F, fs](const P3& p) { double v = A(p); for (const Field& q : fs) v = std::max(v, -q(p)); return v; }) : Field([A = F, fs](const P3& p) { double v = A(p); for (const Field& q : fs) v = std::min(v, q(p)); return v; });
-      double want = -1, tol = 0; try { Options bo; bo.merge = 1; Solid Q = S; for (const Solid& t : tools) { if (Q.f.empty()) break; Q = boolean(Q, t, sub ? Op::Difference : Op::Union, bo); } want = Q.f.empty() ? 0 : volume(Q); double sz = V; for (const Solid& t : tools) sz += volume(t); tol = 1e-5 * sz; } catch (const Error&) {}
+      double want = -1, tol = 0; try { Options bo; bo.merge = 1; Solid Q = S; for (const Solid& t : tools) { if (Q.f.empty()) break; Q = geonel::boolean(Q, t, sub ? Op::Difference : Op::Union, bo); } want = Q.f.empty() ? 0 : volume(Q); double sz = V; for (const Solid& t : tools) sz += volume(t); tol = 1e-5 * sz; } catch (const Error&) {}
       if (M.s.empty()) { st.ms = clockMs() - t0; if (want > tol) { st.result = "wrong"; char m[120]; std::snprintf(m, sizeof m, "empty, but one Boolean after another gives %.9g", want); st.why = m; ++wrong; put(st); return; } st.result = "empty"; put(st); S = Solid(); return; }
       accept(st, joinAll(M.s), f, 0, t0, sub ? -1 : +1, want, tol); }
     catch (const Error& e) { refused(st, e, t0); } }
@@ -526,7 +526,7 @@ struct Run {
     const double tx = g.U(0.2, 0.8); const double ty = g.U(0.2, 0.8); const double tz = g.U(0.2, 0.8); f.o = P3{b.lo.x + (b.hi.x - b.lo.x) * tx, b.lo.y + (b.hi.y - b.lo.y) * ty, b.lo.z + (b.hi.z - b.lo.z) * tz};
     const double R = g.U(0.1, 0.45) * z; const bool inner = g.coin(0.5); char m[200]; std::snprintf(m, sizeof m, "r %.4g at %.4g %.4g %.4g z %.4g %.4g %.4g keep %s%s", R, f.o.x, f.o.y, f.o.z, f.z.x, f.z.y, f.z.z, inner ? "inside" : "outside", sq ? " square" : ""); st.args = m; const double t0 = clockMs();
     try { ExtrudeOptions eo; eo.lids = false; Frame c = f; c.o = f.at(0, 0, -2 * z); std::vector<Solid> W = extrudeCurves({circlePath(c, R)}, linePath({f.at(0, 0, -2 * z), f.at(0, 0, 2 * z)}), eo); if (W.size() != 1) throw Error("input", "the sheet came out as " + std::to_string(W.size()));
-      Options op; op.merge = 1; std::vector<SplitPart> P = split(S, W[0], op); double sum = 0; std::vector<Solid> keep;
+      Options op; op.merge = 1; std::vector<SplitPart> P = geonel::split(S, W[0], op); double sum = 0; std::vector<Solid> keep;
       for (SplitPart& p : P) { sum += volume(p.s); std::vector<Tri> T; meshOf(p.s, T); double far = 0; for (const Tri& t : T) for (const P3& v : {t.a, t.b, t.c}) { const P3 l = f.local(v); const double d = std::sqrt(l.x * l.x + l.y * l.y) - R; if (std::fabs(d) > std::fabs(far)) far = d; }
         if ((far < 0) == inner) keep.push_back(p.s); }
       if (P.size() >= 2 && !(std::fabs(sum - V) <= 1e-5 * V)) { st.ms = clockMs() - t0; st.result = "wrong"; std::snprintf(m, sizeof m, "the parts add up to %.9g, the solid is %.9g", sum, V); st.why = m; ++wrong; put(st); return; }

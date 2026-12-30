@@ -26,7 +26,7 @@ static Path straight(const P3& a, const P3& way) { return linePath({a, a + way})
 static void solid(const std::string& w, const Solid& S, double vol, int faces, double e = 1e-9) {
   std::string why; ok(check(S, &why), w + ": sound: " + why); near(w + ": volume", volume(S), vol, e); if (faces) ok((int)S.f.size() == faces, w + ": faces: " + std::to_string(S.f.size()));
   try { const auto B = readStep(writeStep(S)); ok(B.size() == 1 && B[0].ok && std::fabs(B[0].volume - vol) <= std::max(e, 1e-8) * vol, w + ": through a file" + (B.empty() ? "" : " " + B[0].why + " " + num(B[0].volume))); } catch (const std::exception& x) { ok(false, w + ": through a file: " + x.what()); } }
-static void sheet(const std::string& w, const Solid& S, double area, int faces, double e = 1e-9) { std::string why; CheckOptions o; o.sheet = true; ok(check(S, &why, o), w + ": sound: " + why); bool open = false; try { check(S, &why); open = why.find("used once") != std::string::npos; } catch (...) {} ok(open, w + ": open"); near(w + ": area", area(S), area, e); if (faces) ok((int)S.f.size() == faces, w + ": faces: " + std::to_string(S.f.size())); }
+static void sheet(const std::string& w, const Solid& S, double area, int faces, double e = 1e-9) { std::string why; CheckOptions o; o.sheet = true; ok(check(S, &why, o), w + ": sound: " + why); bool open = false; try { check(S, &why); open = why.find("used once") != std::string::npos; } catch (...) {} ok(open, w + ": open"); near(w + ": area", geonel::area(S), area, e); if (faces) ok((int)S.f.size() == faces, w + ": faces: " + std::to_string(S.f.size())); }
 template <class F> static void run(const std::string& w, F f) { try { f(w); } catch (const std::exception& x) { ok(false, w + ": " + x.what()); } }
 
 static void known() {

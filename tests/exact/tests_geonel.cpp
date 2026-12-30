@@ -381,7 +381,7 @@ static void testInputs() {
 
 // ---- the table of kinds
 static void testClassify() {
-  auto is = [](Phase ph, const char* stage, const char* why, const char* cat, const char* sub) { const RefusalKind c = classify(ph, stage, why); const bool ok = std::string(c.cat) == cat && std::string(c.sub) == sub; CHECK(ok); if (!ok) std::printf("  '%s' -> %s/%s (want %s/%s)\n", why, c.cat, c.sub, cat, sub); };
+  auto is = [](Phase ph, const char* stage, const char* why, const char* cat, const char* sub) { const geonel::RefusalKind c = classify(ph, stage, why); const bool ok = std::string(c.cat) == cat && std::string(c.sub) == sub; CHECK(ok); if (!ok) std::printf("  '%s' -> %s/%s (want %s/%s)\n", why, c.cat, c.sub, cat, sub); };
   is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: two parts of the result touch along an edge (the result is not a solid there)", "not_a_solid", "");
   is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: the search ran out of its budget", "budget", "");
   is(Phase::Boolean, "unsupported", "unsupported: trimmed B-rep: the points of a surface of one solid on an edge of the other: patch arrangement: section outline (unsupported): the common points of three patches: two of the three curves touch (no proof at the smallest box)", "near_contact", "");
@@ -401,7 +401,7 @@ static void testClassify() {
   is(Phase::Read, "", "a text that no rule knows", "input_unreadable", "other");
   is(Phase::Read, "internal", "whatever", "internal", "");
   is(Phase::Write, "unsupported", "unsupported: trimmed B-rep, STEP out: a face with a part that no ring bounds", "output_refused", "");
-  for (const char* c : {"input_unreadable", "near_contact", "unsupported_config", "not_a_solid", "budget", "timeout", "output_refused", "internal", "other"}) CHECK(std::string(label(c)) != "refused");
+  for (const char* c : {"input_unreadable", "near_contact", "unsupported_config", "not_a_solid", "budget", "timeout", "output_refused", "internal", "other"}) CHECK(std::string(geonel::label(c)) != "refused");
 }
 
 // ---- random pairs against the volumes by formula
