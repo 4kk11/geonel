@@ -1,0 +1,61 @@
+name: pages
+# The public page (the CAD in a browser, https://4kk11.github.io/geonel/) follows main: a push that changes what the page
+# is made of builds it, tests it and publishes it. A commit with [skip ci] in its message does not run this.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "include/**"
+      - "app/**"
+      - "bindings/cad/**"
+      - "dashboard/tree/tree.json"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - "cmake/**"
+      - "tools/setup_emsdk.py"
+      - "tools/app/site.mjs"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: command -v ninja || sudo apt-get install -y ninja-build
+      - uses: actions/cache@v4
+        with:
+          path: ~/.gk-tools
+          key: emsdk-${{ runner.os }}-${{ hashFiles('tools/setup_emsdk.py') }}
+      - name: Emscripten
+        run: python3 tools/setup_emsdk.py
+      - name: Build
+        run: |
+          cmake --preset wasm
+          cmake --build --preset wasm --target geonel_app app
+      - name: Every command of the app
+        run: ctest --test-dir build/wasm -R '^wasm_app$' --output-on-failure
+      - name: Site
+        run: node tools/app/site.mjs build/wasm/geonel-app.html build/site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/site
+          include-hidden-files: true
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

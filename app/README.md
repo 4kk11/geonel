@@ -189,3 +189,7 @@ cmake --build --preset wasm --target app          # → build/wasm/geonel-app.ht
 ## 辺ごとに違う値
 
 辺を選ぶコマンドに `own: "値の名前"` と、`vals` に `["own", "辺ごとに…を決める", false, { bool: true }]` を付けると、次の辺を選んだときに、それまでの辺の値が `e[2]` に残る（`e` は `[id, 辺の番号, 値]`）。`calls` では `(c.v.own && e[2]) || c.v.r` のように読む。値の無い辺（最後に選んだもの）は欄の数字に従う。後から右の欄で変えられるのも、最後に選んだ辺の値だけ。見本は `commands.js` の BlendEdge。
+
+## 公開ページ
+
+<https://4kk11.github.io/geonel/> は main に従う。`include/`・`app/`・`bindings/cad/` などを変えた push で、`.github/workflows/pages.yml` がビルドし、`wasm_app` を通してから公開する（試験が落ちれば、前の版のまま）。手で出し直すには、Actions の「pages」を起動する。コミットメッセージに `[skip ci]` があると走らない。

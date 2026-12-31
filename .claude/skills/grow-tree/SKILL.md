@@ -111,7 +111,7 @@ python3 .claude/skills/grow-tree/scripts/next.py wcross Trim    # 部品・コ�
 
 1. もう一度 `git fetch`。main が進んでいたら取り込み、**試験をやり直してから** push する。
 2. `graph.html`・`commands.html` がぶつかったら、手で直さず `python3 tools/tree.py` で作り直す。`tree.json` や文書のぶつかりは、両方の変更を残す。
-3. 非公開の自分のリポジトリなので、試験が通っていれば確認なしで push してよい。force push はしない。メッセージの 1 行目は「何が新しくできるようになったか」で、`[skip ci]` を付ける（`docs/HANDOFF.md` の「いま有効な注意」）。
+3. 公開リポジトリなので、push は利用者の了承を得てから。force push はしない。メッセージの 1 行目は「何が新しくできるようになったか」で。`[skip ci]` は付けない（付けると公開の CAD が更新されない）。
 4. `tree.json` の先頭の `base`（`commit` と `date`）を、確かめた版に直す。コミットの名前は後から決まるので、`tree.py` を回して 2 つ目の小さなコミットにする。
 
 ## 10. 公開ページ
