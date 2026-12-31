@@ -3,10 +3,11 @@
 **読み方**: この先頭（「履歴」の見出しまで）が現在地。**いま断る・遅い・確かめていないものは `docs/LIMITS.md` の 1 枚**。
 「履歴」から下は各回の記録（新しい順、書かれた時点のまま）と、2026-12-02 までに書いた「できること／制約／次の一手」で、古い記述を含む。数字の根拠と測り方は `docs/REALCORPUS.md`。
 
-**CAD の全コマンドを npm と CLI から呼べるようにした（2026-12-31、`lane/all-commands`、issue #1。main に入れる前・公開の前）**: ブラウザの CAD の 320 コマンドのうち 318 個を、npm では `g.cad.〜`、CLI では `geonel cad 〜` で呼べる。画面に模様を出すだけの Zebra と EMap は無い。定義は `bindings/cad/`、決めたことは `docs/DECISIONS.md` の 2026-12-30。npm と CLI の版は 0.2.0 にしたが、公開していない。
+**CAD の全コマンドを npm と CLI から呼べるようにした（2026-12-31、issue #1。main に取り込み済み・公開の前）**: ブラウザの CAD の 320 コマンドのうち 318 個を、npm では `g.cad.〜`、CLI では `geonel cad 〜` で呼べる。画面に模様を出すだけの Zebra と EMap は無い。定義は `bindings/cad/`、決めたことは `docs/DECISIONS.md` の 2026-12-30。npm と CLI の版は 0.2.0 にしたが、公開していない。
   - 確かめた（macOS）: `wasm_cad` が 318 コマンド全部を `app/test.mjs` の入力で照合し、CAD と同じ演算の番号と数の並びになる（28,971 項目、失敗 0）。`bindings/js/test_cad.mjs` 107 項目（1 スレッドと 8 スレッド）、npm と CLI の 25 コマンドの答えの一致、`make test-geonel` 1,549 項目。
   - macOS の全試験（108 本）は 106 本が通り、`tests_measure` の 1 項目と `tests_offset` の 1 項目が落ちる。`include/` と `tests/` は main（`cabee97`）のままで、この作業の変更ではない。原因は未確認。WASM の試験は `wasm_*` の 9 本が失敗 0。
-  - 確かめていない: 照合は各コマンドが少なくとも 1 回で、テストが通らない設定の組み合わせは比べていない。ブラウザでの `g.cad`、Windows、Linux。CAD の全試験を並列版で回すこと。
+  - GitHub Actions（2026-12-31）: `cli` は 5 環境（Linux x64・arm64、macOS arm64・x64、Windows x64）でビルドと `release.py test`（`geonel cad Box` を含む）が通った。`ci`（Linux の `make test`）は 108 本中 107 本が通り、`tests_offset` の 1 項目（macOS と同じ）が落ちる。
+  - 確かめていない: 照合は各コマンドが少なくとも 1 回で、テストが通らない設定の組み合わせは比べていない。ブラウザでの `g.cad`、Windows と Linux の npm（WASM の試験は macOS だけ）。CAD の全試験を並列版で回すこと。
   - 大きさ: `geonel.wasm` は 10.0 MB（brotli 2.7 MB。0.1.1 は 3.3 MB・1.0 MB）。今の 6 つだけを使う人も同じ大きさを読む。
 
 **現在地（54 回目、2026-12-24）: 許容差で解く速いエンジン（`include/geonel/`）ができ、`geonel` と Rhino のスクリプトが先に使う。** 答えないときだけ、いままでの厳密なエンジンに回る（`--engine auto|fast|exact`）。
