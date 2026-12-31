@@ -72,7 +72,7 @@
 
 **JavaScript・TypeScript から使う。** `npm install geonel`（[npm](https://www.npmjs.com/package/geonel)）。
 
-版 0.2.0（まだ公開していません）から、CAD のコマンド 318 個も呼べます。npm では `g.cad.extrudeCrv(...)`、コマンドラインでは `geonel cad ExtrudeCrv` です。[パッケージの説明](bindings/js/README.md)と[コマンドの説明](cli/README.md)（どちらも英語）。
+版 0.2.0 から、CAD のコマンド 318 個も呼べます。npm では `g.cad.extrudeCrv(...)`、コマンドラインでは `geonel cad ExtrudeCrv` です。[パッケージの説明](bindings/js/README.md)と[コマンドの説明](cli/README.md)（どちらも英語）。
 
 **手元で CAD を動かす。** このリポジトリの版を組み立てて開きます。画面は英語か日本語です。初めはブラウザの言語に合わせ、右下の丸の「表示」→「言語」で切り替えられます。
 

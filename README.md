@@ -72,7 +72,7 @@ All six were made in the included CAD app, which runs 320 of the 322 Rhino comma
 
 **Use it from JavaScript or TypeScript.** `npm install geonel` ([npm](https://www.npmjs.com/package/geonel)).
 
-From version 0.2.0 (not released yet), the commands of the CAD app can be called too, 318 of them, as `g.cad.extrudeCrv(...)` in npm and `geonel cad ExtrudeCrv` on the command line. See [the package README](bindings/js/README.md) and [the command README](cli/README.md).
+From version 0.2.0, the commands of the CAD app can be called too, 318 of them, as `g.cad.extrudeCrv(...)` in npm and `geonel cad ExtrudeCrv` on the command line. See [the package README](bindings/js/README.md) and [the command README](cli/README.md).
 
 **Run the CAD app yourself.** This builds the version in this repository. The interface is in English or Japanese: it follows your browser, and the round button at the bottom right switches it (Display, Language).
 

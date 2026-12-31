@@ -11,8 +11,8 @@ description: geonel のパッケージ（npm の `geonel`、今後の PyPI・NuG
 
 | 配り先 | 名前 | 状態 | 手順 |
 |---|---|---|---|
-| npm（TypeScript / JavaScript、WebAssembly） | `geonel` | 0.1.0 を公開済み | [references/npm.md](references/npm.md) |
-| CLI（`geonel` コマンド、GitHub Releases） | `geonel` | 0.1.0 を公開済み | [references/cli.md](references/cli.md) |
+| npm（TypeScript / JavaScript、WebAssembly） | `geonel` | 0.2.0 を公開済み | [references/npm.md](references/npm.md) |
+| CLI（`geonel` コマンド、GitHub Releases） | `geonel` | 0.2.0 を公開済み | [references/cli.md](references/cli.md) |
 | PyPI（Python） | 未定 | 未実装（方針だけ） | [references/new-target.md](references/new-target.md) |
 | NuGet（.NET） | 未定 | 未実装（方針だけ） | [references/new-target.md](references/new-target.md) |
 
