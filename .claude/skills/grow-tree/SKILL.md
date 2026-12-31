@@ -68,6 +68,7 @@ python3 .claude/skills/grow-tree/scripts/next.py wcross Trim    # 部品・コ�
 |---|---|
 | `bindings/cad/geonel_app.cpp` | `run()` に窓口の番号を足す。引数は `In` で読む（範囲の検査が付く） |
 | `app/commands.js` | 1 件足す: `label`・`flow`（聞く順番）・`vals`・`calls`。書き方は先頭のコメント |
+| `bindings/cad/commands_*.hpp` | 同じ名前で 1 件足す（npm の `g.cad` と `geonel cad` が使う）。引数の `from` に CAD のどこから来るかを書く。`wasm_cad` が CAD と照合する |
 | `app/main.js` | 今ある `flow` の種類で足りないときだけ |
 | `app/icons.js` | ツリーに新しい**ツール**を足したときだけ（絵が無いと `build.mjs` が止まる） |
 | `app/test.mjs` | 答えの分かる例を足す。`go(...)` で呼ぶと「試した」と数える。`run(...)` では数えない |

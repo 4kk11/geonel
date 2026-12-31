@@ -42,7 +42,7 @@
    `README.md`（英語）と `README.ja.md`（日本語）も同じコミットで最新にする。2 つは同じ内容に保つ。見る所: 数字と版の番号、使い方のコマンド、確認済みの環境。数字は STATUS と同じ実測を写し、実測の図は `tools/gallery/readme_figs.py` の数字を直して作り直す。ビルドの手順は `docs/WORKFLOW.md`、ファイルの表と個数は `docs/FILES.md`。変わる所が無ければそのままでよい。
 3. 進捗が動いたら `dashboard/milestones.json` / `dashboard/coverage.json` を更新し、`make status` で `dashboard/tests.json` を作り直す。
    Rhino のツールに近づく変更（部品やコマンドが新しくできた・範囲が広がった）なら、`dashboard/tree/tree.json` の状態も同じコミットで直し、`python tools/tree.py` でページを作り直す（手順は `dashboard/README.md` の「部品ツリー」）。
-   コマンドを `done` にしたら、ブラウザの CAD にも足す（`app/README.md` の「コマンドを足すとき」。足さないと ctest の `wasm_app` が落ちる）。
+   コマンドを `done` にしたら、ブラウザの CAD と、npm・CLI が使う表（`bindings/cad/commands*.hpp`）にも足す（`app/README.md` の「コマンドを足すとき」。足さないと ctest の `wasm_app`・`wasm_cad` が落ちる）。
    目で確かめられる新しい形ができたら、`tools/gallery/gallery.cpp` に例を足して `make gallery`。
 4. 設計判断をしたら `docs/DECISIONS.md` に1件追記する（日付・判断・理由・捨てた案）。
 5. コミットする。メッセージは「何が新しくできるようになったか」を1行目に。

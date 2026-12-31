@@ -22,7 +22,7 @@
 | Linux（Ubuntu 24.04 など） | `sudo apt install g++ cmake ninja-build` | `cmake --workflow --preset linux`（clang++ なら、`sudo apt install clang` のあと最初の 1 回だけ頭に `CXX=clang++` を付ける。重い演算が g++ より速い） |
 | WebAssembly（上のどれかの上で） | 上に加えて git・Python・Node と、`python tools/setup_emsdk.py`（Emscripten 7.0.5 を `~/.gk-tools/` に入れる。管理者権限は要らない） | `cmake --workflow --preset wasm` |
 
-- CMake は 3.25 以上。できるものは `build/<環境>/` に入る。Windows・macOS・Linux は `geonel`（速いエンジンだけの版。使い方は 2 節と同じで、`--engine exact` と `classify` は使えない）。wasm は `geonel.mjs` と `geonel.wasm`（1.0 MB）、それに複数のスレッドで動く版の `geonel_mt.mjs` と `geonel_mt.wasm`（1.2 MB）。
+- CMake は 3.25 以上。できるものは `build/<環境>/` に入る。Windows・macOS・Linux は `geonel`（速いエンジンだけの版。使い方は 2 節と同じで、`--engine exact` と `classify` は使えない）。wasm は `geonel.mjs` と `geonel.wasm`（10.0 MB、brotli で 2.7 MB）、それに複数のスレッドで動く版の `geonel_mt.mjs` と `geonel_mt.wasm`（10.1 MB、brotli で 2.8 MB）。大きさは 2026-12-31 の実測で、CAD のコマンドを含む。
 - macOS で最初の設定が `tapi error: malformed file` で止まるときは、Xcode と Command Line Tools の版が食い違っている。`export SDKROOT=$(xcrun --sdk macosx --show-sdk-path)` を先に打ち、`build/mac` を消してやり直す。
 - 確かめた環境と、まだの環境は `docs/LIMITS.md` の「速いエンジンの環境」。
 - 厳密なエンジンとの突き合わせ（`tests_exact`）は既定では外してある。足すには `cmake --preset <環境> -DGEONEL_EXACT_TEST=ON` を先に打つ。
@@ -41,12 +41,23 @@ const f = await ek.fillet(textA, { radius: 1, all: true });    // 辺の丸め�
 const e = await ek.edges(textA);                               // 辺の一覧と番号
 ```
 
+**CAD のコマンドを呼ぶ（`g.cad`、版 0.2.0 から）**: ブラウザの CAD のコマンド 318 個を、Rhino の名前で呼べる（画面に模様を出すだけの Zebra と EMap は無い）。形は module の中に残り、`close()` か `shape.delete()`（`using` も可）で放す。長さは mm、角度は度。解けないときは `ok: false` と理由を返し、壊れた形は返さない。引数の誤りは `TypeError`。
+
+```js
+const g = await load();
+const c = await g.cad.circle({ radius: 5 });
+const r = await g.cad.extrudeCrv({ curves: c.shapes, height: 10 });
+if (r.ok) writeFileSync("out.step", r.shapes[0].toStep());
+```
+
+コマンドラインは `geonel cad ExtrudeCrv c.step --height 10 -o out.step`（`geonel cad list` で一覧、`geonel cad <名前> --help` で引数）。引数の表は、パッケージの `COMMANDS.md`。
+
 **npm のパッケージ `geonel`**（`npm install geonel`。npmjs.com に公開済み）: 上の窓口に型定義を付けたもの。`bindings/js/` が中身で、次で `build/npm` にできる。使い方は `bindings/js/README.md`。
 
 ```sh
 make npm-pack               # build/npm/geonel-<版>.tgz
 make npm-test               # 上に加えて、WASM の試験と、入れて動くかの確かめ
-make npm-version V=0.1.1    # 版の番号を変える（bindings/js/package.json。コミットする）
+make npm-version V=0.2.0    # 版の番号を変える（bindings/js/package.json。コミットする）
 make npm-publish            # ビルド・試験・公開。ワンタイムコードを聞かれるので、ターミナルで実行する
 ```
 

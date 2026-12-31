@@ -7,6 +7,7 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | 場所 | 中身 |
 |---|---|
 | `include/geonel/` | ヘッダ。直下が速いエンジン、`exact/` が厳密なエンジン（下の 2 つの表） |
+| `bindings/cad/` | CAD の演算の窓口（`geonel_app*`、ブラウザの CAD と共通）と、コマンドを名前で呼ぶ表（`commands*.hpp`、`cad.hpp`）。npm の `g.cad` と `geonel cad` が使う。`compare.mjs` は CAD との照合 |
 | `bindings/js/` | JavaScript の窓口（`geonel_wasm.cpp`・`geonel_api.mjs`）、npm のパッケージ `geonel`、その試験。`browser/` はブラウザで確かめるページ |
 | `cli/` | コマンド `geonel`（`geonel.cpp`）と、配る物を固める `release.py` |
 | `app/` | ブラウザの CAD |

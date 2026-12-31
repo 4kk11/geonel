@@ -112,6 +112,8 @@ cmake --build --preset wasm --target app          # → build/wasm/geonel-app.ht
 
 カーネルに機能ができて `tree.json` の状態を `done` にしたら、**同じコミットで `commands.js` に 1 件足し、`test.mjs` に答えの分かる例を足す**。`wasm_app` は、`done` なのにここに無いコマンド、`none` なのにここにあるコマンド、試していないコマンドがあると落ちる。このアプリに入れられないものは、理由を付けて `LEFT_OUT` に書く。
 
+**npm の `g.cad` と `geonel cad` にも同じコマンドを足す**（`bindings/cad/commands_*.hpp` に 1 件）。名前は `commands.js` と同じ。引数は読める名前にし、初期値は `vals` と同じ、`from` に CAD のどこから来るかを書く（`bindings/cad/compare.mjs` がそれで訳す）。`wasm_cad` は、`test.mjs` の入力を表にも渡し、CAD と同じ演算の番号と数の並びになるかを比べる。表に無いコマンド、比べていないコマンドがあると落ちる。画面に出すだけで値も形も返せないものは、`commands.hpp` の `LEFT_OUT` に理由を書く。型定義と一覧は表から作るので、手で直さない。
+
 ## 画面の言葉を足すとき
 
 日本語の文をそのままコードに書き、**同じコミットで `en.js` に英語を足す**。足りない英語、同じ文の二重、もう使っていない文、`{0}` の数の食い違いがあると、`wasm_app` が落ちる。

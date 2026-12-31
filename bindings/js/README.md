@@ -2,10 +2,42 @@
 
 [![npm](https://img.shields.io/npm/v/geonel)](https://www.npmjs.com/package/geonel) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
 
-Boolean operations, splits, fillets and chamfers for B-rep solids. STEP in, STEP out.
+B-rep modelling: curves, solids, sweeps, lofts, Booleans, fillets and the other commands of a CAD. STEP in, STEP out.
 A header-only C++17 kernel ([source](https://github.com/4kk11/geonel)) compiled to WebAssembly, for Node and browsers.
 
 **[Try geonel in your browser](https://4kk11.github.io/geonel/)** (the CAD app built on the same kernel)
+
+## The commands of the CAD: `g.cad`
+
+318 commands, named as in Rhino. All of them, with their arguments, are listed in [COMMANDS.md](https://unpkg.com/geonel/COMMANDS.md); the types document them too.
+
+```js
+import { writeFile } from "node:fs/promises";
+import { load } from "geonel";
+
+const g = await load();
+const profile = await g.cad.circle({ radius: 2 });
+const rail = await g.cad.interpCrv({ points: [[0, 0, 0], [0, 0, 20], [10, 0, 30]] });
+const pipe = await g.cad.sweep1({ rail: rail.shapes[0], sections: profile.shapes });
+if (pipe.ok) await writeFile("pipe.step", pipe.shapes[0].toStep());
+else console.log(pipe.kind, pipe.why);
+
+const [box] = (await g.cad.box({ width: 20, depth: 20, height: 10 })).shapes;
+const top = box.faces().find((f) => f.normal[2] > 0.9);
+const cup = await g.cad.shell({ faces: { shape: box, face: top.face }, thickness: 1 });
+const volume = (await g.cad.volume({ shapes: cup.shapes })).values.volume;
+
+g.close(); // or shape.delete(), or `using`
+```
+
+- Lengths are millimetres and angles degrees. A size that is left out is that of the CAD (a box is 20 × 20 × 15).
+- A command makes new shapes; the ones given to it stay.
+- Shapes live in the WebAssembly memory until `close()`, `delete()` or `using`.
+- `open(step)` and `import(data, "stl" | "obj")` read files; `toStep()`, `toStl()`, `toObj()` write them.
+- A refusal is an answer (`ok: false` with the reason); a wrong argument throws `TypeError`. `toStep()` reads back what it wrote and throws if it is not the same shape.
+- `Zebra` and `EMap` of the CAD are not here: they only paint on the screen.
+
+## STEP in, STEP out
 
 | Call | What it does |
 |---|---|

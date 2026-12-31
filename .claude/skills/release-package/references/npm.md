@@ -42,6 +42,13 @@ grep -rlF "$HOME" build/npm; grep -rl '/Users/' build/npm   # どちらも何も
 
 `make npm-test` のあとで行う。
 
+`g.cad` のコマンドを足した・変えたときは、次の 2 つも回す（定義は `bindings/cad/commands*.hpp`、型定義と `COMMANDS.md` は `bindings/js/build.mjs` が module から作る）:
+
+```sh
+cmake --build --preset wasm --target geonel_cad_test && (cd build/wasm && ctest -R wasm_cad)   # ブラウザの CAD と同じ演算になるか
+cmake --build --preset mac --target geonel && node bindings/js/compare_cad.mjs build/npm build/mac/geonel   # npm と CLI の答え
+```
+
 **照合**（`SKILL.md` の「照合」）:
 
 ```sh
