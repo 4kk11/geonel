@@ -40,9 +40,14 @@ inline Json triple(const Json& l, size_t from) { Json p = Json::array(); for (si
 #include "commands_lines.hpp"
 #include "commands_surfaces.hpp"
 #include "commands_shapes.hpp"
+#include "commands_more.hpp"
 
 namespace cad {
+// commands of the CAD that are not in the table, and why (app/test.mjs asks for a reason for each that is missing)
+inline const std::pair<const char*, const char*> LEFT_OUT[] = {
+  {"Zebra", "only paints stripes on the screen: no shape and no number to give"},
+  {"EMap", "only paints a reflected picture on the screen: no shape and no number to give"}};
 inline std::vector<Command>& table() {
-  static std::vector<Command> t = [] { std::vector<Command> l; makeCommands(l); editCommands(l); lineCommands(l); surfaceCommands(l); shapeCommands(l); return l; }();
+  static std::vector<Command> t = [] { std::vector<Command> l; makeCommands(l); editCommands(l); lineCommands(l); surfaceCommands(l); shapeCommands(l); moreCommands(l); return l; }();
   return t; }
 }  // namespace cad

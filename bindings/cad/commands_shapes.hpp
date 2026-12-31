@@ -17,7 +17,6 @@ inline void pointCommands(std::vector<Command>& l) {
   l.push_back({"MatchCrvDir", "The second curve runs as the first does", {Of("curves", 'S', "c")}, [](Ctx& c) { const auto a = c.shapes("curves"); if (a.size() != 2) throw Usage("curves: two curves are expected"); c.call(220, A(7, a[1], a[0])); }});
   l.push_back({"ModifyRadius", "Circles and arcs with another size", {Of("curves", 'S', "c"), Num("value", 5, "v:r"), One("valueIs", "radius=0|diameter=1|circumference=2|area=3", 0, "v:by")}, [](Ctx& c) {
     const double v = c.num("value"), pi = 3.141592653589793; const int by = c.choice("valueIs"); const double r = by == 0 ? v : by == 1 ? v / 2 : by == 2 ? v / (2 * pi) : std::sqrt(v / pi); for (int id : c.shapes("curves")) c.call(220, A(8, id, r)); }});
-  l.push_back({"EditPtOn", "The points that curves go through", {Of("curves", 'S', "a")}, [](Ctx& c) { for (int id : c.shapes("curves")) c.call(221, A(7, id)); }, [](Ctx&, const std::vector<Json>& t) { return pointsOf(t); }});
   l.push_back({"InsertEditPoint", "A point put into a curve to take it by", {Of("at", 't', "spot0")}, [](Ctx& c) { const Ref p = c.place("at"); c.call(221, A(1, p.id, p.p)); }});
   l.push_back({"InsertKink", "Places where a curve or a face may bend", {Of("at", 'T', "kinks", false), Of("face", 'a', "kinkface", false), One("way", WAYUV, 0, "v:way")}, [](Ctx& c) {
     if (c.has("face")) { const Ref f = c.part("face"); Rework r; r.f = f.k; r.p = f.p; r.way = c.choice("way") == 0 ? 3 : c.choice("way"); r.loose = true; rework(c, 0, f.id, r); return; }

@@ -25,7 +25,7 @@ struct Param {
 
 struct Ref { int id = -1, k = -1; P3 p, n; double value = 0; bool valued = false, back = false, near = false; };  // k: face or edge (-1: a curve)
 struct Line { std::vector<int> ids; std::vector<P3> pts; };  // a curve: ones that are there, or the points of a new one
-struct Call { int op; std::vector<double> d; int temp; };
+struct Call { int op; std::vector<double> d; int temp; bool field = false, mesh = false; };  // field, mesh: numbers and triangles that the call gives beside its answer
 
 inline void put(std::vector<double>& d, double v) { d.push_back(v); }
 inline void put(std::vector<double>& d, int v) { d.push_back(v); }
@@ -131,10 +131,13 @@ struct Ctx {
   Ref part(const char* name) const { return part(arg(name), name); }
   void call(int op, std::vector<double> d) { calls.push_back({op, std::move(d), -1}); }
   int temp(int k, int op, std::vector<double> d) { calls.push_back({op, std::move(d), k}); return 900 + k; }
+  void asked(int op, std::vector<double> d, bool mesh = false) { calls.push_back({op, std::move(d), -1, true, mesh}); }
+  // a question that only tells and makes nothing, asked at once: what the next calls are made of
+  Json ask(int op, const std::vector<double>& d) { const int good = geonel_run(op, 899, d.data(), (int)d.size()); Json t; if (!Json::parse(std::string(geonel_json(), geonel_json_size()), t)) throw Error("internal", "the engine told what cannot be read"); if (!good) throw Error(t.at("kind").s, t.at("why").s); return t; }
 };
 
 // ---- the run: as app/kernel.js answers a question, all or nothing
-inline int& following() { static int next = 1000; return next; }  // the number of the next thing (900 - 999: helpers)
+inline int& following() { static int next = 10000; return next; }  // the number of the next thing (900 - 9999: helpers)
 
 inline std::string told() { return std::string(geonel_json(), geonel_json_size()); }
 
@@ -166,11 +169,17 @@ inline Json run(const std::string& name, const std::string& text, bool plan = fa
       Json t; if (!Json::parse(told(), t)) { forget(); undo(); return no("internal", "the engine told what cannot be read"); }
       if (!good) { forget(); undo(); return no(t.at("kind").s, t.at("why").s); }
       std::vector<int>& into = q.temp >= 0 ? helpers : made; into.insert(into.end(), g_made.begin(), g_made.end());
-      if (q.temp < 0) { Json rest = Json::object(); for (auto& kv : t.o) if (kv.first != "ok" && kv.first != "ms" && kv.first != "made") rest.o.push_back(kv); answers.push_back(std::move(rest)); } }
+      if (q.temp < 0) { Json rest = Json::object(); for (auto& kv : t.o) if (kv.first != "ok" && kv.first != "ms" && kv.first != "made") rest.o.push_back(kv);
+        const auto list = [](const auto& v) { Json l = Json::array(); for (auto n : v) l.push((double)n); return l; };
+        if (q.field) rest.set("field", list(g_f));
+        if (q.mesh) { Json m = Json::object(); m.set("positions", list(g_p)); m.set("triangles", list(g_t)); rest.set("mesh", std::move(m)); }
+        answers.push_back(std::move(rest)); } }
     Json r = Json::object(); r.set("ok", true); Json list = Json::array();
     for (int id : made) { Json m; const std::string s = ::made(id); if (!Json::parse(s, m)) m = Json::object(), m.set("id", id); list.push(std::move(m)); following() = std::max(following(), id + 1); }
     r.set("made", std::move(list));
-    if (c->values) r.set("values", c->values(x, answers));  // (what else the engine tells is for the page: a command says its own)
+    if (c->values) r.set("values", c->values(x, answers));
+    else {  // what else the engine tells of what it made (what was cut that nobody asked for, how thin a wall is): for the reader, not fixed
+      Json l = Json::array(); bool any = false; for (const Json& a : answers) { Json n = Json::object(); for (const auto& kv : a.o) if (kv.first != "hair" && kv.first != "points" && kv.first != "field" && kv.first != "mesh") n.o.push_back(kv); any = any || !n.o.empty(); l.push(std::move(n)); } if (any) r.set("notes", std::move(l)); }
     forget(); return r;
   } catch (const Usage& e) { forget(); undo(); return no("argument", e.what()); }
   catch (const Error& e) { forget(); undo(); return no(e.kind, e.what()); }

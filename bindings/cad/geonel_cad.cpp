@@ -15,4 +15,5 @@ EMSCRIPTEN_KEEPALIVE size_t geonel_cad_json_size() { return g_answer.size(); }
 EMSCRIPTEN_KEEPALIVE int geonel_cad(const char* name, const char* text) { const cad::Json r = cad::run(name, text); g_answer = r.dump(); return r.at("ok").b; }
 EMSCRIPTEN_KEEPALIVE int geonel_cad_plan(const char* name, const char* text) { const cad::Json r = cad::run(name, text, true); g_answer = r.dump(); return r.at("ok").b; }
 EMSCRIPTEN_KEEPALIVE void geonel_cad_schema() { g_answer = cad::schema().dump(); }
+EMSCRIPTEN_KEEPALIVE void geonel_cad_left_out() { cad::Json l = cad::Json::object(); for (const auto& q : cad::LEFT_OUT) l.set(q.first, q.second); g_answer = l.dump(); }
 }

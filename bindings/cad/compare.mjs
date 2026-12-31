@@ -11,7 +11,7 @@ export function comparer(m, COMMANDS, ok) {
 
   // the arguments that say what c (app/test.mjs run) says; null: the table has no argument for something in it
   function translate(cmd, C, c, q) {
-    const args = {}, v = q.v, given = c.v ?? {}, used = new Set(["till", "at", "own", "sys", "two", "drop", "eye", "h3", "h4", "h5", "h6", "h7", "h8", "pic", "from", "rule", "face", "nu", "nv", "n"].filter((k) => !cmd.params.some((p) => p.from === `v:${k}`)));
+    const args = {}, v = q.v, given = c.v ?? {}, used = new Set(["till", "at", "own", "sys", "two", "drop", "eye", "h3", "h4", "h5", "h6", "h7", "h8", "pic", "from", "rule", "face", "nu", "nv", "n", "copy", "drop", "del", "keep", "h", "till", "way", "m", "lo", "hi", "dir"].filter((k) => !cmd.params.some((p) => p.from === `v:${k}`)));
     const curve = (w, pts) => (w?.length ? w[0] : pts);
     const corner = () => { const [p, r] = q.pts; return [r && r[0] < p[0] ? p[0] - v.w : p[0], r && r[1] < p[1] ? p[1] - v.d : p[1], p[2]]; };
     const place = (s) => ({ shape: s.id, near: s.p, ...(s.e === undefined || s.e === null ? {} : { edge: s.e }), ...(s.v === undefined ? {} : { value: s.v }) }), face = (f) => ({ shape: f.id, face: f.f, ...(f.p ? { near: f.p } : {}) });
@@ -54,12 +54,21 @@ export function comparer(m, COMMANDS, ok) {
       else if (kind === "rulings") set(v.rule && q.spots.length ? q.spots.map(place) : undefined);
       else if (kind === "startface") set(v.from && q.face ? face(q.face) : undefined);
       else if (kind === "picture") set(v.pic ? { w: v.pic.w, h: v.pic.h, z: Array.from(v.pic.z) } : undefined);
+      else if (kind === "knobs") set(q.knobs?.length ? q.knobs.flatMap((x) => x.k.map((k) => ({ shape: x.id, point: k }))) : undefined);
+      else if (kind === "move") continue;  // (taken by the hand on the page: app/points.js)
+      else if (kind === "eyeAlways") set(q.eye);
+      else if (kind === "splop") set({ shape: q.spots[0].id, ...(q.spots[0].f == null ? {} : { face: q.spots[0].f }), near: q.spots[0].p });
+      else if (kind === "facepart") set({ shape: q.face.id, near: q.face.p, ...(q.face.f >= 0 ? { face: q.face.f } : {}) });
+      else if (kind === "tillface") set(v.till ? face(q.face) : undefined);
+      else if (kind === "varplaces") set(q.spots.length ? q.spots.map((s) => ({ ...place(s), value: v.h })) : undefined);
       else if (kind === "frame") set(+v.sys ? q.pts.slice(0, 3) : undefined);
       else throw new Error(`compare.mjs does not know '${p.from}' of ${cmd.name}`);
       if (p.kind !== "E" && c.beside) { const edge = (id) => (c.beside[id] ? { shape: c.beside[id][0], edge: c.beside[id][1] } : id); if (Array.isArray(args[p.name]) && args[p.name].every((x) => typeof x === "number")) args[p.name] = args[p.name].map(edge); else if (typeof args[p.name] === "number") args[p.name] = edge(args[p.name]); }
       if (args[p.name] !== undefined && Array.isArray(args[p.name]) && !args[p.name].length) delete args[p.name];
     }
-    const odd = Object.keys(given).filter((k) => !used.has(k) && given[k] !== (C.vals ?? []).find((x) => x[0] === k)?.[2]);
+    if (cmd.name === "PushPull" && !v.dir) delete args.to; if (cmd.name === "MoveFace" && v.till) delete args.to;
+    // (what a test says that the command of the page does not have is nothing to it)
+    const odd = Object.keys(given).filter((k) => !used.has(k) && (C.vals ?? []).some((x) => x[0] === k && x[2] !== given[k]));
     if (odd.length) { left.set(`${cmd.name}: ${odd.join(", ")}`, true); return null; }
     return args;
   }
@@ -89,7 +98,9 @@ export function comparer(m, COMMANDS, ok) {
     // every command of the table that a test runs has been held against it; which of the CAD are not in the table yet
     report() {
       const absent = [...table.keys()].filter((n) => !seen.has(n)); ok(!absent.length, `in the table and never compared: ${absent.join(", ")}`);
-      console.log(`commands: ${table.size} in the table, ${seen.size} held against app/commands.js, ${Object.keys(COMMANDS).length - table.size} not in it yet`);
+      m._geonel_cad_left_out(); const out = JSON.parse(text()), lost = Object.keys(COMMANDS).filter((n) => !table.has(n) && !out[n]);
+      ok(!lost.length, `in app/commands.js and neither in the table nor left out with a reason: ${lost.join(", ")}`);
+      console.log(`commands: ${table.size} in the table, ${seen.size} held against app/commands.js, ${Object.keys(out).length} left out`);
       if (sided) console.log(`  with the side of a face told: ${sided}`);
       for (const k of left.keys()) console.log(`  not compared (no argument for it yet): ${k}`);
     },
