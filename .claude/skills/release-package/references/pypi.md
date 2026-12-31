@@ -25,16 +25,24 @@ make pypi-publish            # pypi.yml を to=pypi で起動。公開は GitHub
 
 型は `uvx pyright --pythonpath <環境の python> <環境>/…/site-packages/geonel`。
 
-## 公開の準備（最初だけ、利用者がする。まだしていない）
+## 公開の準備（最初だけ。PyPI は 2026-12-31 に済み。TestPyPI は未登録）
 
 - PyPI と TestPyPI のアカウント（2 段階認証）。
 - 両方で pending publisher を登録: project `geonel`、owner `4kk11`、repository `geonel`、workflow `pypi.yml`、environment は PyPI が `pypi`、TestPyPI が `testpypi`。登録しても名前は予約されない。
-- GitHub の environment `pypi`・`testpypi` に、承認する人を設定する。
+- GitHub の environment `pypi` は、承認者が `4kk11`、デプロイできる枝は `main` だけ（`testpypi` は未作成）。
 
-## 0.2.0（公開前）で確かめた範囲
+## 公開
+
+1. 版を上げて main に取り込む。
+2. 了承を取って `make pypi-publish`。約 25 分でビルドが終わり、`publish` が承認待ちになる（macOS x64 がいちばん遅い）。
+3. 利用者が実行の画面の **Review deployments** → `pypi` → **Approve and deploy**。エージェントは承認しない。
+4. 公開後: `https://pypi.org/pypi/geonel/json` に版が出るのを見てから、リポジトリの外で `uv add --refresh geonel==x.y.z`、`tests/` の 3 本、`uvx --refresh geonel@x.y.z --version`。
+
+## 0.2.0 で確かめた範囲
 
 2026-12-31、Actions の実行 52908536945: 5 環境（manylinux_2_28 x64・arm64、macOS 11 の arm64・x64、Windows x64 llvm-mingw）で、Python 3.9・3.13・3.14 の smoke・test（370 項目、Windows は fork が無く 369）・CLI との照合 51 件が失敗 0。wheel は 10.1〜13.0 MB。Windows の DLL に残るパスは llvm-mingw 自身のビルドのもの。
-未確認: Rhino 8 の中での読み込み（Rhino の python 3.9.10 を単体で動かすのは macOS arm64 で通った）、musllinux、Windows arm64、free-threaded。
+公開後（macOS arm64）: PyPI から入れて test 370・照合 145 件が失敗 0、`uvx geonel@0.2.0`、Rhino の python 3.9.10 単体での import。
+未確認: Rhino 8 の中（ScriptEditor）での読み込み（Rhino の python 3.9.10 を単体で動かすのは macOS arm64 で通った）、musllinux、Windows arm64、free-threaded。
 
 `workflow_dispatch` は main に workflow があるときだけ起動できる。枝で試すには `push: branches` を一時的に足す。
 

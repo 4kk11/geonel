@@ -4,7 +4,7 @@
 
 # geonel
 
-[![npm](https://img.shields.io/npm/v/geonel)](https://www.npmjs.com/package/geonel) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![npm](https://img.shields.io/npm/v/geonel)](https://www.npmjs.com/package/geonel) [![PyPI](https://img.shields.io/pypi/v/geonel)](https://pypi.org/project/geonel/) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 **Boolean operations and fillets for B-rep solids.**<br>
 A header-only C++17 geometry kernel with no dependencies.<br>
@@ -69,6 +69,8 @@ All six were made in the included CAD app, which runs 320 of the 322 Rhino comma
 **Try the CAD app online.** Open [4kk11.github.io/geonel](https://4kk11.github.io/geonel/). The page downloads about 4.5 MB once. After that, everything is computed in your browser, and the files you open are not uploaded. The online version can be older than this repository.
 
 **Download the command.** [Releases](https://github.com/4kk11/geonel/releases) has `geonel` for Linux and macOS (x64, arm64) and Windows (x64). The macOS build is not signed: after unpacking, run `xattr -d com.apple.quarantine geonel`.
+
+**Use it from Python.** `uv add geonel` or `pip install geonel` ([PyPI](https://pypi.org/project/geonel/), Python 3.9 or later). `uvx geonel` runs the command without installing. See [the package README](bindings/python/README.md).
 
 **Use it from JavaScript or TypeScript.** `npm install geonel` ([npm](https://www.npmjs.com/package/geonel)).
 

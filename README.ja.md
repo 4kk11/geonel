@@ -4,7 +4,7 @@
 
 # geonel
 
-[![npm](https://img.shields.io/npm/v/geonel)](https://www.npmjs.com/package/geonel) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![npm](https://img.shields.io/npm/v/geonel)](https://www.npmjs.com/package/geonel) [![PyPI](https://img.shields.io/pypi/v/geonel)](https://pypi.org/project/geonel/) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 **B-rep の立体を、足し引きし、切り、辺を丸める。**<br>
 ヘッダだけで使える、外部依存なしの C++17 ジオメトリカーネル。<br>
@@ -69,6 +69,8 @@
 **公開版の CAD を触る。** [4kk11.github.io/geonel](https://4kk11.github.io/geonel/) を開きます。最初に約 4.5 MB を読み込みます。その後の計算は全部ブラウザの中で行い、開いたファイルは外へ送りません。公開版は、このリポジトリより古いことがあります。
 
 **コマンドをダウンロードする。** [Releases](https://github.com/4kk11/geonel/releases) に、Linux と macOS（x64・arm64）、Windows（x64）の `geonel` があります。macOS 版は署名していないので、展開したあと `xattr -d com.apple.quarantine geonel` を実行してください。
+
+**Python から使う。** `uv add geonel` か `pip install geonel`（[PyPI](https://pypi.org/project/geonel/)、Python 3.9 以上）。`uvx geonel` なら入れずにコマンドを動かせます。[パッケージの説明](bindings/python/README.md)（英語）。
 
 **JavaScript・TypeScript から使う。** `npm install geonel`（[npm](https://www.npmjs.com/package/geonel)）。
 

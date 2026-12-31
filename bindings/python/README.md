@@ -1,6 +1,6 @@
 # geonel
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
+[![PyPI](https://img.shields.io/pypi/v/geonel)](https://pypi.org/project/geonel/) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
 
 B-rep modelling: curves, solids, sweeps, lofts, Booleans, fillets and the other commands of a CAD. STEP in, STEP out.
 A header-only C++17 kernel ([source](https://github.com/4kk11/geonel)) as a Python package, with no dependencies.

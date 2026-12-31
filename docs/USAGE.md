@@ -61,7 +61,7 @@ make npm-version V=0.2.0    # 版の番号を変える（bindings/js/package.jso
 make npm-publish            # ビルド・試験・公開。ワンタイムコードを聞かれるので、ターミナルで実行する
 ```
 
-**Python のパッケージ `geonel`**（`bindings/python/`。**PyPI にはまだ公開していない**）: CAD のコマンド 318 個を `gn.cad.extrude_crv(...)` の形（snake_case）で、今の 6 つを `gn.boolean` などで呼ぶ。`geonel` コマンドも一緒に入る。使い方は `bindings/python/README.md`。
+**Python のパッケージ `geonel`**（`bindings/python/`。`uv add geonel`。PyPI に公開済み）: CAD のコマンド 318 個を `gn.cad.extrude_crv(...)` の形（snake_case）で、今の 6 つを `gn.boolean` などで呼ぶ。`geonel` コマンドも一緒に入る。使い方は `bindings/python/README.md`。
 
 ```sh
 make pypi-pack              # build/pypi/dist/ に、今の環境の wheel
