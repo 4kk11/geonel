@@ -18,7 +18,7 @@
 
 </div>
 
-[![箱と球から塊を作り、何も無くなるまで削る](docs/media/carve-loop.webp)](https://4kk11.github.io/geonel/)
+<a href="https://4kk11.github.io/geonel/"><picture><source type="image/avif" srcset="docs/media/carve-loop.avif"><img src="docs/media/carve-loop.jpg" alt="箱と球から塊を作り、何も無くなるまで削る" width="100%"></picture></a>
 
 <sub>箱と球から塊を作り、何も無くなるまで削ります。CAD アプリで作った映像です。操作の欄を隠し、計算の待ち時間を省いているので、実際の速さではありません。</sub>
 

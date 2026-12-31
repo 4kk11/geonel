@@ -18,7 +18,7 @@ Nothing to install, and your files stay on your computer. The interface is in En
 
 </div>
 
-[![A block is built from a box and a ball, then carved until nothing is left](docs/media/carve-loop.webp)](https://4kk11.github.io/geonel/)
+<a href="https://4kk11.github.io/geonel/"><picture><source type="image/avif" srcset="docs/media/carve-loop.avif"><img src="docs/media/carve-loop.jpg" alt="A block is built from a box and a ball, then carved until nothing is left" width="100%"></picture></a>
 
 <sub>A block is built from a box and a ball, then carved until nothing is left. Made in the CAD app, with its panels hidden and the waiting time cut out, so this is not real-time speed.</sub>
 
