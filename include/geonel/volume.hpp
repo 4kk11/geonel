@@ -154,7 +154,7 @@ struct FaceMeasure { double vol3 = 0, area = 0, uv = 0; int turnsU = 0, turnsV =
 
 // what rounding leaves of a point of the surface, where it is far from the origin (a side drawn together to a point is not one closer than that)
 inline double roundOff(const Surf& s) { double m = 0; for (const P3& p : s.cp) m = std::max({m, std::fabs(p.x), std::fabs(p.y), std::fabs(p.z)}); return 64 * 2.220446049250313e-16 * m; }
-struct Tracer { const Surf& s; Finder find; bool deg[4]; double small; mutable Follow line; Tracer(const Surf& s_, double size) : s(s_), find(s_, 1e-7 * size), small(1e-9 * size), line(s_) { degenerateSides(s, small + roundOff(s), deg); }
+struct Tracer { const Surf& s; Finder find; bool deg[4]; double small; mutable Follow line; Tracer(const Surf& s_, double size, double noise = 0) : s(s_), find(s_, 1e-7 * size), small(1e-9 * size), line(s_) { degenerateSides(s, small + std::max(roundOff(s), noise), deg); }
   // at a pole: which of the two parameters says nothing there (0: neither, 1: u, 2: v)
   int pole(const UV& q) const {
     if (s.kind == Surf::Sphere) return std::fabs(std::cos(q.v)) * s.r <= small ? 1 : 0;
@@ -264,14 +264,26 @@ inline bool polygon(const Solid& S, const Face& F, const P3& c, double size, Fac
   const double from = 0.5 * (M.vlo + M.vhi); double a = 0; size_t i = 0; for (size_t end : ends) for (const size_t first = i; i < end; ++i) { const UV &x = q[i], &y = q[i + 1 < end ? i + 1 : first]; a -= (y.u - x.u) * (0.5 * (x.v + y.v) - from); }
   M.vol3 = dot(s.f.o - c, s.f.z) * a; M.n = s.f.z * a; M.area = std::fabs(a); M.uv = F.flip ? -a : a; if (!std::isfinite(M.vol3)) { M.ok = false; M.why = "not a number"; } return true; }
 
+// The face F of S, moved by -o, as a solid of its own (the edges and vertices its rings tell of; two of its halves that are one edge stay one)
+inline void shiftBack(Surf& s, const P3& o) { s.f.o = s.f.o - o; for (P3& p : s.cp) p = p - o; }
+inline void shiftBack(Curve& c, const P3& o) { c.f.o = c.f.o - o; for (P3& p : c.cp) p = p - o; for (P3& p : c.pts) p = p - o; if (c.kind == Curve::Chain) { shiftBack(c.sa, o); shiftBack(c.sb, o); } }
+inline Solid besideOrigin(const Solid& S, const Face& F, const P3& o) {
+  Solid L; L.tol = S.tol; L.f.push_back(F); Face& G = L.f[0]; shiftBack(G.s, o); std::unordered_map<int, int> es, vs;
+  auto vertex = [&](int v) { if (v < 0) return v; const auto k = vs.emplace(v, (int)L.v.size()); if (k.second) { L.v.push_back(S.v[(size_t)v]); L.v.back().p = L.v.back().p - o; } return k.first->second; };
+  for (Ring& r : G.rings) { r.pole = vertex(r.pole); for (Half& h : r.h) { const auto k = es.emplace(h.e, (int)L.e.size()); if (k.second) { Edge e = S.e[(size_t)h.e]; e.v0 = vertex(e.v0); e.v1 = vertex(e.v1); shiftBack(e.c, o); L.e.push_back(std::move(e)); } h.e = k.first->second; } }
+  return L; }
+
 // one face. c: the point the volume is taken from; size: the size of the solid
 // fine: how far it is refined, of the cube of the size
 // FormT, all: other densities than those (moments.hpp); the integrals of all of them are given in `all`
-template <class FormT = Form> inline FaceMeasure measureAnew(const Solid& S, const Face& F, const P3& c, double size, bool wantArea, double fine = 1e-13, double* all = nullptr) {
+// Far from the origin (more than 1e5 of its size) a face is measured moved next to it: out there the parameters of a place are no better than the rounding of its coordinates, and near a pole that is far too coarse.
+// noise: what that rounding left in the points of the surface (they are moved without new error, and keep it)
+template <class FormT = Form> inline FaceMeasure measureAnew(const Solid& S, const Face& F, const P3& c, double size, bool wantArea, double fine = 1e-13, double* all = nullptr, double noise = 0) {
+  if (size > 0 && std::max({std::fabs(c.x), std::fabs(c.y), std::fabs(c.z)}) > 1e5 * size) { const Solid L = besideOrigin(S, F, c); FaceMeasure M = measureAnew<FormT>(L, L.f[0], P3{}, size, wantArea, fine, all, roundOff(F.s)); if (M.box.lo.x <= M.box.hi.x) { M.box.lo = M.box.lo + c; M.box.hi = M.box.hi + c; } return M; }
   if constexpr (std::is_same<FormT, Form>::value) { FaceMeasure M; if (!all && polygon(S, F, c, size, M)) return M; }
   constexpr int N = FormT::N;
   Surf turnedBall; if (F.s.kind == Surf::Sphere) turnedBall = awayFromPoles(S, F);
-  const Surf& s = F.s.kind == Surf::Sphere ? turnedBall : F.s; FaceMeasure M; const double sgn = F.flip ? -1 : 1; Tracer T(s, size); const Rule& R = rule();
+  const Surf& s = F.s.kind == Surf::Sphere ? turnedBall : F.s; FaceMeasure M; const double sgn = F.flip ? -1 : 1; Tracer T(s, size, noise); const Rule& R = rule();
   bool edges = false; for (const Ring& r : F.rings) if (!r.h.empty()) edges = true;
   auto fullBox = [&]() { if (s.kind == Surf::BSpline) { M.ulo = s.ku.lo(); M.uhi = s.ku.hi(); M.vlo = s.kv.lo(); M.vhi = s.kv.hi(); } else { M.ulo = 0; M.uhi = TWO_PI; M.vlo = s.kind == Surf::Sphere ? -0.5 * PI : 0; M.vhi = s.kind == Surf::Sphere ? 0.5 * PI : TWO_PI; } patchBox(s, M.ulo, M.uhi, M.vlo, M.vhi, M.box); };
   const bool shut = s.kind == Surf::Sphere || s.kind == Surf::Torus || (s.closedU && s.closedV) || (s.closedU && T.deg[2] && T.deg[3]) || (s.closedV && T.deg[0] && T.deg[1]);
