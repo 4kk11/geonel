@@ -13,7 +13,7 @@ description: geonel のパッケージ（npm の `geonel`、今後の PyPI・NuG
 |---|---|---|---|
 | npm（TypeScript / JavaScript、WebAssembly） | `geonel` | 0.2.0 を公開済み | [references/npm.md](references/npm.md) |
 | CLI（`geonel` コマンド、GitHub Releases） | `geonel` | 0.2.0 を公開済み | [references/cli.md](references/cli.md) |
-| PyPI（Python） | 未定 | 未実装（方針だけ） | [references/new-target.md](references/new-target.md) |
+| PyPI（Python） | `geonel` | 実装済み、未公開 | [references/pypi.md](references/pypi.md) |
 | NuGet（.NET） | 未定 | 未実装（方針だけ） | [references/new-target.md](references/new-target.md) |
 
 表の版は書いた時点のもの。今の版はレジストリに聞く（npm なら `npm view geonel versions`）。新しい配り先を作ったら、この表と `references/` に足す。

@@ -30,7 +30,11 @@
 #include <memory>
 #include <mutex>
 #include <thread>
-#if !defined(_WIN32)
+#if defined(_WIN32)
+#include <cstdint>
+#include <process.h>
+extern "C" __declspec(dllimport) int __stdcall CloseHandle(void*);  // (as <windows.h> has it, which is not taken in)
+#else
 #include <pthread.h>
 #endif
 #endif
@@ -63,7 +67,10 @@ struct Pool { std::mutex mu; std::condition_variable cv; std::deque<std::shared_
   void work() { for (;;) { std::shared_ptr<Job> j; { std::unique_lock<std::mutex> l(mu); for (;;) { while (!q.empty() && !q.front()->open()) q.pop_front(); if (!q.empty()) break; cv.wait(l); } j = q.front(); } std::fesetenv(&j->env); while (j->one()) {} } }
   bool start() {
 #if defined(_WIN32)
-    try { std::thread([this] { work(); }).detach(); return true; } catch (const std::exception&) { return false; }
+    // (not std::thread: its stack is that of the program that started, which in a DLL is another's - python.exe)
+    const std::uintptr_t t = _beginthreadex(nullptr, 8388608, [](void* p) -> unsigned { ((Pool*)p)->work(); return 0; }, this, 0x10000 /* the size is what is reserved */, nullptr);
+    if (!t) return false;
+    CloseHandle(reinterpret_cast<void*>(t)); return true;
 #else
     pthread_attr_t a; if (pthread_attr_init(&a)) return false; pthread_attr_setstacksize(&a, 8388608); pthread_attr_setdetachstate(&a, PTHREAD_CREATE_DETACHED); pthread_t t;  // (macOS gives a thread 512 kB)
     const bool ok = pthread_create(&t, &a, [](void* p) -> void* { ((Pool*)p)->work(); return nullptr; }, this) == 0; pthread_attr_destroy(&a); return ok;

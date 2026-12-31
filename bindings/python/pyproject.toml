@@ -1,0 +1,54 @@
+[build-system]
+requires = ["scikit-build-core>=0.12"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "geonel"
+version = "0.2.0"
+description = "B-rep modelling: curves, solids, sweeps, lofts, Booleans, fillets and the other commands of a CAD, STEP in and out. A C++17 kernel."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+keywords = ["cad", "brep", "step", "nurbs", "boolean", "fillet", "chamfer", "sweep", "loft", "geometry-kernel", "rhino"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C++",
+  "Topic :: Scientific/Engineering",
+  "Typing :: Typed",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+]
+
+[project.urls]
+Homepage = "https://4kk11.github.io/geonel/"
+Repository = "https://github.com/4kk11/geonel"
+
+[tool.scikit-build]
+minimum-version = "0.12"
+wheel.py-api = "py3"
+wheel.packages = ["geonel"]
+cmake.version = ">=3.25"
+cmake.build-type = "Release"
+build.targets = ["geonel_shared", "geonel_cli"]
+sdist.inclusion-mode = "manual"
+
+[tool.cibuildwheel]
+build = "cp39-* cp313-* cp314-*"
+skip = "*-musllinux* *t-*"
+archs = "native"
+# from the source archive (which holds the tests and a few samples): what was installed, its own command held against it
+test-command = "python {project}/tests/smoke.py && python {project}/tests/test.py {project}/samples && python {project}/tests/compare.py geonel {project}/samples"
+environment = { PIP_ONLY_BINARY = "cmake,ninja" }
+
+[tool.cibuildwheel.linux]
+# (GCC takes 4 GB for bindings/cad/geonel_cad.cpp: two at a time fit the 16 GB of GitHub's runners)
+environment = { PIP_ONLY_BINARY = "cmake,ninja", CMAKE_BUILD_PARALLEL_LEVEL = "2" }
+
+[tool.cibuildwheel.macos]
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0" }
+
+[tool.cibuildwheel.windows]
+environment = { CMAKE_GENERATOR = "Ninja", CC = "clang", CXX = "clang++" }
+repair-wheel-command = ""

@@ -24,7 +24,7 @@ else
 PRESET := linux
 endif
 
-.PHONY: cli-pack cli-test cli-publish cli-version npm-pack npm-test npm-publish npm-version tree geonel test-geonel verify-quick verify-full verify-check verify-table realcorpus realcorpus-clean parity parity-clean stepcheck all test test-exact test-exact-par test-exact-fast sanitize-exact status scale gallery gallery-tb gallery-nurbs gallery-freeform gallery-patch fuzz-nurbs fuzz bench clean
+.PHONY: cli-pack cli-test cli-publish cli-version npm-pack npm-test npm-publish npm-version pypi-pack pypi-test pypi-publish pypi-version tree geonel test-geonel verify-quick verify-full verify-check verify-table realcorpus realcorpus-clean parity parity-clean stepcheck all test test-exact test-exact-par test-exact-fast sanitize-exact status scale gallery gallery-tb gallery-nurbs gallery-freeform gallery-patch fuzz-nurbs fuzz bench clean
 all: $(SUITES:%=$(BIN)/%)
 
 # (tests_patch.cpp includes its part on solids of revolution)
@@ -245,6 +245,19 @@ npm-publish: npm-test
 npm-version:
 	@test -n "$(V)" || { echo "make npm-version V=x.y.z"; exit 2; }
 	cd bindings/js && npm version $(V) --no-git-tag-version
+
+# the Python package (bindings/python/release.py; PyPI, .github/workflows/pypi.yml). To release:
+#   make pypi-version V=0.2.1   (commit and push it)
+#   make pypi-publish           (GitHub builds the wheels of all systems; the upload waits for an approval on GitHub)
+pypi-pack:
+	$(PYTHON) bindings/python/release.py pack
+pypi-test:
+	$(PYTHON) bindings/python/release.py test
+pypi-publish:
+	gh workflow run pypi.yml -f to=pypi
+pypi-version:
+	@test -n "$(V)" || { echo "make pypi-version V=x.y.z"; exit 2; }
+	$(PYTHON) bindings/python/release.py version $(V)
 
 # the command `geonel` as a download (cli/release.py; GitHub Releases, .github/workflows/cli.yml). To release:
 #   make cli-version V=0.1.1   (commit and push it)

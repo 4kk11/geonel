@@ -61,6 +61,15 @@ make npm-version V=0.2.0    # 版の番号を変える（bindings/js/package.jso
 make npm-publish            # ビルド・試験・公開。ワンタイムコードを聞かれるので、ターミナルで実行する
 ```
 
+**Python のパッケージ `geonel`**（`bindings/python/`。**PyPI にはまだ公開していない**）: CAD のコマンド 318 個を `gn.cad.extrude_crv(...)` の形（snake_case）で、今の 6 つを `gn.boolean` などで呼ぶ。`geonel` コマンドも一緒に入る。使い方は `bindings/python/README.md`。
+
+```sh
+make pypi-pack              # build/pypi/dist/ に、今の環境の wheel
+make pypi-test              # 上に加えて、まっさらな環境（Python 3.9）に入れて試験し、uvx で geonel を動かす
+make pypi-version V=0.2.0   # 版の番号を変える（bindings/python/pyproject.toml。コミットする）
+make pypi-publish           # GitHub で 5 環境の wheel を作り、承認のあと PyPI に公開する
+```
+
 ファイルを渡す例は `node bindings/js/example.mjs a.step b.step difference out.step`。時間の上限は無いので、要るなら worker で動かして止める。
 
 **複数のスレッドで動かす（wasm）**: 呼び方は同じ。使える環境では並列版を自動で選び、使えなければ 1 スレッド版で動く。答えはどちらも同じ（STEP の文字まで）。

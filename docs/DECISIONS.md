@@ -8374,3 +8374,12 @@ NURBS の 3 立体（花びん・自由な押し出し・トーラス）は、11
 - 理由: 手で置く形では、main を直してもページが古いままになった。公開リポジトリでは標準のランナーの実行時間に料金がかからない。
 - 捨てた案: CLI の Release を公開したときだけ更新する、手で起動するときだけ更新する。
 - 決めたのは発注者。
+
+## 2026-12-31 Python のパッケージは、C の窓口を ctypes で呼ぶ
+
+- 判断: 今ある `extern "C"` の関数（`geonel_cad.cpp`・`geonel_app.cpp`・`geonel_wasm.cpp`）を共有ライブラリにして、ctypes で呼ぶ。wheel は `py3-none` で OS ごとに 1 個。PyPI の名前は `geonel`、最初の版は 0.2.0、版は配り先ごとに別に振る。
+- 呼び方: コマンドは snake_case（`gn.cad.extrude_crv`）。`from` は `from_`。`str` と `Path` はファイルのパス、`bytes` は中身。だから `to_step()` と `Answer.step` は bytes。Python は 3.9 以上（Rhino 8）。C++ の `geonel` コマンドを同梱する。
+- 呼び出しは 8 MB のスタックを持つ専用のスレッドで 1 本ずつ（窓口は形と答えをグローバル変数に持つ）。Windows では `par.hpp` のスレッドにもスタックの大きさを指定する（DLL では呼んだプログラムの設定になるため）。
+- 型と関数（`cad.py`）は、`geonel_cad_schema()` から生成する。
+- 捨てた案: nanobind・pybind11（版ごとに wheel、.NET と共用できない）、CLI を subprocess で呼ぶ（形を持ち続けられない）、WASM を Python で動かす。
+- 決めたのは発注者（構成の了承、書き方、`str` の意味、CLI の同梱、下限）。戻り値の形と解放の仕方は開発側。

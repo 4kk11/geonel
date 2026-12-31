@@ -7,7 +7,7 @@
 //   geonel_json / geonel_json_size, geonel_step / geonel_step_size    what was answered; valid until the next geonel_begin
 // op: 0 union, 1 intersection, 2 difference.
 #include "geonel/entry.hpp"
-#include <emscripten/emscripten.h>
+#include "../export.hpp"
 #ifdef __EMSCRIPTEN_PTHREADS__
 #include <emscripten/threading.h>
 #endif
