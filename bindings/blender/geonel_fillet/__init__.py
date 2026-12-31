@@ -1,0 +1,942 @@
+# A prototype: read a STEP solid into Blender, take an edge and pull: outwards rounds it, inwards cuts it off flat.
+# Booleans with another solid go after it when it is moved. What is done stays on the object as a stack of steps.
+# One Blender unit is one millimetre of the file. The B-rep stays in the object (its STEP bytes); the mesh is what is seen.
+import hashlib
+import json
+import math
+import textwrap
+import time
+
+import blf
+import bpy
+import geonel as gn
+import gpu
+from bpy.app.handlers import persistent
+from bpy.props import BoolProperty, CollectionProperty, EnumProperty, FloatProperty, IntProperty, PointerProperty, StringProperty
+from bpy_extras import view3d_utils
+from bpy_extras.io_utils import ExportHelper, ImportHelper
+from gpu_extras.batch import batch_for_shader
+from mathutils import Vector
+
+from . import core
+
+STEP = "geonel_step"  # bytes: the solid before rounding
+
+
+def is_ours(obj):
+    return obj is not None and obj.type == "MESH" and STEP in obj
+
+
+def data_of(obj):
+    return bytes(obj[STEP])
+
+
+def keys_from(text):
+    def points(v):
+        return tuple(tuple(p) for p in v)
+
+    return [core.Key(tuple(m), n, points(p), of, points(there)) for m, n, p, of, there in json.loads(text or "[]")]
+
+
+def keys_of(obj):
+    return keys_from(obj.geonel.edges)
+
+
+def relative(obj, target):
+    """Where the tool stands, seen from the solid, as core.Matrix (rounded: Blender keeps single precision)."""
+    m = obj.matrix_world.inverted_safe() @ target.matrix_world
+    return tuple(round(m[r][c], 4 if c == 3 else 6) + 0.0 for c in range(4) for r in range(3))
+
+
+def uses(a, b, seen=()):
+    """Whether a takes b as a tool, itself or through its tools."""
+    for step in a.geonel.steps:
+        tool = step.target
+        if step.kind == "BOOLEAN" and tool is not None and tool not in seen and (tool == b or uses(tool, b, (*seen, tool))):
+            return True
+    return False
+
+
+def ops_of(obj):
+    """(the ops of the enabled steps, the index of the step of each, what could not be made into an op)."""
+    ops, index, notes = [], [], {}
+    for i, step in enumerate(obj.geonel.steps):
+        if not step.enabled:
+            continue
+        if step.kind == "BLEND":
+            op = core.Blend(tuple(keys_from(step.keys)), round(step.value, 4))
+        else:
+            tool = step.target
+            if tool is None or not is_ours(tool) or not tool.users_collection:
+                notes[i] = "相手の立体がありません"
+                continue
+            if tool == obj or uses(tool, obj):
+                notes[i] = "たがいに相手にしています"
+                continue
+            try:
+                state = seen_of(tool)
+            except Exception as e:
+                notes[i] = f"相手の立体を作れません: {e}"
+                continue
+            op = core.Boolean(step.operation, state, relative(obj, tool), tool.name)
+        ops.append(op)
+        index.append(i)
+    return ops, index, notes
+
+
+def base_of(obj):
+    """The solid the step being made is made on: the base after the steps of the stack."""
+    return core.run(data_of(obj), ops_of(obj)[0])[0][-1]
+
+
+def others_of(obj):
+    return {op.name: op.matrix for op in ops_of(obj)[0] if isinstance(op, core.Boolean)}
+
+
+def key_of(obj, edge):
+    ops = ops_of(obj)[0]
+    return core.key_of(core.run(data_of(obj), ops)[0], ops, edge)
+
+
+def chosen(obj):
+    """(edge numbers, how many of the kept ones are not found)."""
+    b, others = base_of(obj), others_of(obj)
+    found = [b.find(k, others) for k in keys_of(obj)]
+    return [e for e in found if e is not None], sum(e is None for e in found)
+
+
+def whole_of(obj, value):
+    """The ops of the stack and, at this value, of the step being made."""
+    ops, index, notes = ops_of(obj)
+    if value and obj.geonel.edges not in ("", "[]"):
+        ops.append(core.Blend(tuple(keys_of(obj)), round(value, 4)))
+    return ops, index, notes
+
+
+def seen_of(obj):
+    """The solids that are seen: the stack and the step being made, at the value that last succeeded."""
+    return core.run(data_of(obj), whole_of(obj, obj.geonel.shown)[0])[0][-1]
+
+
+def made_of(obj):
+    """A short text for what makes the shape: a commit or a selection does not change it."""
+    ops = whole_of(obj, obj.geonel.shown)[0]
+    what = [(op.keys, op.value) if isinstance(op, core.Blend) else (op.operation, op.tool.sig, op.matrix) for op in ops]
+    return hashlib.sha1(repr(what).encode()).hexdigest()
+
+
+def fill_wires(mesh, state):
+    """A tool: only the edges of the B-rep, which can be clicked and hide nothing."""
+    points, at, pairs = [], {}, []
+
+    def point(p):
+        key = tuple(round(c, 4) for c in p)
+        if key not in at:
+            at[key] = len(points)
+            points.append(p)
+        return at[key]
+
+    for pieces in state.lines.values():
+        pairs.extend((point(a), point(b)) for a, b in pieces)
+    mesh.clear_geometry()
+    mesh.from_pydata(points, [(a, b) for a, b in pairs if a != b], [])
+    mesh.update()
+
+
+def fill_mesh(mesh, state):
+    points, triangles, normals, faces = [], [], [], []
+    for shape in state.shapes:
+        s = core.surface(shape)
+        triangles.extend(tuple(i + len(points) for i in t) for t in s.triangles)
+        points.extend(s.points)
+        normals.extend(s.normals)
+        first = max(faces, default=-1) + 1
+        faces.extend(first + f for f in s.faces)
+    mesh.clear_geometry()
+    mesh.from_pydata(points, [], triangles)
+    mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+    face = mesh.attributes.get("geonel_face") or mesh.attributes.new("geonel_face", "INT", "FACE")
+    if len(mesh.polygons) == len(faces):
+        face.data.foreach_set("value", faces)
+    if len(mesh.loops) == len(normals):
+        mesh.normals_split_custom_set(normals)
+    mesh.update()
+
+
+def users_of(tool):
+    return [o for o in bpy.data.objects if is_ours(o) and any(s.kind == "BOOLEAN" and s.target == tool for s in o.geonel.steps)]
+
+
+def rebuild(obj, seen=frozenset()):
+    """Makes the shape again, then those that use it. A refusal of the step being made leaves what is seen and says why."""
+    settings = obj.geonel
+    start = time.perf_counter()
+    try:
+        value = settings.radius if settings.edges not in ("", "[]") else 0.0
+        ops, index, notes = whole_of(obj, value)
+        states, told = core.run(data_of(obj), ops)
+        for i, note in zip(index, told):
+            notes[i] = note
+        for i, step in enumerate(settings.steps):
+            note = notes.get(i, "")
+            note = note.replace("refused: ", "断られました: ").replace("of its edges are not there any more", "本の辺がなくなりました")
+            note = note.replace("the tool does not reach the solid", "相手が本体に届いていません")
+            if step.note != note:
+                step.note = note
+        message, after = "", states[-1]
+        if len(ops) > len(index):  # the step being made
+            if told[-1].startswith("refused: "):
+                message = "断られました: " + told[-1][9:]
+                after = core.run(data_of(obj), whole_of(obj, settings.shown)[0])[0][-1]
+            else:
+                settings.shown = value
+                if told[-1]:
+                    message = f"保存していた辺の一部が見つかりません ({told[-1]})"
+        else:
+            settings.shown = 0.0
+        (fill_wires if obj.display_type == "WIRE" else fill_mesh)(obj.data, after)
+        settings.message = message
+    except Exception as e:  # (an update callback must not throw)
+        settings.message = f"失敗: {e}"
+        return False
+    settings.milliseconds = (time.perf_counter() - start) * 1000
+    settings.made = made_of(obj)
+    for user in users_of(obj):
+        if user != obj and user.name not in seen:
+            rebuild(user, seen | {obj.name})
+    return not settings.message
+
+
+@persistent
+def follow(scene, depsgraph=None):
+    """A Boolean goes after its tool: moved, turned, scaled or changed."""
+    for obj in scene.objects:
+        if not is_ours(obj) or obj.mode != "OBJECT" or not any(s.kind == "BOOLEAN" for s in obj.geonel.steps):
+            continue
+        try:
+            if made_of(obj) != obj.geonel.made:
+                rebuild(obj)
+        except Exception as e:
+            print("geonel:", e)
+
+
+def commit(obj):
+    """The step being made goes on the stack; the next is made on top of it."""
+    settings = obj.geonel
+    done = bool(settings.shown and chosen(obj)[0])
+    if done:
+        keys, value = settings.edges, settings.shown
+        step = settings.steps.add()
+        step.kind, step.keys = "BLEND", keys
+        settings.edges = "[]"  # (before the value: its update makes the shape)
+        step["value"] = value
+    drop(obj)
+    return done
+
+
+def drop(obj):
+    """Lets go of the step being made."""
+    obj.geonel.edges = "[]"
+    obj.geonel["radius"] = 0.0  # (past the update callback)
+    rebuild(obj)
+
+
+def set_value(obj, value):
+    obj.geonel.radius = value  # (rebuilds)
+
+
+def changed(obj):
+    rebuild(obj)  # (an update callback returns nothing)
+
+
+def step_changed(obj):
+    rebuild(obj)
+    obj.geonel.pushed = made_of(obj)  # (Blender makes the undo step for what is edited in the panel)
+
+
+def as_tool(tool):
+    """A tool is seen as its edges, and not rendered."""
+    used = bool(users_of(tool))
+    tool.display_type = "WIRE" if used else "TEXTURED"
+    tool.hide_render = used
+    rebuild(tool)
+
+
+def add_boolean(obj, tool, operation):
+    commit(obj)
+    step = obj.geonel.steps.add()
+    step.kind = "BOOLEAN"
+    step["operation"] = [i[0] for i in OPERATIONS].index(operation)
+    step["target"] = tool
+    as_tool(tool)
+    rebuild(obj)
+    return step
+
+
+def new_object(context, name, step, at=None):
+    obj = bpy.data.objects.new(name, bpy.data.meshes.new(name))
+    obj[STEP] = step
+    if at is not None:
+        obj.location = at
+    context.collection.objects.link(obj)
+    rebuild(obj)
+    for other in context.selected_objects:
+        other.select_set(False)
+    obj.select_set(True)
+    context.view_layer.objects.active = obj
+    return obj
+
+
+OPERATIONS = [("DIFFERENCE", "差", "相手を切り取る"), ("UNION", "和", "相手と足す"), ("INTERSECT", "積", "相手と重なる所だけ残す")]
+
+
+def step_target_set(self, context):
+    if self.target is not None:
+        as_tool(self.target)
+    step_changed(self.id_data)
+
+
+class Step(bpy.types.PropertyGroup):
+    kind: EnumProperty(items=[("BLEND", "丸め・面取り", ""), ("BOOLEAN", "ブール", "")])
+    enabled: BoolProperty(name="有効", default=True, update=lambda self, context: step_changed(self.id_data))
+    value: FloatProperty(name="半径", description="丸めの半径 (mm)。負の値は面取りの幅", soft_min=-20.0, soft_max=20.0, step=10,
+                         precision=3, update=lambda self, context: step_changed(self.id_data))
+    keys: StringProperty()
+    operation: EnumProperty(name="演算", items=OPERATIONS, update=lambda self, context: step_changed(self.id_data))
+    target: PointerProperty(name="相手", type=bpy.types.Object, update=step_target_set,
+                            poll=lambda self, obj: is_ours(obj) and obj != self.id_data and not uses(obj, self.id_data))
+    note: StringProperty()
+
+
+class Settings(bpy.types.PropertyGroup):
+    radius: FloatProperty(name="半径", description="丸めの半径 (mm)。負の値は面取りの幅", default=0.0, soft_min=-20.0, soft_max=20.0, step=10,
+                          precision=3, update=lambda self, context: changed(self.id_data))
+    steps: CollectionProperty(type=Step)  # the stack, like modifiers
+    edges: StringProperty(options={"HIDDEN"})  # of the step being made
+    pushed: StringProperty(options={"HIDDEN"})  # see remember()
+    made: StringProperty(options={"HIDDEN"})  # what the mesh was made from
+    shown: FloatProperty(options={"HIDDEN"})  # the radius of the mesh that is seen
+    message: StringProperty(options={"HIDDEN"})
+    milliseconds: FloatProperty(options={"HIDDEN"})
+
+
+class GEONEL_OT_import(bpy.types.Operator, ImportHelper):
+    """STEP の立体を読み込む"""
+
+    bl_idname = "geonel.import_step"
+    bl_label = "STEP を読む (geonel)"
+    bl_options = {"REGISTER", "UNDO"}
+    filename_ext = ".step"
+    filter_glob: StringProperty(default="*.step;*.stp", options={"HIDDEN"})
+
+    def execute(self, context):
+        steps, left = core.solids_of(self.filepath)
+        for i, step in enumerate(steps):
+            new_object(context, f"{bpy.path.display_name_from_filepath(self.filepath)}.{i:03d}", step)
+        for why in left:
+            self.report({"WARNING"}, why)
+        if not steps:
+            self.report({"ERROR"}, "読める立体がありません")
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+class GEONEL_OT_box(bpy.types.Operator):
+    """試すための箱を 3D カーソルに作る"""
+
+    bl_idname = "geonel.add_box"
+    bl_label = "試しの箱 (geonel)"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        shape = gn.cad.box(corner=(-10, -10, 0), width=20, depth=20, height=15).shape
+        new_object(context, "geonel Box", shape.to_step(), context.scene.cursor.location)
+        return {"FINISHED"}
+
+
+class GEONEL_OT_cylinder(bpy.types.Operator):
+    """試すための円柱を 3D カーソルに作る"""
+
+    bl_idname = "geonel.add_cylinder"
+    bl_label = "試しの円柱 (geonel)"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        shape = gn.cad.cylinder(center=(0, 0, -5), radius=5, height=30).shape
+        new_object(context, "geonel Cylinder", shape.to_step(), context.scene.cursor.location)
+        return {"FINISHED"}
+
+
+class GEONEL_OT_boolean(bpy.types.Operator):
+    """選んだ立体を相手にして、アクティブな立体にブール演算を足す。相手を動かすと追いかける"""
+
+    bl_idname = "geonel.boolean"
+    bl_label = "ブール (geonel)"
+    bl_options = {"REGISTER", "UNDO"}
+
+    operation: EnumProperty(name="演算", items=OPERATIONS)
+
+    @classmethod
+    def poll(cls, context):
+        return is_ours(context.active_object) and GEONEL_OT_tool.running is None
+
+    def execute(self, context):
+        obj = context.active_object
+        tools = [o for o in context.selected_objects if o != obj and is_ours(o)]
+        if not tools:
+            self.report({"ERROR"}, "相手の立体も選んでください（相手を選んでから、Shift+クリックで削られる側）")
+            return {"CANCELLED"}
+        context.view_layer.update()
+        if any(uses(tool, obj) for tool in tools):
+            self.report({"ERROR"}, "相手の側が、すでにこの立体を相手にしています")
+            return {"CANCELLED"}
+        for tool in tools:
+            step = add_boolean(obj, tool, self.operation)
+            if step.note:
+                self.report({"WARNING"}, step.note)
+            tool.select_set(False)
+        return {"FINISHED"}
+
+
+class GEONEL_OT_step_move(bpy.types.Operator):
+    """操作の順番を入れ替える"""
+
+    bl_idname = "geonel.step_move"
+    bl_label = "順番を替える"
+    bl_options = {"REGISTER", "UNDO"}
+
+    index: IntProperty()
+    by: IntProperty()
+
+    def execute(self, context):
+        obj = context.active_object
+        steps = obj.geonel.steps
+        if not (0 <= self.index < len(steps) and 0 <= self.index + self.by < len(steps)):
+            return {"CANCELLED"}
+        steps.move(self.index, self.index + self.by)
+        step_changed(obj)
+        return {"FINISHED"}
+
+
+class GEONEL_OT_step_remove(bpy.types.Operator):
+    """この操作を消す"""
+
+    bl_idname = "geonel.step_remove"
+    bl_label = "操作を消す"
+    bl_options = {"REGISTER", "UNDO"}
+
+    index: IntProperty()
+
+    def execute(self, context):
+        obj = context.active_object
+        steps = obj.geonel.steps
+        if not 0 <= self.index < len(steps):
+            return {"CANCELLED"}
+        tool = steps[self.index].target
+        steps.remove(self.index)
+        if tool is not None:
+            as_tool(tool)
+        step_changed(obj)
+        return {"FINISHED"}
+
+
+class GEONEL_OT_export(bpy.types.Operator, ExportHelper):
+    """選んだ geonel の立体を、見えている形で STEP に書く（オブジェクトの移動・回転・拡大も入る）"""
+
+    bl_idname = "geonel.export_step"
+    bl_label = "STEP に書く (geonel)"
+    filename_ext = ".step"
+    filter_glob: StringProperty(default="*.step;*.stp", options={"HIDDEN"})
+
+    @classmethod
+    def poll(cls, context):
+        return any(is_ours(o) for o in context.selected_objects)
+
+    def execute(self, context):
+        shapes = []
+        context.view_layer.update()
+        for obj in filter(is_ours, context.selected_objects):
+            try:
+                m = obj.matrix_world
+                matrix = tuple(round(m[r][c], 4 if c == 3 else 6) + 0.0 for c in range(4) for r in range(3))
+                shapes.extend(core.placed(shape, matrix) for shape in seen_of(obj).shapes)
+            except Exception as e:
+                self.report({"ERROR"}, f"{obj.name}: {e}")
+                return {"CANCELLED"}
+        try:
+            gn.cad.save(self.filepath, shapes)
+        except gn.Refused as e:
+            self.report({"ERROR"}, e.why)
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+def to_screen(region, rv3d, matrix, point):
+    return view3d_utils.location_3d_to_region_2d(region, rv3d, matrix @ Vector(point))
+
+
+def edge_under(obj, region, rv3d, mouse, reach):
+    """The edge (of the solid the step is made on) nearest to the mouse, one that is not hidden first; or None."""
+    m = obj.matrix_world
+    inverse = m.inverted()
+    base = base_of(obj)
+    mouse = Vector(mouse)
+    near = []
+    for edge, pieces in base.lines.items():
+        best = None
+        for a, b in pieces:
+            sa, sb = to_screen(region, rv3d, m, a), to_screen(region, rv3d, m, b)
+            if sa is None or sb is None:
+                continue
+            d = sb - sa
+            t = 0.0 if d.length_squared == 0 else max(0.0, min(1.0, (mouse - sa).dot(d) / d.length_squared))
+            far = (sa + d * t - mouse).length
+            if far <= reach and (best is None or far < best[0]):
+                best = (far, Vector(a).lerp(Vector(b), t))
+        if best:
+            near.append((edge, *best))
+
+    def rank(item):
+        edge, far, local = item
+        at = to_screen(region, rv3d, m, local)
+        origin = inverse @ view3d_utils.region_2d_to_origin_3d(region, rv3d, at)
+        way = local - origin
+        hit, where, _, _ = obj.ray_cast(origin, way.normalized())
+        hidden = hit and (where - origin).length < way.length - base.size * 2e-2
+        return (bool(hidden), far)
+
+    return min(near, key=rank)[0] if near else None
+
+
+def nearest_on(obj, region, rv3d, edge, mouse):
+    """The point of the edge that is seen nearest to the mouse."""
+    mouse, best = Vector(mouse), None
+    for a, b in base_of(obj).lines.get(edge, []):
+        sa, sb = to_screen(region, rv3d, obj.matrix_world, a), to_screen(region, rv3d, obj.matrix_world, b)
+        if sa is None or sb is None:
+            continue
+        d = sb - sa
+        t = 0.0 if d.length_squared == 0 else max(0.0, min(1.0, (mouse - sa).dot(d) / d.length_squared))
+        far = (sa + d * t - mouse).length
+        if best is None or far < best[0]:
+            best = (far, tuple(Vector(a).lerp(Vector(b), t)))
+    return None if best is None else best[1]
+
+
+def handle_of(obj, region, rv3d, scale, grabbed=None):
+    """(where the handle is on the screen, the way that is outwards there, mm for one pixel there); or None."""
+    edges = chosen(obj)[0]
+    if not edges:
+        return None
+    base = base_of(obj)
+    m = obj.matrix_world
+    middle = grabbed or base.edges[edges[-1]].middle  # (outwards is told from where the edge was taken)
+    at = to_screen(region, rv3d, m, middle)
+    centre = to_screen(region, rv3d, m, base.centre)
+    if at is None or centre is None:
+        return None
+    way = at - centre
+    way = way.normalized() if way.length > 8 else Vector((0, 1))
+    there = m @ Vector(middle)
+    aside = view3d_utils.region_2d_to_location_3d(region, rv3d, at + Vector((100, 0)), there)
+    size = m.to_scale()
+    per_pixel = (aside - there).length / 100 / max((abs(size.x) + abs(size.y) + abs(size.z)) / 3, 1e-9)
+    return at + way * 36 * scale, way, per_pixel
+
+
+def draw_lines(points, colour, width):
+    if not points:
+        return
+    shader = gpu.shader.from_builtin("POLYLINE_UNIFORM_COLOR")
+    shader.uniform_float("viewportSize", gpu.state.viewport_get()[2:])
+    shader.uniform_float("lineWidth", width)
+    shader.uniform_float("color", colour)
+    batch_for_shader(shader, "LINES", {"pos": points}).draw(shader)
+
+
+def world(obj, state, edges):
+    m = obj.matrix_world
+    return [m @ Vector(p) for e in edges for piece in state.lines.get(e, []) for p in piece]
+
+
+def draw_edges():
+    """The edges of the B-rep on every geonel solid: the sharp ones dark, where faces run smoothly into one another faint."""
+    context = bpy.context
+    if not context.scene.geonel_show_edges or not context.space_data.overlay.show_overlays:
+        return
+    rv3d = context.region_data
+    view = rv3d.view_matrix.inverted()
+    eye, back = view.translation, view.col[2].xyz
+    gpu.state.blend_set("ALPHA")
+    gpu.state.depth_test_set("LESS_EQUAL")
+    for obj in context.visible_objects:
+        if not is_ours(obj):
+            continue
+        try:
+            seen = seen_of(obj)
+        except Exception:
+            continue
+        # (a little towards the eye, so that the faces the lines lie on do not swallow them)
+        def lifted(points):
+            if rv3d.is_perspective:
+                return [p.lerp(eye, 0.003) for p in points]
+            return [p + back * (rv3d.view_distance * 0.003) for p in points]
+
+        smooth = [n for n, e in seen.edges.items() if e.kind == "smooth"]
+        if obj.display_type == "WIRE":  # a tool: its edges alone, through everything
+            gpu.state.depth_test_set("NONE")
+            draw_lines(world(obj, seen, list(seen.edges)), (0.2, 0.55, 1.0, 0.8), 1.6)
+            gpu.state.depth_test_set("LESS_EQUAL")
+            continue
+        sharp = [n for n, e in seen.edges.items() if e.kind != "smooth"]
+        draw_lines(lifted(world(obj, seen, smooth)), (0.05, 0.05, 0.05, 0.35), 1.0)
+        draw_lines(lifted(world(obj, seen, sharp)), (0.02, 0.02, 0.02, 0.9), 1.6)
+    gpu.state.depth_test_set("NONE")
+    gpu.state.blend_set("NONE")
+
+
+ORANGE, YELLOW, RED = (1.0, 0.45, 0.0, 1.0), (1.0, 0.92, 0.2, 1.0), (1.0, 0.35, 0.3, 1.0)
+
+
+class GEONEL_OT_tool(bpy.types.Operator):
+    """辺をつかんで引くと丸め、押し込むと面取り。Ctrl+クリックで辺を足す。数字で値を入れる。Enter・右クリックで確定"""
+
+    bl_idname = "geonel.tool"
+    bl_label = "丸め・面取り (geonel)"
+
+    running = None
+
+    @classmethod
+    def poll(cls, context):
+        return is_ours(context.active_object) and context.area is not None and context.area.type == "VIEW_3D" and cls.running is None
+
+    def invoke(self, context, event):
+        self.target = context.active_object.name  # (the object itself does not live past an undo)
+        self.area = context.area
+        self.region = next(r for r in self.area.regions if r.type == "WINDOW")
+        self.rv3d = self.area.spaces.active.region_3d
+        self.scale = context.preferences.system.ui_scale
+        self.hover = None
+        self.drag = None  # (mouse at the press, value then, way, mm for one pixel)
+        self.pulled = False
+        self.typed = ""
+        self.grabbed = None  # the point of an edge that was taken
+        self.mouse = (event.mouse_x - self.region.x, event.mouse_y - self.region.y)
+        view = bpy.types.SpaceView3D
+        self.handles = [(view.draw_handler_add(self.lines, (), "WINDOW", "POST_VIEW"), "WINDOW"),
+                        (view.draw_handler_add(self.marks, (), "WINDOW", "POST_PIXEL"), "WINDOW")]
+        GEONEL_OT_tool.running = self
+        context.window_manager.modal_handler_add(self)
+        context.workspace.status_text_set("辺をドラッグ: 外へ丸め / 内へ面取り    Ctrl+クリック: 辺を足す    数字: 値を入れる    Enter・右クリック: 確定    Esc: やめる")
+        self.area.tag_redraw()
+        return {"RUNNING_MODAL"}
+
+    @property
+    def obj(self):
+        obj = bpy.data.objects.get(self.target)
+        return obj if is_ours(obj) else None
+
+    def lines(self):
+        obj = self.obj
+        if bpy.context.area != self.area or obj is None:
+            return
+        base = base_of(obj)
+        picked = chosen(obj)[0]
+        gpu.state.blend_set("ALPHA")
+        # (while pulling, the shape is what one looks at: the chosen edges get thin)
+        draw_lines(world(obj, base, picked), ORANGE, 1.5 if self.drag or obj.geonel.shown else 4.0)
+        if self.hover is not None and self.drag is None and self.hover not in picked:
+            draw_lines(world(obj, base, [self.hover]), YELLOW, 5.0)
+        gpu.state.blend_set("NONE")
+
+    def marks(self):
+        obj = self.obj
+        if bpy.context.area != self.area or obj is None:
+            return
+        found = handle_of(obj, self.region, self.rv3d, self.scale, self.grabbed)
+        if found is None:
+            return
+        at = found[0] if self.drag is None else Vector(self.mouse)
+        s = self.scale
+        gpu.state.blend_set("ALPHA")
+        shader = gpu.shader.from_builtin("UNIFORM_COLOR")
+        ring = [(at.x + 8 * s * math.cos(k * math.tau / 16), at.y + 8 * s * math.sin(k * math.tau / 16)) for k in range(17)]
+        shader.uniform_float("color", YELLOW)
+        batch_for_shader(shader, "TRI_FAN", {"pos": [(at.x, at.y), *ring]}).draw(shader)
+        gpu.state.blend_set("NONE")
+        settings = obj.geonel
+        value = settings.radius
+        text = self.typed + " mm" if self.typed else f"{'丸め R' if value >= 0 else '面取り '}{abs(value):.2f} mm"
+        blf.size(0, 16 * s)
+        blf.enable(0, blf.SHADOW)
+        blf.shadow(0, 5, 0, 0, 0, 1)
+        blf.color(0, *(RED if settings.message else (1, 1, 1, 1)))
+        blf.position(0, at.x + 16 * s, at.y + 4 * s, 0)
+        blf.draw(0, text)
+        if settings.message:
+            for i, line in enumerate(textwrap.wrap(settings.message, 60)[:4]):
+                blf.position(0, at.x + 16 * s, at.y - (18 + 20 * i) * s, 0)
+                blf.draw(0, line)
+        blf.disable(0, blf.SHADOW)
+
+    def over_view(self, event):
+        """Over the 3D view itself, not over the panels that lie on it."""
+        def inside(r):
+            return r.x <= event.mouse_x < r.x + r.width and r.y <= event.mouse_y < r.y + r.height
+
+        return inside(self.region) and not any(r.type != "WINDOW" and r.width > 1 and r.height > 1 and inside(r) for r in self.area.regions)
+
+    def done(self, context):
+        for handle, where in self.handles:
+            bpy.types.SpaceView3D.draw_handler_remove(handle, where)
+        self.handles = []
+        GEONEL_OT_tool.running = None
+        if context.workspace is not None:
+            context.workspace.status_text_set(None)
+        if context.area is not None:
+            context.area.tag_redraw()
+        return {"CANCELLED"}  # (each change has its own undo step already)
+
+    def cancel(self, context):  # (another file is opened, or Blender quits)
+        self.done(context)
+
+    def finish(self, obj):
+        self.typed, self.grabbed = "", None
+        commit(obj)
+        remember(obj, "丸めを確定")
+
+    def press(self, context, event, obj):
+        reach = 12 * self.scale
+        found = handle_of(obj, self.region, self.rv3d, self.scale, self.grabbed)
+        more = event.ctrl or event.shift
+        on_handle = found is not None and (found[0] - Vector(self.mouse)).length <= reach * 1.3
+        if not on_handle:
+            edge = edge_under(obj, self.region, self.rv3d, self.mouse, reach)
+            if edge is None:
+                return
+            if more:
+                self.grabbed = None
+                toggle(obj, edge)
+                remember(obj, "辺を足す・外す")
+                return
+            if edge not in chosen(obj)[0]:
+                if obj.geonel.shown:  # another edge: what was made stays, the next is made on top of it
+                    self.finish(obj)
+                    edge = edge_under(obj, self.region, self.rv3d, self.mouse, reach)
+                    if edge is None:
+                        return
+                obj.geonel.edges = json.dumps([key_of(obj, edge)])
+                rebuild(obj)
+            self.grabbed = nearest_on(obj, self.region, self.rv3d, edge, self.mouse)
+            found = handle_of(obj, self.region, self.rv3d, self.scale, self.grabbed)
+        if found is not None:
+            _, way, per_pixel = found
+            self.drag = (Vector(self.mouse), obj.geonel.radius, way, per_pixel)
+            self.pulled = False
+            self.typed = ""
+
+    def release(self, obj):
+        if self.drag is None:
+            return
+        self.drag = None
+        if obj.geonel.message and obj.geonel.radius != obj.geonel.shown:
+            set_value(obj, obj.geonel.shown)  # back to the last that could be made
+        remember(obj, "丸め・面取り")
+
+    def type(self, event, obj):
+        """Digits make the value: 2.5, -1 and so on."""
+        if event.type == "BACK_SPACE":
+            self.typed = self.typed[:-1]
+        elif event.unicode and event.unicode in "0123456789.-":
+            self.typed += event.unicode
+        else:
+            return False
+        try:
+            set_value(obj, float(self.typed or 0))
+        except ValueError:  # ("-" or "." so far)
+            pass
+        return True
+
+    def modal(self, context, event):
+        try:
+            obj = self.obj
+            if obj is None:
+                return self.done(context)
+            if event.type == "MOUSEMOVE":
+                self.mouse = (event.mouse_x - self.region.x, event.mouse_y - self.region.y)
+                self.area.tag_redraw()
+                if self.drag is not None:
+                    start, value, way, per_pixel = self.drag
+                    moved = Vector(self.mouse) - start
+                    if self.pulled or moved.length > 4 * self.scale:
+                        self.pulled = True
+                        new = value + moved.dot(way) * per_pixel * (0.1 if event.shift else 1.0)
+                        set_value(obj, round(new, 1 if event.ctrl else 2))
+                    return {"RUNNING_MODAL"}
+                if not self.over_view(event):
+                    self.hover = None
+                    return {"PASS_THROUGH"}
+                self.hover = edge_under(obj, self.region, self.rv3d, self.mouse, 12 * self.scale)
+                return {"PASS_THROUGH"}
+            if event.type == "LEFTMOUSE" and event.value == "RELEASE" and self.drag is not None:
+                self.release(obj)
+                return {"RUNNING_MODAL"}
+            if event.value != "PRESS":
+                return {"PASS_THROUGH"}
+            self.area.tag_redraw()
+            if event.type in {"RET", "NUMPAD_ENTER", "RIGHTMOUSE"}:
+                if chosen(obj)[0]:
+                    self.finish(obj)
+                    return {"RUNNING_MODAL"}
+                return self.done(context)
+            if event.type == "ESC":
+                if chosen(obj)[0] or self.drag:
+                    self.drag, self.typed, self.grabbed = None, "", None
+                    drop(obj)
+                    remember(obj, "丸めをやめる")
+                    return {"RUNNING_MODAL"}
+                return self.done(context)
+            if not self.over_view(event):
+                return {"PASS_THROUGH"}  # (the panels stay usable)
+            if event.type == "LEFTMOUSE" and not event.alt:
+                self.press(context, event, obj)
+                return {"RUNNING_MODAL"}
+            if not event.ctrl and not event.alt and chosen(obj)[0] and self.type(event, obj):
+                return {"RUNNING_MODAL"}
+            return {"PASS_THROUGH"}  # (turning and zooming the view, undo)
+        except ReferenceError:
+            return self.done(context)
+
+
+def made_of_base(obj):
+    """made_of() of the object as it came: nothing done to it yet."""
+    return hashlib.sha1(repr([]).encode()).hexdigest()
+
+
+def remember(obj, message):
+    """An undo step, only when the shape is not the one of the last: every Ctrl+Z is then seen."""
+    made = made_of(obj)
+    if made != (obj.geonel.pushed or made_of_base(obj)):
+        obj.geonel.pushed = made  # (undone with the rest, so it always tells of the step one is at)
+        bpy.ops.ed.undo_push(message=message)
+
+
+def toggle(obj, edge):
+    b, others = base_of(obj), others_of(obj)
+    keys = keys_of(obj)
+    kept = [k for k in keys if b.find(k, others) != edge]
+    if len(kept) == len(keys):
+        kept.append(key_of(obj, edge))
+    obj.geonel.edges = json.dumps(kept)
+    rebuild(obj)
+
+
+class GEONEL_PT_panel(bpy.types.Panel):
+    bl_label = "geonel"
+    bl_idname = "GEONEL_PT_panel"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "geonel"
+
+    def draw(self, context):
+        layout = self.layout
+        layout.operator("geonel.import_step", text="STEP を読む")
+        row = layout.row(align=True)
+        row.operator("geonel.add_box", text="試しの箱")
+        row.operator("geonel.add_cylinder", text="試しの円柱")
+        obj = context.active_object
+        if not is_ours(obj):
+            return
+        settings = obj.geonel
+        layout.prop(context.scene, "geonel_show_edges")
+        layout.label(text="ブール（相手 → Shift+本体 の順に選ぶ）")
+        row = layout.row(align=True)
+        for operation, name, _ in OPERATIONS:
+            row.operator("geonel.boolean", text=name).operation = operation
+        layout.operator("geonel.tool", text="丸め・面取り (B)", icon="MOD_BEVEL")
+        layout.label(text=f"選んだ辺: {len(keys_of(obj))} 本")
+        layout.prop(settings, "radius")
+        if settings.message:
+            box = layout.box()
+            box.alert = True
+            for line in textwrap.wrap(settings.message, 38):
+                box.label(text=line)
+            if settings.radius and abs(settings.shown - settings.radius) > 1e-6:
+                box.label(text=f"表示は {settings.shown:.3f} のまま")
+        else:
+            layout.label(text=f"{settings.milliseconds:.0f} ms")
+
+        if settings.steps:
+            layout.label(text="操作の積み重ね（上から順）")
+        for i, step in enumerate(settings.steps):
+            box = layout.box()
+            row = box.row(align=True)
+            row.prop(step, "enabled", text="")
+            if step.kind == "BLEND":
+                row.label(text=f"{'丸め' if step.value >= 0 else '面取り'} {len(json.loads(step.keys))} 辺")
+            else:
+                row.label(text=f"ブール {dict((o, n) for o, n, _ in OPERATIONS)[step.operation]}")
+            move = row.operator("geonel.step_move", text="", icon="TRIA_UP")
+            move.index, move.by = i, -1
+            move = row.operator("geonel.step_move", text="", icon="TRIA_DOWN")
+            move.index, move.by = i, 1
+            row.operator("geonel.step_remove", text="", icon="X").index = i
+            if step.kind == "BLEND":
+                box.prop(step, "value")
+            else:
+                box.prop(step, "operation", expand=False, text="")
+                box.prop(step, "target", text="")
+            if step.note:
+                note = box.column()
+                note.alert = True
+                for line in textwrap.wrap(step.note, 36):
+                    note.label(text=line)
+        layout.operator("geonel.export_step", text="STEP に書く")
+
+
+CLASSES = (Step, Settings, GEONEL_OT_import, GEONEL_OT_box, GEONEL_OT_cylinder, GEONEL_OT_boolean, GEONEL_OT_step_move,
+           GEONEL_OT_step_remove, GEONEL_OT_export, GEONEL_OT_tool, GEONEL_PT_panel)
+
+
+def import_menu(self, context):
+    self.layout.operator("geonel.import_step", text="STEP (.step) - geonel")
+
+
+_keys = []
+_drawn = []
+
+
+def register():
+    for c in CLASSES:
+        bpy.utils.register_class(c)
+    bpy.types.Object.geonel = PointerProperty(type=Settings)
+    bpy.types.Scene.geonel_show_edges = BoolProperty(name="エッジを表示", default=True)
+    bpy.types.TOPBAR_MT_file_import.append(import_menu)
+    _drawn.append(bpy.types.SpaceView3D.draw_handler_add(draw_edges, (), "WINDOW", "POST_VIEW"))
+    keyconfig = bpy.context.window_manager.keyconfigs.addon
+    bpy.app.handlers.depsgraph_update_post.append(follow)
+    if keyconfig:  # (none without a screen)
+        keymap = keyconfig.keymaps.new(name="Object Mode")
+        # B, as in Plasticity; with no geonel solid active the key stays Blender's box select
+        _keys.append((keymap, keymap.keymap_items.new("geonel.tool", "B", "PRESS")))
+
+
+def unregister():
+    if GEONEL_OT_tool.running is not None:
+        try:
+            GEONEL_OT_tool.running.done(bpy.context)
+        except ReferenceError:  # Blender took the operator away first
+            GEONEL_OT_tool.running = None
+    for keymap, item in _keys:
+        keymap.keymap_items.remove(item)
+    _keys.clear()
+    bpy.app.handlers.depsgraph_update_post.remove(follow)
+    for handle in _drawn:
+        bpy.types.SpaceView3D.draw_handler_remove(handle, "WINDOW")
+    _drawn.clear()
+    bpy.types.TOPBAR_MT_file_import.remove(import_menu)
+    del bpy.types.Scene.geonel_show_edges
+    del bpy.types.Object.geonel
+    for c in reversed(CLASSES):
+        bpy.utils.unregister_class(c)
+    core.forget()

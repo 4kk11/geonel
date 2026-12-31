@@ -1,0 +1,17 @@
+schema_version = "1.0.0"
+
+id = "geonel_fillet"
+version = "0.0.1"
+name = "geonel Fillet"
+tagline = "Round the edges of STEP solids while changing the radius"
+maintainer = "4kk11"
+type = "add-on"
+website = "https://github.com/4kk11/geonel"
+
+blender_version_min = "5.0.0"
+
+# (an add-on that uses bpy is GPL; geonel itself, in the wheels, is Apache-2.0)
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Read and write STEP files"
