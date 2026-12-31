@@ -18,13 +18,17 @@ Nothing to install, and your files stay on your computer. The interface is in En
 
 </div>
 
-![A part is assembled from 19 solids, drilled, and filleted on 186 edges at once; then a gear is subtracted from it as it passes through](docs/media/fillet-boolean.gif)
+<a href="https://4kk11.github.io/geonel/"><picture><source type="image/avif" srcset="docs/media/carve-loop.avif"><img src="docs/media/carve-loop.jpg" alt="A block is built from a box and a ball, then carved until nothing is left" width="100%"></picture></a>
 
-<sub>The unions and cuts are solved again for every frame (40 ms), the fillet every 0.28 s. Median solve times are 19 ms for the gear cut and 128 ms for the fillet, excluding meshing and drawing. The rewind at the end replays earlier results. Times measured on an Apple M1 Max (10 cores, 32 GB, macOS 27.3) with 8 threads.</sub>
+<sub>A block is built from a box and a ball, then carved until nothing is left. Made in the CAD app, with its panels hidden and the waiting time cut out, so this is not real-time speed.</sub>
 
 The goal is to match Rhino's Boolean operations. When geonel can't solve an input, it returns the reason instead of a broken shape.
 
 ## Measured results
+
+![A part is assembled from 19 solids, drilled, and filleted on 186 edges at once; then a gear is subtracted from it as it passes through](docs/media/fillet-boolean.gif)
+
+<sub>The unions and cuts are solved again for every frame (40 ms), the fillet every 0.28 s. Median solve times are 19 ms for the gear cut and 128 ms for the fillet, excluding meshing and drawing. The rewind at the end replays earlier results. Times measured on an Apple M1 Max (10 cores, 32 GB, macOS 27.3) with 8 threads.</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/numbers-en-dark.svg"><img src="docs/media/numbers-en-light.svg" alt="Fillets solved correctly: geonel 7,606, OCCT 6,881, Rhino 8 6,717. Boolean speed against Rhino 8: 2.6 times on unseen parts, 7.5 times on development parts. Of 390 Boolean operations on unseen parts, 325 correct, 45 undecided, 20 no answer, 0 wrong" width="100%"></picture>
 

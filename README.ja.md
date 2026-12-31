@@ -18,13 +18,17 @@
 
 </div>
 
-![19 個の立体から部品が組み上がり、穴が開き、186 本の辺が同時に丸まり、通り抜ける歯車がくり抜く](docs/media/fillet-boolean.gif)
+<a href="https://4kk11.github.io/geonel/"><picture><source type="image/avif" srcset="docs/media/carve-loop.avif"><img src="docs/media/carve-loop.jpg" alt="箱と球から塊を作り、何も無くなるまで削る" width="100%"></picture></a>
 
-<sub>足し引きは 1 コマ（40 ミリ秒）ごと、丸めは 0.28 秒ごとに解き直しています。1 回の中央値は、歯車のくり抜きが 19 ミリ秒、丸めが 128 ミリ秒です（三角形作りと描画は除く）。終わりの巻き戻しは、解いた形を逆にたどっています。時間は Apple M1 Max（10 コア、32 GB、macOS 27.3）、8 スレッドで測定。</sub>
+<sub>箱と球から塊を作り、何も無くなるまで削ります。CAD アプリで作った映像です。操作の欄を隠し、計算の待ち時間を省いているので、実際の速さではありません。</sub>
 
 目標は、Rhino のブール演算と同等であること。解けない入力には、壊れた形ではなく、解けない理由を返します。
 
 ## 実測
+
+![19 個の立体から部品が組み上がり、穴が開き、186 本の辺が同時に丸まり、通り抜ける歯車がくり抜く](docs/media/fillet-boolean.gif)
+
+<sub>足し引きは 1 コマ（40 ミリ秒）ごと、丸めは 0.28 秒ごとに解き直しています。1 回の中央値は、歯車のくり抜きが 19 ミリ秒、丸めが 128 ミリ秒です（三角形作りと描画は除く）。終わりの巻き戻しは、解いた形を逆にたどっています。時間は Apple M1 Max（10 コア、32 GB、macOS 27.3）、8 スレッドで測定。</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/numbers-ja-dark.svg"><img src="docs/media/numbers-ja-light.svg" alt="正しく解けた丸めは geonel 7,606、OCCT 6,881、Rhino 8 6,717。ブール演算の速さは Rhino 8 に対して、開発で使っていない部品で 2.6 倍、使った部品で 7.5 倍。使っていない部品の 390 演算で正しい 325、未判定 45、答えなし 20、誤り 0" width="100%"></picture>
 
