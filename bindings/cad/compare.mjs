@@ -54,6 +54,7 @@ export function comparer(m, COMMANDS, ok) {
       else if (kind === "rulings") set(v.rule && q.spots.length ? q.spots.map(place) : undefined);
       else if (kind === "startface") set(v.from && q.face ? face(q.face) : undefined);
       else if (kind === "picture") set(v.pic ? { w: v.pic.w, h: v.pic.h, z: Array.from(v.pic.z) } : undefined);
+      else if (kind === "above") set([q.pts[0][0], q.pts[0][1], q.pts[0][2] + v[key]]);  // (the page takes the point that a ball stands on)
       else if (kind === "knobs") set(q.knobs?.length ? q.knobs.flatMap((x) => x.k.map((k) => ({ shape: x.id, point: k }))) : undefined);
       else if (kind === "move") continue;  // (taken by the hand on the page: app/points.js)
       else if (kind === "eyeAlways") set(q.eye);

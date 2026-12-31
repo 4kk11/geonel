@@ -22,7 +22,8 @@ for (const threads of [1, "auto"]) {
   // known answers
   const [box] = await made(c.box({ width: 20, depth: 20, height: 16 }), [6400], "a box");
   const [rod] = await made(c.cylinder({ center: [10, 10, -5], radius: 6, height: 26 }), [PI * 36 * 26], "a cylinder");
-  await made(c.sphere({ radius: 10 }), [4000 * PI / 3], "a ball");
+  const [ball] = await made(c.sphere({ center: [1, 2, 3], radius: 10 }), [4000 * PI / 3], "a ball");
+  ok(ball.box().min.every((x, i) => near(x, [-9, -8, -7][i], 1e-6)), "it lies round its centre");
   const [drilled] = await made(c.booleanDifference({ shapes: box, tools: rod }), [6400 - PI * 36 * 16], "a hole");
   ok(box.volume === 6400 && box.kind === "solid" && box.faceCount === 6, "the box stays as it was");
   const [circle] = await long(c.circle({ radius: 5 }), [10 * PI], "a circle");

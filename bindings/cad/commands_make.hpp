@@ -27,14 +27,14 @@ inline void solidCommands(std::vector<Command>& l) {
   l.push_back({"Cylinder", "An upright cylinder", {At("center", "pts:0"), Num("radius", 8, "v:r"), Num("height", 20, "v:h")}, [](Ctx& c) { c.call(1, A(2, at(c.point("center")), c.num("radius"), c.num("height"))); }});
   l.push_back({"Cone", "A cone", {At("center", "pts:0"), Num("radius", 10, "v:r"), Num("height", 20, "v:h")}, [](Ctx& c) { c.call(1, A(3, at(c.point("center")), c.num("radius"), 0.0, c.num("height"))); }});
   l.push_back({"TruncatedCone", "A truncated cone", {At("center", "pts:0"), Num("radius", 10, "v:r"), Num("topRadius", 5, "v:r2"), Num("height", 15, "v:h")}, [](Ctx& c) { c.call(1, A(3, at(c.point("center")), c.num("radius"), c.num("topRadius"), c.num("height"))); }});
-  l.push_back({"Sphere", "A ball that stands on the point `base`", {At("base", "pts:0"), Num("radius", 10, "v:r")}, [](Ctx& c) { const double r = c.num("radius"); c.call(1, A(4, at(c.point("base") + P3{0, 0, r}), r)); }});
-  l.push_back({"Torus", "A torus that lies on the point `base`", {At("base", "pts:0"), Num("ringRadius", 12, "v:R"), Num("pipeRadius", 3.5, "v:r")}, [](Ctx& c) { const double r = c.num("pipeRadius"); c.call(1, A(5, at(c.point("base") + P3{0, 0, r}), c.num("ringRadius"), r)); }});
+  l.push_back({"Sphere", "A ball", {At("center", "above:r"), Num("radius", 10, "v:r")}, [](Ctx& c) { c.call(1, A(4, at(c.point("center")), c.num("radius"))); }});
+  l.push_back({"Torus", "A level torus", {At("center", "above:r"), Num("ringRadius", 12, "v:R"), Num("pipeRadius", 3.5, "v:r")}, [](Ctx& c) { c.call(1, A(5, at(c.point("center")), c.num("ringRadius"), c.num("pipeRadius"))); }});
   l.push_back({"Tube", "A tube", {At("center", "pts:0"), Num("radius", 10, "v:r"), Num("innerRadius", 7, "v:r2"), Num("height", 20, "v:h")}, [](Ctx& c) { c.call(1, A(6, at(c.point("center")), c.num("radius"), c.num("innerRadius"), c.num("height"))); }});
   l.push_back({"Pyramid", "A pyramid", {At("center", "pts:0"), Int("sides", 4, "v:n"), Num("radius", 12, "v:r"), Num("height", 18, "v:h")}, [](Ctx& c) { c.call(1, A(7, at(c.point("center")), c.num("radius"), 0.0, c.num("height"), c.whole("sides"))); }});
   l.push_back({"TruncatedPyramid", "A truncated pyramid", {At("center", "pts:0"), Int("sides", 6, "v:n"), Num("radius", 12, "v:r"), Num("topRadius", 7, "v:r2"), Num("height", 12, "v:h")}, [](Ctx& c) { c.call(1, A(7, at(c.point("center")), c.num("radius"), c.num("topRadius"), c.num("height"), c.whole("sides"))); }});
   l.push_back({"Plane", "A rectangular flat sheet", {At("corner", "corner"), Num("width", 30, "v:w"), Num("depth", 30, "v:d")}, [](Ctx& c) { c.call(1, A(8, at(c.point("corner")), c.num("width"), c.num("depth"))); }});
-  l.push_back({"Ellipsoid", "An ellipsoid that stands on the point `base`", {At("base", "pts:0"), At("axisEnd", "pts:1", true), Num("radius2", 6, "v:b"), Num("radius3", 4, "v:h")}, [](Ctx& c) {
-    const P3 o = c.point("base"), p = c.point("axisEnd"); const double h = c.num("radius3"); c.call(182, A(towards(o + P3{0, 0, h}, p), flat(o, p), c.num("radius2"), h)); }});
+  l.push_back({"Ellipsoid", "An ellipsoid: the end of its first axis, and the radii across and upwards", {At("center", "above:h"), At("axisEnd", "pts:1", true), Num("radius2", 6, "v:b"), Num("radius3", 4, "v:h")}, [](Ctx& c) {
+    const P3 o = c.point("center"), p = c.point("axisEnd"); c.call(182, A(towards(o, p), flat(o, p), c.num("radius2"), c.num("radius3"))); }});
   l.push_back({"Paraboloid", "A paraboloid", {At("base", "pts:0"), Num("radius", 8, "v:r"), Num("height", 12, "v:h"), Yes("cap", true, "v:lid")}, [](Ctx& c) { c.call(183, A(at(c.point("base")), c.num("radius"), c.num("height"), c.flag("cap"))); }});
 }
 
