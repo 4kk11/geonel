@@ -3,8 +3,6 @@ name: pypi
 # to TestPyPI or PyPI (Trusted Publishing: no token; the environment of the same name asks for an approval).
 # Started by hand: `make pypi-publish`, or Actions > pypi > Run workflow.
 on:
-  push:  # TEMPORARY, to try the branch before the file is on main (workflow_dispatch works only from there): take out before merging
-    branches: [python-package]
   workflow_dispatch:
     inputs:
       to:

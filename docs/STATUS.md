@@ -3,6 +3,12 @@
 **読み方**: この先頭（「履歴」の見出しまで）が現在地。**いま断る・遅い・確かめていないものは `docs/LIMITS.md` の 1 枚**。
 「履歴」から下は各回の記録（新しい順、書かれた時点のまま）と、2026-12-02 までに書いた「できること／制約／次の一手」で、古い記述を含む。数字の根拠と測り方は `docs/REALCORPUS.md`。
 
+**Python のパッケージ `geonel` を作れるようにした（2026-12-31。PyPI には未公開）**: `bindings/python/`。C の窓口を共有ライブラリにして ctypes で呼ぶ。CAD の 318 コマンド（`gn.cad.extrude_crv`）と今の 6 つ、`geonel` コマンド同梱、Python 3.9 以上、依存なし。
+  - 確かめた（GitHub Actions、5 環境 × Python 3.9・3.13・3.14）: smoke・試験 370 項目（Windows は 369）・同じソースの CLI との照合 51 件が失敗 0。手元の macOS では samples 全体で照合 145 件の差 0。`make npm-test`・`cli-test`・`wasm_cad`・`wasm_app` は通る。
+  - 変えた核: `par.hpp` の Windows のスレッドに 8 MB のスタックを指定（DLL では呼んだプログラムの設定になるため）。全試験（`make test`）は回していない。
+  - 制約: 呼び出しは 1 本ずつ、時間の上限と中断が無い、ライブラリの中で落ちると Python ごと落ちる。Rhino 8 の中での読み込みは未確認（公開後に確かめる）。
+  - 次: PyPI と TestPyPI の登録（発注者）→ main に取り込む → TestPyPI → PyPI → README に入れ方を書く。
+
 **CAD の全コマンドを npm と CLI から呼べるようにした（2026-12-31、issue #1。2026-12-31 に npm と CLI の 0.2.0 を公開）**: ブラウザの CAD の 320 コマンドのうち 318 個を、npm では `g.cad.〜`、CLI では `geonel cad 〜` で呼べる。画面に模様を出すだけの Zebra と EMap は無い。定義は `bindings/cad/`、決めたことは `docs/DECISIONS.md` の 2026-12-30。npm と CLI の 0.2.0 は公開済みで、レジストリと Releases から取り直して macOS で動くことを確かめた（`test_cad` 109 項目、npm と CLI の 25 コマンドの一致）。
   - 確かめた（macOS）: `wasm_cad` が 318 コマンド全部を `app/test.mjs` の入力で照合し、CAD と同じ演算の番号と数の並びになる（28,971 項目、失敗 0）。`bindings/js/test_cad.mjs` 107 項目（1 スレッドと 8 スレッド）、npm と CLI の 25 コマンドの答えの一致、`make test-geonel` 1,549 項目。
   - macOS の全試験（108 本）は 106 本が通り、`tests_measure` の 1 項目と `tests_offset` の 1 項目が落ちる。`include/` と `tests/` は main（`cabee97`）のままで、この作業の変更ではない。原因は未確認。WASM の試験は `wasm_*` の 9 本が失敗 0。

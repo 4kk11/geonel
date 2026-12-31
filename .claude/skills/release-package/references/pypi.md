@@ -31,6 +31,13 @@ make pypi-publish            # pypi.yml を to=pypi で起動。公開は GitHub
 - 両方で pending publisher を登録: project `geonel`、owner `4kk11`、repository `geonel`、workflow `pypi.yml`、environment は PyPI が `pypi`、TestPyPI が `testpypi`。登録しても名前は予約されない。
 - GitHub の environment `pypi`・`testpypi` に、承認する人を設定する。
 
+## 0.2.0（公開前）で確かめた範囲
+
+2026-12-31、Actions の実行 52908536945: 5 環境（manylinux_2_28 x64・arm64、macOS 11 の arm64・x64、Windows x64 llvm-mingw）で、Python 3.9・3.13・3.14 の smoke・test（370 項目、Windows は fork が無く 369）・CLI との照合 51 件が失敗 0。wheel は 10.1〜13.0 MB。Windows の DLL に残るパスは llvm-mingw 自身のビルドのもの。
+未確認: Rhino 8 の中での読み込み（Rhino の python 3.9.10 を単体で動かすのは macOS arm64 で通った）、musllinux、Windows arm64、free-threaded。
+
+`workflow_dispatch` は main に workflow があるときだけ起動できる。枝で試すには `push: branches` を一時的に足す。
+
 ## コードでつまずいた点
 
 - **GCC はメモリを食う。** manylinux_2_28（GCC 14、aarch64）で、`geonel_cad.cpp` 1 本が 268 秒・最大 4.2 GB。8 GB の Docker では 2 並列で `cc1plus: Killed`。手元では `CIBW_ENVIRONMENT_LINUX="PIP_ONLY_BINARY=cmake,ninja CMAKE_BUILD_PARALLEL_LEVEL=1"`。
