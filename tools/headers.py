@@ -2,14 +2,14 @@
 """headers.py - every header of include/geonel can be taken by itself, all of them together in either order, and by two files of one program.
 
   headers.py [--cxx clang++] [--jobs 4]        exit 0 where all of that holds; else the first error of each. It also tells whatever is included that is
-                                               neither a header of ours nor one of the C++ standard library (pthread.h: of the system)
+                                               neither a header of ours nor one of the C++ standard library (pthread.h, process.h: of the system)
 """
 import argparse, concurrent.futures as cf, glob, os, re, subprocess, sys, tempfile
 ap = argparse.ArgumentParser(); ap.add_argument("--cxx", default=os.environ.get("CXX", "c++")); ap.add_argument("--jobs", type=int, default=4); a = ap.parse_args()
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); I = os.path.join(ROOT, "include"); G = os.path.join(I, "geonel"); H = sorted(os.path.basename(p) for p in glob.glob(os.path.join(G, "*.hpp"))); bad = []
 STD = set("""algorithm array atomic bitset cctype cerrno cfenv cfloat charconv chrono cinttypes climits cmath complex condition_variable cstddef cstdint cstdio cstdlib cstring deque exception
 filesystem forward_list fstream functional future initializer_list iomanip ios iosfwd iostream istream iterator limits list locale map memory mutex new numeric optional ostream queue random ratio
-regex set shared_mutex sstream stack stdexcept streambuf string string_view system_error thread tuple type_traits typeindex typeinfo unordered_map unordered_set utility valarray variant vector pthread.h""".split())
+regex set shared_mutex sstream stack stdexcept streambuf string string_view system_error thread tuple type_traits typeindex typeinfo unordered_map unordered_set utility valarray variant vector pthread.h process.h""".split())
 for h in H:
     for q, n in re.findall(r'^\s*#\s*include\s*([<"])([^>"]+)[>"]', open(os.path.join(G, h), encoding="utf-8").read(), re.M):
         if q == "<" and n not in STD: bad.append(f"{h}: takes <{n}>, which is not of the standard library")
