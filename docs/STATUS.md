@@ -3,6 +3,10 @@
 **読み方**: この先頭（「履歴」の見出しまで）が現在地。**いま断る・遅い・確かめていないものは `docs/LIMITS.md` の 1 枚**。
 「履歴」から下は各回の記録（新しい順、書かれた時点のまま）と、2026-12-02 までに書いた「できること／制約／次の一手」で、古い記述を含む。数字の根拠と測り方は `docs/REALCORPUS.md`。
 
+**Linux と macOS で落ちていた `tests_offset` の 1 項目を直した（2026-12-31）**: 壁を作るとき、点から元の面に下ろした足が面の縁ちょうどに落ちると、中か外かが丸めで決まり、解ける形を断っていた。全部の道が断ったときだけ、その足を数えずに解き直す（`docs/DECISIONS.md` の 2026-12-31）。同じ形を少し厚くした・横へずらした 2 件を試験に足した。
+  - 確かめた: macOS の全試験（108 本）は 107 本が通り、`tests_measure` の 1 項目が落ちる（原因は `docs/LIMITS.md`）。`tests_offset` は x86_64（Rosetta）でも失敗 0。
+  - 確かめていない: Linux の実機と GitHub Actions、Windows。実部品のコーパスでの断りの数と時間。
+
 **Python のパッケージ `geonel` を PyPI に公開した（2026-12-31、0.2.0）**: `bindings/python/`。C の窓口を共有ライブラリにして ctypes で呼ぶ。CAD の 318 コマンド（`gn.cad.extrude_crv`）と今の 6 つ、`geonel` コマンド同梱、Python 3.9 以上、依存なし。
   - 確かめた（GitHub Actions、5 環境 × Python 3.9・3.13・3.14）: smoke・試験 370 項目（Windows は 369）・同じソースの CLI との照合 51 件が失敗 0。手元の macOS では samples 全体で照合 145 件の差 0。`make npm-test`・`cli-test`・`wasm_cad`・`wasm_app` は通る。
   - 変えた核: `par.hpp` の Windows のスレッドに 8 MB のスタックを指定（DLL では呼んだプログラムの設定になるため）。全試験（`make test`）は回していない。

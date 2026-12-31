@@ -460,7 +460,7 @@ inline bool rearranged(const Solid& S, const std::vector<double>& by, Solid& R, 
   return false; }
 // (offset_mend.hpp) the last way: the skin is mended where it comes to grief, all the rest of it stays as it was moved
 // own, elsewhere: Mender::mend
-inline Solid mended(const Solid& S, const std::vector<double>& by, bool own = false, bool* elsewhere = nullptr, Spent* spent = nullptr, bool* bared = nullptr, bool strict = false);
+inline Solid mended(const Solid& S, const std::vector<double>& by, bool own = false, bool* elsewhere = nullptr, Spent* spent = nullptr, bool* bared = nullptr, bool strict = false, bool offRim = false);
 // steps smaller than anything is told by (len) taken out: two walls of a file that are one, but for the last digits, with a strip between them. Moved, such a strip stays as narrow and its neighbours part or
 // cross. Strips that are faces go (dropSlivers); an arm of a face as narrow as that is cut off first, and is one then. kept: which face of S each one was. false: there is none, or what is left does not hold
 inline bool unstepped(Solid& S, double len, std::vector<int>& kept) {
@@ -508,6 +508,8 @@ inline bool lastly(const Solid& S, const std::vector<double>& by, Solid& R, Spen
   // (an edge that lies past its face was left as it was: most often it is only the bend of the face beside that tells so. Now without such edges: their face came to nothing between its borders)
   // (and what turns inside out for a part only is asked for the rest)
   { Solid T = S; const bool one = oneEdge(T), cut = partSmooth(T); if (bared || one || cut) try { R = mended(T, by, false, nullptr, spent, nullptr, true); return true; } catch (const Error&) {} }
+  // (the foot of a place on an old face may fall on its border, to the last digits, and whether that is inside then hangs on how the sums were rounded. All refused: once more, such a foot not counted)
+  try { R = mended(S, by, false, nullptr, spent, nullptr, false, true); return true; } catch (const Error&) {}
   return false; }
 }  // namespace foff
 
