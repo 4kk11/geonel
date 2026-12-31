@@ -1,7 +1,7 @@
 {
   "name": "geonel",
-  "version": "0.1.1",
-  "description": "Boolean operations, splits, fillets and chamfers for B-rep solids: STEP in, STEP out. A C++17 kernel as WebAssembly.",
+  "version": "0.2.0",
+  "description": "B-rep modelling: curves, solids, sweeps, lofts, Booleans, fillets and the other commands of a CAD, STEP in and out. A C++17 kernel as WebAssembly.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
@@ -15,6 +15,7 @@
     "dist",
     "LICENSE",
     "THIRD_PARTY_NOTICES",
+    "COMMANDS.md",
     "README.md"
   ],
   "engines": {
@@ -22,6 +23,9 @@
   },
   "keywords": [
     "cad",
+    "nurbs-modeling",
+    "sweep",
+    "loft",
     "brep",
     "step",
     "boolean",

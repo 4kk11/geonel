@@ -28,6 +28,7 @@
 //   geonel.threads: how many it has; geonel.why: why there is only one ("" with threads)
 //   geonel.memory: how many bytes the module holds; it grows with the largest call and stays (4 GB at most)
 //   geonel.close(): ends the threads and lets go of the memory; a call after it starts anew
+import { cadOf } from "./geonel_cad_api.mjs";
 const OPS = { union: 0, intersection: 1, difference: 2 }, MERGE = { none: 0, planes: 1, all: 2 }, KEEP = { all: 0, front: 1, back: -1 };
 function pick(table, name, what) { if (!Object.hasOwn(table, name)) throw new TypeError(`${what}: ${Object.keys(table).join(", ")} is expected, got ${String(name)}`); return table[name]; }
 function positive(v, what) { if (!(typeof v === "number" && v > 0 && Number.isFinite(v))) throw new TypeError(`${what}: a number more than 0 is expected, got ${String(v)}`); return v; }
@@ -75,10 +76,12 @@ export async function loadGeonel(moduleUrl, { maxBytes = 256 * 1024 * 1024, thre
     return { m: await (await load()).default(), threads: 1, dead: false, end() {} }; }
   // the module that is there, or a new one (one for all the calls that wait for it)
   const ready = () => { if (now && !now.dead) return now; drop(); starting ??= start().then((x) => (now = x)).finally(() => { starting = null; }); return starting; };
-  const drop = () => { now?.end(); now = null; };
+  const drop = () => { if (now?.m) now.m.geonelGone = true; now?.end(); now = null; };
   // the memory as it is now: with threads it may have grown on another one, and HEAPU8 would still be the shorter one
   const memory = (m) => (m.wasmMemory ? new Uint8Array(m.wasmMemory.buffer) : m.HEAPU8);
-  let now = null; await ready();
+  let now = null;
+  const commands = cadOf(async () => { const { m } = await ready(); commands.fill(m); return { m, drop }; });
+  commands.fill((await ready()).m);
   async function call(a, b, run) {
     const texts = [a, b].map((v) => v.map((t) => { if (typeof t === "string") return enc.encode(t); if (t instanceof Uint8Array) return t; throw new TypeError("a text is a string or a Uint8Array"); }));
     const size = texts.flat().reduce((n, t) => n + t.length, 0);
@@ -99,6 +102,7 @@ export async function loadGeonel(moduleUrl, { maxBytes = 256 * 1024 * 1024, thre
   }
   const shaped = (a, options, size, run) => { const w = wanted(options, size), i = solid(options.solid ?? 0), g = pick(MERGE, options.merge ?? "planes", "merge"); return call([a], [], (m) => { w.hand(m); run(m, w, i, options.placed ? 1 : 0, g); }); };
   return {
+    cad: commands.cad,
     fillet(a, options = {}) { const to = options.toRadius === undefined ? 0 : positive(options.toRadius, "toRadius"), fit = options.fitSeconds === undefined ? 0 : positive(options.fitSeconds, "fitSeconds"); return shaped(a, options, "radius", (m, w, i, p, g) => m._geonel_fillet(i, w.common, to, w.cv ? 1 : 0, w.cc ? 1 : 0, fit, p, g)); },
     chamfer(a, options = {}) { return shaped(a, options, "distance", (m, w, i, p, g) => m._geonel_chamfer(i, w.common, w.cv ? 1 : 0, w.cc ? 1 : 0, p, g)); },
     async edges(a, { solid: k = 0, placed = false } = {}) { const i = solid(k); const { step, empty, ...r } = await call([a], [], (m) => m._geonel_edges(i, placed ? 1 : 0)); r.edges ??= []; return r; },

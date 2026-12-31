@@ -1,3 +1,6 @@
+import type { Cad } from "./cad.js";
+export type * from "./cad.js";
+
 /** The text of a STEP file, as a string or as its bytes. */
 export type Step = string | Uint8Array;
 export type Point = [number, number, number];
@@ -98,6 +101,8 @@ export interface EdgesAnswer { ok: boolean; kind: string; why: string; unit?: st
 export type Operation = "union" | "intersection" | "difference";
 
 export interface Geonel {
+  /** The commands of the CAD by name: curves, solids, sweeps, lofts, edits and measures. Shapes stay in the module until close(). */
+  readonly cad: Cad;
   readonly threads: number;
   /** Why there is only one thread ("" with more). */
   readonly why: string;

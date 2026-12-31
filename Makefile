@@ -237,11 +237,12 @@ npm-test: npm-pack
 	cd $(BIN)/wasm && ctest -R 'wasm_module|wasm_threads' --output-on-failure
 	rm -rf $(BIN)/npm-try && mkdir -p $(BIN)/npm-try && cp bindings/js/smoke.mjs $(BIN)/npm-try/ && echo '{"private":true}' > $(BIN)/npm-try/package.json
 	cd $(BIN)/npm-try && npm install --offline --no-audit --no-fund ../npm/geonel-*.tgz && node smoke.mjs
+	node bindings/js/test_cad.mjs $(BIN)/npm-try/node_modules/geonel/dist/index.mjs
 npm-publish: npm-test
 	cd $(BIN)/npm && npm publish ./geonel-*.tgz --access public
 npm-version:
 	@test -n "$(V)" || { echo "make npm-version V=x.y.z"; exit 2; }
-	cd npm && npm version $(V) --no-git-tag-version
+	cd bindings/js && npm version $(V) --no-git-tag-version
 
 # the command `geonel` as a download (cli/release.py; GitHub Releases, .github/workflows/cli.yml). To release:
 #   make cli-version V=0.1.1   (commit and push it)
