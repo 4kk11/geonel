@@ -66,7 +66,7 @@
 
 ## 始める
 
-**公開版の CAD を触る。** [4kk11.github.io/geonel](https://4kk11.github.io/geonel/) を開きます。最初に約 4.5 MB を読み込みます。その後の計算は全部ブラウザの中で行い、開いたファイルは外へ送りません。公開版は、このリポジトリより古いことがあります。
+**公開版の CAD を触る。** [4kk11.github.io/geonel](https://4kk11.github.io/geonel/) を開きます。最初に約 4.8 MB を読み込みます。その後の計算は全部ブラウザの中で行い、開いたファイルは外へ送りません。公開版は、アプリやカーネルが変わると、main ブランチから作り直されます。
 
 **コマンドをダウンロードする。** [Releases](https://github.com/4kk11/geonel/releases) に、Linux と macOS（x64・arm64）、Windows（x64）の `geonel` があります。macOS 版は署名していないので、展開したあと `xattr -d com.apple.quarantine geonel` を実行してください。
 
@@ -74,7 +74,7 @@
 
 **JavaScript・TypeScript から使う。** `npm install geonel`（[npm](https://www.npmjs.com/package/geonel)）。
 
-版 0.2.0 から、CAD のコマンド 318 個も呼べます。npm では `g.cad.extrudeCrv(...)`、コマンドラインでは `geonel cad ExtrudeCrv` です。[パッケージの説明](bindings/js/README.md)と[コマンドの説明](cli/README.md)（どちらも英語）。
+版 0.2.0 から、CAD のコマンド 318 個も呼べます。Python では `gn.cad.extrude_crv(...)`、npm では `g.cad.extrudeCrv(...)`、コマンドラインでは `geonel cad ExtrudeCrv` です。[Python](bindings/python/README.md)、[npm](bindings/js/README.md)、[コマンド](cli/README.md)の説明（どれも英語）。
 
 **手元で CAD を動かす。** このリポジトリの版を組み立てて開きます。画面は英語か日本語です。初めはブラウザの言語に合わせ、右下の丸の「表示」→「言語」で切り替えられます。
 
@@ -91,7 +91,7 @@ node tools/cad.mjs              # http://127.0.0.1:8790/ で開く
 cmake --workflow --preset mac
 ```
 
-**自分のプログラムから使う。** C++、JavaScript（WebAssembly）、Rhino 8 のスクリプトから呼べます。手順は [USAGE](docs/USAGE.md)。
+**自分のプログラムから使う。** C++、Python、JavaScript（WebAssembly）、Rhino 8 のスクリプトから呼べます。手順は [USAGE](docs/USAGE.md)。
 
 ## 仕組み
 
@@ -107,7 +107,7 @@ cmake --workflow --preset mac
 
 | | 確かめた | まだ |
 |---|---|---|
-| 速いエンジン | Windows、macOS（Apple シリコン）、Linux、WebAssembly | Intel の Mac。MSVC ではビルドできない |
+| 速いエンジン | Windows、macOS（Apple シリコン）、Linux、WebAssembly | Intel の Mac での全試験（Python のパッケージとコマンドの試験は通る）。MSVC ではビルドできない |
 | ブラウザの CAD（Chrome 95・Firefox 100・Safari 16.4 以降が必要） | macOS の Chrome | Safari は途中まで。Firefox、iPad、スマホ |
 | 厳密なエンジン | Windows | 2026-12-05 より後は、ほかの環境で回していない |
 

@@ -12,7 +12,7 @@ uv add geonel                     # or: uv pip install geonel, pip install geone
 uvx geonel cad Box -o box.step    # the command line, without installing
 ```
 
-In the script editor of Rhino 8, write `# r: geonel` at the top of the script.
+For the script editor of Rhino 8, write `# r: geonel` at the top of the script (not yet tried inside Rhino).
 
 ## The commands of the CAD: `geonel.cad`
 

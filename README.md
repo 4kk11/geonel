@@ -66,7 +66,7 @@ All six were made in the included CAD app, which runs 320 of the 322 Rhino comma
 
 ## Get started
 
-**Try the CAD app online.** Open [4kk11.github.io/geonel](https://4kk11.github.io/geonel/). The page downloads about 4.5 MB once. After that, everything is computed in your browser, and the files you open are not uploaded. The online version can be older than this repository.
+**Try the CAD app online.** Open [4kk11.github.io/geonel](https://4kk11.github.io/geonel/). The page downloads about 4.8 MB once. After that, everything is computed in your browser, and the files you open are not uploaded. It is rebuilt from the main branch when the app or the kernel changes.
 
 **Download the command.** [Releases](https://github.com/4kk11/geonel/releases) has `geonel` for Linux and macOS (x64, arm64) and Windows (x64). The macOS build is not signed: after unpacking, run `xattr -d com.apple.quarantine geonel`.
 
@@ -74,7 +74,7 @@ All six were made in the included CAD app, which runs 320 of the 322 Rhino comma
 
 **Use it from JavaScript or TypeScript.** `npm install geonel` ([npm](https://www.npmjs.com/package/geonel)).
 
-From version 0.2.0, the commands of the CAD app can be called too, 318 of them, as `g.cad.extrudeCrv(...)` in npm and `geonel cad ExtrudeCrv` on the command line. See [the package README](bindings/js/README.md) and [the command README](cli/README.md).
+From version 0.2.0, the commands of the CAD app can be called too, 318 of them, as `gn.cad.extrude_crv(...)` in Python, `g.cad.extrudeCrv(...)` in npm and `geonel cad ExtrudeCrv` on the command line. See the READMEs of [the Python package](bindings/python/README.md), [the npm package](bindings/js/README.md) and [the command](cli/README.md).
 
 **Run the CAD app yourself.** This builds the version in this repository. The interface is in English or Japanese: it follows your browser, and the round button at the bottom right switches it (Display, Language).
 
@@ -91,7 +91,7 @@ If it stops because the folder for its records is inside a git repository, add `
 cmake --workflow --preset mac
 ```
 
-**Call it from your own program.** It works from C++, JavaScript (WebAssembly) and Rhino 8 scripts. See [USAGE](docs/USAGE.md) (in Japanese).
+**Call it from your own program.** It works from C++, Python, JavaScript (WebAssembly) and Rhino 8 scripts. See [USAGE](docs/USAGE.md) (in Japanese).
 
 ## How it works
 
@@ -107,7 +107,7 @@ Supported surfaces are planes, cylinders, spheres, cones, tori and freeform (NUR
 
 | | Tested | Not yet |
 |---|---|---|
-| Fast engine | Windows, macOS (Apple silicon), Linux, WebAssembly | Intel Macs. It does not build with MSVC |
+| Fast engine | Windows, macOS (Apple silicon), Linux, WebAssembly | The full test suites on Intel Macs (the Python package and the command pass their tests there). It does not build with MSVC |
 | CAD app (needs Chrome 95, Firefox 100 or Safari 16.4, or later) | Chrome on macOS | Safari only in part. Firefox, iPad, phones |
 | Exact engine | Windows | Not run on other systems since 2026-12-05 |
 
