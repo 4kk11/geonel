@@ -66,15 +66,43 @@
 
 ## 始める
 
-**公開版の CAD を触る。** [4kk11.github.io/geonel](https://4kk11.github.io/geonel/) を開きます。最初に約 4.8 MB を読み込みます。その後の計算は全部ブラウザの中で行い、開いたファイルは外へ送りません。公開版は、アプリやカーネルが変わると、main ブランチから作り直されます。
+**まず触るなら** → [ブラウザの CAD](https://4kk11.github.io/geonel/)。入れる物はなく、開いたファイルは外へ送りません。
 
-**コマンドをダウンロードする。** [Releases](https://github.com/4kk11/geonel/releases) に、Linux と macOS（x64・arm64）、Windows（x64）の `geonel` があります。macOS 版は署名していないので、展開したあと `xattr -d com.apple.quarantine geonel` を実行してください。
+| 使い方 | 入れ方 | 説明 |
+|---|---|---|
+| Python（3.9 以上） | `uv add geonel` か `pip install geonel` | [README](bindings/python/README.md) |
+| JavaScript / TypeScript | `npm install geonel` | [README](bindings/js/README.md) |
+| コマンドライン | `uvx geonel`（入れずに実行）、または[Releases](https://github.com/4kk11/geonel/releases) | [README](cli/README.md) |
+| C++ | `include/` のヘッダを取り込むだけ | [USAGE](docs/USAGE.md) |
 
-**Python から使う。** `uv add geonel` か `pip install geonel`（[PyPI](https://pypi.org/project/geonel/)、Python 3.9 以上）。`uvx geonel` なら入れずにコマンドを動かせます。[パッケージの説明](bindings/python/README.md)（英語）。
+CAD のコマンド 318 個（名前は Rhino と同じ）を、Python・JavaScript・コマンドラインから呼べます。箱を作って STEP に書く例です。
 
-**JavaScript・TypeScript から使う。** `npm install geonel`（[npm](https://www.npmjs.com/package/geonel)）。
+```python
+# Python
+import geonel as gn
 
-版 0.2.0 から、CAD のコマンド 318 個も呼べます。Python では `gn.cad.extrude_crv(...)`、npm では `g.cad.extrudeCrv(...)`、コマンドラインでは `geonel cad ExtrudeCrv` です。[Python](bindings/python/README.md)、[npm](bindings/js/README.md)、[コマンド](cli/README.md)の説明（どれも英語）。
+gn.cad.box(width=20, depth=20, height=10).shape.save("box.step")
+```
+
+```js
+// JavaScript
+import { writeFile } from "node:fs/promises";
+import { load } from "geonel";
+
+const g = await load();
+const box = (await g.cad.box({ width: 20, depth: 20, height: 10 })).shapes[0];
+await writeFile("box.step", box.toStep());
+g.close();
+```
+
+```sh
+# コマンドライン
+uvx geonel cad Box --width 20 --depth 20 --height 10 -o box.step
+```
+
+Rhino 8 のスクリプトから使う方法は [USAGE](docs/USAGE.md) にあります。
+
+## ソースから使う
 
 **手元で CAD を動かす。** このリポジトリの版を組み立てて開きます。画面は英語か日本語です。初めはブラウザの言語に合わせ、右下の丸の「表示」→「言語」で切り替えられます。
 
@@ -90,8 +118,6 @@ node tools/cad.mjs              # http://127.0.0.1:8790/ で開く
 ```sh
 cmake --workflow --preset mac
 ```
-
-**自分のプログラムから使う。** C++、Python、JavaScript（WebAssembly）、Rhino 8 のスクリプトから呼べます。手順は [USAGE](docs/USAGE.md)。
 
 ## 仕組み
 

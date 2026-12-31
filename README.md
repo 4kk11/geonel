@@ -66,17 +66,45 @@ All six were made in the included CAD app, which runs 320 of the 322 Rhino comma
 
 ## Get started
 
-**Try the CAD app online.** Open [4kk11.github.io/geonel](https://4kk11.github.io/geonel/). The page downloads about 4.8 MB once. After that, everything is computed in your browser, and the files you open are not uploaded. It is rebuilt from the main branch when the app or the kernel changes.
+**Just want to try it?** Open [the CAD app in your browser](https://4kk11.github.io/geonel/). There is nothing to install, and your files are not uploaded.
 
-**Download the command.** [Releases](https://github.com/4kk11/geonel/releases) has `geonel` for Linux and macOS (x64, arm64) and Windows (x64). The macOS build is not signed: after unpacking, run `xattr -d com.apple.quarantine geonel`.
+| Use it from | Install | Read |
+|---|---|---|
+| Python (3.9 or later) | `uv add geonel` or `pip install geonel` | [README](bindings/python/README.md) |
+| JavaScript / TypeScript | `npm install geonel` | [README](bindings/js/README.md) |
+| Command line | `uvx geonel` (runs without installing), or [Releases](https://github.com/4kk11/geonel/releases) | [README](cli/README.md) |
+| C++ | Include the headers in `include/` | [USAGE](docs/USAGE.md) (in Japanese) |
 
-**Use it from Python.** `uv add geonel` or `pip install geonel` ([PyPI](https://pypi.org/project/geonel/), Python 3.9 or later). `uvx geonel` runs the command without installing. See [the package README](bindings/python/README.md).
+Python, JavaScript and the command line share 318 commands of the CAD, named as in Rhino. Here is a box written to STEP.
 
-**Use it from JavaScript or TypeScript.** `npm install geonel` ([npm](https://www.npmjs.com/package/geonel)).
+```python
+# Python
+import geonel as gn
 
-From version 0.2.0, the commands of the CAD app can be called too, 318 of them, as `gn.cad.extrude_crv(...)` in Python, `g.cad.extrudeCrv(...)` in npm and `geonel cad ExtrudeCrv` on the command line. See the READMEs of [the Python package](bindings/python/README.md), [the npm package](bindings/js/README.md) and [the command](cli/README.md).
+gn.cad.box(width=20, depth=20, height=10).shape.save("box.step")
+```
 
-**Run the CAD app yourself.** This builds the version in this repository. The interface is in English or Japanese: it follows your browser, and the round button at the bottom right switches it (Display, Language).
+```js
+// JavaScript
+import { writeFile } from "node:fs/promises";
+import { load } from "geonel";
+
+const g = await load();
+const box = (await g.cad.box({ width: 20, depth: 20, height: 10 })).shapes[0];
+await writeFile("box.step", box.toStep());
+g.close();
+```
+
+```sh
+# Command line
+uvx geonel cad Box --width 20 --depth 20 --height 10 -o box.step
+```
+
+To use it from Rhino 8 scripts, see [USAGE](docs/USAGE.md) (in Japanese).
+
+## Build from source
+
+**Run the CAD app.** This builds the version in this repository. The interface is in English or Japanese: it follows your browser, and the round button at the bottom right switches it (Display, Language).
 
 ```sh
 python3 tools/setup_emsdk.py    # first time only (about 0.5 GB)
@@ -90,8 +118,6 @@ If it stops because the folder for its records is inside a git repository, add `
 ```sh
 cmake --workflow --preset mac
 ```
-
-**Call it from your own program.** It works from C++, Python, JavaScript (WebAssembly) and Rhino 8 scripts. See [USAGE](docs/USAGE.md) (in Japanese).
 
 ## How it works
 
