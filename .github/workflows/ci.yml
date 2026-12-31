@@ -6,7 +6,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 150  # (the build of all 108 suites alone takes over an hour on this runner)
     steps:
       - uses: actions/checkout@v4
       - name: Tools
