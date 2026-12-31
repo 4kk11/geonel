@@ -44,10 +44,12 @@ $(BIN)/%: tests/exact/%.cpp include/geonel/label.hpp include/geonel/exact/*.hpp
 # it, and the 40 suites of SUITES are what tools/verify.py counts and has recorded times for. Run it with
 # `make test-geonel` (39 s on 2026-12-22, Windows).
 geonel: $(BIN)/geonel
-$(BIN)/geonel: cli/geonel.cpp include/geonel/exact/*.hpp include/geonel/*.hpp
+$(BIN)/geonel: cli/geonel.cpp cli/cad.hpp bindings/cad/*.cpp bindings/cad/*.hpp include/geonel/exact/*.hpp include/geonel/*.hpp
 	@mkdir -p $(BIN)
-	$(CXX) $(CXXFLAGS) $(THREADS) $(TOOL_LDFLAGS) -o $@ $<
-$(BIN)/tests_geonel: include/geonel/*.hpp cli/geonel.cpp tools/tb/tb_tool_step.cpp tools/tb/tb_pair_out.cpp tools/tb/tb_bool_step.cpp
+	$(CXX) $(CXXFLAGS) $(THREADS) $(TOOL_LDFLAGS) -DGEONEL_CAD_UNIT -o $@ $< bindings/cad/geonel_cad.cpp
+$(BIN)/tests_geonel: tests/exact/tests_geonel.cpp include/geonel/*.hpp cli/geonel.cpp cli/cad.hpp bindings/cad/*.cpp bindings/cad/*.hpp tools/tb/tb_tool_step.cpp tools/tb/tb_pair_out.cpp tools/tb/tb_bool_step.cpp
+	@mkdir -p $(BIN)
+	$(CXX) $(CXXFLAGS) $(THREADS) $(TOOL_LDFLAGS) -DGEONEL_CAD_UNIT -o $@ tests/exact/tests_geonel.cpp bindings/cad/geonel_cad.cpp
 test-geonel: $(BIN)/geonel $(BIN)/tests_geonel
 	cd $(BIN) && ./tests_geonel
 

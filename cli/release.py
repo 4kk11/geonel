@@ -62,6 +62,8 @@ def test():
         s = ROOT / "samples" / "geonel"
         said = subprocess.run([exe, s / "rhino8_box_mm.step", s / "rhino8_ball_mm.step", "difference", pathlib.Path(d) / "out.step"], capture_output=True, text=True, check=True).stdout
         assert "8 faces, volume 916.224196" in said, said
+        said = subprocess.run([exe, "cad", "Box", "-o", pathlib.Path(d) / "box.step"], capture_output=True, text=True, check=True).stdout
+        assert "solid, volume 6000" in said, said
     print("ok:", file.name)
 
 

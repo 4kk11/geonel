@@ -75,6 +75,14 @@
 #include "geonel/exact/entry.hpp"
 #endif
 #include "geonel/entry.hpp"
+#include "../bindings/cad/json.hpp"
+#include <cstddef>
+// the commands of the CAD (cad.hpp): bindings/cad/geonel_cad.cpp, a unit of its own
+extern "C" {
+const char* geonel_cad_json(); size_t geonel_cad_json_size(); const char* geonel_app_json(); size_t geonel_app_json_size();
+int geonel_cad(const char* name, const char* arguments); void geonel_cad_schema(); int geonel_cad_open(const char* p, size_t n); int geonel_cad_import(int what, const char* p, size_t n);
+int geonel_write(const double* d, int n); int geonel_export(const double* d, int n); const void* geonel_data(int k); size_t geonel_data_size(int k); void geonel_font(const unsigned char* p, size_t n);
+}
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -187,7 +195,7 @@ static bool parseArgs(const std::vector<std::string>& a, size_t from, Args& A, s
   }
   return true;
 }
-#define GEONEL_VERSION "0.1.0"  // of the command as it is released (`make cli-version V=x.y.z` writes it)
+#define GEONEL_VERSION "0.2.0"  // of the command as it is released (`make cli-version V=x.y.z` writes it)
 static const char* usageText() {
   return "usage:\n"
          "  geonel --version\n"
@@ -206,6 +214,7 @@ static const char* usageText() {
          "          [--solid-a N] (edges cut off flat, D from the edge on both sides; options as for many)\n"
          "  geonel edges <file.step> [--solid-a N] [--near x,y,z] [--json]     (the numbers of the edges)\n"
          "  geonel info <file.step> [--json] [--timeout seconds] [--placed] [--no-read] [--max-mb N]\n"
+         "  geonel cad <Command> ...          the commands of the CAD (curves, solids, sweeps, lofts, fillets, measures, ...): geonel cad --help\n"
          "exit codes: 0 solved (or the result is empty), 1 refused, 2 an input is not read, 3 time limit, 4 usage, 5 internal\n"
          "see docs/USAGE.md\n";
 }
@@ -584,9 +593,12 @@ static Result chamfer(const Args& A) {
   Clock& ck = theClock(); ck.arm("the fast engine"); geonel::Limits fl; fl.merge = A.merge; geonel::FilletWant want = A.fillet; want.radius = A.distance; const geonel::ManyAnswer F = geonel::chamferAnswer(t[0], (size_t)A.solidA, want, A.placed, fl); ck.disarm();
   if (F.kind == "pick") return usageError("chamfer: " + F.why); return answered(A, F, "chamfer", out, t0);
 }
+#include "cad.hpp"
+
 // what is printed. `json`: whether the JSON line is what is printed. (tests/exact/tests_geonel.cpp calls this.)
 static Result run(const std::vector<std::string>& a, bool* json = nullptr, double* timeout = nullptr) {
   if (a.size() == 1 && a[0] == "--version") { if (json) *json = false; Result r; r.code = 0; r.human = "geonel " GEONEL_VERSION "\n"; r.json = "{\"status\": \"version\", \"version\": \"" GEONEL_VERSION "\", \"exit\": 0}"; return r; }
+  if (!a.empty() && a[0] == "cad") return cadCommand({a.begin() + 1, a.end()}, json, timeout);
   Args A; std::string err; const bool isInfo = !a.empty() && a[0] == "info", isMany = !a.empty() && a[0] == "many", isSplit = !a.empty() && a[0] == "split", isFillet = !a.empty() && a[0] == "fillet", isEdges = !a.empty() && a[0] == "edges", isChamfer = !a.empty() && a[0] == "chamfer";
   if (!parseArgs(a, isInfo || isMany || isSplit || isFillet || isEdges || isChamfer ? 1 : 0, A, err)) { if (json) *json = A.json; return usageError(err); }
   if (json) *json = A.json; if (timeout) *timeout = A.timeout;
@@ -618,6 +630,8 @@ int main(int argc, char** argv) {
   if (!a.empty() && a[0] == "classify") return geonelbool::classifyLines();
 #endif
   // (the limit of time is told before anything is read: the arguments are looked at twice, the first time for it alone)
+  if (!a.empty() && a[0] == "cad") { geonelbool::Clock& c = geonelbool::theClock(); c.limit = 300; for (size_t i = 1; i < a.size(); ++i) { if (a[i] == "--json") c.json = true; if (a[i] == "--timeout" && i + 1 < a.size()) { const double t = std::atof(a[i + 1].c_str()); if (t > 0 && t <= 86400) c.limit = t; } } std::thread(geonelbool::watch).detach(); }
+  else
   { geonelbool::Args A; std::string err; if (geonelbool::parseArgs(a, !a.empty() && (a[0] == "info" || a[0] == "many" || a[0] == "split" || a[0] == "fillet" || a[0] == "chamfer" || a[0] == "edges") ? 1 : 0, A, err)) { geonelbool::Clock& c = geonelbool::theClock(); c.limit = A.timeout; c.json = A.json; std::thread(geonelbool::watch).detach(); } }
   bool json = false; const geonelbool::Result r = geonelbool::run(a, &json);
   std::fputs(json ? (r.json + "\n").c_str() : r.human.c_str(), stdout); std::fflush(stdout);
