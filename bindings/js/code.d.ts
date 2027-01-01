@@ -25,11 +25,14 @@ export interface Made { readonly face: Face }
 /** off: the step stays written and is passed over. */
 export interface Step { readonly off?: boolean }
 
+/** What a thing is mirrored in: a flat face, half way between two parallel ones (it stays in the middle when sizes change), or a point and the direction the plane faces. */
+export type Plane = Face | readonly [Face, Face] | { readonly at: Point; readonly normal: Point };
+
 /**
  * The same again in other places: count of them in all, each `by` further than the last, or round a point (angle between two; left out: evenly all round.
- * axis; left out: the way the height of the tool points). A list: rows of rows. The faces have one name for all: edges(holes.side, plate.top) are all their rims.
+ * axis; left out: the way the height of the tool points), or across a plane. A list: rows of rows. The faces have one name for all: edges(holes.side, plate.top) are all their rims.
  */
-export type Repeat = { readonly count: number; readonly by: Point } | { readonly count: number; readonly around: Point; readonly axis?: Point; readonly angle?: number };
+export type Repeat = { readonly count: number; readonly by: Point } | { readonly count: number; readonly around: Point; readonly axis?: Point; readonly angle?: number } | { readonly across: Plane };
 export interface Again extends Step { readonly repeat?: Repeat | readonly Repeat[] }
 
 /** A thing that takes steps, one after another. The faces are those of the shape it began with. */
@@ -46,6 +49,10 @@ export interface Steps {
   /** Hollowed: walls of this thickness, the given faces left open. */
   shell(open: Face | readonly Face[], options: { readonly thickness: number } & Step): Made;
   move(by: Point, options?: Step): this;
+  /** Turned by so many degrees round a line: through around (left out: the origin) along axis (left out: upright). */
+  turn(how: { readonly angle: number; readonly around?: Point; readonly axis?: Point } & Step): this;
+  /** Its mirror image joined to it, as one thing with the same names on both sides; only: the image alone. */
+  mirror(plane: Plane, options?: { readonly only?: boolean } & Step): this;
 }
 export type Faces<T> = Omit<T, keyof Steps | typeof shape>;
 
