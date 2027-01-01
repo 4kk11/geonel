@@ -52,7 +52,7 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | `fastBoolean` `FastError` `readStepFast` などの `fast` | 取った名前（`boolean` `Error` `readStep`）。`FastPart` だけは `PartInfo` |
 | `ek_*`、マクロ `EK_*` | `geonel_*`、`GEONEL_*`（環境変数 `EK_FB_THREADS` は今も読む） |
 
-## 速いエンジン（`include/geonel/`、119 個）
+## 速いエンジン（`include/geonel/`、120 個）
 
 名前空間は `geonel`。表の名前は拡張子を省いた（`boolean` は `boolean.hpp`）。試験は `tests/tests_*.cpp`、取り込みは `#include "geonel/boolean.hpp"`、コンパイラには `-Iinclude`。それぞれの先頭に、何をするかと、対応する Rhino のコマンドが書いてある。
 
@@ -66,6 +66,7 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | 立体と面を変える | `push` `corners` `reface` `feature` `hole` `offset` `offset_parts` `offset_mend` `offset_mouth` `spent` `vary` `connect` `extend` `untrim` `local` `divide` `rework` `refit_trim` `reedge` `points` `deform` | 押し引き、角や面を動かす、穴、ずらす・殻にする、つなぐ・延ばす、トリムを外す、面を分ける・作り直す、制御点、曲げる・ねじるなどの変形 |
 | 置く・並べる・平らにする | `affine` `array` `place` `devloft` `unroll` `flat` `uvmap` `shadow` | 拡大・鏡写し、並べる、線や面に沿って置く、伸ばさずに広げる、平らに押し広げる、UV の図 |
 | 線 | `wire` `wire_cross` `wire_cells` `wire_measure` `wire_extend` `wire_offset` `wire_fillet` `wire_blend` `wire_conic` `wire_laid` `wire_draw` `wire_edit` `refit` | 線を作る・つなぐ、交わりと切り分け、囲まれた領域、測る、延ばす、ずらす、丸め、なめらかなつなぎ、式で決まる線、点で編集する、少ない点に作り直す |
+| 実験 | `infill` | 立体の中を埋めるジャイロイドを式のまま持ち、閉じた三角形にする（`tools/fill_step.cpp` で STEP → STL） |
 | 面の上の線・調べる | `meet` `pull` `onface` `iso` `geodesic` `polygon` `silhouette` `hidden` `curvature` `gap` `moments` | 断面と交わる線、面に落とす・引き寄せる、u・v の線、最短の道、輪郭線、見える線と隠れた線に分けた平らな図（Make2D）、曲がり方、物どうしの近さ、重心と慣性モーメント |
 
 ## 厳密なエンジンと共通の入口（`include/geonel/exact/` と `include/geonel/label.hpp`、51 個。名前空間は `geonel::exact`、試験は `tests/exact/`。どのスイートがどれを取り込むかは `python tools/verify.py table`）

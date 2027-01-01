@@ -70,6 +70,7 @@ list(APPEND suites tests_sheetio tests_cap tests_extrude tests_trim tests_sew te
 list(APPEND suites tests_wire_cross tests_wire_cells tests_wire_measure tests_wire_extend tests_wire_offset tests_wire_fillet tests_wire_blend tests_wire_conic tests_wire_laid tests_shadow tests_bulge tests_wire_draw tests_slab tests_taper tests_boss tests_unroll tests_uvmap tests_devloft)  # curves
 list(APPEND suites tests_meet tests_measure tests_silhouette tests_iso tests_box tests_onface)  # curves on faces, measures
 list(APPEND suites tests_twins)  # what the entrance does not measure twice, and that a changed face is measured anew
+list(APPEND suites tests_infill)  # a gyroid inside a solid, kept as a formula (infill.hpp: an experiment)
 list(APPEND suites tests_units)  # what is made of a solid in inches is in inches
 list(APPEND suites tests_doubled)  # two walls on one another: check has to say so
 list(APPEND suites tests_cross)  # edges that cross by little: check has to say so
