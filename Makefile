@@ -24,7 +24,7 @@ else
 PRESET := linux
 endif
 
-.PHONY: cli-pack cli-test cli-publish cli-version npm-pack npm-test npm-publish npm-version pypi-pack pypi-test pypi-publish pypi-version tree geonel test-geonel verify-quick verify-full verify-check verify-table realcorpus realcorpus-clean parity parity-clean stepcheck all test test-exact test-exact-par test-exact-fast sanitize-exact status scale gallery gallery-tb gallery-nurbs gallery-freeform gallery-patch fuzz-nurbs fuzz bench clean
+.PHONY: studio-test cli-pack cli-test cli-publish cli-version npm-pack npm-test npm-publish npm-version pypi-pack pypi-test pypi-publish pypi-version tree geonel test-geonel verify-quick verify-full verify-check verify-table realcorpus realcorpus-clean parity parity-clean stepcheck all test test-exact test-exact-par test-exact-fast sanitize-exact status scale gallery gallery-tb gallery-nurbs gallery-freeform gallery-patch fuzz-nurbs fuzz bench clean
 all: $(SUITES:%=$(BIN)/%)
 
 # (tests_patch.cpp includes its part on solids of revolution)
@@ -236,11 +236,17 @@ npm-pack:
 	cd $(BIN)/npm && npm pack
 npm-test: npm-pack
 	cmake --build --preset wasm --target geonel_wasm_stops
-	cd $(BIN)/wasm && ctest -R 'wasm_module|wasm_threads|wasm_names|wasm_code' --output-on-failure
+	cd $(BIN)/wasm && ctest -R 'wasm_module|wasm_threads|wasm_names|wasm_code|wasm_edit' --output-on-failure
 	rm -rf $(BIN)/npm-try && mkdir -p $(BIN)/npm-try && cp bindings/js/smoke.mjs $(BIN)/npm-try/ && echo '{"private":true}' > $(BIN)/npm-try/package.json
 	cd $(BIN)/npm-try && npm install --offline --no-audit --no-fund ../npm/geonel-*.tgz && node smoke.mjs
 	node bindings/js/test_cad.mjs $(BIN)/npm-try/node_modules/geonel/dist/index.mjs
 	node bindings/js/test_run.mjs $(BIN)/npm-try
+	node bindings/js/test_studio.mjs $(BIN)/npm-try
+	node studio/test.mjs $(BIN)/npm
+# the screen of `geonel studio`, pressed in a browser (Playwright: NODE_PATH has to lead to it)
+studio-test: npm-pack
+	node studio/build.mjs $(BIN)/npm $(BIN)/studio
+	node studio/try.mjs $(BIN)/studio
 npm-publish: npm-test
 	cd $(BIN)/npm && npm publish ./geonel-*.tgz --access public
 npm-version:

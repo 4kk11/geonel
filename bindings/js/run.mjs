@@ -2,7 +2,7 @@
 // geonel run <model.ts> [-o out.step] - a model that is a text ("geonel/code") made into a file. The text is read, not run.
 // Exit codes, as of the command line geonel: 0 made, 1 a step was refused, 2 the text cannot be read, 4 usage, 5 internal.
 import { readFileSync, watchFile } from "node:fs"; import { rename, writeFile, rm } from "node:fs/promises"; import { basename, dirname, extname, relative, resolve } from "node:path";
-import { load } from "./index.mjs"; import { workshop } from "./geonel_code.mjs";
+import { load } from "./index.mjs"; import { workshop } from "./geonel_code.mjs"; import { studio, STUDIO } from "./studio.mjs";
 
 const USAGE = `geonel run <model.ts> [-o out.step] ...   makes a model written with geonel/code
 
@@ -13,13 +13,15 @@ const USAGE = `geonel run <model.ts> [-o out.step] ...   makes a model written w
   --lang en|ja       of what is said (default: by LANG)
 
 The model is read, never run as a program. Nothing is written if a step cannot be done.
+${STUDIO}
 The other commands (geonel cad, a.step b.step difference ...) are in the command line geonel: uvx geonel --help
 `;
 function usage(why) { console.error(`geonel: ${why}\n\n${USAGE}`); process.exit(4); }
 const args = process.argv.slice(2); if (!args.length || args.includes("--help") || args.includes("-h")) { console.log(USAGE); process.exit(args.length ? 0 : 4); }
 if (args[0] === "--version") { console.log(`geonel ${JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version} (npm)`); process.exit(0); }
-if (args.shift() !== "run") usage("only `run` is here");
-const o = { out: [], lang: /^ja/i.test(process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || "") ? "ja" : "en" }; let name = null;
+const lang = /^ja/i.test(process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || "") ? "ja" : "en", command = args.shift();
+if (command === "studio") { await studio(args, lang); await new Promise(() => {}); } if (command !== "run") usage("only `run` and `studio` are here");
+const o = { out: [], lang }; let name = null;
 while (args.length) { const a = args.shift(); if (a === "-o" || a === "--out") { const f = args.shift(); if (!f) usage(`${a} needs a file`); if (![".step", ".stp", ".stl", ".obj"].includes(extname(f).toLowerCase())) usage(`${f}: .step, .stl or .obj is expected`); o.out.push(f); } else if (a === "--lang") { o.lang = args.shift(); if (o.lang !== "en" && o.lang !== "ja") usage("--lang is en or ja"); } else if (["--watch", "--partial", "--json"].includes(a)) o[a.slice(2)] = true; else if (a.startsWith("-")) usage(`${a} is not known`); else if (name) usage("one model at a time"); else name = a; }
 if (!name) usage("a model is expected"); const main = resolve(name); for (const f of o.out) if (resolve(f) === main) usage("the model would be written over");
 

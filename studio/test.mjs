@@ -1,4 +1,4 @@
-// node docs/code-cad/mockup/test.mjs <build/npm> - reading, making and writing back of the mock-up, without the page
+// node studio/test.mjs <build/npm> - reading, making and writing back as the page does it, without the page
 import { readFile } from "node:fs/promises"; import { engineText } from "./build.mjs";
 const [npm] = process.argv.slice(2), code = await engineText(npm), { E, readModel, Edit, pointAt, FACES } = await new Function("wasm", `return (async () => { ${code}\nreturn { E: await studioEngine(wasm), readModel, Edit, pointAt, FACES }; })()`)(await readFile(`${npm}/dist/geonel.wasm`));
 let good = 0, bad = 0; const ok = (w, x) => { if (x) ++good; else { ++bad; console.log("WRONG", w); } };
