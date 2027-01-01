@@ -1,0 +1,27 @@
+// node docs/code-cad/mockup/test.mjs <build/npm> <folder with acorn> - reading, making and writing back of the mock-up, without the page
+import { readFile } from "node:fs/promises"; import { engineText } from "./build.mjs";
+const [npm, acorn] = process.argv.slice(2), code = await engineText(npm, acorn), { E, readModel, Edit, pointAt, FACES } = await new Function("wasm", `return (async () => { ${code}\nreturn { E: await studioEngine(wasm), readModel, Edit, pointAt, FACES }; })()`)(await readFile(`${npm}/dist/geonel.wasm`));
+let good = 0, bad = 0; const ok = (w, x) => { if (x) ++good; else { ++bad; console.log("WRONG", w); } };
+const T = await readFile(new URL("first.ts", import.meta.url), "utf8"); let M = readModel(T), r = await E.make(T); ok("the first model", r.ok && !r.fails.length && r.bodies.length === 1 && M.rows.every((x) => !x.error)); console.log(r.bodies[0].volume, r.bodies[0].faces, "faces", r.steps, "steps", r.ms.toFixed(0), "ms");
+const row = (n) => M.rows.find((x) => x.var === n || x.title === n);
+// a sphere and the names of its face, every face has a name
+ok("every face has a name", r.bodies[0].from.every(Boolean));
+// a dimension with a name, a figure, a sum
+let q = Edit.set(T, M, row("box1").steps[0], ["width"], 100); ok("through the const", q.via.kind === "const" && q.text.includes("const width = 100;") && q.text.length === T.length + 1); ok("the other figures stand", q.text.replace("width = 100", "width = 80") === T);
+q = Edit.set(T, M, row("fillet1").steps[0], ["radius"], 5.5); ok("a figure", q.text === T.replace("{ radius: 4 }", "{ radius: 5.5 }"));
+ok("a sum is not written over", Edit.set(T, M, row("ねじ穴").steps[0], ["center", 0], 3).why); q = Edit.set(T, M, row("cylinder1").steps[0], ["center", 1], -3); ok("in a list", q.text.includes("center: [28, -3, 0]")); ok("below nought again", Edit.set(q.text, readModel(q.text), readModel(q.text).rows.find((x) => x.var === "cylinder1").steps[0], ["center", 1], 27).text === T);
+ok("a sum made a figure", Edit.fix(T, row("box1").steps[0], ["width"], 80).includes("width: 80, depth"));
+// put to rest and back
+for (const [n, k] of [["fillet1", 0], ["ボスを板に足す", 0]]) { const a = Edit.off(T, row(n).steps[k], false), m = readModel(a), s = m.rows.find((x) => x.var === n || x.title === n).steps[k]; ok(`${n} at rest`, s.off && a !== T); ok(`${n} again`, Edit.off(a, s, true) === T); const z = await E.make(a); ok(`${n} at rest is made`, z.ok); }
+// the boss is taken away: the union goes with it, the fillets are told
+let w = Edit.after(M, row("cylinder1")); ok("what hangs on it", w.must.map((x) => x.title).join() === "ボスを板に足す" && w.lost.map((x) => x.var).join() === "fillet1,fillet2"); let t = Edit.drop(T, [row("cylinder1"), ...w.must]); let z = await E.make(t); M = readModel(t); ok("they say so and the rest stands", z.ok && z.bodies.length === 1 && M.rows.filter((x) => x.error).length === 2); M = readModel(T);
+// every edge of the model can be pointed at, and the same edge is found again by it
+let weak = 0, n = 0; const B = r.bodies[0]; for (const e of B.edges) { const p = pointAt(M, B, e.edge); if (p.weak) ++weak; const a = Edit.append(T, `const probe = box1.fillet(${p.code}, { radius: 0.2 });`), m = readModel(a), s = m.rows.at(-1); ok(`reads ${p.code}`, !s.error); const y = await E.make(a); if (y.fails.some((f) => f.kind === "lost")) ok(`found again ${p.code}`, false); else if (!y.fails.length) { ++n; const f = y.bodies[0], i = f.from.findIndex((o) => o?.row === s.id); ok(`has a face ${p.code}`, i >= 0); const near = f.edges.filter((x) => x.f0 === i || x.f1 === i).some((x) => Math.hypot(...x.middle.map((c, j) => c - e.middle[j])) < 1 || Math.hypot(...x.begin.map((c, j) => c - e.middle[j])) < 1); ok(`lies there ${p.code}`, near); } } console.log(`edges pointed at ${B.edges.length}, by a point alone ${weak}, rounded ${n}`);
+// names stay through a move; a chamfer, a sphere, what is common
+for (const [l, v] of [["box1.move([5, 0, 0]);\nconst f = box1.chamfer(edge(box1.top, box1.left), { distance: 1 });", 0], ["const s = part(sphere({ center: [0, 0, 5], radius: 9 }));\nbox1.cut(s);", 0], ["const s = part(box({ corner: [0, 0, 0], width: 30, depth: 30, height: 30 }));\nbox1.common(s);", 0]]) { const y = await E.make(Edit.append(T, l)); ok(l, y.ok && !y.fails.length && y.bodies.length === 1); if (y.fails?.length) console.log(y.fails); }
+// two versions
+const c = await E.compare(T, T.replace("width = 80", "width = 100")); ok("compared", c.ok); console.log("more", c.v1, "less", c.v2); const same = await E.compare(T, T); ok("the same twice", same.ok && !same.v1 && !same.v2); const c2 = await E.compare(T, t.replace(/const fillet.*\n/g, "")); ok("without the boss", c2.ok && c2.v2 > c2.v1);
+for (const s of ["fetch('x')", "while (1) {}", "const r = Math.random();", "const f = () => 1;", "for (let i = 0; i < 1e99; i++) {}", "box1.constructor;", "box1['add'](box1);", "const d = box({ width: 0 });"]) { const m = readModel(T + s + "\n"); ok(`refused: ${s}`, m.rows.at(-1)?.error); } ok("half a line", readModel(T + "const a = (").syntax);
+// anything dragged many times leaves nothing behind
+for (let i = 0; i < 400; ++i) { const y = await E.make(T.replace("[28, 27, 0]", `[${20 + (i % 97) / 10}, 27, 0]`)); if (!y.ok || y.fails.length) { ok(`dragged ${i}: ${JSON.stringify(y.fails ?? y)}`, false); break; } } ok("old shapes are let go", E.had.size < 400);
+console.log(`${good} good, ${bad} wrong`); process.exit(bad ? 1 : 0);
