@@ -15,19 +15,30 @@ export interface Box extends Shape { readonly bottom: Face; readonly top: Face; 
 export interface Extrusion extends Shape { readonly bottom: Face; readonly top: Face; readonly sides: readonly Face[] }
 export interface Cylinder extends Shape { readonly bottom: Face; readonly top: Face; readonly side: Face }
 export interface Sphere extends Shape { readonly side: Face }
+/** side: all round. */
+export interface Slot extends Shape { readonly bottom: Face; readonly top: Face; readonly side: Face }
+/** bottom: its mouth; top: its far end; head, floor: of the wider part at the mouth. */
+export interface Hole extends Shape { readonly bottom: Face; readonly top: Face; readonly side: Face; readonly head: Face; readonly floor: Face }
 /** What a rounding, a chamfer or a hollowing made: its new faces. */
 export interface Made { readonly face: Face }
 
 /** off: the step stays written and is passed over. */
 export interface Step { readonly off?: boolean }
 
+/**
+ * The same again in other places: count of them in all, each `by` further than the last, or round a point (angle between two; left out: evenly all round.
+ * axis; left out: the way the height of the tool points). A list: rows of rows. The faces have one name for all: edges(holes.side, plate.top) are all their rims.
+ */
+export type Repeat = { readonly count: number; readonly by: Point } | { readonly count: number; readonly around: Point; readonly axis?: Point; readonly angle?: number };
+export interface Again extends Step { readonly repeat?: Repeat | readonly Repeat[] }
+
 /** A thing that takes steps, one after another. The faces are those of the shape it began with. */
 export type Part<S extends Shape = Shape> = Omit<S, typeof shape> & Steps;
 export interface Steps {
   /** Another shape or part added to it. Gives back the faces of what was added. */
-  add<T extends Shape | Part>(other: T, options?: Step): Faces<T>;
+  add<T extends Shape | Part>(other: T, options?: Again): Faces<T>;
   /** Another shape or part taken out of it. */
-  cut<T extends Shape | Part>(tool: T, options?: Step): Faces<T>;
+  cut<T extends Shape | Part>(tool: T, options?: Again): Faces<T>;
   /** What it has in common with another shape or part. */
   common<T extends Shape | Part>(other: T, options?: Step): Faces<T>;
   fillet(edges: EdgeRef | readonly EdgeRef[], options: { readonly radius: number } & Step): Made;
@@ -44,12 +55,18 @@ export type Faces<T> = Omit<T, keyof Steps | typeof shape>;
  * so the shape goes along when the face moves; offset: so far from it, the way the height points.
  */
 export interface Stand { readonly up?: Point; readonly on?: Face; readonly into?: Face; readonly offset?: number }
+/** turn: round the height, through the corner (the centre, the start), in degrees. */
+export interface Turn extends Stand { readonly turn?: number }
 /** From its lower corner. Left out: 20 x 20 x 15 at the origin. */
-export function box(size?: { readonly corner?: Point; readonly width?: number; readonly depth?: number; readonly height?: number } & Stand): Box;
+export function box(size?: { readonly corner?: Point; readonly width?: number; readonly depth?: number; readonly height?: number } & Turn): Box;
 /** An outline of straight lines, closed by itself, drawn from `at` on and pulled up. */
-export function extrude(outline: readonly (readonly [x: number, y: number])[], size: { readonly at?: Point; readonly height?: number } & Stand): Extrusion;
+export function extrude(outline: readonly (readonly [x: number, y: number])[], size: { readonly at?: Point; readonly height?: number } & Turn): Extrusion;
 /** Upright; center: of its lower circle. Left out: radius 8, height 20. */
 export function cylinder(size?: { readonly center?: Point; readonly radius?: number; readonly height?: number } & Stand): Cylinder;
+/** A hole to cut with, from its mouth on. headRadius: wider at the mouth, with headDepth as a flat seat (counterbore), else as a cone (countersink) of headAngle, left out 90. */
+export function hole(size: { readonly center?: Point; readonly radius: number; readonly height?: number; readonly headRadius?: number; readonly headDepth?: number; readonly headAngle?: number } & Stand): Hole;
+/** A long hole, round at both ends. length: over all; turn: degrees from the level direction. */
+export function slot(size: { readonly center?: Point; readonly length: number; readonly width: number; readonly height?: number } & Turn): Slot;
 /** Left out: radius 10. on a face: its centre is on it; with offset: 10 it lies on it. */
 export function sphere(size?: { readonly center?: Point; readonly radius?: number; readonly on?: Face; readonly into?: Face; readonly offset?: number }): Sphere;
 
