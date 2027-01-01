@@ -11,6 +11,8 @@ export interface EdgeRef { readonly [edgeOf]: true }
 /** A shape to start from, or a tool for add, cut and common. Its faces have names. */
 export interface Shape { readonly [shape]: true }
 export interface Box extends Shape { readonly bottom: Face; readonly top: Face; readonly front: Face; readonly right: Face; readonly back: Face; readonly left: Face }
+/** sides: in the order of the outline, the first between its first two corners. */
+export interface Extrusion extends Shape { readonly bottom: Face; readonly top: Face; readonly sides: readonly Face[] }
 export interface Cylinder extends Shape { readonly bottom: Face; readonly top: Face; readonly side: Face }
 export interface Sphere extends Shape { readonly side: Face }
 /** What a rounding, a chamfer or a hollowing made: its new faces. */
@@ -36,12 +38,20 @@ export interface Steps {
 }
 export type Faces<T> = Omit<T, keyof Steps | typeof shape>;
 
+/**
+ * Where the height points; left out: straight up. One of on, into and up. The width then runs level, the depth upwards on an upright face.
+ * on a flat face: out of it. into it: into the body, and with no height given right through. The point is set down on the face,
+ * so the shape goes along when the face moves; offset: so far from it, the way the height points.
+ */
+export interface Stand { readonly up?: Point; readonly on?: Face; readonly into?: Face; readonly offset?: number }
 /** From its lower corner. Left out: 20 x 20 x 15 at the origin. */
-export function box(size?: { readonly corner?: Point; readonly width?: number; readonly depth?: number; readonly height?: number }): Box;
+export function box(size?: { readonly corner?: Point; readonly width?: number; readonly depth?: number; readonly height?: number } & Stand): Box;
+/** An outline of straight lines, closed by itself, drawn from `at` on and pulled up. */
+export function extrude(outline: readonly (readonly [x: number, y: number])[], size: { readonly at?: Point; readonly height?: number } & Stand): Extrusion;
 /** Upright; center: of its lower circle. Left out: radius 8, height 20. */
-export function cylinder(size?: { readonly center?: Point; readonly radius?: number; readonly height?: number }): Cylinder;
-/** Left out: radius 10. */
-export function sphere(size?: { readonly center?: Point; readonly radius?: number }): Sphere;
+export function cylinder(size?: { readonly center?: Point; readonly radius?: number; readonly height?: number } & Stand): Cylinder;
+/** Left out: radius 10. on a face: its centre is on it; with offset: 10 it lies on it. */
+export function sphere(size?: { readonly center?: Point; readonly radius?: number; readonly on?: Face; readonly into?: Face; readonly offset?: number }): Sphere;
 
 export function part<S extends Shape>(shape: S): Part<S>;
 

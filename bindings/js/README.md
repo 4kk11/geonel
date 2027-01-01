@@ -58,6 +58,7 @@ npx geonel run boss.ts -o boss.step --watch
 - An edge is named by the two faces beside it, so it is found again after the sizes have changed. If it is not there, the step is refused: no other edge is taken.
 - The file is read, never run as a program: constants, arithmetic, `Math`, `if`, `for` and `import` of other models; anything else is refused with its line.
 - Steps: `add`, `cut`, `common`, `fillet`, `chamfer`, `shell`, `move`. Nothing is written if one of them cannot be done (`--partial` writes all the same). With `--watch` only what has changed is made again.
+- A shape can stand on a face: `cylinder({ center: [12, 14, 0], into: plate.top, radius: 3 })` is a hole from the top of the plate right through it, whatever its thickness becomes; `on: plate.top` stands on it, `offset` sets it off. `extrude([[0, 0], [20, 0], [0, 10]], { height: 5 })` pulls up an outline of straight lines. A whole part: `samples/code/bracket.ts` in the repository.
 - `npx geonel studio boss.ts` opens the same file on a screen in the browser: the steps, the dimensions and the shape. What is changed there is written into the file (only the figure that is meant; your comments and blanks stay), and what an editor saves is shown. It runs on your computer only. The screen is in Japanese for now.
 - From a program: `workshop(g.cad).solids(text)` of `geonel/reader`.
 
