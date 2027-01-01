@@ -38,6 +38,28 @@ g.close(); // or shape.delete(), or `using`
 - A refusal is an answer (`ok: false` with the reason); a wrong argument throws `TypeError`. `toStep()` reads back what it wrote and throws if it is not the same shape.
 - `Zebra` and `EMap` of the CAD are not here: they only paint on the screen.
 
+## A model as code: `geonel run`
+
+```ts
+// boss.ts
+import { box, cylinder, part, edge } from "geonel/code";
+
+const width = 80;
+const plate = part(box({ width, depth: 54, height: 10 }));
+const boss = plate.add(cylinder({ center: [28, 27, 0], radius: 10, height: 26 }));
+for (const y of [12, 42]) plate.cut(cylinder({ center: [width - 12, y, -5], radius: 3 }));
+plate.fillet(edge(boss.side, plate.top), { radius: 4 });
+```
+
+```sh
+npx geonel run boss.ts -o boss.step --watch
+```
+
+- An edge is named by the two faces beside it, so it is found again after the sizes have changed. If it is not there, the step is refused: no other edge is taken.
+- The file is read, never run as a program: constants, arithmetic, `Math`, `if`, `for` and `import` of other models; anything else is refused with its line.
+- Steps: `add`, `cut`, `common`, `fillet`, `chamfer`, `shell`, `move`. Nothing is written if one of them cannot be done (`--partial` writes all the same). With `--watch` only what has changed is made again.
+- From a program: `workshop(g.cad).solids(text)` of `geonel/reader`.
+
 ## STEP in, STEP out
 
 | Call | What it does |

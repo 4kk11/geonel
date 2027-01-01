@@ -9,6 +9,7 @@ await rm(out, { recursive: true, force: true });
 await mkdir(`${out}/dist`, { recursive: true });
 for (const [from, to] of [["bindings/js/package.json", "package.json"], ["bindings/js/README.md", "README.md"], ["LICENSE", "LICENSE"],
   ["bindings/js/index.mjs", "dist/index.mjs"], ["bindings/js/index.d.ts", "dist/index.d.ts"], ["bindings/js/geonel_api.mjs", "dist/geonel_api.mjs"], ["bindings/js/geonel_cad_api.mjs", "dist/geonel_cad_api.mjs"],
+  ...["code.mjs", "code.d.ts", "reader.d.ts", "run.mjs", "geonel_code.mjs", "geonel_code_parse.mjs"].map((f) => [`bindings/js/${f}`, `dist/${f}`]),
   ...["geonel.mjs", "geonel.wasm", "geonel_mt.mjs", "geonel_mt.wasm"].map((f) => [`build/wasm/${f}`, `dist/${f}`])])
   await copyFile(root(from), `${out}/${to}`);
 

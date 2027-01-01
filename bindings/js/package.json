@@ -8,7 +8,18 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.mjs"
+    },
+    "./code": {
+      "types": "./dist/code.d.ts",
+      "default": "./dist/code.mjs"
+    },
+    "./reader": {
+      "types": "./dist/reader.d.ts",
+      "default": "./dist/geonel_code.mjs"
     }
+  },
+  "bin": {
+    "geonel": "dist/run.mjs"
   },
   "types": "./dist/index.d.ts",
   "files": [

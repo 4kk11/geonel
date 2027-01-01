@@ -1,0 +1,55 @@
+/**
+ * The words a geonel model is written with. A model is a text: constants, arithmetic, Math, if, for, and these words.
+ * It is read, never run as a program: `npx geonel run model.ts -o model.step`. Lengths are millimetres.
+ */
+export type Point = readonly [x: number, y: number, z: number];
+
+declare const face: unique symbol, edgeOf: unique symbol, shape: unique symbol;
+/** A face by its name: it stays the same face when sizes change and after cuts, unions, roundings and hollowing. */
+export interface Face { readonly [face]: true }
+export interface EdgeRef { readonly [edgeOf]: true }
+/** A shape to start from, or a tool for add, cut and common. Its faces have names. */
+export interface Shape { readonly [shape]: true }
+export interface Box extends Shape { readonly bottom: Face; readonly top: Face; readonly front: Face; readonly right: Face; readonly back: Face; readonly left: Face }
+export interface Cylinder extends Shape { readonly bottom: Face; readonly top: Face; readonly side: Face }
+export interface Sphere extends Shape { readonly side: Face }
+/** What a rounding, a chamfer or a hollowing made: its new faces. */
+export interface Made { readonly face: Face }
+
+/** off: the step stays written and is passed over. */
+export interface Step { readonly off?: boolean }
+
+/** A thing that takes steps, one after another. The faces are those of the shape it began with. */
+export type Part<S extends Shape = Shape> = Omit<S, typeof shape> & Steps;
+export interface Steps {
+  /** Another shape or part added to it. Gives back the faces of what was added. */
+  add<T extends Shape | Part>(other: T, options?: Step): Faces<T>;
+  /** Another shape or part taken out of it. */
+  cut<T extends Shape | Part>(tool: T, options?: Step): Faces<T>;
+  /** What it has in common with another shape or part. */
+  common<T extends Shape | Part>(other: T, options?: Step): Faces<T>;
+  fillet(edges: EdgeRef | readonly EdgeRef[], options: { readonly radius: number } & Step): Made;
+  chamfer(edges: EdgeRef | readonly EdgeRef[], options: { readonly distance: number } & Step): Made;
+  /** Hollowed: walls of this thickness, the given faces left open. */
+  shell(open: Face | readonly Face[], options: { readonly thickness: number } & Step): Made;
+  move(by: Point, options?: Step): this;
+}
+export type Faces<T> = Omit<T, keyof Steps | typeof shape>;
+
+/** From its lower corner. Left out: 20 x 20 x 15 at the origin. */
+export function box(size?: { readonly corner?: Point; readonly width?: number; readonly depth?: number; readonly height?: number }): Box;
+/** Upright; center: of its lower circle. Left out: radius 8, height 20. */
+export function cylinder(size?: { readonly center?: Point; readonly radius?: number; readonly height?: number }): Cylinder;
+/** Left out: radius 10. */
+export function sphere(size?: { readonly center?: Point; readonly radius?: number }): Sphere;
+
+export function part<S extends Shape>(shape: S): Part<S>;
+
+/** end: the one that comes to this face too; near: the one nearest to this point; count: so many edges, no other number. */
+export interface Which { readonly end?: Face; readonly near?: Point; readonly count?: number }
+/** The edge between two faces. One edge is meant: if there is none, or there are more, the step is not done. */
+export function edge(a: Face, b: Face, which?: Which): EdgeRef;
+/** The edge nearest to a point. It can become another one when sizes change. */
+export function edge(which: { readonly near: Point }): EdgeRef;
+/** All edges between two faces, however many there are (with count: exactly so many). */
+export function edges(a: Face, b: Face, which?: Which): EdgeRef;
