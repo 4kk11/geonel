@@ -14,6 +14,8 @@ declare global { interface SymbolConstructor { readonly dispose: unique symbol }
 
 /** A solid, a sheet, a curve, a point or a mesh that lives in the module. */
 export interface Shape {
+  /** Its number: what the from of faces() tells. No number comes twice in a module. */
+  readonly id: number;
   readonly kind: "solid" | "sheet" | "curve" | "point" | "mesh";
   readonly faceCount: number;
   /** of a solid */
@@ -23,8 +25,10 @@ export interface Shape {
   readonly closed: boolean;
   box(): { min: Point; max: Point };
   area(): number;
-  faces(): { face: number; point: Point; normal: Point; area: number }[];
-  edges(): { edge: number; kind: "convex" | "concave" | "smooth" | "seam" | "mixed" | "open"; angle?: number; length: number; begin: Point; middle: Point; end: Point }[];
+  /** from: where the face comes from, whatever was done since: the shape it was made with and its number there. Two faces that became one have both, the parts of a divided one the same. */
+  faces(): { face: number; point: Point; normal: Point; area: number; from: FaceOrigin[] }[];
+  /** faces: those beside it, by number (one: of an open edge; the same twice: a seam) */
+  edges(): { edge: number; kind: "convex" | "concave" | "smooth" | "seam" | "mixed" | "open"; angle?: number; length: number; begin: Point; middle: Point; end: Point; faces: number[] }[];
   /** triangles: three numbers of points each; faces: the face of each triangle */
   mesh(): { positions: Float32Array; normals: Float32Array; triangles: Uint32Array; faces: Uint32Array; lines: Float32Array };
   /** Read back and held against the shape before it is given out: throws if it is not the same. */
@@ -34,6 +38,8 @@ export interface Shape {
   delete(): void;
   [Symbol.dispose](): void;
 }
+/** A face as it was made: the shape (Shape.id) and its number there. offset: the shapes whose making moved it along its normals (Shell, OffsetSrf): the inner side of a wall is that of the outer one with the hollowed solid here. */
+export interface FaceOrigin { shape: number; face: number; offset?: number[] }
 /** How fine a mesh is: at most this far from the shape, and at most this angle (degrees) between neighbours; 0: of its own choice. */
 export interface MeshOptions { distance?: number; angle?: number }
 /** A curve: one that is there, or an edge of a solid or a sheet. */

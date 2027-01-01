@@ -1,5 +1,5 @@
 // node docs/code-cad/mockup/build.mjs <build/npm> <folder with acorn> <out> - the mock-up, with the picture, the icons and the looks of app/ as they are.
-//   <build/npm>: the npm package of this repository with docs/code-cad/probe_names.patch applied.  out/index.html + geonel.wasm, and out/studio.html: all in one file
+//   <build/npm>: the npm package of this repository (make npm-pack).  out/index.html + geonel.wasm, and out/studio.html: all in one file
 import { mkdir, readFile, writeFile, copyFile } from "node:fs/promises"; import { fileURLToPath } from "node:url";
 const here = (p) => readFile(new URL(p, import.meta.url), "utf8"), once = (s, a, b) => { if (s.split(a).length !== 2) throw new Error(`expected once: ${a}`); return s.replace(a, () => b); };
 export async function engineText(npm, acorn) { const d = (f) => readFile(`${npm}/dist/${f}`, "utf8");

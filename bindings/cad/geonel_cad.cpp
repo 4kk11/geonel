@@ -20,7 +20,9 @@ const bool g_apart = (fvol::Memo::now() = g_measured.outer, true);
 #endif
 struct Measured { fvol::Memo* const was = fvol::Memo::now(); Measured() { fvol::Memo::now() = &g_measured; } ~Measured() { fvol::Memo::now() = was; } };
 std::string g_answer;
-cad::Json triple3(const geonel::P3& p) { cad::Json l = cad::Json::array(); l.push(p.x); l.push(p.y); l.push(p.z); return l; }
+cad::Json triple3(const geonel::P3& p) { cad::Json l = cad::Json::array(); l.a.reserve(3); l.push(p.x); l.push(p.y); l.push(p.z); return l; }
+// where a face comes from: the shapes it was made with, its number there (geonel_app_names.hpp)
+cad::Json origins(const Names& l) { cad::Json r = cad::Json::array(); for (const From& q : l) { cad::Json o = cad::Json::object(); o.set("shape", q.shape); o.set("face", q.face); if (!q.off.empty()) { cad::Json b = cad::Json::array(); for (int k : q.off) b.push(k); o.set("offset", std::move(b)); } r.push(std::move(o)); } return r; }
 // what was read or imported (in g_made), as the answer of a command tells what it made
 int read(int ok) {
   cad::Json t; cad::Json::parse(cad::told(), t); if (!ok) { g_answer = cad::no(t.at("kind").s, t.at("why").s).dump(); return 0; }
@@ -46,13 +48,13 @@ EMSCRIPTEN_KEEPALIVE int geonel_cad_info(int id) { return told(id, [](const Item
 EMSCRIPTEN_KEEPALIVE int geonel_cad_faces(int id) { return told(id, [id](const Item& a, cad::Json& r) {
   cad::Json l = cad::Json::array(); if (!a.wire && !a.dot && !a.poly) for (size_t k = 0; k < a.s.f.size(); ++k) {
     const cad::Json args = cad::Json::object(); cad::Command none{"", "", {}, {}}; cad::Ctx c{none, args, {}, {}}; cad::Json q = cad::Json::object(); q.set("shape", id); q.set("face", (int)k); const cad::Ref f = c.face(q, "face");
-    cad::Json o = cad::Json::object(); o.set("face", (int)k); o.set("point", triple3(f.p)); o.set("normal", triple3(f.n)); o.set("area", area(faceSheet(a.s, (int)k))); l.push(std::move(o)); }
+    cad::Json o = cad::Json::object(); o.set("face", (int)k); o.set("point", triple3(f.p)); o.set("normal", triple3(f.n)); o.set("area", area(faceSheet(a.s, (int)k))); o.set("from", origins(a.tag.names[k])); l.push(std::move(o)); }
   r.set("faces", std::move(l)); }); }
 EMSCRIPTEN_KEEPALIVE int geonel_cad_edges(int id) { return told(id, [](const Item& a, cad::Json& r) {
-  cad::Json l = cad::Json::array(); if (!a.wire && !a.dot && !a.poly) { std::vector<EdgeInfo> info; if (!a.sheet) info = filletEdges(a.s);
-    for (size_t i = 0; i < a.s.e.size(); ++i) { const Edge& e = a.s.e[i]; cad::Json o = cad::Json::object(); o.set("edge", (int)i);
+  cad::Json l = cad::Json::array(); if (!a.wire && !a.dot && !a.poly) { l.a.reserve(a.s.e.size()); std::vector<EdgeInfo> info; if (!a.sheet) info = filletEdges(a.s); const auto beside = a.sheet ? ftidy::facesOf(a.s) : std::vector<std::array<int, 2>>();
+    for (size_t i = 0; i < a.s.e.size(); ++i) { const Edge& e = a.s.e[i]; cad::Json o = cad::Json::object(); o.o.reserve(8); o.set("edge", (int)i);
       if (i < info.size()) { const EdgeInfo& k = info[i]; o.set("kind", k.kind == 1 ? "convex" : k.kind == -1 ? "concave" : k.kind == 0 ? "smooth" : k.kind == 2 ? "seam" : "mixed"); o.set("angle", k.angle / cad::RAD); } else o.set("kind", "open");
-      o.set("length", wireLength({strandOf(e)})); o.set("begin", triple3(e.c.eval(e.t0))); o.set("middle", triple3(e.c.eval((e.t0 + e.t1) / 2))); o.set("end", triple3(e.c.eval(e.t1))); l.push(std::move(o)); } }
+      o.set("length", wireLength({strandOf(e)})); o.set("begin", triple3(e.c.eval(e.t0))); o.set("middle", triple3(e.c.eval((e.t0 + e.t1) / 2))); o.set("end", triple3(e.c.eval(e.t1))); cad::Json two = cad::Json::array(); two.a.reserve(2); for (int f : i < info.size() ? std::array<int, 2>{info[i].f0, info[i].f1} : beside[i]) if (f >= 0) two.push(f); o.set("faces", std::move(two)); l.push(std::move(o)); } }
   r.set("edges", std::move(l)); }); }
 EMSCRIPTEN_KEEPALIVE void geonel_cad_schema() { g_answer = cad::schema().dump(); }
 EMSCRIPTEN_KEEPALIVE void geonel_cad_left_out() { cad::Json l = cad::Json::object(); for (const auto& q : cad::LEFT_OUT) l.set(q.first, q.second); g_answer = l.dump(); }

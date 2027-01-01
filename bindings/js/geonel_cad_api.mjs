@@ -21,7 +21,7 @@ export function cadOf(session) {
   class Shape {
     #id; #m;
     constructor(m, made) {
-      this.#m = m; this.#id = made.id; owner.set(this, m);
+      this.#m = m; this.#id = this.id = made.id; owner.set(this, m);
       this.kind = made.poly ? "mesh" : made.dot ? "point" : made.wire ? "curve" : made.sheet ? "sheet" : "solid";
       this.faceCount = made.faces; this.volume = made.volume; this.length = made.length;
       this.closed = this.kind === "solid" || !!made.closed;

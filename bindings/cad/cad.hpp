@@ -175,7 +175,7 @@ inline Json run(const std::string& name, const std::string& text, bool plan = fa
         if (q.mesh) { Json m = Json::object(); m.set("positions", list(g_p)); m.set("triangles", list(g_t)); rest.set("mesh", std::move(m)); }
         answers.push_back(std::move(rest)); } }
     Json r = Json::object(); r.set("ok", true); Json list = Json::array();
-    for (int id : made) { Json m; const std::string s = ::made(id); if (!Json::parse(s, m)) m = Json::object(), m.set("id", id); list.push(std::move(m)); following() = std::max(following(), id + 1); }
+    for (int id : made) { noHelpers(g_items[id].tag, id, 10000); Json m; const std::string s = ::made(id); if (!Json::parse(s, m)) m = Json::object(), m.set("id", id); list.push(std::move(m)); following() = std::max(following(), id + 1); }
     r.set("made", std::move(list));
     if (c->values) r.set("values", c->values(x, answers));
     else {  // what else the engine tells of what it made (what was cut that nobody asked for, how thin a wall is): for the reader, not fixed

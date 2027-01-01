@@ -1,4 +1,4 @@
-// The engine has to tell the names of its faces: git apply docs/code-cad/probe_names.patch, build the npm package (docs/WORKFLOW.md), npm i acorn beside this file,
+// As it was measured, with a trial that is gone (the engine tells the names itself since: faces().from). To run it again: git checkout 7d346d7, git apply docs/code-cad/probe_names.patch, build the npm package (docs/WORKFLOW.md), npm i acorn beside this file,
 // then GEONEL=<build/npm> node probe_joint.mjs   (and take the patch back: it breaks the colours of the faces in the app)
 // reading, naming and writing back joined; then parts of hundreds of faces
 import { read, engine, setValue, drop, Stop } from "./probe_read.mjs"; const E = await engine(), rnd = ((s) => () => (s = (s * 48271) % 2147483647) / 2147483647)(11), u = (a, b) => a + (b - a) * rnd();

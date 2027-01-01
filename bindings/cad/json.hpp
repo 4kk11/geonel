@@ -33,7 +33,7 @@ struct Json {
     switch (type) {
       case Null: out += "null"; break;
       case Bool: out += b ? "true" : "false"; break;
-      case Num: { if (!std::isfinite(n)) { out += "null"; break; } char t[40]; std::snprintf(t, sizeof t, "%.17g", n); out += t; break; }
+      case Num: { if (!std::isfinite(n)) { out += "null"; break; } if (std::fabs(n) < 1e15 && n == std::floor(n) && (n != 0 || !std::signbit(n))) { out += std::to_string((long long)n); break; } char t[40]; std::snprintf(t, sizeof t, "%.17g", n); out += t; break; }
       case Str: quote(out, s); break;
       case Arr: out += '['; for (size_t i = 0; i < a.size(); ++i) { if (i) out += ','; a[i].write(out); } out += ']'; break;
       case Obj: out += '{'; for (size_t i = 0; i < o.size(); ++i) { if (i) out += ','; quote(out, o[i].first); out += ':'; o[i].second.write(out); } out += '}'; break; } }

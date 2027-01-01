@@ -32,6 +32,7 @@ g.close(); // or shape.delete(), or `using`
 
 - Lengths are millimetres and angles degrees. A size that is left out is that of the CAD (a box is 20 × 20 × 15).
 - A command makes new shapes; the ones given to it stay.
+- `faces()` tells where each face comes from: `from: [{ shape, face }]`, the `id` of the shape it was made with and its number there, whatever was done since. `edges()` tells the faces beside each edge. So the edge where a boss stands on a plate is found again after the sizes have changed.
 - Shapes live in the WebAssembly memory until `close()`, `delete()` or `using`.
 - `open(step)` and `import(data, "stl" | "obj")` read files; `toStep()`, `toStl()`, `toObj()` write them.
 - A refusal is an answer (`ok: false` with the reason); a wrong argument throws `TypeError`. `toStep()` reads back what it wrote and throws if it is not the same shape.
