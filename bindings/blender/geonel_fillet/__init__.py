@@ -1,5 +1,6 @@
 # A prototype: read a STEP solid into Blender, take an edge and pull: outwards rounds it, inwards cuts it off flat.
 # Booleans with another solid go after it when it is moved. What is done stays on the object as a stack of steps.
+# Solids swept along Blender curves are made again when the curves change.
 # One Blender unit is one millimetre of the file. The B-rep stays in the object (its STEP bytes); the mesh is what is seen.
 import hashlib
 import json
@@ -210,6 +211,12 @@ def rebuild(obj, seen=frozenset()):
 @persistent
 def follow(scene, depsgraph=None):
     """A Boolean goes after its tool: moved, turned, scaled or changed."""
+    for obj in scene.objects:  # swept solids first: a Boolean may take one as its tool
+        if is_ours(obj) and obj.geonel.source and obj.mode == "OBJECT":
+            try:
+                regenerate(obj)
+            except Exception as e:
+                print("geonel:", e)
     for obj in scene.objects:
         if not is_ours(obj) or obj.mode != "OBJECT" or not any(s.kind == "BOOLEAN" for s in obj.geonel.steps):
             continue
@@ -296,6 +303,115 @@ def step_target_set(self, context):
     step_changed(self.id_data)
 
 
+def straight(a, b, c, d):
+    """Whether the Bezier piece a b c d is the segment a d."""
+    way = d - a
+    if way.length < 1e-9:
+        return False
+    return all((p - a).cross(way).length <= 1e-5 * way.length_squared and -1e-6 <= (p - a).dot(way) / way.length_squared <= 1 + 1e-6 for p in (b, c))
+
+
+def curve_spec(obj):
+    """The curve object as core.curve_of takes it, where it stands in the world."""
+    splines = obj.data.splines
+    if len(splines) != 1:
+        raise core.Refusal(f"{obj.name}: 曲線は 1 本にしてください（いま {len(splines)} 本）")
+    spline, m = splines[0], obj.matrix_world
+
+    def world(p):
+        return tuple(round(x, 5) + 0.0 for x in m @ p)
+
+    if spline.type == "BEZIER":
+        b = spline.bezier_points
+        pairs = [(b[i], b[(i + 1) % len(b)]) for i in range(len(b) if spline.use_cyclic_u else len(b) - 1)]
+        if not pairs:
+            raise core.Refusal(f"{obj.name}: 点が足りません")
+        if all(straight(u.co, u.handle_right, v.handle_left, v.co) for u, v in pairs):
+            points = [world(u.co) for u, _ in pairs] + ([] if spline.use_cyclic_u else [world(pairs[-1][1].co)])
+            return ("poly", tuple(points), spline.use_cyclic_u)
+        points = [world(pairs[0][0].co)]
+        for u, v in pairs:
+            points.extend((world(u.handle_right), world(v.handle_left), world(v.co)))
+        n = len(pairs)
+        return ("nurbs", tuple(points), 3, (4, *[3] * (n - 1), 4), tuple(range(n + 1)), None, spline.use_cyclic_u)
+    points = [world(p.co.xyz) for p in spline.points]
+    n, closed = len(points), spline.use_cyclic_u
+    if spline.type == "POLY" or n < 3 or spline.order_u == 2:
+        return ("poly", tuple(points), closed)
+    order = min(spline.order_u, n)
+    weights = [round(p.co.w, 7) for p in spline.points]
+    if not closed and not spline.use_bezier_u:
+        if spline.use_endpoint_u:
+            mults, knots = (order, *[1] * (n - order), order), range(n - order + 2)
+        else:
+            mults, knots = (1,) * (n + order), range(n + order)
+    elif closed and not spline.use_bezier_u and not spline.use_endpoint_u:
+        points, weights = points + points[: order - 1], weights + weights[: order - 1]
+        mults, knots = (1,) * (len(points) + order), range(len(points) + order)
+    elif closed and order == 3 and n % 2 == 0:  # (the circle of Blender)
+        if spline.use_endpoint_u:  # the arcs start at the first point, or else at the second
+            points, weights = points + points[:1], weights + weights[:1]
+        else:
+            points, weights = points[1:] + points[:2], weights[1:] + weights[:2]
+        mults, knots = (3, *[2] * (n // 2 - 1), 3), range(n // 2 + 1)
+    else:  # other kinds of knots: through the points Blender draws (an approximation)
+        return through(obj, closed)
+    rational = any(abs(w - 1) > 1e-6 for w in weights)
+    return ("nurbs", tuple(points), order - 1, tuple(mults), tuple(knots), tuple(weights) if rational else None, closed)
+
+
+def through(obj, closed):
+    mesh = obj.to_mesh()
+    try:
+        points = [tuple(round(x, 5) + 0.0 for x in obj.matrix_world @ v.co) for v in mesh.vertices]
+    finally:
+        obj.to_mesh_clear()
+    return ("through", tuple(points), closed)
+
+
+def is_curve(obj):
+    return obj is not None and obj.type == "CURVE" and bool(obj.users_collection)
+
+
+def source_spec(settings):
+    """(rails, section, radius, twist, keep_height) of a swept solid."""
+    for curve in (settings.rail, settings.rail2, settings.section):
+        if curve is not None and curve.mode == "EDIT":
+            curve.update_from_editmode()
+    if not is_curve(settings.rail):
+        raise core.Refusal("レールがありません")
+    rails = [curve_spec(settings.rail)] + ([curve_spec(settings.rail2)] if is_curve(settings.rail2) else [])
+    section = curve_spec(settings.section) if is_curve(settings.section) else None
+    return (tuple(rails), section, round(settings.pipe_radius, 4), round(settings.twist * 180 / math.pi, 4), settings.keep_height)
+
+
+def regenerate(obj, force=False):
+    """A swept solid is made again when its curves have changed. A refusal leaves the last one and says why."""
+    settings = obj.geonel
+    try:
+        spec = source_spec(settings)
+    except core.Refusal as e:
+        spec, note = None, str(e)
+    sig = hashlib.sha1(repr(spec if spec is not None else note).encode()).hexdigest()
+    if sig == settings.source_sig and not force:
+        return
+    settings.source_sig = sig
+    if spec is not None:
+        try:
+            obj[STEP] = core.sweep(*spec)
+            note = ""
+        except (core.Refusal, gn.Refused) as e:
+            note = f"断られました: {e}"
+    if settings.source_note != note:
+        settings.source_note = note
+    rebuild(obj)
+
+
+def source_changed(self, context):
+    if self.id_data.geonel.source:
+        regenerate(self.id_data)
+
+
 class Step(bpy.types.PropertyGroup):
     kind: EnumProperty(items=[("BLEND", "丸め・面取り", ""), ("BOOLEAN", "ブール", "")])
     enabled: BoolProperty(name="有効", default=True, update=lambda self, context: step_changed(self.id_data))
@@ -309,6 +425,15 @@ class Step(bpy.types.PropertyGroup):
 
 
 class Settings(bpy.types.PropertyGroup):
+    source: BoolProperty()  # swept along curves: the STEP bytes are made again from them
+    rail: PointerProperty(name="レール", type=bpy.types.Object, poll=lambda self, o: o.type == "CURVE", update=source_changed)
+    rail2: PointerProperty(name="レール 2", type=bpy.types.Object, poll=lambda self, o: o.type == "CURVE", update=source_changed)
+    section: PointerProperty(name="断面", type=bpy.types.Object, poll=lambda self, o: o.type == "CURVE", update=source_changed)
+    pipe_radius: FloatProperty(name="パイプの半径", default=1.0, min=0.001, soft_max=20.0, step=10, precision=3, update=source_changed)
+    twist: FloatProperty(name="ねじり", subtype="ANGLE", default=0.0, update=source_changed)
+    keep_height: BoolProperty(name="高さを保つ", default=False, update=source_changed)
+    source_sig: StringProperty()
+    source_note: StringProperty()
     radius: FloatProperty(name="半径", description="丸めの半径 (mm)。負の値は面取りの幅", default=0.0, soft_min=-20.0, soft_max=20.0, step=10,
                           precision=3, update=lambda self, context: changed(self.id_data))
     steps: CollectionProperty(type=Step)  # the stack, like modifiers
@@ -364,6 +489,45 @@ class GEONEL_OT_cylinder(bpy.types.Operator):
     def execute(self, context):
         shape = gn.cad.cylinder(center=(0, 0, -5), radius=5, height=30).shape
         new_object(context, "geonel Cylinder", shape.to_step(), context.scene.cursor.location)
+        return {"FINISHED"}
+
+
+class GEONEL_OT_sweep(bpy.types.Operator):
+    """曲線から立体を作る。1 本ならパイプ。レール（1 本か 2 本）を選び、最後に断面を Shift+クリックするとスイープ"""
+
+    bl_idname = "geonel.sweep"
+    bl_label = "スイープ (geonel)"
+    bl_options = {"REGISTER", "UNDO"}
+
+    @classmethod
+    def poll(cls, context):
+        return 1 <= sum(o.type == "CURVE" for o in context.selected_objects) <= 3
+
+    def execute(self, context):
+        context.view_layer.update()
+        curves = [o for o in context.selected_objects if o.type == "CURVE"]
+        section = None
+        if len(curves) > 1:
+            section = context.active_object
+            if section not in curves:
+                self.report({"ERROR"}, "断面の曲線を最後に Shift+クリックしてください")
+                return {"CANCELLED"}
+            curves = sorted((o for o in curves if o != section), key=lambda o: o.name)
+        rails = curves + [None]
+        try:
+            spec = (tuple(curve_spec(o) for o in curves), None if section is None else curve_spec(section), 1.0, 0.0, False)
+            step = core.sweep(*spec)
+        except (core.Refusal, gn.Refused) as e:
+            self.report({"ERROR"}, f"作れません: {e}")
+            return {"CANCELLED"}
+        obj = new_object(context, "geonel " + ("Pipe" if section is None else "Sweep"), step)
+        settings = obj.geonel
+        # (set past the update callbacks: the solid is made already)
+        settings["rail"], settings["section"] = rails[0], section
+        if rails[1] is not None:
+            settings["rail2"] = rails[1]
+        settings.source = True
+        settings.source_sig = hashlib.sha1(repr(source_spec(settings)).encode()).hexdigest()
         return {"FINISHED"}
 
 
@@ -845,9 +1009,30 @@ class GEONEL_PT_panel(bpy.types.Panel):
         row.operator("geonel.add_box", text="試しの箱")
         row.operator("geonel.add_cylinder", text="試しの円柱")
         obj = context.active_object
+        curves = sum(o.type == "CURVE" for o in context.selected_objects)
+        if curves:
+            layout.label(text="レール → 最後に断面を Shift+クリック" if curves > 1 else "レール 1 本だけならパイプになる")
+            layout.operator("geonel.sweep", text={1: "パイプ", 2: "スイープ（1 レール）", 3: "スイープ（2 レール）"}.get(curves, "スイープ"))
         if not is_ours(obj):
             return
         settings = obj.geonel
+        if settings.source:
+            box = layout.box()
+            box.prop(settings, "rail")
+            if settings.section is not None:
+                box.prop(settings, "rail2")
+            box.prop(settings, "section")
+            if settings.section is None:
+                box.prop(settings, "pipe_radius")
+            elif settings.rail2 is None:
+                box.prop(settings, "twist")
+            else:
+                box.prop(settings, "keep_height")
+            if settings.source_note:
+                note = box.column()
+                note.alert = True
+                for line in textwrap.wrap(settings.source_note, 36):
+                    note.label(text=line)
         layout.prop(context.scene, "geonel_show_edges")
         layout.label(text="ブール（相手 → Shift+本体 の順に選ぶ）")
         row = layout.row(align=True)
@@ -894,7 +1079,7 @@ class GEONEL_PT_panel(bpy.types.Panel):
         layout.operator("geonel.export_step", text="STEP に書く")
 
 
-CLASSES = (Step, Settings, GEONEL_OT_import, GEONEL_OT_box, GEONEL_OT_cylinder, GEONEL_OT_boolean, GEONEL_OT_step_move,
+CLASSES = (Step, Settings, GEONEL_OT_import, GEONEL_OT_box, GEONEL_OT_cylinder, GEONEL_OT_sweep, GEONEL_OT_boolean, GEONEL_OT_step_move,
            GEONEL_OT_step_remove, GEONEL_OT_export, GEONEL_OT_tool, GEONEL_PT_panel)
 
 

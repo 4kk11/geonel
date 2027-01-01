@@ -260,10 +260,10 @@ def read(step: bytes) -> State:
         result = gn.cad.open(step)
         if not result.ok:
             raise ValueError(result.why)
-        solids = [s for s in result.shapes if s.kind == "solid"]
-        if len(solids) != 1:
-            raise ValueError(f"the data holds {len(solids)} solids, not one")
-        found = State(solids, sig), ""
+        shapes = [s for s in result.shapes if s.kind in ("solid", "sheet")]  # (a sweep of an open section is a sheet)
+        if not shapes:
+            raise ValueError("the data holds no solid and no surface")
+        found = State(shapes, sig), ""
     return _keep(sig, found)[0]
 
 
@@ -305,6 +305,67 @@ def key_of(states: List[State], ops, edge: int) -> Key:
             there = tuple(invert_point(op.matrix, p) for p in (key.middle, *key.points))
             return key._replace(of=op.name, there=there)
     return key
+
+
+# ---- curves and what is swept along them
+# A curve is told as plain data, in one of three forms:
+#   ("poly", points, closed)                                        straight pieces
+#   ("nurbs", points, degree, multiplicities, knots, weights, closed)  a B-spline, rational when weights is not None
+#   ("through", points, closed)                                     a smooth curve through the points
+
+
+def _bspline_step(points, degree, mults, knots, weights, closed) -> bytes:
+    """A STEP file holding one B-spline curve: geonel 0.2.0 makes a curve with knots of its own from nothing else."""
+    lines = [f"CARTESIAN_POINT('',({float(p[0])!r},{float(p[1])!r},{float(p[2])!r}))" for p in points]
+    ref = "(" + ",".join(f"#{i + 1}" for i in range(len(points))) + ")"
+    m = "(" + ",".join(map(str, mults)) + ")"
+    k = "(" + ",".join(repr(float(x)) for x in knots) + ")"
+    end = ".T." if closed else ".F."
+    if weights is None:
+        lines.append(f"B_SPLINE_CURVE_WITH_KNOTS('',{degree},{ref},.UNSPECIFIED.,{end},.F.,{m},{k},.UNSPECIFIED.)")
+    else:
+        w = "(" + ",".join(repr(float(x)) for x in weights) + ")"
+        lines.append(f"(BOUNDED_CURVE() B_SPLINE_CURVE({degree},{ref},.UNSPECIFIED.,{end},.F.) B_SPLINE_CURVE_WITH_KNOTS({m},{k},.UNSPECIFIED.)"
+                     f" CURVE() GEOMETRIC_REPRESENTATION_ITEM() RATIONAL_B_SPLINE_CURVE({w}) REPRESENTATION_ITEM(''))")
+    lines.append(f"GEOMETRIC_CURVE_SET('curve',(#{len(lines)}))")
+    body = "".join(f"#{i + 1}={line};\n" for i, line in enumerate(lines))
+    return ("ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\nFILE_NAME('','',(''),(''),'','','');\n"
+            "FILE_SCHEMA(('AUTOMOTIVE_DESIGN'));\nENDSEC;\nDATA;\n" + body + "ENDSEC;\nEND-ISO-10303-21;\n").encode()
+
+
+def _one(result):
+    if not result.ok:
+        raise Refusal(result.why)
+    if len(result.shapes) != 1:
+        raise Refusal(f"{len(result.shapes)} shapes came out, not one")
+    return result.shape
+
+
+def curve_of(spec):
+    kind = spec[0]
+    if kind == "poly":
+        _, points, closed = spec
+        if len(points) < 2:
+            raise Refusal("a curve needs two points")
+        return _one(gn.cad.polyline(points=list(points), closed=closed))
+    if kind == "nurbs":
+        return _one(gn.cad.open(_bspline_step(*spec[1:])))
+    _, points, closed = spec
+    return _one(gn.cad.interp_crv(points=list(points), closed=closed))
+
+
+def sweep(rails, section, radius: float = 1.0, twist: float = 0.0, keep_height: bool = False) -> bytes:
+    """STEP bytes of: a pipe round one rail (no section), or the section swept along one rail or two."""
+    rails = [curve_of(r) for r in rails]
+    if section is None:
+        if len(rails) != 1:
+            raise Refusal("two rails need a section")
+        result = gn.cad.pipe(rail=rails[0], radius=radius)
+    elif len(rails) == 1:
+        result = gn.cad.sweep1(rail=rails[0], sections=curve_of(section), twist=twist)
+    else:
+        result = gn.cad.sweep2(rail1=rails[0], rail2=rails[1], sections=curve_of(section), keep_height=keep_height)
+    return _one(result).to_step()
 
 
 def forget() -> None:

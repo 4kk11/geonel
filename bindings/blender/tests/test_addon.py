@@ -1,7 +1,8 @@
 # Run inside Blender with the add-on installed (bindings/blender/README.md):
 #     blender -b --python-exit-code 1 --python bindings/blender/tests/test_addon.py
 # Known answers (volumes of rounded boxes and holes), refusals, saving and reading the .blend and STEP, random radii and
-# edges, and Booleans that follow their tool (random boxes judged by inclusion and exclusion).
+# edges, Booleans that follow their tool (random boxes judged by inclusion and exclusion), and sweeps along Blender curves
+# (the curves judged by what Blender draws of them).
 import json
 import math
 import os
@@ -344,6 +345,169 @@ bpy.ops.object.delete()
 addon.rebuild(body)
 check(body.geonel.steps[0].note != "", "a deleted tool is told of")
 holds(body, V - corner * 16, "without its tool the step is passed over")
+
+# ---- sweeps along Blender curves: made again when the curves change
+from mathutils import Vector
+
+
+def select(*objs, active=None):
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    for o in objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = active or objs[-1]
+
+
+def curve(kind, points, cyclic=False, **what):
+    data = bpy.data.curves.new("c", "CURVE")
+    data.dimensions = "3D"
+    spline = data.splines.new(kind)
+    if kind == "BEZIER":
+        spline.bezier_points.add(len(points) - 1)
+        for p, co in zip(spline.bezier_points, points):
+            p.handle_left_type = p.handle_right_type = "VECTOR"
+            p.co = co
+    else:
+        spline.points.add(len(points) - 1)
+        for p, co in zip(spline.points, points):
+            p.co = (*co, 1)
+    spline.use_cyclic_u = cyclic
+    for name, value in what.items():
+        setattr(spline, name, value)
+    o = bpy.data.objects.new("c", data)
+    bpy.context.collection.objects.link(o)
+    bpy.context.view_layer.update()
+    return o
+
+
+def primitive(name, **what):
+    getattr(bpy.ops.curve, "primitive_" + name + "_add")(**what)
+    return bpy.context.active_object
+
+
+def sweep(*curves):
+    select(*curves)
+    check(bpy.ops.geonel.sweep() == {"FINISHED"}, "sweep")
+    return bpy.context.active_object
+
+
+def without_endpoint(o):
+    o.data.splines[0].use_endpoint_u = False
+    return o
+
+
+def far_from_drawn(o):
+    """How far what Blender draws of the curve is from the curve geonel is given (the judge: Blender's own evaluation)."""
+    shape = addon.core.curve_of(addon.curve_spec(o))
+    lines = addon.core.edge_lines(shape)
+    pieces = [p for v in lines.values() for p in v]
+    drawn = addon.through(o, False)[1]
+    return max(addon.core._near_pieces(p, pieces) for p in drawn), shape.length
+
+
+bpy.ops.wm.read_homefile(use_empty=True)
+for name, make in (("bezier circle", lambda: primitive("bezier_circle", radius=5)), ("bezier", lambda: primitive("bezier_curve", radius=5)),
+                   ("nurbs circle", lambda: primitive("nurbs_circle", radius=5)), ("nurbs curve", lambda: primitive("nurbs_curve", radius=5)),
+                   ("path", lambda: primitive("nurbs_path", radius=5)),
+                   ("uniform", lambda: curve("NURBS", [(0, 0, 0), (5, 0, 5), (10, 0, 0), (15, 3, 5), (20, 0, 0)], order_u=4)),
+                   ("clamped", lambda: curve("NURBS", [(0, 0, 0), (5, 0, 5), (10, 0, 0), (15, 3, 5), (20, 0, 0)], order_u=3, use_endpoint_u=True)),
+                   ("circle without endpoint", lambda: without_endpoint(primitive("nurbs_circle", radius=5))),
+                   ("closed with endpoint", lambda: curve("NURBS", [(5, 0, 0), (0, 5, 0), (-5, 0, 0), (0, -5, 0), (3, -3, 1)], cyclic=True, order_u=4, use_endpoint_u=True)),
+                   ("closed nurbs", lambda: curve("NURBS", [(5, 0, 0), (0, 5, 0), (-5, 0, 0), (0, -5, 0), (3, -3, 1)], cyclic=True, order_u=4))):
+    o = make()
+    o.data.resolution_u = 48
+    o.data.splines[0].resolution_u = 48
+    bpy.context.view_layer.update()
+    far, length = far_from_drawn(o)
+    spec = addon.curve_spec(o)
+    # (the other way round: no longer than what is drawn either)
+    mesh = o.to_mesh()
+    drawn = sum((mesh.vertices[e.vertices[0]].co - mesh.vertices[e.vertices[1]].co).length for e in mesh.edges)
+    o.to_mesh_clear()
+    check(abs(length - drawn) < 5e-3 * drawn, f"{name}: geonel's curve is {length} long, what is drawn {drawn}")
+    print(f"curve {name}: {spec[0]}, off by {far:.2e} on a length of {length:.1f}")
+    check((spec[0] != "through" or name == "closed with endpoint") and far < 3e-3 * length, f"{name} is the curve Blender draws: {spec[0]} {far}")
+
+bpy.ops.wm.read_homefile(use_empty=True)
+rail = curve("POLY", [(0, 0, 0), (0, 0, 20)])
+circle = primitive("bezier_circle", radius=2)
+s = sweep(rail, circle)
+area = abs(addon.core.curve_of(addon.curve_spec(circle)).length) ** 2 / (4 * PI)  # (a Bezier circle is a circle to 3e-4)
+check(abs(s.geonel.shown) == 0 and s.geonel.source and abs(addon.seen_of(s).volume - PI * 4 * 20) < PI * 4 * 20 * 2e-3, f"a circle swept up: {addon.seen_of(s).volume}")
+check(closed(s.data), "the sweep is closed")
+square = curve("POLY", [(-2, -2, 0), (2, -2, 0), (2, 2, 0), (-2, 2, 0)], cyclic=True)
+s = sweep(rail, square)
+check(abs(volume(s.data) - 320) < 1e-2, f"a square swept up: {volume(s.data)}")
+# the curves edited and moved: the solid goes after them
+rail.data.splines[0].points[1].co = (0, 0, 30, 1)
+rail.data.update_tag()
+bpy.context.view_layer.update()
+check(abs(volume(s.data) - 480) < 1e-2, f"the rail made longer: {volume(s.data)}")
+square.scale = (2, 1, 1)
+bpy.context.view_layer.update()
+check(abs(volume(s.data) - 960) < 1e-2, f"the section scaled: {volume(s.data)}")
+# rounded, then the rail changed: the round stays on its edges
+for n, e in addon.base_of(s).edges.items():
+    if abs(e.end[2] - e.begin[2]) > 1:
+        addon.toggle(s, n)
+s.geonel.radius = 1
+addon.commit(s)
+want = 960 - (4 - PI) * 30
+check(abs(volume(s.data) - want) < want * 2e-3, f"the sweep rounded: {volume(s.data)} for {want}")
+rail.data.splines[0].points[1].co = (0, 0, 25, 1)
+rail.data.update_tag()
+bpy.context.view_layer.update()
+want = (32 - (4 - PI)) * 25
+check(abs(volume(s.data) - want) < want * 2e-3 and not s.geonel.steps[0].note, f"the round follows the rail: {volume(s.data)} for {want} {s.geonel.steps[0].note}")
+# a section along the rail cannot be swept: the last solid stays and it is told
+kept = volume(s.data)
+square.scale = (1, 1, 1)
+square.rotation_euler = (PI / 2, 0, 0)
+bpy.context.view_layer.update()
+check(s.geonel.source_note.startswith("断られました") and abs(volume(s.data) - kept) < 1e-6, f"refused sweep: {s.geonel.source_note}")
+square.rotation_euler = (0, 0, 0)
+bpy.context.view_layer.update()
+check(s.geonel.source_note == "", "and made again")
+
+# pipe, two rails, an open section, a Boolean with a sweep as its tool, the .blend
+bpy.ops.wm.read_homefile(use_empty=True)
+rail = curve("POLY", [(0, 0, 0), (0, 0, 20)])
+p = sweep(rail)
+check(abs(addon.seen_of(p).volume - PI * 20) < 1e-3, f"pipe: {addon.seen_of(p).volume}")
+p.geonel.pipe_radius = 3
+check(abs(addon.seen_of(p).volume - PI * 9 * 20) < 1e-2, "the radius of the pipe")
+bpy.ops.geonel.add_box()
+body = bpy.context.active_object
+boolean(body, p, "DIFFERENCE")
+holds(body, V - PI * 9 * H, "a pipe taken from a box")
+p.geonel.pipe_radius = 2
+bpy.context.view_layer.update()
+holds(body, V - PI * 4 * H, "the Boolean goes after the pipe")
+rail.location = (5, 0, 0)
+bpy.context.view_layer.update()
+holds(body, V - PI * 4 * H, "and after its rail")
+check(min(math.hypot(v.co.x - 5, v.co.y) for v in body.data.vertices) < 2.01, "the hole is at the rail")
+a = curve("POLY", [(-3, 30, 0), (-6, 30, 20)])
+b = curve("POLY", [(3, 30, 0), (6, 30, 20)])
+ring = primitive("nurbs_circle", radius=3, location=(0, 30, 0))
+two = sweep(a, b, ring)
+want = PI * 9 * 20 * (1 + 2 + 4) / 3  # (a cone from radius 3 to 6)
+check(abs(addon.seen_of(two).volume - want) < want * 1e-3, f"two rails: {addon.seen_of(two).volume} for {want}")
+arc = curve("BEZIER", [(-3, 0, 0), (0, 3, 0), (3, 0, 0)])
+up = curve("POLY", [(0, 0, 0), (0, 0, 20)])
+sheet = sweep(up, arc)
+check(addon.seen_of(sheet).shapes[0].kind == "sheet" and len(sheet.data.polygons) > 0, "an open section gives a surface")
+name, rail_name = p.name, rail.name
+with tempfile.TemporaryDirectory() as tmp:
+    blend = os.path.join(tmp, "sweep.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=blend)
+    addon.core.forget()
+    bpy.ops.wm.open_mainfile(filepath=blend)
+    p, rail = bpy.data.objects[name], bpy.data.objects[rail_name]
+    rail.data.splines[0].points[1].co = (0, 0, 40, 1)
+    rail.data.update_tag()
+    bpy.context.view_layer.update()
+    check(abs(addon.seen_of(p).volume - PI * 4 * 40) < 1e-2, f"after reading the .blend the pipe still follows: {addon.seen_of(p).volume}")
 
 print(f"{count} checks, {len(failed)} failed")
 assert not failed
