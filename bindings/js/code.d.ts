@@ -74,7 +74,9 @@ declare const way: unique symbol;
 export interface Via { readonly [way]: true }
 /** Between two corners of an outline: the line between them is an arc then, through this point. It is no corner, and sides are counted as without it. */
 export function via(point: readonly [x: number, y: number]): Via;
-/** Corners, joined by straight lines or (with a via between them) arcs, and closed by itself; a via after the last corner bends the closing line. */
+/** In the same place: an arc that goes on the way the line before it ends, with no corner between them. It stays so when the corners are moved. */
+export function tangent(): Via;
+/** Corners, joined by straight lines or (with a via or tangent between them) arcs, and closed by itself; one after the last corner bends the closing line. */
 export type Outline = readonly (readonly [x: number, y: number] | Via)[];
 /** An outline drawn from `at` on and pulled up. */
 export function extrude(outline: Outline, size: { readonly at?: Point; readonly height?: number } & Turn): Extrusion;
