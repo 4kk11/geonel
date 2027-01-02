@@ -13,6 +13,10 @@ export interface Shape { readonly [shape]: true }
 export interface Box extends Shape { readonly bottom: Face; readonly top: Face; readonly front: Face; readonly right: Face; readonly back: Face; readonly left: Face }
 /** sides: in the order of the outline, the first between its first two corners. */
 export interface Extrusion extends Shape { readonly bottom: Face; readonly top: Face; readonly sides: readonly Face[] }
+/** sides: in the order of the outline, the first between its first two corners (a line on the axis makes no face). start, end: only if it does not go all round. */
+export interface Revolution extends Shape { readonly sides: readonly Face[]; readonly start: Face; readonly end: Face }
+/** top: only with a topRadius. */
+export interface Cone extends Shape { readonly bottom: Face; readonly top: Face; readonly side: Face }
 export interface Cylinder extends Shape { readonly bottom: Face; readonly top: Face; readonly side: Face }
 export interface Sphere extends Shape { readonly side: Face }
 /** side: all round. */
@@ -66,8 +70,18 @@ export interface Stand { readonly up?: Point; readonly on?: Face; readonly into?
 export interface Turn extends Stand { readonly turn?: number }
 /** From its lower corner. Left out: 20 x 20 x 15 at the origin. */
 export function box(size?: { readonly corner?: Point; readonly width?: number; readonly depth?: number; readonly height?: number } & Turn): Box;
-/** An outline of straight lines, closed by itself, drawn from `at` on and pulled up. */
-export function extrude(outline: readonly (readonly [x: number, y: number])[], size: { readonly at?: Point; readonly height?: number } & Turn): Extrusion;
+declare const way: unique symbol;
+export interface Via { readonly [way]: true }
+/** Between two corners of an outline: the line between them is an arc then, through this point. It is no corner, and sides are counted as without it. */
+export function via(point: readonly [x: number, y: number]): Via;
+/** Corners, joined by straight lines or (with a via between them) arcs, and closed by itself; a via after the last corner bends the closing line. */
+export type Outline = readonly (readonly [x: number, y: number] | Via)[];
+/** An outline drawn from `at` on and pulled up. */
+export function extrude(outline: Outline, size: { readonly at?: Point; readonly height?: number } & Turn): Extrusion;
+/** An outline of [distance from the axis, height] turned round the axis, which goes through `at` and points up. angle: how far round, left out all round; turn: where it starts. */
+export function revolve(outline: Outline, size?: { readonly at?: Point; readonly angle?: number } & Turn): Revolution;
+/** Upright; center: of its lower circle. topRadius left out: it ends in a point. Left out: radius 10, height 20. */
+export function cone(size?: { readonly center?: Point; readonly radius?: number; readonly topRadius?: number; readonly height?: number } & Stand): Cone;
 /** Upright; center: of its lower circle. Left out: radius 8, height 20. */
 export function cylinder(size?: { readonly center?: Point; readonly radius?: number; readonly height?: number } & Stand): Cylinder;
 /** A hole to cut with, from its mouth on. headRadius: wider at the mouth, with headDepth as a flat seat (counterbore), else as a cone (countersink) of headAngle, left out 90. */
