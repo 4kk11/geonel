@@ -157,7 +157,8 @@ if(EMSCRIPTEN)
   add_test(NAME wasm_names COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${W}/test_names.mjs $<TARGET_FILE:geonel_module> 150)  # where the faces of the shapes of g.cad come from
   add_test(NAME wasm_code COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${W}/test_code.mjs $<TARGET_FILE:geonel_module> 3000)  # models that are texts ("geonel/reader")
   add_test(NAME wasm_edit COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${W}/test_edit.mjs 6000)  # what the screen writes back into such a text
-  set_tests_properties(wasm_module wasm_module_mt wasm_threads wasm_names wasm_code wasm_edit PROPERTIES TIMEOUT 300)
+  add_test(NAME wasm_merge COMMAND ${CMAKE_CROSSCOMPILING_EMULATOR} ${W}/test_merge.mjs 1500 1 $<TARGET_FILE:geonel_module>)  # two of them put together
+  set_tests_properties(wasm_module wasm_module_mt wasm_threads wasm_names wasm_code wasm_edit wasm_merge PROPERTIES TIMEOUT 300)
 else()
   # the entrance for a user without the exact engine (the same options, JSON and exit codes)
   find_package(Threads REQUIRED)

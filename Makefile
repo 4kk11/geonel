@@ -236,7 +236,7 @@ npm-pack:
 	cd $(BIN)/npm && npm pack
 npm-test: npm-pack
 	cmake --build --preset wasm --target geonel_wasm_stops
-	cd $(BIN)/wasm && ctest -R 'wasm_module|wasm_threads|wasm_names|wasm_code|wasm_edit' --output-on-failure
+	cd $(BIN)/wasm && ctest -R 'wasm_module|wasm_threads|wasm_names|wasm_code|wasm_edit|wasm_merge' --output-on-failure
 	rm -rf $(BIN)/npm-try && mkdir -p $(BIN)/npm-try && cp bindings/js/smoke.mjs $(BIN)/npm-try/ && echo '{"private":true}' > $(BIN)/npm-try/package.json
 	cd $(BIN)/npm-try && npm install --offline --no-audit --no-fund ../npm/geonel-*.tgz && node smoke.mjs
 	node bindings/js/test_cad.mjs $(BIN)/npm-try/node_modules/geonel/dist/index.mjs

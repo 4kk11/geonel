@@ -1,6 +1,6 @@
 // geonel studio [model.ts | folder] - the screen on a model in a file: what is changed on the screen is in the file, what is saved by an editor is on the screen.
 // A small server for this computer only. Who may ask it: the page opened with the key that is made anew each time (so no other page of the browser), under the name of this computer (so no name that is turned to it later: DNS rebinding).
-import { createServer } from "node:http"; import { randomBytes, timingSafeEqual } from "node:crypto"; import { spawn } from "node:child_process";
+import { createServer } from "node:http"; import { randomBytes, timingSafeEqual } from "node:crypto"; import { execFile, spawn } from "node:child_process";
 import { chmod, open as openFile, readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises"; import { existsSync, readdirSync, readFileSync, statSync, watchFile, unwatchFile } from "node:fs"; import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { readModel } from "./geonel_code.mjs";
 
@@ -10,6 +10,7 @@ export const STUDIO = `geonel studio [model.ts | folder]   shows a model and let
   --no-open          only says the address
   --lang en|ja       of what is said here (the screen itself is in Japanese)
 
+What is kept there (versions, other plans) is in <model>.versions.json beside it; with git, its commits are shown too.
 The file and the screen go together: a change on the screen is written to the file, a file saved by an editor is shown.
 A file that is not there is made. Only this computer can reach the page.
 `;
@@ -31,6 +32,12 @@ export async function serve({ root, port = 4310, strict = false, dist = import.m
   // who waits is told when a file that is shown has changed
   let count = 0; const watched = new Set(), waiting = new Set(), tell = () => { ++count; for (const f of waiting) f(); }, watch = (f) => { if (!watched.has(f)) { watched.add(f); watchFile(f, { interval: 200 }, tell); } };
   let line = Promise.resolve(); const alone = (f) => (line = line.then(f, f));  // (one is written after the other)
+  // what was kept of a model: a file beside it, there from the first time something is kept
+  const kept = (name) => join(root, name.replace(KIND, ".versions.json")), past = async (name) => { place(name); const f = kept(name); watch(f); try { return decode(await settled(f)); } catch (e) { if (e.code === "ENOENT") return null; throw e; } };
+  const keep = ({ name, base, text: t }) => { if ((typeof base !== "string" && base !== null) || typeof t !== "string") throw new Refused(400, "text"); return alone(async () => { const now = await past(name); if (now !== base) return [409, { raw: now }]; const f = now === null ? kept(name) : await realpath(kept(name)), part = `${f}.${process.pid}.part`; try { await writeFile(part, t, { flag: "wx" }); await rename(part, f); } catch (e) { await rm(part, { force: true }); throw new Refused(500, e.code ?? "write"); } return [200, {}]; }); };
+  // the commits of git that touched it, and the file as it was in one. Only read: git is never told to change anything
+  const git = (...a) => new Promise((done) => execFile("git", ["-C", root, "--no-pager", ...a], { encoding: "buffer", maxBuffer: 1 << 26, timeout: 10000, windowsHide: true, env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } }, (e, out) => done(e ? null : out)));
+  const commits = async (name) => { place(name); const l = await git("log", "-n", "50", "--format=%H%x09%ct%x09%s", "--", `./${name}`); return (l?.toString("utf8") ?? "").split("\n").filter(Boolean).map((x) => { const [id, time, ...t] = x.split("\t"); return { id, time: 1000 * time, name: t.join(" ") }; }); }, commit = async (name, id) => { place(name); if (!/^[0-9a-f]{40,64}$/.test(id)) throw new Refused(400, "revision"); const b = await git("show", "--no-textconv", `${id}:./${name}`); if (!b) throw new Refused(404, "missing"); return decode(b); };
   async function put({ name, base, text: t }) { if (typeof base !== "string" || typeof t !== "string") throw new Refused(400, "text"); return alone(async () => { const now = await text(name); if (now !== base) return [409, { raw: now }]; if (now === t) return [200, {}]; const f = await realpath(place(name)), part = `${f}.${process.pid}.part`; try { await writeFile(part, t, { flag: "wx" }); await chmod(part, (await stat(f)).mode & 0o777); await rename(part, f); } catch (e) { await rm(part, { force: true }); throw new Refused(500, e.code ?? "write"); } return [200, {}]; }); }
   const make = async () => { for (let i = 1; ; ++i) { const name = `model${i}.ts`; try { const h = await openFile(join(root, name), "wx"); await h.writeFile(FIRST); await h.close(); return { name }; } catch (e) { if (e.code !== "EEXIST") throw new Refused(500, e.code ?? "write"); } } };
   const body = (q) => new Promise((done, fail) => { const l = []; let n = 0; q.on("data", (b) => { n += b.length; if (n > 2e7) { fail(new Refused(413, "long")); q.destroy(); } else l.push(b); }); q.on("end", () => { try { done(JSON.parse(Buffer.concat(l).toString("utf8"))); } catch { fail(new Refused(400, "text")); } }); q.on("error", fail); });
@@ -42,6 +49,7 @@ export async function serve({ root, port = 4310, strict = false, dist = import.m
       if (!mine(q.headers["x-geonel-key"])) return json(403, { why: "key" });
       if (way === "GET /models") return json(200, { root, models: models() });
       if (way === "GET /model") { const n = count, name = url.searchParams.get("name"), raw = await text(name); return json(200, { n, raw, imports: imports(name, raw) }); }
+      if (way === "GET /history") return json(200, { raw: await past(url.searchParams.get("name")) }); if (way === "PUT /history") return json(...(await keep(await body(q)))); if (way === "GET /git") { const name = url.searchParams.get("name"), at = url.searchParams.get("at"); return json(200, at === null ? { commits: await commits(name) } : { raw: await commit(name, at) }); }
       if (way === "POST /imports") { const b = await body(q); place(b.name); return json(200, { imports: imports(b.name, String(b.text)) }); }
       if (way === "PUT /model") return json(...(await put(await body(q)))); if (way === "POST /model") return json(200, await make());
       if (way === "GET /next") { const since = +url.searchParams.get("n"); if (count !== since) return json(200, { n: count }); let t; const go = () => { clearTimeout(t); waiting.delete(go); json(200, { n: count }); }; t = setTimeout(go, 20000); waiting.add(go); r.on("close", () => { clearTimeout(t); waiting.delete(go); }); return; }

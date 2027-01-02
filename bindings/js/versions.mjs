@@ -1,0 +1,44 @@
+// geonel diff, geonel merge - two versions of a model held against each other, and two that come from one put together
+import { execFileSync, spawnSync } from "node:child_process"; import { readFileSync } from "node:fs"; import { chmod, rename, rm, stat, writeFile } from "node:fs/promises"; import { dirname, relative, resolve, sep } from "node:path";
+import { load } from "./index.mjs"; import { workshop, readModel, Edit } from "./geonel_code.mjs"; import { broken, changes, merge } from "./geonel_merge.mjs";
+
+export const VERSIONS = `geonel diff [<revision>] <model.ts>       what was done since a version in git (HEAD), step by step and in the shape
+geonel diff <old.ts> <new.ts>             the same between two files
+geonel merge <base> <mine> <theirs>       puts two together that come from one, and makes the whole
+
+  -o, --out <file>   (merge) where it goes; without it: only tried
+  --as <path>        (merge) the name of the model, for what it imports
+  --pick <mine|theirs>  (merge) which counts where both did something to the same thing
+  --json             one line of JSON
+  --lang en|ja
+
+merge ends with 1 if something has to be looked at: both changed the same (marked as git does), or a step cannot be made any more.
+As the merge driver of git: git config merge.geonel.driver "npx geonel merge %O %A %B -o %A --as %P"
+and in .gitattributes, for the folder of the models:  models/*.ts merge=geonel
+`;
+const TEXT = { en: { more: "more", less: "less", same: "the shape is the same", none: "no step was changed", both: "both changed it", gone: "taken away on one side, used on the other", broken: "cannot be made any more", came: (n) => `${n} steps came in`, renamed: (a, b) => `${a} is there twice: the other one is now ${b}`, read: "the file cannot be read", git: "git does not know it" }, ja: { more: "増えた分", less: "減った分", same: "形は同じです", none: "変わった手順はありません", both: "両方で変えています", gone: "片方で消し、もう片方で使っています", broken: "合わせると作れません", came: (n) => `${n} 手順が入りました`, renamed: (a, b) => `${a} という名前が両方にあったので、片方を ${b} にしました`, read: "ファイルを読めません", git: "git で見つかりません" } };
+const plain = (b) => b.toString("utf8").replace(/^\ufeff/, ""), lineOf = (t, at) => t.slice(0, at).split("\n").length, show = (f) => { const r = relative(process.cwd(), f); return r.startsWith("..") ? f : r; };
+function options(args, lang, more) { const o = { lang, names: [] }, usage = (why) => { console.error(`geonel: ${why}\n\n${VERSIONS}`); process.exit(4); }; while (args.length) { const a = args.shift(); if (a === "--json") o.json = true; else if (a === "--lang") { o.lang = args.shift(); if (!TEXT[o.lang]) usage("--lang is en or ja"); } else if (more.includes(a)) { const v = args.shift(); if (!v) usage(`${a} needs a value`); o[{ "-o": "out" }[a] ?? a.slice(2)] = v; } else if (a.startsWith("-")) usage(`${a} is not known`); else o.names.push(a); } return { o, usage, T: TEXT[o.lang] }; }
+const end = (g, code) => { g?.close(); process.exitCode = code; setTimeout(() => process.exit(), 2000).unref(); };
+
+// a file as it is, or (named rev:path) as it was: what it imports is then of that time too
+const OLD = "\0old\0"; function opener(rev) { const git = (f) => { const d = dirname(f), r = relative(d, f).split(sep).join("/"); return plain(execFileSync("git", ["-C", d, "--no-pager", "show", "--no-textconv", "--end-of-options", `${rev}:./${r}`], { stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 })); }, open = (f) => { try { return f.startsWith(OLD) ? git(f.slice(OLD.length)) : plain(readFileSync(f)); } catch { return null; } };
+  return { open, files: (from, path) => { const old = from.startsWith(OLD), f = (old ? OLD : "") + resolve(dirname(old ? from.slice(OLD.length) : from), path), text = open(f); return text === null ? null : { name: f, text }; } }; }
+
+export async function diff(args, lang) { const { o, usage, T } = options(args, lang, []); if (!o.names.length || o.names.length > 2) usage("a model is expected, or two"); const [x, y] = o.names, two = y !== undefined && /\.(ts|mts|js|mjs)$/i.test(x), rev = two ? null : y === undefined ? "HEAD" : x; if (rev?.startsWith("-")) usage(`${rev} is no revision`);
+  const now = resolve(y ?? x), was = two ? resolve(x) : OLD + now, { open, files } = opener(rev), a = open(was), b = open(now), fail = (why) => { o.json ? console.log(JSON.stringify({ ok: false, why })) : console.error(`geonel: ${why}`); end(null, 2); };
+  if (b === null) return fail(`${y ?? x}: ${T.read}`); if (a === null) return fail(two ? `${x}: ${T.read}` : `${rev}:${show(now)}: ${T.git}`); for (const [t, f] of [[a, was], [b, now]]) { const M = readModel(t, { lang: o.lang, file: f, files }); if (M.syntax) return fail(`${f.startsWith(OLD) ? `${rev}:` : ""}${show(f.replace(OLD, ""))}:${lineOf(Edit.plain(t), M.syntax.at)}: ${M.syntax.why}`); }
+  const steps = changes(a, b), g = await load({ threads: "auto" }), r = await workshop(g.cad, { lang: o.lang, files }).compare(a, b, now, was), [A, B] = [a, b].map((t) => Edit.plain(t)), list = steps.map((s) => ({ ...s, at: undefined, line: [s.at[0] === null ? null : lineOf(A, s.at[0]), s.at[1] === null ? null : lineOf(B, s.at[1])] }));
+  const fails = (r.fails ?? []).map((f) => ({ line: lineOf(B, f.at?.[0] ?? 0), why: f.why })); if (o.json) console.log(JSON.stringify({ ok: r.ok, steps: list, ...(r.ok ? { more: r.v1, less: r.v2, was: r.was, now: r.now } : { why: r.why }), fails })); else { for (const s of list) { console.log(`${show(now)}:${s.line[1] ?? `(${s.line[0]})`}`); if (s.a) console.log(`  - ${s.a.replace(/\n/g, "\n    ")}`); if (s.b) console.log(`  + ${s.b.replace(/\n/g, "\n    ")}`); } if (!list.length) console.log(T.none); const f = (v) => `${+v.toFixed(3)} mm3`; for (const k of fails) console.error(`${show(now)}:${k.line}: ${k.why}`); if (!r.ok) console.error(`geonel: ${r.why}`); else console.log(r.v1 < 1e-6 && r.v2 < 1e-6 ? T.same : `${T.more} ${f(r.v1)}, ${T.less} ${f(r.v2)} (${f(r.was)} -> ${f(r.now)})`); }
+  end(g, r.ok ? 0 : 1); }
+
+export async function join(args, lang) { const { o, usage, T } = options(args, lang, ["-o", "--out", "--as", "--pick"]); if (o.names.length !== 3) usage("three files are expected: base, mine, theirs"); if (o.pick && !["mine", "theirs"].includes(o.pick)) usage("--pick is mine or theirs"); const [base, mine, theirs] = o.names, name = resolve(o.as ?? mine), { files } = opener(null), raw = [];
+  for (const f of o.names) { try { raw.push(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(f))); } catch { console.error(`geonel: ${f}: ${T.read}`); return end(null, 2); } }
+  let r = merge(...raw, o.pick ? {} : { marks: ["mine", "theirs"] }); if (o.pick) { const picks = {}; for (let i = 0; i < 99 && r.clashes?.some((c) => !c.pick); ++i) { for (const c of r.clashes) picks[c.key] = o.pick === "mine" ? "a" : "b"; r = merge(...raw, { picks }); } }
+  const put = async (t) => { const part = `${o.out}.${process.pid}.part`; try { await writeFile(part, t); const s = await stat(o.out).catch(() => null); if (s) await chmod(part, s.mode & 0o777); await rename(part, o.out); } catch (e) { await rm(part, { force: true }); throw e; } };
+  // no model, or half of one: line by line, as git does it by itself
+  if (r.why) { console.error(`geonel: ${{ base, a: mine, b: theirs }[r.side]}: ${r.why}`); if (!o.out || resolve(o.out) !== resolve(mine)) return end(null, 2); const m = spawnSync("git", ["merge-file", "-L", "mine", "-L", "base", "-L", "theirs", mine, base, theirs], { stdio: "ignore" }); return end(null, m.status === 0 ? 0 : m.status > 0 && m.status < 128 ? 1 : 2); }
+  const open = r.clashes.filter((c) => !c.pick), A = Edit.plain(raw[1]); let bad = [], solids = [], g = null; if (!open.length) { g = await load({ threads: "auto" }); const w = workshop(g.cad, { lang: o.lang, files }), was = await w.solids(A, name), now = await w.solids(r.text, name); if (now.dead) { console.error(`geonel: ${now.why}`); return end(g, 5); } bad = broken(A, was.model, was.fails ?? [], r.text, now.model, now.fails ?? []).map((x) => ({ line: lineOf(r.text, x.at), code: x.code, why: x.why })); solids = (now.bodies ?? []).map((s) => ({ name: s.name, volume: s.shape.volume, faces: s.shape.faceCount })); }
+  if (o.out) await put(Edit.weave(raw[1], r.text)); const code = open.length || bad.length ? 1 : 0;
+  if (o.json) console.log(JSON.stringify({ ok: !code, came: r.came, renamed: r.renamed, clashes: r.clashes, broken: bad, solids })); else { for (const [a, b] of Object.entries(r.renamed)) console.log(T.renamed(a, b)); for (const c of open) console.error(`${show(name)}: ${c.names || c.code}: ${T[c.kind]}`); for (const x of bad) console.error(`${show(name)}:${x.line}: ${T.broken}: ${x.why}\n  ${x.code.split("\n")[0]}`); if (!code) console.log(`${T.came(r.came)}${solids.map((s) => `\n${s.name}: ${+s.volume.toFixed(3)} mm3, ${s.faces} faces`).join("")}`); }
+  end(g, code); }

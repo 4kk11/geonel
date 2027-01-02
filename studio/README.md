@@ -2,7 +2,7 @@
 
 `npx geonel studio model.ts`（フォルダでもよい）で開く。設計は [docs/code-cad/DESIGN.md](../docs/code-cad/DESIGN.md)、できないことは [docs/LIMITS.md](../docs/LIMITS.md)。
 
-モデルの本体はテキストで、画面はそれ以外の状態を持たない。画面の操作は、テキストの小さな書き換え（`bindings/js/geonel_code.mjs` の `Edit`）になり、形は毎回テキストから作る。
+モデルの本体はテキストで、画面はそれ以外の状態を持たない（版と別の案は、モデルの横の `<モデル>.versions.json`。無くてもモデルは開ける）。画面の操作は、テキストの小さな書き換え（`bindings/js/geonel_code.mjs` の `Edit`）になり、形は毎回テキストから作る。
 
 | ファイル | 中身 |
 |---|---|
