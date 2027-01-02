@@ -33,6 +33,8 @@ function makeView(cv, after) {
     void main() { vec4 A = M * (T * vec4(a, 1.)), B = M * (T * vec4(b, 1.)); vec2 d = (B.xy / B.w - A.xy / A.w) * size; bool dot0 = length(d) <= 1e-6; d = dot0 ? vec2(1., 0.) : normalize(d); float k = dot0 ? 1. : .35; vec2 n = vec2(-d.y, d.x); float e = float(gl_VertexID & 1) * 2. - 1.; bool f = gl_VertexID > 1; vec4 P = f ? B : A; P.xy += (n * e + d * (f ? k : -k)) * w / size * P.w; P.z -= lift * P.w; gl_Position = P; }`, `uniform vec3 c; out vec4 q; void main() { q = vec4(c, 1.); }`);
   // the soft corners: normals and depth first, then how much of the half ball over every place is covered, then a blur that stops at steps
   const PRE = prog(`layout(location=0) in vec3 p; layout(location=1) in vec3 n; uniform mat4 M, T; out vec3 N; void main() { gl_Position = M * (T * vec4(p, 1.)); N = mat3(T) * n; }`, `in vec3 N; out vec4 q; void main() { q = vec4(normalize(N) * .5 + .5, 1.); }`);
+  // something that is not there any more, seen through all that is: clearer where it turns away
+  const GHOST = prog(`layout(location=0) in vec3 p; layout(location=1) in vec3 n; uniform mat4 M, T; out vec3 N; void main() { gl_Position = M * (T * vec4(p, 1.)); N = mat3(T) * n; }`, `in vec3 N; uniform vec3 c, eye; out vec4 q; void main() { q = vec4(c, .15 + .2 * (1. - abs(dot(normalize(N), eye)))); }`);
   const FULL = `void main() { vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(p, 0., 1.); }`;
   const OCC = prog(FULL, `uniform sampler2D D, Q; uniform mat4 M, I; uniform vec3 eye; uniform vec2 size; uniform float reach; out vec4 q;
     vec3 at(vec2 u, float z) { vec4 p = I * vec4(vec3(u, z) * 2. - 1., 1.); return p.xyz / p.w; }
@@ -100,7 +102,7 @@ function makeView(cv, after) {
   function rim(g, T, c) { const { p: P, n: N, t } = g, out = [], back = (v) => (T ? [0, 1, 2].map((i) => (T[4 * i] * v[0] + T[4 * i + 1] * v[1] + T[4 * i + 2] * v[2]) / (T[0] ** 2 + T[1] ** 2 + T[2] ** 2)) : v), e = back(c.eye), w = T ? back(add(c.at, [T[12], T[13], T[14]], -1)) : c.at, side = (i) => (c.deep ? N[3 * i] * (w[0] - P[3 * i]) + N[3 * i + 1] * (w[1] - P[3 * i + 1]) + N[3 * i + 2] * (w[2] - P[3 * i + 2]) : N[3 * i] * e[0] + N[3 * i + 1] * e[1] + N[3 * i + 2] * e[2]);
     for (let i = 0; i < t.length; i += 3) { const v = [t[i], t[i + 1], t[i + 2]], s = [side(v[0]), side(v[1]), side(v[2])]; if (s[0] > 0 === s[1] > 0 && s[1] > 0 === s[2] > 0) continue; for (let a = 0; a < 3; ++a) { const b = (a + 1) % 3; if (s[a] > 0 !== s[b] > 0) { const r = s[a] / (s[a] - s[b]); for (let j = 0; j < 3; ++j) out.push(P[3 * v[a] + j] + r * (P[3 * v[b] + j] - P[3 * v[a] + j])); } } } return out; }
 
-  // ---- drawing. scene: {items: [{g, T, on: chosen, near: under the pointer}], marks: [[segments, width, colour, in front?]]}
+  // ---- drawing. scene: {items: [{g, T, on: chosen, near: under the pointer}], marks: [[segments, width, colour, in front?]], ghosts: [{g, T, faint: just its lines}]}
   let scene = { items: [], marks: [] }, asked = false; const draw = () => { if (!asked) { asked = true; requestAnimationFrame(paint); } };
   function paint() {
     asked = false; const d = devicePixelRatio || 1, W = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d); if (!W || !H) return; if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -120,14 +122,21 @@ function makeView(cv, after) {
     // the edges behind faces, pale (LOOK.back): just those that the lines below leave out
     const behind = LOOK.back === "on"; if (behind) { gl.depthFunc(gl.GREATER); gl.depthMask(false); for (const o of list) if (o.g.count) line(o.g.lines, o.T, o.on || o.near ? mix(C.act, 0.45) : C.pale, 0.9, near); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); }
     for (const o of list) { const col = o.on || o.near ? C.act : C.line, w = (o.on ? 1.4 : 1.1) * (o.g.dot ? 5 : o.g.count ? 1 : 1.6); line(o.g.lines, o.T, col, w, near); if (o.g.count) line(fill(rim(o.g, o.T, c)), o.T, col, w, near * 2.5); }
-    for (const [l, w, k, front] of scene.marks) { if (front || (behind && w > 2)) gl.disable(gl.DEPTH_TEST); line(fill(l), O, C[k], w, near * 4); gl.enable(gl.DEPTH_TEST); }
+    const ghosts = scene.ghosts ?? [], mark = ([l, w, k, front]) => { if (front || (behind && w > 2)) gl.disable(gl.DEPTH_TEST); line(fill(l), O, C[k], w, near * 4); gl.enable(gl.DEPTH_TEST); };
+    if (!ghosts.length) scene.marks.forEach(mark); else { scene.marks.filter((m) => !m[3]).forEach(mark); haunt(ghosts, c, line, near); scene.marks.filter((m) => m[3]).forEach(mark); }
     gl.bindVertexArray(null); after(c); }
 
+  // ghosts: their lines, pale where something is in front, and over all of it their faces, the foremost only
+  function haunt(list, c, line, near) { gl.depthMask(false); for (const o of list) { const r = rim(o.g, o.T, c), lines = (col, w) => { line(o.g.lines, o.T, col, w, near); if (r) line(fill(r), o.T, col, w, near * 2.5); }; if (!o.faint) { gl.depthFunc(gl.GREATER); lines(mix(C.act, 0.6), 1.1); gl.depthFunc(gl.LEQUAL); lines(C.act, 1.7); } else { gl.disable(gl.DEPTH_TEST); lines(mix(C.act, 0.6), 1.5); gl.enable(gl.DEPTH_TEST); } } gl.depthMask(true);
+    const full = list.filter((o) => !o.faint); if (!full.length) return; gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(GHOST.p); gl.uniformMatrix4fv(GHOST.u("M"), false, c.M); gl.uniform3fv(GHOST.u("c"), C.act); gl.uniform3fv(GHOST.u("eye"), c.eye); const all = () => { for (const o of full) { gl.uniformMatrix4fv(GHOST.u("T"), false, o.T ?? STAY); gl.bindVertexArray(o.g.v); gl.drawElements(gl.TRIANGLES, o.g.count, gl.UNSIGNED_INT, 0); } };
+    gl.colorMask(false, false, false, false); all(); gl.colorMask(true, true, true, true); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); all(); gl.disable(gl.BLEND); }
+
   // ---- what lies under the pointer
-  function hit(x, y, items = scene.items) { const c = camera(), [o, d] = c.ray(x, y); let best = Infinity, r = null;
-    items.forEach((q) => { const { box } = q.g, O = o; let t0 = -Infinity, t1 = Infinity; for (let i = 0; i < 3; ++i) { const a = (box[i] - O[i]) / d[i], b = (box[i + 3] - O[i]) / d[i]; if (d[i] === 0) { if (O[i] < box[i] || O[i] > box[i + 3]) return; continue; } t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); } if (t0 > t1 + 1e-6 * floor.size) return;
+  // (at: {m, t}: an item that lies elsewhere than its picture, turned or mirrored by m (rows), then moved by t)
+  function hit(x, y, items = scene.items) { const c = camera(), [o, ray] = c.ray(x, y); let best = Infinity, r = null;
+    items.forEach((q) => { const { box } = q.g, W = q.at, turn = (v) => (W?.m ? [0, 1, 2].map((i) => W.m[0][i] * v[0] + W.m[1][i] * v[1] + W.m[2][i] * v[2]) : v), O = W ? turn(add(o, W.t, -1)) : o, d = W ? turn(ray) : ray; let t0 = -Infinity, t1 = Infinity; for (let i = 0; i < 3; ++i) { const a = (box[i] - O[i]) / d[i], b = (box[i + 3] - O[i]) / d[i]; if (d[i] === 0) { if (O[i] < box[i] || O[i] > box[i + 3]) return; continue; } t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); } if (t0 > t1 + 1e-6 * floor.size) return;
       const f = pierced(O, d, q.g, best); if (f) { best = f.far; r = { item: q, ...f }; } });
-    if (r) r.p = add(o, d, best); return r; }
+    if (r) r.p = add(o, ray, best); return r; }
   // (less: edges that will not do, 1, stand back where one that does (0) is as near as can be pressed. A point on a curve goes before the curve. An edge behind faces is taken where it is shown and none in front is there)
   function edge(x, y, items = scene.items, less = null) { const c = camera(), M = c.M64, near = [], R = 9, W = c.w / 2, H = c.h / 2, X = (p, q, r) => (1 + (M[0] * p + M[4] * q + M[8] * r + M[12]) / (M[3] * p + M[7] * q + M[11] * r + M[15])) * W, Y = (p, q, r) => (1 - (M[1] * p + M[5] * q + M[9] * r + M[13]) / (M[3] * p + M[7] * q + M[11] * r + M[15])) * H;
     for (const q of items) { const { l, le, box: b } = q.g; if (le.length > 8) { let x0 = 1e300, x1 = -1e300, y0 = 1e300, y1 = -1e300, all = true; for (let k = 0; k < 8; ++k) { const p = b[k & 1 ? 3 : 0], r = b[k & 2 ? 4 : 1], z = b[k & 4 ? 5 : 2]; if (M[3] * p + M[7] * r + M[11] * z + M[15] <= 0) { all = false; break; } const u = X(p, r, z), v = Y(p, r, z); if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v; } if (all && (x < x0 - R || x > x1 + R || y < y0 - R || y > y1 + R)) continue; }  // (nowhere near it)
