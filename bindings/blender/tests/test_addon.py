@@ -2,7 +2,7 @@
 #     blender -b --python-exit-code 1 --python bindings/blender/tests/test_addon.py
 # Known answers (volumes of rounded boxes and holes), refusals, saving and reading the .blend and STEP, random radii and
 # edges, Booleans that follow their tool (random boxes judged by inclusion and exclusion), sweeps along Blender curves
-# (the curves judged by what Blender draws of them), lofts and solids of revolution (volumes of frusta and rings).
+# (the curves judged by what Blender draws of them), lofts and solids of revolution (volumes of frusta and rings), push and pull of faces.
 import json
 import math
 import os
@@ -673,6 +673,137 @@ with tempfile.TemporaryDirectory() as tmp:
     kept = volume(rev.data)
     rev.geonel.angle = PI
     check(abs(volume(rev.data) - kept / 2) < kept * 1e-3, "after reading the .blend it is still a solid of revolution")
+
+# ---- push and pull a face
+def face_where(o, normal, level=None):
+    """The number of the face of the base that looks this way (and, if given, at this height along it)."""
+    state = addon.base_of(o)
+    found = [n for n, f in state.faces.items() if sum(a * b for a, b in zip(f.normal, normal)) > 0.999
+             and (level is None or abs(sum(a * b for a, b in zip(f.point, normal)) - level) < 1e-6)]
+    check(len(found) == 1, f"one face looking {normal}: {found}")
+    return found[0]
+
+
+def choose_face(o, n):
+    o.geonel.face = json.dumps(addon.base_of(o).face_key(n))
+
+
+UP, DOWN, RIGHT = (0, 0, 1), (0, 0, -1), (1, 0, 0)
+bpy.ops.wm.read_homefile(use_empty=True)
+bpy.ops.geonel.add_box()
+box_ = bpy.context.active_object
+check(len(addon.base_of(box_).faces) == 6, "a box has 6 faces")
+numbers = {f.value for f in box_.data.attributes["geonel_face"].data}
+check(numbers == set(addon.base_of(box_).faces), "the triangles are numbered as the faces")
+choose_face(box_, face_where(box_, UP))
+for d in (3, -4, 10, -14):
+    box_.geonel.radius = d
+    check(box_.geonel.message == "" and closed(box_.data) and abs(volume(box_.data) - W * D * (H + d)) < 1e-2, f"push the top by {d}: {volume(box_.data)}")
+box_.geonel.radius = -20
+check(box_.geonel.message != "" and abs(volume(box_.data) - W * D * (H - 14)) < 1e-2, "pushing through the other side is refused")
+box_.geonel.radius = 5
+check(addon.commit(box_) and box_.geonel.steps[0].kind == "PUSH", "a push goes on the stack")
+choose_face(box_, face_where(box_, RIGHT))
+box_.geonel.radius = 2
+check(abs(volume(box_.data) - 22 * D * 20) < 1e-2, f"then the side: {volume(box_.data)}")
+addon.commit(box_)
+# an earlier push changed: the later one still finds its face
+box_.geonel.steps[0].value = 1
+check(abs(volume(box_.data) - 22 * D * 16) < 1e-2 and not box_.geonel.steps[1].note, f"an earlier push changed: {volume(box_.data)} {box_.geonel.steps[1].note}")
+
+# random pushes of random faces of a box: the volume is the product of the sides
+random.seed(13)
+bpy.ops.wm.read_homefile(use_empty=True)
+bpy.ops.geonel.add_box()
+box_ = bpy.context.active_object
+sides = [W, D, H]
+for trial in range(25):
+    axis, sign = random.randrange(3), random.choice((1, -1))
+    normal = tuple(float(sign) if i == axis else 0.0 for i in range(3))
+    d = random.uniform(-0.5 * sides[axis], 8)
+    choose_face(box_, face_where(box_, normal))
+    box_.geonel.radius = d
+    d = round(box_.geonel.shown, 4)
+    sides[axis] += d
+    want = sides[0] * sides[1] * sides[2]
+    check(addon.commit(box_) and closed(box_.data) and abs(volume(box_.data) - want) < want * 1e-5, f"random push {trial}: {volume(box_.data)} for {want}")
+
+# the wall of a hole and the top of a holed plate; and the tool moved under a push
+body, tool = fresh()
+boolean(body, tool, "DIFFERENCE")
+hole = PI * 25 * H
+top = face_where(body, UP)
+choose_face(body, top)
+body.geonel.radius = 2
+check(abs(addon.seen_of(body).volume - (W * D - PI * 25) * (H + 2)) < 1e-2, "the holed top pulled up")
+addon.drop(body)
+wall = [n for n, f in addon.base_of(body).faces.items() if abs(f.normal[2]) < 1e-6 and math.hypot(f.point[0], f.point[1]) < 5.1]
+check(len(wall) == 1, f"the wall of the hole: {wall}")
+choose_face(body, wall[0])
+body.geonel.radius = -1  # (into the solid: the hole gets wider)
+check(abs(addon.seen_of(body).volume - (W * D - PI * 36) * H) < 1e-2, f"the hole widened: {addon.seen_of(body).volume} {body.geonel.message}")
+body.geonel.radius = 7
+check(body.geonel.message != "", "a wall moved past its axis is refused")
+addon.drop(body)
+choose_face(body, face_where(body, UP))
+body.geonel.radius = 3
+addon.commit(body)
+move(tool, location=(3, 2, 0))
+check(not body.geonel.steps[1].note and abs(addon.seen_of(body).volume - (W * D - PI * 25) * (H + 3)) < 1e-2, f"the tool moved under a push: {body.geonel.steps[1].note}")
+
+# a groove cuts the top into two faces: the push stays on its side when the groove moves
+body, tool = fresh("box")
+tool.scale, tool.location = (0.2, 2, 0.5), (0, 0, H - 4)  # a slot across the middle, 4 wide, 4 deep
+moved()
+boolean(body, tool, "DIFFERENCE")
+tops = {n: f for n, f in addon.base_of(body).faces.items() if f.normal[2] > 0.999 and abs(f.point[2] - H) < 1e-6}
+check(len(tops) == 2, f"two faces on top: {len(tops)}")
+side = max(tops, key=lambda n: tops[n].point[0])
+before, area = addon.seen_of(body).volume, tops[side].area
+choose_face(body, side)
+body.geonel.radius = 2
+check(abs(addon.seen_of(body).volume - before - 2 * area) < 1e-2, f"one side of the groove pulled up: {addon.seen_of(body).volume - before} for {2 * area}")
+addon.commit(body)
+move(tool, location=(-1, 0, H - 4))
+grown = addon.seen_of(body)
+right = [f for f in grown.faces.values() if f.normal[2] > 0.999 and f.point[0] > 1]
+check(not body.geonel.steps[1].note and len(right) == 1 and abs(right[0].point[2] - H - 2) < 1e-6,
+      f"the push stays on its side: {body.geonel.steps[1].note} {[f.point for f in right]}")
+
+# a boss pushed out is one wall still, not two with a line between
+body, tool = fresh()
+tool.location = (0, 0, 8)  # the cylinder stands out of the top
+moved()
+boolean(body, tool, "UNION")
+faces, edges, before = len(addon.base_of(body).faces), len(addon.base_of(body).edges), addon.seen_of(body).volume
+top = max((f for f in addon.base_of(body).faces.items() if f[1].normal[2] > 0.999), key=lambda f: f[1].point[2])
+choose_face(body, top[0])
+body.geonel.radius = 5
+after = addon.seen_of(body)
+check(abs(after.volume - before - top[1].area * 5) < 1e-2 and len(after.faces) == faces and len(after.edges) == edges,
+      f"a boss pulled: {after.volume - before} for {top[1].area * 5}, faces {faces} -> {len(after.faces)}, edges {edges} -> {len(after.edges)}")
+
+# a swept solid pushed, its curve edited: the push stays on its end
+bpy.ops.wm.read_homefile(use_empty=True)
+frame = curve("POLY", [(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], cyclic=True)
+up = curve("POLY", [(0, 0, 0), (0, 0, 10)])
+s = sweep(up, frame)
+choose_face(s, face_where(s, UP))
+s.geonel.radius = 4
+addon.commit(s)
+up.data.splines[0].points[1].co = (0, 0, 25, 1)
+up.data.update_tag()
+moved()
+check(not s.geonel.steps[0].note and abs(volume(s.data) - 36 * 29) < 1e-2, f"the push follows the end of the sweep: {volume(s.data)} {s.geonel.steps[0].note}")
+name = s.name
+with tempfile.TemporaryDirectory() as tmp:
+    blend = os.path.join(tmp, "push.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=blend)
+    addon.core.forget()
+    bpy.ops.wm.open_mainfile(filepath=blend)
+    s = bpy.data.objects[name]
+    s.geonel.steps[0].value = 2
+    check(abs(volume(s.data) - 36 * 27) < 1e-2, "after reading the .blend the push can be changed")
 
 print(f"{count} checks, {len(failed)} failed")
 assert not failed

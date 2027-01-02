@@ -45,6 +45,13 @@ def keys_of(obj):
     return keys_from(obj.geonel.edges)
 
 
+def face_from(text):
+    if not text:
+        return None
+    point, normal, area, number, count = json.loads(text)
+    return core.FaceKey(tuple(point), tuple(normal), area, number, count)
+
+
 def relative(obj, target):
     """Where the tool stands, seen from the solid, as core.Matrix (rounded: Blender keeps single precision)."""
     m = obj.matrix_world.inverted_safe() @ target.matrix_world
@@ -68,6 +75,8 @@ def ops_of(obj):
             continue
         if step.kind == "BLEND":
             op = core.Blend(tuple(keys_from(step.keys)), round(step.value, 4))
+        elif step.kind == "PUSH":
+            op = core.Push(face_from(step.keys), round(step.value, 4))
         else:
             tool = step.target
             if tool is None or not is_ours(tool) or not tool.users_collection:
@@ -108,10 +117,23 @@ def chosen(obj):
     return [e for e in found if e is not None], sum(e is None for e in found)
 
 
+def chosen_face(obj):
+    """The number of the chosen face, or None."""
+    key = face_from(obj.geonel.face)
+    return None if key is None else base_of(obj).find_face(key)
+
+
+def pending(obj):
+    """Whether edges or a face are chosen for the step being made."""
+    return obj.geonel.edges not in ("", "[]") or bool(obj.geonel.face)
+
+
 def whole_of(obj, value):
     """The ops of the stack and, at this value, of the step being made."""
     ops, index, notes = ops_of(obj)
-    if value and obj.geonel.edges not in ("", "[]"):
+    if value and obj.geonel.face:
+        ops.append(core.Push(face_from(obj.geonel.face), round(value, 4)))
+    elif value and obj.geonel.edges not in ("", "[]"):
         ops.append(core.Blend(tuple(keys_of(obj)), round(value, 4)))
     return ops, index, notes
 
@@ -124,8 +146,7 @@ def seen_of(obj):
 def made_of(obj):
     """A short text for what makes the shape: a commit or a selection does not change it."""
     ops = whole_of(obj, obj.geonel.shown)[0]
-    what = [(op.keys, op.value) if isinstance(op, core.Blend) else (op.operation, op.tool.sig, op.matrix) for op in ops]
-    return hashlib.sha1(repr(what).encode()).hexdigest()
+    return signature([core.describe(op) for op in ops])
 
 
 def fill_wires(mesh, state):
@@ -147,14 +168,14 @@ def fill_wires(mesh, state):
 
 
 def fill_mesh(mesh, state):
-    points, triangles, normals, faces = [], [], [], []
+    points, triangles, normals, faces, first = [], [], [], [], 0
     for shape in state.shapes:
         s = core.surface(shape)
         triangles.extend(tuple(i + len(points) for i in t) for t in s.triangles)
         points.extend(s.points)
         normals.extend(s.normals)
-        first = max(faces, default=-1) + 1
         faces.extend(first + f for f in s.faces)
+        first += shape.face_count
     mesh.clear_geometry()
     mesh.from_pydata(points, [], triangles)
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
@@ -175,7 +196,7 @@ def rebuild(obj, seen=frozenset()):
     settings = obj.geonel
     start = time.perf_counter()
     try:
-        value = settings.radius if settings.edges not in ("", "[]") else 0.0
+        value = settings.radius if pending(obj) else 0.0
         ops, index, notes = whole_of(obj, value)
         states, told = core.run(data_of(obj), ops)
         for i, note in zip(index, told):
@@ -183,6 +204,7 @@ def rebuild(obj, seen=frozenset()):
         for i, step in enumerate(settings.steps):
             note = notes.get(i, "")
             note = note.replace("refused: ", "断られました: ").replace("of its edges are not there any more", "本の辺がなくなりました")
+            note = note.replace("the face is not there any more", "保存していた面が見つかりません")
             note = note.replace("the tool does not reach the solid", "相手が本体に届いていません")
             if step.note != note:
                 step.note = note
@@ -193,7 +215,9 @@ def rebuild(obj, seen=frozenset()):
                 after = core.run(data_of(obj), whole_of(obj, settings.shown)[0])[0][-1]
             else:
                 settings.shown = value
-                if told[-1]:
+                if told[-1] == "the face is not there any more":
+                    message = "保存していた面が見つかりません"
+                elif told[-1]:
                     message = f"保存していた辺の一部が見つかりません ({told[-1]})"
         else:
             settings.shown = 0.0
@@ -232,12 +256,13 @@ def follow(scene, depsgraph=None):
 def commit(obj):
     """The step being made goes on the stack; the next is made on top of it."""
     settings = obj.geonel
-    done = bool(settings.shown and chosen(obj)[0])
+    push = chosen_face(obj) is not None
+    done = bool(settings.shown and (push or chosen(obj)[0]))
     if done:
-        keys, value = settings.edges, settings.shown
+        keys, value = settings.face if push else settings.edges, settings.shown
         step = settings.steps.add()
-        step.kind, step.keys = "BLEND", keys
-        settings.edges = "[]"  # (before the value: its update makes the shape)
+        step.kind, step.keys = "PUSH" if push else "BLEND", keys
+        settings.edges, settings.face = "[]", ""  # (before the value: its update makes the shape)
         step["value"] = value
     drop(obj)
     return done
@@ -245,7 +270,7 @@ def commit(obj):
 
 def drop(obj):
     """Lets go of the step being made."""
-    obj.geonel.edges = "[]"
+    obj.geonel.edges, obj.geonel.face = "[]", ""
     obj.geonel["radius"] = 0.0  # (past the update callback)
     rebuild(obj)
 
@@ -444,7 +469,7 @@ def source_changed(self, context):
 
 
 class Step(bpy.types.PropertyGroup):
-    kind: EnumProperty(items=[("BLEND", "丸め・面取り", ""), ("BOOLEAN", "ブール", "")])
+    kind: EnumProperty(items=[("BLEND", "丸め・面取り", ""), ("BOOLEAN", "ブール", ""), ("PUSH", "押し引き", "")])
     enabled: BoolProperty(name="有効", default=True, update=lambda self, context: step_changed(self.id_data))
     value: FloatProperty(name="半径", description="丸めの半径 (mm)。負の値は面取りの幅", soft_min=-20.0, soft_max=20.0, step=10,
                          precision=3, update=lambda self, context: step_changed(self.id_data))
@@ -486,6 +511,7 @@ class Settings(bpy.types.PropertyGroup):
                           precision=3, update=lambda self, context: changed(self.id_data))
     steps: CollectionProperty(type=Step)  # the stack, like modifiers
     edges: StringProperty(options={"HIDDEN"})  # of the step being made
+    face: StringProperty(options={"HIDDEN"})  # or the face it pushes or pulls
     pushed: StringProperty(options={"HIDDEN"})  # see remember()
     made: StringProperty(options={"HIDDEN"})  # what the mesh was made from
     shown: FloatProperty(options={"HIDDEN"})  # the radius of the mesh that is seen
@@ -804,7 +830,13 @@ def edge_under(obj, region, rv3d, mouse, reach):
         hidden = hit and (where - origin).length < way.length - base.size * 2e-2
         return (bool(hidden), far)
 
-    return min(near, key=rank)[0] if near else None
+    if not near:
+        return None
+    best = min(near, key=rank)
+    # An edge that is not seen does not take the click away from the face in front of it.
+    if rank(best)[0] and best[0] not in chosen(obj)[0] and face_under(obj, region, rv3d, mouse) is not None:
+        return None
+    return best[0]
 
 
 def nearest_on(obj, region, rv3d, edge, mouse):
@@ -820,6 +852,50 @@ def nearest_on(obj, region, rv3d, edge, mouse):
         if best is None or far < best[0]:
             best = (far, tuple(Vector(a).lerp(Vector(b), t)))
     return None if best is None else best[1]
+
+
+def face_under(obj, region, rv3d, mouse):
+    """(face number of what is seen, point, normal) under the mouse, in the object's own space; or None."""
+    m = obj.matrix_world.inverted_safe()
+    origin = m @ view3d_utils.region_2d_to_origin_3d(region, rv3d, mouse)
+    way = (m.to_3x3() @ view3d_utils.region_2d_to_vector_3d(region, rv3d, mouse)).normalized()
+    if not rv3d.is_perspective:  # (the origin of a flat view may lie inside the solid)
+        origin -= way * 1e4
+    hit, where, normal, index = obj.ray_cast(origin, way)
+    faces = obj.data.attributes.get("geonel_face")
+    if not hit or faces is None or index >= len(faces.data):
+        return None
+    return faces.data[index].value, tuple(where), tuple(normal)
+
+
+def along_normal(obj, region, rv3d, mouse, point, normal):
+    """How far along the line out of `point` the mouse is (mm): the point of that line nearest to the mouse's ray."""
+    m = obj.matrix_world
+    a = m @ Vector(point)
+    d = m.to_3x3() @ Vector(normal)
+    o = view3d_utils.region_2d_to_origin_3d(region, rv3d, mouse)
+    r = view3d_utils.region_2d_to_vector_3d(region, rv3d, mouse)
+    b, dd = d.dot(r), d.dot(d)
+    det = dd - b * b
+    if det < 0.03 * dd:  # the normal points at the eye: up and down do it instead
+        aside = view3d_utils.region_2d_to_location_3d(region, rv3d, Vector(mouse) + Vector((0, 100)), a)
+        here = view3d_utils.region_2d_to_location_3d(region, rv3d, mouse, a)
+        return mouse[1] * (aside - here).length / 100 / max(d.length, 1e-9)
+    w = a - o
+    return (b * r.dot(w) - d.dot(w)) / det
+
+
+def face_handle(obj, region, rv3d, scale, grabbed):
+    """Where the handle of the chosen face is on the screen; grabbed: (point, normal) on it."""
+    point, normal = grabbed
+    tip = Vector(point) + Vector(normal) * obj.geonel.shown
+    at = to_screen(region, rv3d, obj.matrix_world, tip)
+    ahead = to_screen(region, rv3d, obj.matrix_world, tip + Vector(normal) * base_of(obj).size * 0.05)
+    if at is None or ahead is None:
+        return None
+    way = ahead - at
+    way = way.normalized() if way.length > 2 else Vector((0, 1))
+    return at + way * 36 * scale
 
 
 def handle_of(obj, region, rv3d, scale, grabbed=None):
@@ -898,10 +974,10 @@ ORANGE, YELLOW, RED = (1.0, 0.45, 0.0, 1.0), (1.0, 0.92, 0.2, 1.0), (1.0, 0.35, 
 
 
 class GEONEL_OT_tool(bpy.types.Operator):
-    """辺をつかんで引くと丸め、押し込むと面取り。Ctrl+クリックで辺を足す。数字で値を入れる。Enter・右クリックで確定"""
+    """辺をつかんで引くと丸め、押し込むと面取り。面をつかんで引くと押し引き。数字で値を入れる。Enter・右クリックで確定"""
 
     bl_idname = "geonel.tool"
-    bl_label = "丸め・面取り (geonel)"
+    bl_label = "丸め・面取り・押し引き (geonel)"
 
     running = None
 
@@ -920,13 +996,15 @@ class GEONEL_OT_tool(bpy.types.Operator):
         self.pulled = False
         self.typed = ""
         self.grabbed = None  # the point of an edge that was taken
+        self.on_face = None  # (point, normal) of where a face was taken
+        self.hover_face = None
         self.mouse = (event.mouse_x - self.region.x, event.mouse_y - self.region.y)
         view = bpy.types.SpaceView3D
         self.handles = [(view.draw_handler_add(self.lines, (), "WINDOW", "POST_VIEW"), "WINDOW"),
                         (view.draw_handler_add(self.marks, (), "WINDOW", "POST_PIXEL"), "WINDOW")]
         GEONEL_OT_tool.running = self
         context.window_manager.modal_handler_add(self)
-        context.workspace.status_text_set("辺をドラッグ: 外へ丸め / 内へ面取り    Ctrl+クリック: 辺を足す    数字: 値を入れる    Enter・右クリック: 確定    Esc: やめる")
+        context.workspace.status_text_set("辺をドラッグ: 外へ丸め / 内へ面取り    面をドラッグ: 押し引き    Ctrl+クリック: 辺を足す    数字: 値を入れる    Enter・右クリック: 確定    Esc: やめる")
         self.area.tag_redraw()
         return {"RUNNING_MODAL"}
 
@@ -944,18 +1022,44 @@ class GEONEL_OT_tool(bpy.types.Operator):
         gpu.state.blend_set("ALPHA")
         # (while pulling, the shape is what one looks at: the chosen edges get thin)
         draw_lines(world(obj, base, picked), ORANGE, 1.5 if self.drag or obj.geonel.shown else 4.0)
+        if not obj.geonel.shown:  # (the mesh is then the solid the faces are numbered in)
+            self.tint(obj, chosen_face(obj), (1.0, 0.45, 0.0, 0.35))
+            if self.hover is None and self.drag is None:
+                self.tint(obj, self.hover_face, (1.0, 0.92, 0.2, 0.25))
         if self.hover is not None and self.drag is None and self.hover not in picked:
             draw_lines(world(obj, base, [self.hover]), YELLOW, 5.0)
         gpu.state.blend_set("NONE")
+
+    def tint(self, obj, face, colour):
+        faces = obj.data.attributes.get("geonel_face")
+        if face is None or faces is None:
+            return
+        m, v = obj.matrix_world, obj.data.vertices
+        points = [m @ v[i].co for p, f in zip(obj.data.polygons, faces.data) if f.value == face for i in p.vertices]
+        if not points:
+            return
+        shader = gpu.shader.from_builtin("UNIFORM_COLOR")
+        gpu.state.depth_test_set("LESS_EQUAL")
+        shader.uniform_float("color", colour)
+        view = bpy.context.region_data.view_matrix.inverted()
+        batch_for_shader(shader, "TRIS", {"pos": [p.lerp(view.translation, 0.004) for p in points]}).draw(shader)
+        gpu.state.depth_test_set("NONE")
+
+    def handle(self, obj):
+        """Where the yellow handle is, or None."""
+        if obj.geonel.face:
+            return None if self.on_face is None else face_handle(obj, self.region, self.rv3d, self.scale, self.on_face)
+        found = handle_of(obj, self.region, self.rv3d, self.scale, self.grabbed)
+        return None if found is None else found[0]
 
     def marks(self):
         obj = self.obj
         if bpy.context.area != self.area or obj is None:
             return
-        found = handle_of(obj, self.region, self.rv3d, self.scale, self.grabbed)
+        found = self.handle(obj)
         if found is None:
             return
-        at = found[0] if self.drag is None else Vector(self.mouse)
+        at = found if self.drag is None else Vector(self.mouse)
         s = self.scale
         gpu.state.blend_set("ALPHA")
         shader = gpu.shader.from_builtin("UNIFORM_COLOR")
@@ -965,7 +1069,8 @@ class GEONEL_OT_tool(bpy.types.Operator):
         gpu.state.blend_set("NONE")
         settings = obj.geonel
         value = settings.radius
-        text = self.typed + " mm" if self.typed else f"{'丸め R' if value >= 0 else '面取り '}{abs(value):.2f} mm"
+        names = ("引き出し ", "押し込み ") if settings.face else ("丸め R", "面取り ")
+        text = self.typed + " mm" if self.typed else f"{names[value < 0]}{abs(value):.2f} mm"
         blf.size(0, 16 * s)
         blf.enable(0, blf.SHADOW)
         blf.shadow(0, 5, 0, 0, 0, 1)
@@ -1000,39 +1105,83 @@ class GEONEL_OT_tool(bpy.types.Operator):
         self.done(context)
 
     def finish(self, obj):
-        self.typed, self.grabbed = "", None
+        self.typed, self.grabbed, self.on_face = "", None, None
         commit(obj)
-        remember(obj, "丸めを確定")
+        remember(obj, "確定")
 
     def press(self, context, event, obj):
         reach = 12 * self.scale
-        found = handle_of(obj, self.region, self.rv3d, self.scale, self.grabbed)
         more = event.ctrl or event.shift
-        on_handle = found is not None and (found[0] - Vector(self.mouse)).length <= reach * 1.3
-        if not on_handle:
+        handle = self.handle(obj)
+        if handle is not None and (handle - Vector(self.mouse)).length <= reach * 1.3:
+            return self.start_drag(obj)
+        edge = edge_under(obj, self.region, self.rv3d, self.mouse, reach)
+        if edge is None:
+            return self.press_face(obj, more)
+        if obj.geonel.face:  # from a face to an edge: what was made of the face stays
+            self.finish(obj)
             edge = edge_under(obj, self.region, self.rv3d, self.mouse, reach)
             if edge is None:
                 return
-            if more:
-                self.grabbed = None
-                toggle(obj, edge)
-                remember(obj, "辺を足す・外す")
+        if more:
+            self.grabbed = None
+            toggle(obj, edge)
+            remember(obj, "辺を足す・外す")
+            return
+        if edge not in chosen(obj)[0]:
+            if obj.geonel.shown:  # another edge: what was made stays, the next is made on top of it
+                self.finish(obj)
+                edge = edge_under(obj, self.region, self.rv3d, self.mouse, reach)
+                if edge is None:
+                    return
+            obj.geonel.edges = json.dumps([key_of(obj, edge)])
+            rebuild(obj)
+        self.grabbed = nearest_on(obj, self.region, self.rv3d, edge, self.mouse)
+        self.start_drag(obj)
+
+    def press_face(self, obj, more):
+        found = face_under(obj, self.region, self.rv3d, self.mouse)
+        if found is None or more:
+            return
+        face, point, normal = found
+        settings = obj.geonel
+        if settings.face and self.on_face is not None:
+            if settings.shown:  # the mesh is no longer numbered as the base: is it the face as it was moved?
+                at, n = Vector(self.on_face[0]), Vector(self.on_face[1])
+                same = Vector(normal).dot(n) > 0.999 and abs((Vector(point) - at).dot(n) - settings.shown) < 1e-3 * base_of(obj).size
+            else:
+                same = face == chosen_face(obj)
+            if same:
+                return self.start_drag(obj)
+        if settings.shown:
+            self.finish(obj)
+            found = face_under(obj, self.region, self.rv3d, self.mouse)
+            if found is None:
                 return
-            if edge not in chosen(obj)[0]:
-                if obj.geonel.shown:  # another edge: what was made stays, the next is made on top of it
-                    self.finish(obj)
-                    edge = edge_under(obj, self.region, self.rv3d, self.mouse, reach)
-                    if edge is None:
-                        return
-                obj.geonel.edges = json.dumps([key_of(obj, edge)])
-                rebuild(obj)
-            self.grabbed = nearest_on(obj, self.region, self.rv3d, edge, self.mouse)
+            face, point, normal = found
+        settings.edges = "[]"
+        self.grabbed = None
+        settings.face = json.dumps(base_of(obj).face_key(face))
+        self.on_face = (point, normal)
+        rebuild(obj)
+        self.start_drag(obj)
+
+    def start_drag(self, obj):
+        """The value follows the mouse from here: outwards from an edge, or along the normal of a face."""
+        value = obj.geonel.radius
+        if obj.geonel.face:
+            if self.on_face is None:
+                return
+            point, normal = self.on_face
+            start = along_normal(obj, self.region, self.rv3d, self.mouse, point, normal)
+            self.drag = (Vector(self.mouse), value, None, start)
+        else:
             found = handle_of(obj, self.region, self.rv3d, self.scale, self.grabbed)
-        if found is not None:
-            _, way, per_pixel = found
-            self.drag = (Vector(self.mouse), obj.geonel.radius, way, per_pixel)
-            self.pulled = False
-            self.typed = ""
+            if found is None:
+                return
+            self.drag = (Vector(self.mouse), value, found[1], found[2])
+        self.pulled = False
+        self.typed = ""
 
     def release(self, obj):
         if self.drag is None:
@@ -1040,7 +1189,7 @@ class GEONEL_OT_tool(bpy.types.Operator):
         self.drag = None
         if obj.geonel.message and obj.geonel.radius != obj.geonel.shown:
             set_value(obj, obj.geonel.shown)  # back to the last that could be made
-        remember(obj, "丸め・面取り")
+        remember(obj, "丸め・面取り・押し引き")
 
     def type(self, event, obj):
         """Digits make the value: 2.5, -1 and so on."""
@@ -1069,13 +1218,19 @@ class GEONEL_OT_tool(bpy.types.Operator):
                     moved = Vector(self.mouse) - start
                     if self.pulled or moved.length > 4 * self.scale:
                         self.pulled = True
-                        new = value + moved.dot(way) * per_pixel * (0.1 if event.shift else 1.0)
+                        if way is None:  # a face: per_pixel holds where along the normal the drag began
+                            far = along_normal(obj, self.region, self.rv3d, self.mouse, *self.on_face) - per_pixel
+                        else:
+                            far = moved.dot(way) * per_pixel
+                        new = value + far * (0.1 if event.shift else 1.0)
                         set_value(obj, round(new, 1 if event.ctrl else 2))
                     return {"RUNNING_MODAL"}
                 if not self.over_view(event):
                     self.hover = None
                     return {"PASS_THROUGH"}
                 self.hover = edge_under(obj, self.region, self.rv3d, self.mouse, 12 * self.scale)
+                found = None if self.hover is not None else face_under(obj, self.region, self.rv3d, self.mouse)
+                self.hover_face = None if found is None else found[0]
                 return {"PASS_THROUGH"}
             if event.type == "LEFTMOUSE" and event.value == "RELEASE" and self.drag is not None:
                 self.release(obj)
@@ -1084,13 +1239,13 @@ class GEONEL_OT_tool(bpy.types.Operator):
                 return {"PASS_THROUGH"}
             self.area.tag_redraw()
             if event.type in {"RET", "NUMPAD_ENTER", "RIGHTMOUSE"}:
-                if chosen(obj)[0]:
+                if pending(obj):
                     self.finish(obj)
                     return {"RUNNING_MODAL"}
                 return self.done(context)
             if event.type == "ESC":
-                if chosen(obj)[0] or self.drag:
-                    self.drag, self.typed, self.grabbed = None, "", None
+                if pending(obj) or self.drag:
+                    self.drag, self.typed, self.grabbed, self.on_face = None, "", None, None
                     drop(obj)
                     remember(obj, "丸めをやめる")
                     return {"RUNNING_MODAL"}
@@ -1100,7 +1255,7 @@ class GEONEL_OT_tool(bpy.types.Operator):
             if event.type == "LEFTMOUSE" and not event.alt:
                 self.press(context, event, obj)
                 return {"RUNNING_MODAL"}
-            if not event.ctrl and not event.alt and chosen(obj)[0] and self.type(event, obj):
+            if not event.ctrl and not event.alt and pending(obj) and self.type(event, obj):
                 return {"RUNNING_MODAL"}
             return {"PASS_THROUGH"}  # (turning and zooming the view, undo)
         except ReferenceError:
@@ -1199,9 +1354,9 @@ class GEONEL_PT_panel(bpy.types.Panel):
         row = layout.row(align=True)
         for operation, name, _ in OPERATIONS:
             row.operator("geonel.boolean", text=name).operation = operation
-        layout.operator("geonel.tool", text="丸め・面取り (B)", icon="MOD_BEVEL")
-        layout.label(text=f"選んだ辺: {len(keys_of(obj))} 本")
-        layout.prop(settings, "radius")
+        layout.operator("geonel.tool", text="丸め・押し引き (B)", icon="MOD_BEVEL")
+        layout.label(text="選んだ面: 1" if settings.face else f"選んだ辺: {len(keys_of(obj))} 本")
+        layout.prop(settings, "radius", text="押し引きの距離" if settings.face else "半径")
         if settings.message:
             box = layout.box()
             box.alert = True
@@ -1220,6 +1375,8 @@ class GEONEL_PT_panel(bpy.types.Panel):
             row.prop(step, "enabled", text="")
             if step.kind == "BLEND":
                 row.label(text=f"{'丸め' if step.value >= 0 else '面取り'} {len(json.loads(step.keys))} 辺")
+            elif step.kind == "PUSH":
+                row.label(text="押し引き 1 面")
             else:
                 row.label(text=f"ブール {dict((o, n) for o, n, _ in OPERATIONS)[step.operation]}")
             move = row.operator("geonel.step_move", text="", icon="TRIA_UP")
@@ -1229,6 +1386,8 @@ class GEONEL_PT_panel(bpy.types.Panel):
             row.operator("geonel.step_remove", text="", icon="X").index = i
             if step.kind == "BLEND":
                 box.prop(step, "value")
+            elif step.kind == "PUSH":
+                box.prop(step, "value", text="距離")
             else:
                 box.prop(step, "operation", expand=False, text="")
                 box.prop(step, "target", text="")

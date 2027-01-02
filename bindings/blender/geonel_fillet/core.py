@@ -43,6 +43,25 @@ class Key(NamedTuple):
     kind: str = ""
 
 
+class FaceKey(NamedTuple):
+    """How a chosen face is kept in the file: a point of it, the way out of the solid there, its area."""
+
+    point: Point
+    normal: Point
+    area: float
+    number: int = -1  # among the `count` faces the solid had
+    count: int = 0
+
+
+def _same_solid(shapes, other) -> bool:
+    """Whether the one shape of `shapes` is the solid `other`, by volume and box (for two ways of one push)."""
+    if len(shapes) != 1 or shapes[0].kind != "solid" or other.kind != "solid" or shapes[0].face_count >= other.face_count:
+        return False
+    a, b = shapes[0].box(), other.box()
+    return abs(shapes[0].volume - other.volume) <= 1e-9 * abs(other.volume) \
+        and all(math.dist(p, q) <= 1e-7 * math.dist(*b) for p, q in zip(a, b))
+
+
 def _near_pieces(p: Point, pieces) -> float:
     best = math.inf
     for a, b in pieces:
@@ -72,6 +91,14 @@ class State:
                 self.lines[n] = lines.get(e.edge, [])
                 self.of[n] = (k, e.edge)
                 n += 1
+        self.faces: dict = {}
+        self.face_of: dict = {}  # face number (through all the solids) -> (which solid, its own number there)
+        n = 0
+        for k, shape in enumerate(self.shapes):
+            for f in shape.faces():
+                self.faces[n + f.face] = f
+                self.face_of[n + f.face] = (k, f.face)
+            n += shape.face_count
         boxes = [s.box() for s in self.shapes]
         low = [min(b.min[i] for b in boxes) for i in range(3)]
         high = [max(b.max[i] for b in boxes) for i in range(3)]
@@ -138,6 +165,44 @@ class State:
                 found.append((-on, abs(self.edges[n].length - length), n))
         return min(found)[2] if found else None
 
+    def face_key(self, face: int) -> FaceKey:
+        f = self.faces[face]
+        return FaceKey(tuple(f.point), tuple(f.normal), f.area, face, len(self.faces))
+
+    def find_face(self, key: FaceKey) -> Optional[int]:
+        """The face as it was; else one in the same plane facing the same way; else, with as many faces as before and
+        no Boolean in between, the one with its number."""
+        def same_way(f, least):
+            return sum(a * b for a, b in zip(f.normal, key.normal)) > least
+
+        near = 1e-5 * self.size
+        for n, f in self.faces.items():
+            if same_way(f, 1 - 1e-6) and math.dist(f.point, key.point) <= near and abs(f.area - key.area) <= 1e-6 * key.area:
+                return n
+        flat = sorted((math.dist(f.point, key.point), n) for n, f in self.faces.items()
+                      if same_way(f, 1 - 1e-6) and abs(sum((a - b) * d for a, b, d in zip(f.point, key.point, key.normal))) <= near)
+        if flat:  # (a plane cut into several faces: only one that is clearly the nearest is taken)
+            return flat[0][1] if len(flat) == 1 or flat[0][0] < 0.5 * flat[1][0] else None
+        if not self.born and key.count == len(self.faces) and key.number in self.faces and same_way(self.faces[key.number], 0.9):
+            return key.number
+        return None
+
+    def push(self, face: int, distance: float) -> list:
+        """The solids with this face pushed out (distance > 0) or in."""
+        k, local = self.face_of[face]
+        shape = self.shapes[k]
+        result = gn.cad.push_pull(face=shape.face(local), distance=distance)
+        if not result.ok:
+            raise Refusal(result.why)
+        made = list(result.shapes)
+        # Where the walls beside the face go on as new faces, a line is left where the face was. "extend" makes the
+        # walls longer instead; it is taken only when it gives the same solid (slanted neighbours would not).
+        if len(made) == 1 and made[0].face_count > shape.face_count:
+            longer = gn.cad.push_pull(face=shape.face(local), distance=distance, neighbours="extend")
+            if longer.ok and _same_solid(longer.shapes, made[0]):
+                made = list(longer.shapes)
+        return self.shapes[:k] + made + self.shapes[k + 1:]
+
     def blend(self, edges: Sequence[int], value: float) -> list:
         """The solids with these edges rounded (value > 0: the radius) or cut off flat (value < 0: the distance)."""
         out = []
@@ -195,6 +260,11 @@ class Blend(NamedTuple):
     value: float
 
 
+class Push(NamedTuple):
+    key: FaceKey
+    value: float
+
+
 class Boolean(NamedTuple):
     operation: str  # "DIFFERENCE", "UNION", "INTERSECT"
     tool: State
@@ -202,8 +272,17 @@ class Boolean(NamedTuple):
     name: str  # of the tool
 
 
+def describe(op) -> tuple:
+    """What of an op changes the shape."""
+    if isinstance(op, Blend):
+        return ("blend", op.keys, op.value)
+    if isinstance(op, Push):
+        return ("push", op.key, op.value)
+    return (op.operation, op.tool.sig, op.matrix)
+
+
 def _sig(before: str, op) -> str:
-    what = (op.keys, op.value) if isinstance(op, Blend) else (op.operation, op.tool.sig, op.matrix, op.name)
+    what = describe(op) + ((op.name,) if isinstance(op, Boolean) else ())
     return hashlib.sha1((before + repr(what)).encode()).hexdigest()
 
 
@@ -219,6 +298,15 @@ def _make(before: State, op, others: dict, sig: str) -> Tuple[State, str]:
         after = State(before.blend(edges, op.value), sig)
         after.born = before.born
         return after, note
+    if isinstance(op, Push):
+        face = before.find_face(op.key)
+        if face is None:
+            return before, "the face is not there any more"
+        if op.value == 0:
+            return before, ""
+        after = State(before.push(face, op.value), sig)
+        after.born = before.born
+        return after, ""
     tools = [placed(s, op.matrix) for s in op.tool.shapes]
     if op.operation == "UNION":
         result = gn.cad.boolean_union(shapes=before.shapes + tools)

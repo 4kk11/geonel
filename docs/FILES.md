@@ -9,7 +9,7 @@ README から移した一覧（2026-12-27）。ファイルを足す・消す・
 | `include/geonel/` | ヘッダ。直下が速いエンジン、`exact/` が厳密なエンジン（下の 2 つの表） |
 | `bindings/cad/` | CAD の演算の窓口（`geonel_app*`、ブラウザの CAD と共通）と、コマンドを名前で呼ぶ表（`commands*.hpp`、`cad.hpp`）。npm の `g.cad` と `geonel cad` が使う。`compare.mjs` は CAD との照合 |
 | `bindings/js/` | JavaScript の窓口（`geonel_wasm.cpp`・`geonel_api.mjs`）、npm のパッケージ `geonel`、その試験。`browser/` はブラウザで確かめるページ |
-| `bindings/blender/` | Blender のアドオン（試作、未公開）。STEP の立体の丸め・面取り、相手を追いかけるブール、曲線からのスイープ・ロフト・回転体。`build.py` が PyPI の wheel を同梱した zip を作る |
+| `bindings/blender/` | Blender のアドオン（試作、未公開）。STEP の立体の丸め・面取り、面の押し引き、相手を追いかけるブール、曲線からのスイープ・ロフト・回転体。`build.py` が PyPI の wheel を同梱した zip を作る |
 | `bindings/python/` | Python のパッケージ `geonel`（`geonel/` が中身、`gen.py` が `cad.py` を生成、`release.py` が組み立てて試す）。`bindings/export.hpp` は C の窓口の関数の印 |
 | `cli/` | コマンド `geonel`（`geonel.cpp`）と、配る物を固める `release.py` |
 | `app/` | ブラウザの CAD |
