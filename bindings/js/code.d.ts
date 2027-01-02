@@ -34,9 +34,9 @@ export type Plane = Face | readonly [Face, Face] | { readonly at: Point; readonl
 
 /**
  * The same again in other places: count of them in all, each `by` further than the last, or round a point (angle between two; left out: evenly all round.
- * axis; left out: the way the height of the tool points), or across a plane. A list: rows of rows. The faces have one name for all: edges(holes.side, plate.top) are all their rims.
+ * around a face of something round: round its middle, wherever it is. axis; left out: the way the height of the tool points), or across a plane. A list: rows of rows. The faces have one name for all: edges(holes.side, plate.top) are all their rims.
  */
-export type Repeat = { readonly count: number; readonly by: Point } | { readonly count: number; readonly around: Point; readonly axis?: Point; readonly angle?: number } | { readonly across: Plane };
+export type Repeat = { readonly count: number; readonly by: Point } | { readonly count: number; readonly around: Point | Face; readonly axis?: Point; readonly angle?: number } | { readonly across: Plane };
 export interface Again extends Step { readonly repeat?: Repeat | readonly Repeat[] }
 
 /** A thing that takes steps, one after another. The faces are those of the shape it began with. */
@@ -65,7 +65,15 @@ export type Faces<T> = Omit<T, keyof Steps | typeof shape>;
  * on a flat face: out of it. into it: into the body, and with no height given right through. The point is set down on the face,
  * so the shape goes along when the face moves; offset: so far from it, the way the height points.
  */
-export interface Stand { readonly up?: Point; readonly on?: Face; readonly into?: Face; readonly offset?: number }
+export interface Stand extends Place { readonly up?: Point; readonly on?: Face; readonly into?: Face; readonly offset?: number }
+/**
+ * Where it is, by what is beside it: it stays so when sizes change. What is not said here comes from its point (center, corner, at).
+ * from: [[plate.right, 10], [plate.back, 12]]: so far inwards from these flat faces, measured along the face it stands on. In place of a face two
+ * parallel ones: from half way between them, towards the second. Round things are measured to their centre; a box and an outline to the side
+ * that looks to the face, and with two faces from their middle.
+ * origin: a face of something round: the point is counted from its centre, [0, 0, 0] is the same centre.
+ */
+export interface Place { readonly from?: readonly (readonly [face: Face | readonly [Face, Face], distance: number])[]; readonly origin?: Face }
 /** turn: round the height, through the corner (the centre, the start), in degrees. */
 export interface Turn extends Stand { readonly turn?: number }
 /** From its lower corner. Left out: 20 x 20 x 15 at the origin. */
@@ -91,7 +99,7 @@ export function hole(size: { readonly center?: Point; readonly radius: number; r
 /** A long hole, round at both ends. length: over all; turn: degrees from the level direction. */
 export function slot(size: { readonly center?: Point; readonly length: number; readonly width: number; readonly height?: number } & Turn): Slot;
 /** Left out: radius 10. on a face: its centre is on it; with offset: 10 it lies on it. */
-export function sphere(size?: { readonly center?: Point; readonly radius?: number; readonly on?: Face; readonly into?: Face; readonly offset?: number }): Sphere;
+export function sphere(size?: { readonly center?: Point; readonly radius?: number; readonly on?: Face; readonly into?: Face; readonly offset?: number } & Place): Sphere;
 
 export function part<S extends Shape>(shape: S): Part<S>;
 
