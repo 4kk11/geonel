@@ -38,6 +38,9 @@ class Key(NamedTuple):
     points: Tuple[Point, ...] = ()
     of: str = ""
     there: Tuple[Point, ...] = ()
+    number: int = -1  # among the `count` edges the solid had: used when curves it is made from are changed
+    count: int = 0
+    kind: str = ""
 
 
 def _near_pieces(p: Point, pieces) -> float:
@@ -83,7 +86,8 @@ class State:
         e = self.edges[edge]
         pieces = self.lines[edge]
         picks = [pieces[min(len(pieces) - 1, len(pieces) * k // 5)] for k in range(5)] if pieces else []
-        return Key(tuple(e.middle), e.length, tuple(tuple((a[i] + b[i]) / 2 for i in range(3)) for a, b in picks))
+        return Key(tuple(e.middle), e.length, tuple(tuple((a[i] + b[i]) / 2 for i in range(3)) for a, b in picks),
+                   number=edge, count=len(self.edges), kind=e.kind)
 
     def find(self, key: Key, others: Optional[dict] = None) -> Optional[int]:
         """The edge at this place, or None. others: name -> Matrix of the solids of the Booleans, as they stand now."""
@@ -96,7 +100,13 @@ class State:
             found = self._nearest_born(key.of, moved[0], key.length)
             if found is not None:
                 return found
-        return self._find(key.middle, key.length, key.points)
+        found = self._find(key.middle, key.length, key.points)
+        # Nothing lies where it lay (a curve the solid is made from was changed). With as many edges as before and no
+        # Boolean in between, the solid is built the same way and the edge keeps its number.
+        if found is None and not self.born and key.count == len(self.edges) and key.number in self.edges \
+                and self.edges[key.number].kind == key.kind:
+            return key.number
+        return found
 
     def _nearest_born(self, name, middle, length) -> Optional[int]:
         """Of the edges the Boolean with this tool made: the one that is clearly the nearest to where the edge should
@@ -366,6 +376,27 @@ def sweep(rails, section, radius: float = 1.0, twist: float = 0.0, keep_height: 
     else:
         result = gn.cad.sweep2(rail1=rails[0], rail2=rails[1], sections=curve_of(section), keep_height=keep_height)
     return _one(result).to_step()
+
+
+def loft(sections, style: str = "smooth", closed: bool = False, cap: bool = True) -> bytes:
+    """STEP bytes of the surface through the sections, in this order."""
+    if len(sections) < 2:
+        raise Refusal("a loft needs two sections")
+    curves = [curve_of(s) for s in sections]
+    return _one(gn.cad.loft(curves=curves, style=style, closed_loft=closed and len(curves) > 2, cap=cap)).to_step()
+
+
+def revolve(profile, start: Point, end: Point, degrees: float = 360.0) -> bytes:
+    """STEP bytes of the profile turned round the axis from start to end."""
+    return _one(gn.cad.revolve(profile=curve_of(profile), axis_start=tuple(start), axis_end=tuple(end), angle=degrees)).to_step()
+
+
+MAKERS = {"SWEEP": sweep, "LOFT": loft, "REVOLVE": revolve}
+
+
+def build(spec) -> bytes:
+    """spec: (kind, *arguments) of one of the makers."""
+    return MAKERS[spec[0]](*spec[1:])
 
 
 def forget() -> None:

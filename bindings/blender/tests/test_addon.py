@@ -1,8 +1,8 @@
 # Run inside Blender with the add-on installed (bindings/blender/README.md):
 #     blender -b --python-exit-code 1 --python bindings/blender/tests/test_addon.py
 # Known answers (volumes of rounded boxes and holes), refusals, saving and reading the .blend and STEP, random radii and
-# edges, Booleans that follow their tool (random boxes judged by inclusion and exclusion), and sweeps along Blender curves
-# (the curves judged by what Blender draws of them).
+# edges, Booleans that follow their tool (random boxes judged by inclusion and exclusion), sweeps along Blender curves
+# (the curves judged by what Blender draws of them), lofts and solids of revolution (volumes of frusta and rings).
 import json
 import math
 import os
@@ -508,6 +508,171 @@ with tempfile.TemporaryDirectory() as tmp:
     rail.data.update_tag()
     bpy.context.view_layer.update()
     check(abs(addon.seen_of(p).volume - PI * 4 * 40) < 1e-2, f"after reading the .blend the pipe still follows: {addon.seen_of(p).volume}")
+
+# ---- lofts and solids of revolution
+
+
+def ring(z, r, x=0.0):
+    return primitive("nurbs_circle", radius=r, location=(x, 0, z))
+
+
+def made(operator, *curves):
+    select(*curves)
+    check(getattr(bpy.ops.geonel, operator)() == {"FINISHED"}, operator)
+    return bpy.context.active_object
+
+
+def exact(o):
+    return addon.seen_of(o).volume
+
+
+def moved():
+    bpy.context.view_layer.update()
+
+
+def cone(r, s, h):
+    return PI * h * (r * r + r * s + s * s) / 3
+
+
+bpy.ops.wm.read_homefile(use_empty=True)
+low, mid, top = ring(0, 6), ring(10, 3), ring(20, 6)
+loft = made("loft", top, low, mid)  # (chosen in any order)
+check([s.curve for s in loft.geonel.sections] == [low, mid, top], "the sections are taken in the order they lie")
+check(closed(loft.data) and 0 < exact(loft) < 2 * cone(6, 3, 10), f"a loft through three: {exact(loft)}")
+loft.geonel.style = "straight"
+check(abs(exact(loft) - 2 * cone(6, 3, 10)) < 1e-2, f"straight sections are two cones: {exact(loft)}")
+mid.scale = (2, 2, 1)
+moved()
+check(abs(exact(loft) - 2 * PI * 10 * 36) < 1e-2, f"a section scaled to the others makes a cylinder: {exact(loft)}")
+mid.scale = (1, 1, 1)
+moved()
+# the order can be changed by hand
+loft.geonel.style = "smooth"
+kept = exact(loft)
+select(loft)
+check(bpy.ops.geonel.section_move(index=2, by=-1) == {"FINISHED"}, "move a section")
+check(abs(exact(loft) - kept) > 1 and [s.curve for s in loft.geonel.sections] == [low, top, mid], f"another order is another surface: {exact(loft)}")
+bpy.ops.geonel.section_move(index=1, by=1)
+check(abs(exact(loft) - kept) < 1e-6 and [s.curve for s in loft.geonel.sections] == [low, mid, top], "and back")
+# where the surface would run through itself it is told, and the last one stays
+mid.scale, top.scale = (2, 2, 1), (0.5, 0.5, 1)
+moved()
+kept = volume(loft.data)
+bpy.ops.geonel.section_move(index=2, by=-1)
+check(loft.geonel.source_note.startswith("断られました") and abs(volume(loft.data) - kept) < 1e-6, f"a surface through itself: {loft.geonel.source_note}")
+bpy.ops.geonel.section_move(index=1, by=1)
+check(loft.geonel.source_note == "", "made again")
+mid.scale, top.scale = (1, 1, 1), (1, 1, 1)
+moved()
+loft.geonel.cap = False
+check(addon.seen_of(loft).shapes[0].kind == "sheet", "without caps it is a surface")
+loft.geonel.cap = True
+# random frusta: the volume is known
+random.seed(5)
+loft.geonel.sections.clear()
+loft.geonel.sections.add().curve = low
+loft.geonel.sections.add().curve = mid
+for trial in range(15):
+    a, b, h = random.uniform(0.3, 2.0), random.uniform(0.3, 2.0), random.uniform(2, 30)
+    low.scale, mid.scale, mid.location = (a, a, 1), (b, b, 1), (0, 0, h)
+    moved()
+    want = cone(6 * a, 3 * b, h)
+    check(loft.geonel.source_note == "" and abs(exact(loft) - want) < want * 1e-4, f"frustum {trial}: {exact(loft)} for {want} {loft.geonel.source_note}")
+
+# revolve: round Z through the 3D cursor, or round a straight curve
+bpy.ops.wm.read_homefile(use_empty=True)
+rect = curve("POLY", [(5, 0, 0), (8, 0, 0), (8, 0, 4), (5, 0, 4)], cyclic=True)
+rev = made("revolve", rect)
+want = PI * (64 - 25) * 4
+check(closed(rev.data) and abs(exact(rev) - want) < 1e-2, f"a ring: {exact(rev)} for {want}")
+rev.geonel.angle = PI
+check(closed(rev.data) and abs(exact(rev) - want / 2) < 1e-2, f"half a ring, closed: {exact(rev)}")
+rev.geonel.angle = 2 * PI
+rev.geonel.axis_origin = (2, 0, 0)
+check(abs(exact(rev) - PI * (36 - 9) * 4) < 1e-2, f"the axis moved: {exact(rev)}")
+rev.geonel.axis_origin = (6, 0, 0)
+check(rev.geonel.source_note.startswith("断られました"), "a profile across the axis is refused")
+rev.geonel.axis_origin = (0, 0, 0)
+rect.data.splines[0].points[1].co = (9, 0, 0, 1)
+rect.data.splines[0].points[2].co = (9, 0, 4, 1)
+rect.data.update_tag()
+moved()
+check(abs(exact(rev) - PI * (81 - 25) * 4) < 1e-2 and rev.geonel.source_note == "", f"the profile edited: {exact(rev)}")
+line = curve("POLY", [(0, 0, 0), (0, 0, 10)])
+tri = curve("POLY", [(0, 0, 0), (5, 0, 0), (0, 0, 10)])
+cone_ = made("revolve", tri, line)
+check(cone_.geonel.axis_curve == line and abs(exact(cone_) - cone(5, 0, 10)) < 1e-2, f"an open profile that ends on the axis: {exact(cone_)}")
+line.location = (-2, 0, 0)
+moved()
+want = cone(7, 2, 10) - PI * 4 * 10
+check(cone_.geonel.source_note == "" and addon.seen_of(cone_).shapes[0].kind == "sheet",
+      "the axis moved away from the end of an open profile: a surface, not a solid")
+bend = curve("POLY", [(0, 0, 0), (0, 0, 5), (3, 0, 10)])
+cone_.geonel.axis_curve = bend
+check("直線" in cone_.geonel.source_note, "an axis must be straight")
+cone_.geonel.axis_curve = line
+line.location = (0, 0, 0)
+moved()
+# a revolved solid takes rounding and Booleans like any other, and follows its curve under them
+for n, e in addon.base_of(rev).edges.items():
+    if e.kind == "convex" and abs(e.middle[2] - 4) < 1e-6:
+        addon.toggle(rev, n)
+rev.geonel.radius = 0.5
+addon.commit(rev)
+before = volume(rev.data)
+rect.data.splines[0].points[1].co = (10, 0, 0, 1)
+rect.data.splines[0].points[2].co = (10, 0, 4, 1)
+rect.data.update_tag()
+moved()
+check(volume(rev.data) > before and not rev.geonel.steps[0].note, f"the rounds follow the revolved solid: {rev.geonel.steps[0].note}")
+# each of the four rims of a ring, rounded, then the ring made larger or smaller: the round must stay on its rim
+def taken(r, radius, outward):
+    """Pappus: what a round of radius r takes from a right-angled rim at this radius; outward: the rim is the outer one."""
+    area = r * r * (1 - PI / 4)
+    centroid = r * (10 - 3 * PI) / (3 * (4 - PI))
+    return 2 * PI * (radius - centroid if outward else radius + centroid) * area
+
+
+def set_rect(o, inner, outer, height):
+    for point, (x, z) in zip(o.data.splines[0].points, ((inner, 0), (outer, 0), (outer, height), (inner, height))):
+        point.co = (x, 0, z, 1)
+    o.data.update_tag()
+    moved()
+
+
+random.seed(9)
+for which in ("inner bottom", "outer bottom", "inner top", "outer top"):
+    bpy.ops.wm.read_homefile(use_empty=True)
+    frame = curve("POLY", [(5, 0, 0), (8, 0, 0), (8, 0, 4), (5, 0, 4)], cyclic=True)
+    o = made("revolve", frame)
+    outer, top_ = which.startswith("outer"), which.endswith("top")
+    edge = [n for n, e in addon.base_of(o).edges.items() if e.kind == "convex" and abs(e.middle[2] - (4 if top_ else 0)) < 1e-6
+            and abs(math.hypot(e.middle[0], e.middle[1]) - (8 if outer else 5)) < 1e-6]
+    check(len(edge) == 1, f"{which}: one rim")
+    addon.toggle(o, edge[0])
+    o.geonel.radius = 0.4
+    addon.commit(o)
+    for trial in range(8):
+        inner, wide, tall = random.uniform(2, 9), 0, random.uniform(2, 12)
+        wide = inner + random.uniform(1.5, 8)
+        set_rect(frame, inner, wide, tall)
+        want = PI * (wide * wide - inner * inner) * tall - taken(0.4, wide if outer else inner, outer)
+        check(not o.geonel.steps[0].note and abs(exact(o) - want) < 0.02,  # (Blender keeps single precision; another rim is off by 0.3)
+              f"{which} trial {trial}: {exact(o)} for {want} {o.geonel.steps[0].note}")
+
+bpy.ops.wm.read_homefile(use_empty=True)
+rect = curve("POLY", [(5, 0, 0), (8, 0, 0), (8, 0, 4), (5, 0, 4)], cyclic=True)
+rev = made("revolve", rect)
+names = rev.name, rect.name
+with tempfile.TemporaryDirectory() as tmp:
+    blend = os.path.join(tmp, "rev.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=blend)
+    addon.core.forget()
+    bpy.ops.wm.open_mainfile(filepath=blend)
+    rev, rect = (bpy.data.objects[n] for n in names)
+    kept = volume(rev.data)
+    rev.geonel.angle = PI
+    check(abs(volume(rev.data) - kept / 2) < kept * 1e-3, "after reading the .blend it is still a solid of revolution")
 
 print(f"{count} checks, {len(failed)} failed")
 assert not failed
